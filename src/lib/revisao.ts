@@ -151,43 +151,94 @@ export type ResumoMateria = {
   vencidos: number;
 };
 
-export function resumoPorMateria(historico: HistoricoRevisao): ResumoMateria[] {
-  const agora = Date.now();
-  const mapa = new Map<string, ResumoMateria>();
+/** Banca da questão do card; cartões antigos sem banca caem em "Sem banca". */
+export function bancaDoCard(card: CardRevisao): string {
+  return (card.questao.banca ?? "").trim() || "Sem banca";
+}
+
+/** Bancas presentes no histórico, na ordem em que aparecem. */
+export function bancasDoHistorico(historico: HistoricoRevisao): string[] {
+  const vistas: string[] = [];
   for (const card of Object.values(historico.cards)) {
-    const atual =
-      mapa.get(card.materia) ??
-      { materia: card.materia, total: 0, acertos: 0, erros: 0, taxa: 0, vencidos: 0 };
-    atual.total += 1;
-    atual.acertos += card.acertos;
-    atual.erros += card.erros;
-    if (card.proximaRevisao <= agora) atual.vencidos += 1;
-    mapa.set(card.materia, atual);
+    const banca = bancaDoCard(card);
+    if (!vistas.includes(banca)) vistas.push(banca);
+  }
+  return vistas;
+}
+
+function daBanca(card: CardRevisao, banca?: string | null): boolean {
+  return !banca || bancaDoCard(card) === banca;
+}
+
+/** Agrupa pelo nome normalizado (caixa alta e espaços não dividem a matéria). */
+function chaveMateria(nome: string): string {
+  return (nome || "Geral").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function resumoPorMateria(historico: HistoricoRevisao, banca?: string | null): ResumoMateria[] {
+  const agora = Date.now();
+  const mapa = new Map<string, { resumo: ResumoMateria; rotulos: Map<string, number> }>();
+  for (const card of Object.values(historico.cards)) {
+    if (!daBanca(card, banca)) continue;
+    const chave = chaveMateria(card.materia);
+    const entrada =
+      mapa.get(chave) ??
+      {
+        resumo: { materia: card.materia, total: 0, acertos: 0, erros: 0, taxa: 0, vencidos: 0 },
+        rotulos: new Map<string, number>(),
+      };
+    entrada.resumo.total += 1;
+    entrada.resumo.acertos += card.acertos;
+    entrada.resumo.erros += card.erros;
+    if (card.proximaRevisao <= agora) entrada.resumo.vencidos += 1;
+    entrada.rotulos.set(card.materia, (entrada.rotulos.get(card.materia) ?? 0) + 1);
+    mapa.set(chave, entrada);
   }
   return [...mapa.values()]
-    .map((m) => ({ ...m, taxa: m.acertos + m.erros ? m.acertos / (m.acertos + m.erros) : 0 }))
+    .map(({ resumo, rotulos }) => {
+      // Exibe o rótulo mais frequente do grupo (empate: o primeiro visto).
+      let rotulo = resumo.materia;
+      let maior = 0;
+      for (const [nome, n] of rotulos) {
+        if (n > maior) {
+          maior = n;
+          rotulo = nome;
+        }
+      }
+      return {
+        ...resumo,
+        materia: rotulo,
+        taxa: resumo.acertos + resumo.erros ? resumo.acertos / (resumo.acertos + resumo.erros) : 0,
+      };
+    })
     .sort((a, b) => a.taxa - b.taxa);
 }
 
 /** Cards vencidos, do mais fraco (mais erros / menor facilidade) para o mais forte. */
-export function filaDeHoje(historico: HistoricoRevisao, materia?: string | null): CardRevisao[] {
+export function filaDeHoje(
+  historico: HistoricoRevisao,
+  materia?: string | null,
+  banca?: string | null,
+): CardRevisao[] {
   const agora = Date.now();
   return Object.values(historico.cards)
     .filter((c) => c.proximaRevisao <= agora)
     .filter((c) => !materia || c.materia === materia)
+    .filter((c) => daBanca(c, banca))
     .sort((a, b) => b.erros - a.erros || a.facilidade - b.facilidade || a.proximaRevisao - b.proximaRevisao);
 }
 
-export function proximaData(historico: HistoricoRevisao): number | null {
+export function proximaData(historico: HistoricoRevisao, banca?: string | null): number | null {
   const futuros = Object.values(historico.cards)
+    .filter((c) => daBanca(c, banca))
     .map((c) => c.proximaRevisao)
     .filter((t) => t > Date.now())
     .sort((a, b) => a - b);
   return futuros[0] ?? null;
 }
 
-export function materiaMaisFraca(historico: HistoricoRevisao): string | null {
-  const resumo = resumoPorMateria(historico).filter((m) => m.acertos + m.erros >= 1);
+export function materiaMaisFraca(historico: HistoricoRevisao, banca?: string | null): string | null {
+  const resumo = resumoPorMateria(historico, banca).filter((m) => m.acertos + m.erros >= 1);
   return resumo[0]?.materia ?? null;
 }
 

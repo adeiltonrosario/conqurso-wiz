@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Pencil, Bot } from "lucide-react";
+import { Check, ChevronDown, Loader2, Sparkles, Pencil, Bot } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,16 @@ import { Label } from "@/components/ui/label";
 import { MODELOS_REDACAO } from "@/lib/acervo";
 import { gerarRedacao, type Redacao } from "@/lib/ai.functions";
 import { gerarRedacaoLocal, marcarConectivos } from "@/lib/redacao-local";
+import {
+  CHECKLIST_ENTREGA,
+  CONTEXTO_PROVAS,
+  EXEMPLO_CASO,
+  EXEMPLO_REDACAO,
+  GUIA_CONCLUSAO,
+  GUIA_DESENVOLVIMENTO,
+  GUIA_INTRODUCAO,
+  METODO_ESTUDO_DE_CASO,
+} from "@/lib/guias-redacao";
 
 export const Route = createFileRoute("/_authenticated/redacao")({
   head: () => ({
@@ -21,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/redacao")({
       {
         name: "description",
         content:
-          "Monte uma redação dissertativa-argumentativa de até 35 linhas a partir de um tema ou estudo de caso, com conectivos destacados por cores.",
+          "Monte uma redação dissertativa-argumentativa de até 35 linhas a partir de um tema ou estudo de caso, com guia de como fazer, exemplo resolvido e conectivos destacados por cores.",
       },
       { property: "og:title", content: "Criação de redação" },
       {
@@ -72,6 +82,160 @@ function BlocoEditavel({
   );
 }
 
+/** Cartão de guia que fica acima de cada bloco do esboço. */
+function GuiaBloco({ titulo, itens }: { titulo: string; itens: string[] }) {
+  return (
+    <div className="rounded-lg border border-border bg-secondary px-3 py-2">
+      <p className="text-xs font-bold text-primary">{titulo}</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
+        {itens.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Seção que abre e fecha, para os guias e exemplos não alongarem a tela. */
+function SecaoDobravel({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+      <button
+        type="button"
+        onClick={() => setAberto(!aberto)}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <h2 className="text-sm font-bold">{titulo}</h2>
+        <ChevronDown
+          className={`size-4 shrink-0 transition-transform ${aberto ? "rotate-180" : ""}`}
+        />
+      </button>
+      {aberto && <div className="mt-3 space-y-3">{children}</div>}
+    </section>
+  );
+}
+
+/** Checklist interativo antes de entregar a resposta. */
+function ChecklistEntrega() {
+  const [marcados, setMarcados] = useState<boolean[]>(() =>
+    CHECKLIST_ENTREGA.itens.map(() => false),
+  );
+  return (
+    <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
+      <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        {CHECKLIST_ENTREGA.titulo}
+      </h2>
+      <div className="space-y-2">
+        {CHECKLIST_ENTREGA.itens.map((item, i) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => {
+              const proximo = [...marcados];
+              proximo[i] = !proximo[i];
+              setMarcados(proximo);
+            }}
+            className="flex w-full items-start gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm"
+          >
+            <span
+              className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
+                marcados[i]
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border"
+              }`}
+            >
+              {marcados[i] && <Check className="size-3" />}
+            </span>
+            <span className={marcados[i] ? "text-muted-foreground line-through" : ""}>{item}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Exemplo resolvido de redação, com o comentário de cada parte. */
+function ExemploRedacaoConteudo() {
+  const partes: { parte: string; paragrafos: string[] }[] = [
+    { parte: "Introdução", paragrafos: [EXEMPLO_REDACAO.introducao] },
+    { parte: "Desenvolvimento", paragrafos: EXEMPLO_REDACAO.desenvolvimento },
+    { parte: "Conclusão", paragrafos: [EXEMPLO_REDACAO.conclusao] },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="text-sm">
+        <span className="font-bold">Tema: </span>
+        {EXEMPLO_REDACAO.tema}
+      </p>
+      {partes.map(({ parte, paragrafos }) => {
+        const comentario = EXEMPLO_REDACAO.comentarios.find((c) => c.parte === parte);
+        return (
+          <div key={parte} className="space-y-1">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {parte}
+            </h3>
+            {paragrafos.map((p, i) => (
+              <p key={i} className="text-[15px] leading-relaxed">
+                <Marcado texto={marcarConectivos(p)} />
+              </p>
+            ))}
+            {comentario && (
+              <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
+                <strong>Por que funciona:</strong> {comentario.texto}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Seção do estudo de caso: como cada prova cobra, o método e o caso resolvido. */
+function EstudoDeCasoConteudo() {
+  return (
+    <div className="space-y-3">
+      {CONTEXTO_PROVAS.map((c) => (
+        <p key={c.prova} className="text-sm">
+          <span className="font-bold">{c.prova}: </span>
+          {c.texto}
+        </p>
+      ))}
+      <ol className="space-y-2">
+        {METODO_ESTUDO_DE_CASO.map((p) => (
+          <li key={p.passo} className="rounded-lg border border-border px-3 py-2">
+            <p className="text-sm font-bold">{p.passo}</p>
+            <p className="text-sm text-muted-foreground">{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="space-y-2 rounded-lg border border-border bg-secondary p-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Caso resolvido de exemplo
+        </h3>
+        <p className="text-sm">
+          <span className="font-bold">Caso: </span>
+          {EXEMPLO_CASO.caso}
+        </p>
+        <p className="text-sm">
+          <span className="font-bold">Pergunta: </span>
+          {EXEMPLO_CASO.pergunta}
+        </p>
+        <p className="text-sm">
+          <span className="font-bold">Resposta: </span>
+          {EXEMPLO_CASO.resposta}
+        </p>
+        <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+          {EXEMPLO_CASO.analise.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function RedacaoPage() {
   const [tema, setTema] = useState("");
   const [modelo, setModelo] = useState(MODELOS_REDACAO[0]!);
@@ -115,7 +279,7 @@ function RedacaoPage() {
   return (
     <AppShell
       titulo="Criação de redação"
-      descricao="Tema ou estudo de caso, modelo de estrutura e até 35 linhas com conectivos grifados."
+      descricao="Tema ou estudo de caso, modelo de estrutura, guia de como fazer e até 35 linhas com conectivos grifados."
     >
       <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="space-y-2">
@@ -198,6 +362,10 @@ function RedacaoPage() {
         <LegendaCores />
       </section>
 
+      <SecaoDobravel titulo="Exemplo resolvido de redação">
+        <ExemploRedacaoConteudo />
+      </SecaoDobravel>
+
       {redacao && (
         <>
           <div className="flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3">
@@ -205,17 +373,23 @@ function RedacaoPage() {
             <span className="text-xs font-semibold text-primary">{redacao.linhas}/35 linhas</span>
           </div>
 
+          <GuiaBloco titulo={GUIA_INTRODUCAO.titulo} itens={GUIA_INTRODUCAO.itens} />
+
           <BlocoEditavel
             titulo="Introdução"
             paragrafos={[redacao.introducao]}
             onChange={(v) => atualizarBloco("introducao", v[0] ?? "")}
           />
 
+          <GuiaBloco titulo={GUIA_DESENVOLVIMENTO.titulo} itens={GUIA_DESENVOLVIMENTO.itens} />
+
           <BlocoEditavel
             titulo="Desenvolvimento"
             paragrafos={redacao.desenvolvimento}
             onChange={(v) => atualizarBloco("desenvolvimento", v)}
           />
+
+          <GuiaBloco titulo={GUIA_CONCLUSAO.titulo} itens={GUIA_CONCLUSAO.itens} />
 
           <BlocoEditavel
             titulo="Conclusão"
@@ -229,8 +403,14 @@ function RedacaoPage() {
               botões de negrito e realce (amarelo, vermelho, azul).
             </p>
           )}
+
+          <ChecklistEntrega />
         </>
       )}
+
+      <SecaoDobravel titulo="Como fazer um estudo de caso">
+        <EstudoDeCasoConteudo />
+      </SecaoDobravel>
     </AppShell>
   );
 }

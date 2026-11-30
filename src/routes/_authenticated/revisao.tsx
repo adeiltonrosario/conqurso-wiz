@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   BookOpen,
@@ -29,6 +29,7 @@ import {
   type Leitura,
 } from "@/lib/leituras";
 import {
+  bancasDoHistorico,
   filaDeHoje,
   materiaMaisFraca,
   proximaData,
@@ -166,20 +167,53 @@ function RevisaoPage() {
   const { banca, definida: bancaDefinida } = useBancaPrevista();
   const gerar = useServerFn(gerarQuestoes);
 
-  const fila = useMemo(() => filaDeHoje(historico), [historico]);
-  const resumo = useMemo(() => resumoPorMateria(historico), [historico]);
-  const proxima = proximaData(historico);
+  // Filtro por concurso (banca): começa na banca ativa; "todas" mostra o
+  // histórico inteiro. null = ainda não inicializado (mostra tudo até lá).
+  const [filtro, setFiltro] = useState<string | "todas" | null>(null);
+  useEffect(() => {
+    if (bancaDefinida && filtro === null) setFiltro(banca);
+  }, [banca, bancaDefinida, filtro]);
+  const bancaFiltro = filtro === "todas" || filtro === null ? null : filtro;
+  const bancas = useMemo(() => {
+    const lista = bancasDoHistorico(historico);
+    if (banca && !lista.includes(banca)) lista.push(banca);
+    return lista;
+  }, [historico, banca]);
+  const outrasBancas = bancas.filter((b) => b !== bancaFiltro);
+  // O reforço gera questões na banca que está na tela (filtro ou ativa).
+  const bancaReforco = bancaFiltro ?? banca;
+
+  const fila = useMemo(
+    () => filaDeHoje(historico, null, bancaFiltro),
+    [historico, bancaFiltro],
+  );
+  const resumo = useMemo(
+    () => resumoPorMateria(historico, bancaFiltro),
+    [historico, bancaFiltro],
+  );
+  const proxima = proximaData(historico, bancaFiltro);
   const totalCards = Object.keys(historico.cards).length;
+  const totalFiltrado = resumo.reduce((s, m) => s + m.total, 0);
+  const textoHistorico = !totalCards
+    ? "Responda questões em “Questões” ou “Prova” para alimentar a revisão."
+    : bancaFiltro
+      ? `${totalFiltrado} questões de ${bancaFiltro} no seu histórico · ${totalCards} no total${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`
+      : `${totalCards} questões no seu histórico${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`;
   const atual = fila[Math.min(indice, Math.max(0, fila.length - 1))];
+
+  function trocarFiltro(b: string | "todas") {
+    setFiltro(b);
+    setIndice(0);
+  }
 
   const reforco = useMutation({
     mutationFn: async () => {
-      const materia = materiaMaisFraca(historico) ?? "Língua Portuguesa";
+      const materia = materiaMaisFraca(historico, bancaFiltro) ?? "Língua Portuguesa";
       const resultado = await gerar({
         data: {
           materia,
           grupo: "Conhecimento Geral",
-          banca,
+          banca: bancaReforco,
           quantidade: 5,
           formato: "multipla",
           contexto: contextoDoAcervo(acervo) || null,
@@ -216,7 +250,7 @@ function RevisaoPage() {
         data: {
           materia: l.materia,
           grupo: "Conhecimento Específico",
-          banca,
+          banca: bancaReforco,
           quantidade: 5,
           formato: "multipla",
           contexto: `${contextoDaLeitura(l)}\n\nGere questões APENAS sobre esse capítulo lido.`,
@@ -266,6 +300,34 @@ function RevisaoPage() {
     >
       <AbasGrupo abas={ABAS_REVISAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-semibold text-muted-foreground">Concurso:</span>
+        <button
+          type="button"
+          onClick={() => trocarFiltro("todas")}
+          className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+            filtro === "todas"
+              ? "border-accent bg-accent text-accent-foreground font-semibold"
+              : "border-border text-muted-foreground"
+          }`}
+        >
+          Todas as bancas
+        </button>
+        {bancas.map((b) => (
+          <button
+            key={b}
+            type="button"
+            onClick={() => trocarFiltro(b)}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              filtro === b
+                ? "border-accent bg-accent text-accent-foreground font-semibold"
+                : "border-border text-muted-foreground"
+            }`}
+          >
+            {b}
+          </button>
+        ))}
+      </div>
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Brain className="size-4 text-primary" />
@@ -276,11 +338,7 @@ function RevisaoPage() {
         />
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarClock className="size-3.5" />
-          {totalCards
-            ? proxima
-              ? `${totalCards} questões no seu histórico · próxima volta em ${formatarData(proxima)}`
-              : `${totalCards} questões no seu histórico`
-            : "Responda questões em “Questões” ou “Prova” para alimentar a revisão."}
+          {textoHistorico}
         </p>
 
         {resumo.length > 0 && (
@@ -376,6 +434,16 @@ function RevisaoPage() {
 
       {atual ? (
         <CartaoRevisao key={atual.questao.id || indice} questao={atual.questao} onResponder={responder} />
+      ) : bancaFiltro && totalCards > 0 && totalFiltrado === 0 ? (
+        <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          <p>
+            Nenhuma revisão de {bancaFiltro} por aqui — suas {totalCards} questões no histórico
+            são de {outrasBancas.join(" e ")}.
+          </p>
+          <Button size="sm" variant="outline" className="mt-3" onClick={() => trocarFiltro("todas")}>
+            Ver todas as bancas
+          </Button>
+        </div>
       ) : (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           {totalCards

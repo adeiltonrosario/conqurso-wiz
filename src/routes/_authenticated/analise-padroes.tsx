@@ -12,7 +12,6 @@ import {
   Image as ImageIcon,
   Loader2,
   Printer,
-  Send,
   Trash2,
   TriangleAlert,
   UploadCloud,
@@ -23,19 +22,13 @@ import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ehDoEdital, todasAsMaterias, useEdital } from "@/lib/edital";
-import { analisarPadroes, conversarPadroes, type PadraoAnalise } from "@/lib/ai.functions";
+import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
-import {
-  consolidarConteudo,
-  imagensDe,
-  lerArquivoRef,
-  type ArquivoRef,
-} from "@/lib/documentos";
+import { consolidarConteudo, lerArquivoRef, type ArquivoRef } from "@/lib/documentos";
 
 export const Route = createFileRoute("/_authenticated/analise-padroes")({
   head: () => ({
@@ -44,19 +37,17 @@ export const Route = createFileRoute("/_authenticated/analise-padroes")({
       {
         name: "description",
         content:
-          "Envie provas em PDF, Word ou imagens e veja os padrões de acertos e erros questão por questão, com modo local sem gastar créditos.",
+          "Envie provas em PDF ou Word e veja os padrões de acertos e erros questão por questão, sem gastar créditos.",
       },
       { property: "og:title", content: "Análise de padrões de provas" },
       {
         property: "og:description",
-        content: "Grifos coloridos, setas por frase e chat com IA para validar suas hipóteses de padrão.",
+        content: "Grifos coloridos e setas por frase, com os padrões da alternativa correta.",
       },
     ],
   }),
   component: AnalisePage,
 });
-
-type Modo = "local" | "ia";
 
 function AnalisePage() {
   const { edital } = useEdital();
@@ -66,19 +57,11 @@ function AnalisePage() {
   const [lendo, setLendo] = useState(false);
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
-  const [modo, setModo] = useState<Modo>("local");
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
   const [indice, setIndice] = useState(0);
-  const [pergunta, setPergunta] = useState("");
-  const [chat, setChat] = useState<{ autor: "voce" | "ia"; texto: string }[]>([]);
-
-  const analisar = useServerFn(analisarPadroes);
-  const conversar = useServerFn(conversarPadroes);
 
   const textoTotal = consolidarConteudo(conteudo, arquivos);
-  const imagens = imagensDe(arquivos);
-  const podeAnalisar =
-    modo === "local" ? textoTotal.trim().length >= 10 : textoTotal.trim().length >= 10 || imagens.length > 0;
+  const podeAnalisar = textoTotal.trim().length >= 10;
 
   async function receberArquivos(files: File[]) {
     if (!files.length) return;
@@ -92,18 +75,8 @@ function AnalisePage() {
   }
 
   const analiseMut = useMutation({
-    mutationFn: async () => {
-      if (modo === "local") {
-        return analisarPadroesLocal(textoTotal, materia === "Todas" ? "" : materia);
-      }
-      return await analisar({
-        data: {
-          conteudo: textoTotal,
-          materia: materia === "Todas" ? "" : materia,
-          imagens,
-        },
-      });
-    },
+    // Só o modo local: sem IA, sem créditos.
+    mutationFn: async () => analisarPadroesLocal(textoTotal, materia === "Todas" ? "" : materia),
     onSuccess: (r) => {
       setAnalise(r);
       setIndice(0);
@@ -114,18 +87,6 @@ function AnalisePage() {
     onError: (e: Error) => toast.error(e.message || "Não foi possível analisar a prova."),
   });
 
-  const chatMut = useMutation({
-    mutationFn: (texto: string) =>
-      conversar({
-        data: {
-          pergunta: texto,
-          contexto: analise ? JSON.stringify(analise).slice(0, 15000) : textoTotal.slice(0, 15000),
-        },
-      }),
-    onSuccess: (resposta) => setChat((c) => [...c, { autor: "ia", texto: resposta }]),
-    onError: (e: Error) => toast.error(e.message || "A IA não respondeu."),
-  });
-
   const questoes = (analise?.questoes ?? []).filter(
     (q) => materia === "Todas" || q.materia?.toLowerCase().includes(materia.toLowerCase()),
   );
@@ -134,17 +95,17 @@ function AnalisePage() {
   return (
     <AppShell
       titulo="Análise de padrões"
-      descricao="Envie PDF, Word ou fotos da prova: o app grifa os padrões e gera o PDF respondido para impressão."
+      descricao="Envie PDF ou Word da prova: o app grifa os padrões e gera o PDF respondido para impressão."
     >
       <AbasGrupo abas={ABAS_TREINAR} />
       <FiltroConcurso compacto />
       <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
-        <Label>Arquivos de referência (PDF, Word, imagens)</Label>
+        <Label>Arquivos de referência (PDF, Word, texto)</Label>
         <input
           ref={inputRef}
           type="file"
           multiple
-          accept=".pdf,.doc,.docx,.txt,application/pdf,image/*"
+          accept=".pdf,.doc,.docx,.txt,application/pdf"
           className="hidden"
           onChange={(e) => {
             void receberArquivos(Array.from(e.target.files ?? []));
@@ -161,7 +122,7 @@ function AnalisePage() {
           ) : (
             <UploadCloud className="size-6 text-primary" />
           )}
-          {lendo ? "Lendo o conteúdo dos arquivos…" : "Toque para selecionar PDF, Word ou imagens"}
+          {lendo ? "Lendo o conteúdo dos arquivos…" : "Toque para selecionar PDF, Word ou texto"}
         </button>
 
         {arquivos.length > 0 && (
@@ -184,7 +145,7 @@ function AnalisePage() {
                     {a.status === "texto"
                       ? `${a.chars.toLocaleString("pt-BR")} caracteres lidos`
                       : a.status === "imagem"
-                        ? "será lido pela IA como imagem"
+                        ? "o modo local não lê imagens"
                         : (a.aviso ?? "não foi possível ler")}
                   </p>
                   {a.status === "imagem" && a.aviso && (
@@ -232,30 +193,10 @@ function AnalisePage() {
           </select>
         </div>
 
-        <div className="space-y-2">
-          <Label>Modo de análise</Label>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant={modo === "local" ? "default" : "outline"}
-              onClick={() => setModo("local")}
-            >
-              Local (sem créditos)
-            </Button>
-            <Button
-              type="button"
-              variant={modo === "ia" ? "default" : "outline"}
-              onClick={() => setModo("ia")}
-            >
-              Com IA
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {modo === "local"
-              ? "O modo local calcula os padrões no seu navegador, sem gastar créditos. Precisa do texto (PDF, Word ou colado) e do gabarito no formato 1-A, 2-C."
-              : "O modo IA lê também imagens e PDFs escaneados, resolve a prova e explica cada distrator — consome créditos."}
-          </p>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          A análise é local: calcula os padrões no seu navegador, sem gastar créditos. Precisa do
+          texto (PDF, Word ou colado) e do gabarito no formato 1-A, 2-C.
+        </p>
 
         <Button className="w-full" disabled={!podeAnalisar || analiseMut.isPending} onClick={() => analiseMut.mutate()}>
           {analiseMut.isPending ? (
@@ -268,9 +209,7 @@ function AnalisePage() {
         </Button>
         {!podeAnalisar && (
           <p className="text-xs text-muted-foreground">
-            {modo === "local"
-              ? "Anexe um PDF/Word com texto ou cole o conteúdo da prova."
-              : "Anexe um arquivo (PDF, Word ou imagem) ou cole o conteúdo da prova."}
+            Anexe um PDF/Word com texto ou cole o conteúdo da prova.
           </p>
         )}
         <LegendaCores />
@@ -359,52 +298,6 @@ function AnalisePage() {
               </ul>
             </section>
           )}
-
-          <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
-            <h2 className="font-display text-base font-bold">Chat de padrões</h2>
-            <p className="text-xs text-muted-foreground">O chat usa IA e consome créditos.</p>
-            <div className="space-y-2">
-              {chat.map((m, i) => (
-                <p
-                  key={i}
-                  className={`rounded-lg px-3 py-2 text-sm ${
-                    m.autor === "voce"
-                      ? "ml-8 bg-primary text-primary-foreground"
-                      : "mr-8 bg-secondary"
-                  }`}
-                >
-                  {m.texto}
-                </p>
-              ))}
-              {chatMut.isPending && (
-                <p className="text-xs text-muted-foreground">A IA está analisando sua hipótese…</p>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={pergunta}
-                onChange={(e) => setPergunta(e.target.value.slice(0, 1000))}
-                placeholder="Ex.: a correta sempre termina em vogal?"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && pergunta.trim()) {
-                    setChat((c) => [...c, { autor: "voce", texto: pergunta.trim() }]);
-                    chatMut.mutate(pergunta.trim());
-                    setPergunta("");
-                  }
-                }}
-              />
-              <Button
-                disabled={!pergunta.trim() || chatMut.isPending}
-                onClick={() => {
-                  setChat((c) => [...c, { autor: "voce", texto: pergunta.trim() }]);
-                  chatMut.mutate(pergunta.trim());
-                  setPergunta("");
-                }}
-              >
-                <Send className="size-4" />
-              </Button>
-            </div>
-          </section>
 
           <Button className="no-print w-full" variant="outline" onClick={() => window.print()}>
             <Printer className="mr-2 size-4" /> Gerar PDF da prova respondida

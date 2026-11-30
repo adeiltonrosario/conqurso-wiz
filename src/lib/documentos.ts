@@ -101,7 +101,7 @@ export async function lerArquivoRef(file: File): Promise<ArquivoRef> {
             ...base,
             imagem,
             status: "imagem",
-            aviso: "PDF sem texto (escaneado) — a IA vai ler a 1ª página como imagem.",
+            aviso: "PDF sem texto (escaneado) — o modo local não lê imagens; cole o texto manualmente.",
           }
         : { ...base, status: "erro", aviso: "Não foi possível ler este PDF. Cole o texto manualmente." };
     }

@@ -43,6 +43,7 @@ import {
   useEdital,
 } from "@/lib/edital";
 import { type Questao } from "@/lib/ai.functions";
+import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
 import { useBancaPrevista } from "@/lib/trilha";
 import { daCadastrada, daCadernoMuse, ehDoCaderno } from "@/lib/prova-local";
@@ -431,15 +432,23 @@ function QuestoesPage() {
   const { acervo, atualizar } = useAcervo();
   const { edital } = useEdital();
   const busca = Route.useSearch();
+  // O endereço traz o nome canônico da matéria (?materia=Noções de Informática),
+  // mas o edital importado pode ter outro nome ("Informática"). Resolve antes
+  // de escolher o grupo e a matéria — sem isso, a tela caía na primeira
+  // matéria do grupo sem avisar (bug verificado em 30/11/2026).
+  const materiaResolvida = busca.materia ? resolverMateria(edital, busca.materia) : undefined;
   const [grupo, setGrupo] = useState<(typeof GRUPOS)[number]>(
-    busca.materia ? grupoDaMateria(edital, busca.materia) : "Conhecimento Geral",
+    materiaResolvida ? grupoDaMateria(edital, materiaResolvida) : "Conhecimento Geral",
   );
-  const [materia, setMateria] = useState(busca.materia ?? "");
+  const [materia, setMateria] = useState(materiaResolvida ?? "");
   const { banca, definida: bancaDefinida } = useBancaPrevista();
 
   const materias = materiasPorGrupo(edital, grupo);
   const materiaAtiva = materias.includes(materia) ? materia : (materias[0] ?? "");
   const semMaterias = materias.length === 0;
+  // O endereço pediu uma matéria que não existe no edital: avisa na tela em
+  // vez de mostrar a primeira matéria em silêncio.
+  const materiaDoLinkNaoEncontrada = Boolean(busca.materia) && !materiaResolvida;
 
   // Banco: questões dos PDFs + questões cadastradas à mão no acervo +
   // questões treináveis do Caderno Muse, todas classificadas por
@@ -703,6 +712,12 @@ function QuestoesPage() {
               </button>
             ))}
           </div>
+        )}
+
+        {materiaDoLinkNaoEncontrada && (
+          <p className="rounded-lg border border-border p-2 text-xs font-semibold text-mark-red">
+            Matéria “{busca.materia}” não encontrada no edital — mostrando {materiaAtiva || "a primeira matéria"}.
+          </p>
         )}
 
         <LegendaCores />
