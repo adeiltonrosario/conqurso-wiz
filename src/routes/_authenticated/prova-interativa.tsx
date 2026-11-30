@@ -21,6 +21,7 @@ import { provasExtraidas, temGabarito } from "@/lib/questoes-pdf";
 import { registrarResposta } from "@/lib/revisao";
 import { useBancaPrevista } from "@/lib/trilha";
 import { BancaAtual } from "@/components/BancaAtual";
+import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 
 export const Route = createFileRoute("/_authenticated/prova-interativa")({
   head: () => ({
@@ -56,6 +57,9 @@ function ProvaPage() {
   const [respostas, setRespostas] = useState<Record<string, string>>({});
   const [corrigida, setCorrigida] = useState<Record<string, boolean>>({});
   const { banca, definida: bancaDefinida } = useBancaPrevista();
+  // "banco" é a Prova atual de 20 questões (não muda); "pares" é o modo
+  // novo da Prova Estratégica v4 (PC-BA, AOCP).
+  const [modo, setModo] = useState<"banco" | "pares">("banco");
 
   // Banco na nuvem das questões extraídas dos PDFs, sincronizado com o aparelho.
   const listar = useServerFn(listarQuestoesExtraidas);
@@ -102,11 +106,47 @@ function ProvaPage() {
   return (
     <AppShell
       titulo="Prova interativa"
-      descricao={`20 questões por matéria do edital, principalmente do Top 5, tiradas do seu banco — no formato da banca ${banca}.`}
+      descricao={
+        modo === "pares"
+          ? "38 pares da Prova Estratégica v4 — PC-BA (AOCP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
+          : `20 questões por matéria do edital, principalmente do Top 5, tiradas do seu banco — no formato da banca ${banca}.`
+      }
     >
       <AbasGrupo abas={ABAS_TREINAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
       <FiltroConcurso compacto />
+      <div className="no-print flex gap-2" role="tablist" aria-label="Modo da prova">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "banco"}
+          onClick={() => setModo("banco")}
+          className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
+            modo === "banco"
+              ? "border-primary bg-primary text-primary-foreground font-semibold"
+              : "border-border text-muted-foreground"
+          }`}
+        >
+          Prova de 20 questões
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === "pares"}
+          onClick={() => setModo("pares")}
+          className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
+            modo === "pares"
+              ? "border-primary bg-primary text-primary-foreground font-semibold"
+              : "border-border text-muted-foreground"
+          }`}
+        >
+          Prova em pares (PC-BA)
+        </button>
+      </div>
+      {modo === "pares" ? (
+        <SecaoParesEstrategicos bancaAtual={banca} />
+      ) : (
+        <>
       <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         {semMaterias ? (
           <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
@@ -291,6 +331,8 @@ function ProvaPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
     </AppShell>
   );

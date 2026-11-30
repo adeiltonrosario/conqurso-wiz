@@ -50,6 +50,7 @@ import { daCadastrada, daCadernoMuse, ehDoCaderno } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
+import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import { QuestoesPorLink } from "@/components/QuestoesPorLink";
 import { QuestoesQuestApi } from "@/components/QuestoesQuestApi";
 
@@ -820,6 +821,9 @@ function QuestoesPage() {
         questoes={lista}
         bancaAtual={banca}
       />
+
+      {/* Prova em pares (v4, PC-BA) — logo abaixo, sem mexer no banco. */}
+      <SecaoParesEstrategicos bancaAtual={banca} />
 
       {pendentes.length > 0 && (
         <section className="space-y-3 rounded-xl border border-dashed border-border bg-card p-4 shadow-card">
