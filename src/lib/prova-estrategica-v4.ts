@@ -30,6 +30,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Função social",
         "texto": "Art. 27. A empresa pública e a sociedade de economia mista terão a função social de realização do interesse coletivo ou de atendimento a imperativo da segurança nacional expressa no instrumento de autorização legal para a sua criação.\n§ 1º A realização do interesse coletivo de que trata este artigo deverá ser orientada para o alcance do bem-estar econômico e para a alocação socialmente eficiente dos recursos geridos pela empresa pública e pela sociedade de economia mista, bem como para o seguinte:\nI - ampliação economicamente sustentada do acesso de consumidores aos produtos e serviços da empresa pública ou da sociedade de economia mista;\nII - desenvolvimento ou emprego de tecnologia brasileira para produção e oferta de produtos e serviços da empresa pública ou da sociedade de economia mista, sempre de maneira economicamente justificada.\n§ 2º A empresa pública e a sociedade de economia mista deverão, nos termos da lei, adotar práticas de sustentabilidade ambiental e de responsabilidade social corporativa compatíveis com o mercado em que atuam.\n§ 3º A empresa pública e a sociedade de economia mista poderão celebrar convênio ou contrato de patrocínio com pessoa física ou com pessoa jurídica para promoção de atividades culturais, sociais, esportivas, educacionais e de inovação tecnológica, desde que comprovadamente vinculadas ao fortalecimento de sua marca, observando-se, no que couber, as normas de licitação e contratos desta Lei.",
         "chaves": "função social é a realização do interesse coletivo; patrocínio é faculdade — \"poderão\" — e só \"desde que comprovadamente vinculadas ao fortalecimento de sua marca\"; realização do interesse coletivo: ampliação do acesso, tecnologia brasileira, bem-estar econômico e alocação eficiente."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Comitê auxiliar do Conselho, bimestral, recebe denúncias sigilosas; função social é o interesse coletivo e o patrocínio é faculdade, só desde que comprovadamente fortaleça a marca."
       }
     ],
     "insight": "Se cobrou o Comitê de Auditoria (art. 24) → resposta é V-V-F: a troca é {{negrito|'bimestralmente' por 'anualmente'}}. Se cobrou a função social (art. 27) → resposta é A: a troca é {{negrito|'poderão, desde que comprovado' por 'deverão, ainda que não haja comprovação'}}. Como descobrir: no art. 24 procure a frequência ({{negrito|bimestral}}); no art. 27 procure {{negrito|'poderão' + 'desde que comprovadamente'}}.",
@@ -352,6 +358,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Estudo técnico preliminar (medidas mitigadoras)",
         "texto": "XII - descrição de possíveis impactos ambientais e respectivas medidas mitigadoras, incluídos requisitos de baixo consumo de energia e de outros recursos, bem como logística reversa para desfazimento e reciclagem de bens e refugos, quando aplicável.",
         "chaves": "é aqui que a lei fala em \"medidas mitigadoras\" — no estudo técnico preliminar, sobre impactos ambientais. Não há na lei um \"dever de mitigar os impactos sociais, econômicos e ambientais\" como definição de princípio."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Precaução não está no rol do art. 5º e segregação é vedar o mesmo agente em funções mais suscetíveis a riscos."
       }
     ],
     "insight": "Se cobrou \"qual princípio NÃO está no rol\" → resposta é {{negrito|Precaução}} (Q4, C). Se cobrou \"o que é segregação de funções\" → {{negrito|vedação ao mesmo agente público em funções mais suscetíveis a riscos}} (Q5, D). Como descobrir: decore o rol do art. 5º e a definição do art. 7º, §1º; {{negrito|\"Precaução\"}} é a palavra que não está no rol. {{negrito|Atenção: a Q5 envolve 2 artigos}} — o art. 5º (o rol de princípios) e o art. 7º, §1º (a definição da segregação) — e os insights são diferentes: pelo art. 5º o senhor descobre que a segregação é princípio; pelo art. 7º, §1º, descobre a definição exata. {{negrito|A pegadinha da Q5:}} a (a) é uma ação, não uma definição; a (e) define uma pessoa, não um princípio; as (b) e (c) definem o equilíbrio do contrato, não um princípio — só a (d) define o princípio pedido.",
@@ -653,6 +665,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Concurso",
         "texto": "Art. 30. O concurso observará as regras e condições previstas em edital, que indicará:\nI - a qualificação exigida dos participantes;\nII - as diretrizes e formas de apresentação do trabalho;\nIII - as condições de realização e o prêmio ou remuneração a ser concedida ao vencedor.\nParágrafo único. Nos concursos destinados à elaboração de projeto, o vencedor deverá ceder à Administração Pública, nos termos do art. 93 desta Lei, todos os direitos patrimoniais relativos ao projeto e autorizar sua execução conforme juízo de conveniência e oportunidade das autoridades competentes.",
         "chaves": "concurso observa as regras em edital (qualificação exigida, diretrizes e formas de apresentação do trabalho, condições de realização e prêmio ou remuneração)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Pregão, concorrência, concurso, leilão e diálogo competitivo; convite e tomada de preços não existem na Lei 14.133."
       }
     ],
     "insight": "Se cobrou com {{negrito|'convite'}} na lista → errada: o convite não existe na Lei 14.133/2021. Se cobrou com {{negrito|'tomada de preços'}} → também errada, pelo mesmo motivo. Como descobrir: a lista do art. 28 é fechada — {{negrito|pregão, concorrência, concurso, leilão e diálogo competitivo}} — e o §2º veda criar outras modalidades ou combiná-las; risque qualquer nome da lei velha (8.666/1993).",
@@ -868,6 +886,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "forma do ato",
         "texto": "Decreto é a forma dos atos do Chefe do Poder Executivo (Presidente da República, Governador e Prefeito). Circular transmite ordens internas uniformes aos subordinados. Alvará é o instrumento da licença ou da autorização, ambas sujeitas ao poder de polícia.",
         "chaves": "conteúdo pergunta \"o que o ato faz\"; forma pergunta \"como ele se reveste\"."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Licença é declaratória e vinculada, autorização é constitutiva e discricionária no poder de polícia; forma é decreto, circular e alvará."
       }
     ],
     "insight": "Se cobrou o conteúdo (licença x autorização) → licença é {{negrito|declaratória e vinculada}}, autorização é {{negrito|constitutiva e discricionária}}, fundada no {{negrito|poder de polícia}} (Q6, B). Se cobrou a forma (decreto, circular, alvará) → as três afirmativas são verdadeiras (Q7, D). Como descobrir: conteúdo pergunta 'o que o ato faz'; forma pergunta 'como ele se reveste'.",
@@ -1169,6 +1193,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Agentes públicos",
         "texto": "Art. 37. A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência e, também, ao seguinte:\nVI - é garantido ao servidor público civil o direito à livre associação sindical;\nVIII - a lei reservará percentual dos cargos e empregos públicos para as pessoas portadoras de deficiência e definirá os critérios de sua admissão;\nIX - a lei estabelecerá os casos de contratação por tempo determinado para atender a necessidade temporária de excepcional interesse público;\nXIII - é vedada a vinculação ou equiparação de quaisquer espécies remuneratórias para o efeito de remuneração de pessoal do serviço público;\nXVII - a proibição de acumular estende-se a empregos e funções e abrange autarquias, fundações, empresas públicas, sociedades de economia mista, suas subsidiárias, e sociedades controladas, direta ou indiretamente, pelo poder público;",
         "chaves": "acumulação (inciso XVII): a proibição abrange autarquias, fundações, empresas públicas, sociedades de economia mista, suas subsidiárias e sociedades controladas — não \"entidades do Terceiro Setor\"; livre associação sindical (VI); reserva de vagas para pessoas com deficiência (VIII); contratação temporária (IX); vedação de vinculação ou equiparação remuneratória (XIII)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Trinta dias para entrar em exercício ou exoneração de ofício; a acumulação não alcança o Terceiro Setor."
       }
     ],
     "insight": "Se cobrou a Lei 6.677/1994 (exercício) → tudo V: {{negrito|30 dias}} e {{negrito|exoneração de ofício}} (Q8, D). Se cobrou a CF, art. 37 (acumulação) → a incorreta é a que inclui {{negrito|'entidades do Terceiro Setor'}} (Q9, A). Como descobrir: Lei 6.677 = número {{negrito|30}}; art. 37, XVII = {{negrito|lista fechada}} de entidades, e o Terceiro Setor não entra nela.",
@@ -1463,6 +1493,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Princípios institucionais",
         "texto": "Art. 3º - São princípios institucionais da Polícia Civil do Estado da Bahia:\nI - a legalidade;\nII - a impessoalidade;\nIII - a moralidade;\nIV - a eficiência;\nV - a hierarquia funcional;\nVI - a disciplina funcional;\nVII - a unidade de doutrina e a unidade técnico-científica, aplicados à investigação policial;\nVIII - a indivisibilidade institucional e da investigação;\nIX - a interdisciplinaridade da investigação;\nX - a indelegabilidade das atribuições funcionais;\nXI - a proteção e promoção dos direitos da dignidade da pessoa humana;\nXII - a autonomia na execução da atividade policial.\nParágrafo único - A Polícia Civil do Estado da Bahia exercerá suas atividades de forma integrada com os demais órgãos que compõem o Sistema Estadual de Segurança Pública, visando à manutenção da segurança e da ordem pública.",
         "chaves": "os princípios institucionais são a indivisibilidade institucional e da investigação — não \"divisibilidade\" —, a hierarquia funcional, a interdisciplinaridade, a unidade de doutrina e a unidade técnico-científica, e a disciplina funcional. Na V-Q10, \"Centralização da investigação\", \"Autonomia funcional\" e \"Sigilo funcional\" não constam do art. 3º — são distratores."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Indivisibilidade, não divisibilidade; interdisciplinaridade da investigação é princípio."
       }
     ],
     "insight": "Se cobrou 'o que NÃO é princípio' → resposta é {{negrito|'Divisibilidade'}} (Q10, A). Se cobrou 'o que É princípio' → resposta é {{negrito|'Interdisciplinaridade da investigação'}} (V-Q10, C). Como descobrir: leia o comando primeiro — {{negrito|NÃO x É}} inverte tudo — depois confira a palavra: o princípio é a {{negrito|indivisibilidade}}, não a divisibilidade.",
@@ -1678,6 +1714,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Perda da nacionalidade",
         "texto": "§ 4º Será declarada a perda da nacionalidade do brasileiro que:\nI - tiver cancelada sua naturalização, por sentença judicial, em virtude de fraude relacionada ao processo de naturalização ou de atentado contra a ordem constitucional e o Estado Democrático;\nII - fizer pedido expresso de perda da nacionalidade brasileira perante autoridade brasileira competente, ressalvadas situações que acarretem apatridia.\nAtenção: a Q17 foi elaborada com a redação anterior do §4º, I (\"atividade nociva ao interesse nacional\"); a redação vigente, transcrita acima, é outra (\"fraude relacionada ao processo de naturalização ou atentado contra a ordem constitucional e o Estado Democrático\"). Para a prova de 2026, vale a redação vigente.",
         "chaves": "perda por cancelamento da naturalização, por sentença judicial (§4º, I). Não há perda por imposição de naturalização pela norma estrangeira nem por reconhecimento de nacionalidade originária — nessas hipóteses a nacionalidade se mantém. Deixar de votar (não exercer a capacidade eleitoral) não é hipótese de perda."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Defesa é privativo de nato, Justiça não é; cancelamento da naturalização por sentença judicial perde a nacionalidade."
       }
     ],
     "insight": "Se cobrou cargo privativo de brasileiro nato → {{negrito|Ministro da Justiça}} NÃO é (Q11, A); o privativo é o {{negrito|Ministro da Defesa}}. Se cobrou perda da nacionalidade → {{negrito|cancelamento da naturalização por sentença judicial}} (Q17, A). Como descobrir: nato = lista do §3º ({{negrito|Defesa}} sim, {{negrito|Justiça}} não); perda = §4º, I — e as exceções ({{negrito|imposição de naturalização}} e {{negrito|nacionalidade originária}}) NÃO perdem a nacionalidade.",
@@ -2007,6 +2049,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Fundo partidário e participação das mulheres",
         "texto": "§ 7º Os partidos políticos devem aplicar no mínimo 5% (cinco por cento) dos recursos do fundo partidário na criação e na manutenção de programas de promoção e difusão da participação política das mulheres, de acordo com os interesses intrapartidários.",
         "chaves": "mínimo de 5% do fundo partidário para programas de participação política das mulheres."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Menos de dez anos afasta-se, mais de dez agrega-se; partido aplica 5% do fundo às mulheres, sem paramilitar, com registro no TSE."
       }
     ],
     "insight": "Se cobrou militar, consultas e impugnação → V-F-V: a troca é '{{negrito|menos de 10 anos, agregado}}' (Q12, E). Se cobrou partidos políticos → tudo V: {{negrito|5% do fundo partidário para as mulheres}}, {{negrito|paramilitar vedado}}, {{negrito|registro no TSE}} (Q13, D). Como descobrir: militar com menos de 10 anos {{negrito|afasta-se}}; com mais de 10, {{negrito|agrega-se}}. Partido = {{negrito|5%}} + {{negrito|TSE}} + {{negrito|sem paramilitar}}.",
@@ -2308,6 +2356,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Soberania",
         "texto": "Art. 1º A República Federativa do Brasil, formada pela união indissolúvel dos Estados e Municípios e do Distrito Federal, constitui-se em Estado Democrático de Direito e tem como fundamentos: I - a soberania;",
         "chaves": "a soberania é só da União — não é característica dos Estados federados, que têm autoadministração, autonomia, autogoverno e autolegislação."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Incorporar, subdividir ou desmembrar é plebiscito mais Congresso por lei complementar; soberania é só da União."
       }
     ],
     "insight": "Se cobrou incorporação, subdivisão ou desmembramento de Estados → {{negrito|plebiscito + Congresso Nacional, por lei complementar}} (Q14, B). Se cobrou o que NÃO é característica dos Estados → {{negrito|soberania}} (Q15, E). Como descobrir: '{{negrito|lei estadual}}' e '{{negrito|referendo}}' são as trocas da banca; a soberania é só da União.",
@@ -2616,6 +2670,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Distrito Federal (contraste com os Territórios)",
         "texto": "Art. 32. O Distrito Federal, vedada sua divisão em Municípios, reger-se-á por lei orgânica, votada em dois turnos com interstício mínimo de dez dias, e aprovada por dois terços da Câmara Legislativa, que a promulgará, atendidos os princípios estabelecidos nesta Constituição.",
         "chaves": "é vedada a divisão do Distrito Federal em Municípios — o DF {{negrito|não pode}} ser dividido em Municípios, ao contrário dos Territórios Federais (art. 33, §1º)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Território tem personalidade jurídica sem autonomia política, pode ser dividido em Municípios e hoje não existe nenhum."
       }
     ],
     "insight": "Se cobrou 'apesar de terem personalidade jurídica, os Territórios {{negrito|não são dotados de autonomia política}}' → verdadeira (Q16). Se cobrou com os valores trocados → a sequência é F-V-F: {{negrito|sem autonomia}}, {{negrito|podem ser divididos em Municípios}}, e hoje {{negrito|não existe nenhum}} (V-Q16, B). Como descobrir: pergunte 'quem pode ser dividido em Municípios?' — Território {{negrito|sim}}, DF {{negrito|não}} — e 'existe algum hoje?' — {{negrito|não}}.",
@@ -2866,6 +2926,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Da Defesa do Estado e das Instituições Democráticas (distrator da Q18)",
         "texto": "Título V — Da Defesa do Estado e Das Instituições Democráticas (arts. 136 a 144: estado de defesa, estado de sítio e segurança pública).",
         "chaves": "a defesa do Estado e das instituições democráticas é o tema do Título V da CF (arts. 136 a 144) — é o gancho da alternativa \"Defesa das instituições\" da Q18, mas não é a base da ordem social (art. 193)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Ordem social é o primado do trabalho; seguridade é financiada por toda a sociedade, com universalidade da cobertura e do atendimento."
       }
     ],
     "insight": "Se cobrou a base da ordem social → {{negrito|primado do trabalho}} (Q18, B). Se cobrou a seguridade social → tudo V: {{negrito|financiada por toda a sociedade}}, {{negrito|universalidade da cobertura e do atendimento}} (Q19, D). Como descobrir: ordem social = {{negrito|trabalho}}; seguridade = {{negrito|toda a sociedade}} + {{negrito|universalidade}}.",
@@ -3188,6 +3254,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Assistência à família",
         "texto": "§ 8º O Estado assegurará a assistência à família na pessoa de cada um dos que a integram, criando mecanismos para coibir a violência no âmbito de suas relações.",
         "chaves": "o Estado assegura assistência à família e cria mecanismos para coibir a violência doméstica."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Casamento religioso tem efeito civil, nos termos da lei; casamento é civil e gratuita a celebração."
       }
     ],
     "insight": "Se cobrou 'qual é a incorreta' sobre a família → '{{negrito|o casamento religioso não pode possuir efeito civil}}' (Q20, E). Se cobrou 'qual é a correta' → '{{negrito|o casamento religioso tem efeito civil, nos termos da lei}}' (V-Q20, C). Como descobrir: leia o comando primeiro; depois procure o '{{negrito|não}}' — ele inverte o art. 226, §2º.",
@@ -3417,6 +3489,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 25 - Entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem.\nParágrafo único. Observados os requisitos previstos no caput deste artigo, considera-se também em legítima defesa o agente de segurança pública que repele agressão ou risco de agressão a vítima mantida refém durante a prática de crimes.",
         "chaves": "legítima defesa — usar moderadamente dos meios necessários para repelir injusta agressão, atual ou iminente, a direito seu ou de outrem (art. 25)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Sem lesão ou perigo real de lesão não há crime; no estado de necessidade a pena pode ser reduzida de 1/3 a 2/3."
       }
     ],
     "insight": "Se cobrou princípios do Direito Penal → {{negrito|ofensividade: sem lesão ou perigo real de lesão a bem jurídico, não há crime}} (Q21, A). Se cobrou ilicitude → a incorreta é {{negrito|\"é vedada a redução\"}}: o art. 24, § 2º {{negrito|PERMITE reduzir a pena de 1/3 a 2/3}} (Q25, C). Como descobrir: princípio pergunta \"o que significa\"; ilicitude pergunta \"o que está errado\" — procure o {{negrito|\"vedado\"}} que na lei é {{negrito|\"poderá\"}}.",
@@ -3711,6 +3789,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 7º - Ficam sujeitos à lei brasileira, embora cometidos no estrangeiro:\nI - os crimes:\na) contra a vida ou a liberdade do Presidente da República;\nb) contra o patrimônio ou a fé pública da União, do Distrito Federal, de Estado, de Território, de Município, de empresa pública, sociedade de economia mista, autarquia ou fundação instituída pelo Poder Público;\nc) contra a administração pública, por quem está a seu serviço;\nd) de genocídio, quando o agente for brasileiro ou domiciliado no Brasil;",
         "chaves": "extraterritorialidade incondicionada — ficam sujeitos à lei brasileira, embora cometidos no estrangeiro, os crimes contra a vida ou a liberdade do Presidente; contra o patrimônio ou a fé pública da União, do DF, de Estado, de Território, de Município, de empresa pública, sociedade de economia mista, autarquia ou fundação instituída pelo Poder Público; contra a administração pública, por quem está a seu serviço; de genocídio, quando o agente for brasileiro ou domiciliado no Brasil. \"Contra a administração pública, por qualquer agente\" está errado: o texto exige \"por quem está a seu serviço\". \"Contra o patrimônio do Presidente\" também está errado: o texto diz \"contra a vida ou a liberdade do Presidente\". \"De genocídio, quando o agente for brasileiro ou estrangeiro\" também está errado: o texto exige \"brasileiro ou domiciliado no Brasil\". Crimes em aeronaves de propriedade privada não estão no inciso I."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Contra a administração pública, só por quem está a seu serviço; crime contra fundação instituída pelo Poder Público é julgado pela lei brasileira."
       }
     ],
     "insight": "Se cobrou \"qual crime É sujeito à lei brasileira\" → {{negrito|fundação instituída pelo Poder Público}} (Q22, E). Se cobrou \"qual NÃO é\" → {{negrito|\"contra a administração pública, por qualquer agente\"}} (V-Q22, C). Como descobrir: no art. 7º, I, \"c\", sublinhe {{negrito|\"por quem está a seu serviço\"}}; \"por qualquer agente\", sem vínculo, não entra.",
@@ -3961,6 +4045,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 20 - O erro sobre elemento constitutivo do tipo legal de crime exclui o dolo, mas permite a punição por crime culposo, se previsto em lei.\n§ 1º - É isento de pena quem, por erro plenamente justificado pelas circunstâncias, supõe situação de fato que, se existisse, tornaria a ação legítima. Não há isenção de pena quando o erro deriva de culpa e o fato é punível como crime culposo.\n§ 3º - O erro quanto à pessoa contra a qual o crime é praticado não isenta de pena. Não se consideram, neste caso, as condições ou qualidades da vítima, senão as da pessoa contra quem o agente queria praticar o crime.",
         "chaves": "descriminante putativa — é isento de pena quem, por erro plenamente justificado pelas circunstâncias, supõe situação de fato que, se existisse, tornaria a ação legítima (§ 1º); erro quanto à pessoa — não se consideram as condições ou qualidades da vítima, e sim as da pessoa contra quem o agente queria praticar o crime (§ 3º)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Quem desiste voluntariamente só responde pelos atos já praticados; no erro quanto à pessoa valem as condições da pessoa pretendida, não as da vítima."
       }
     ],
     "insight": "Se cobrou tentativa, desistência e omissão → a incorreta é {{negrito|\"responde por tentativa\"}} quem desistiu voluntariamente (Q23, D). Se cobrou erro, superveniência e arrependimento → a incorreta é {{negrito|\"consideram-se as condições da vítima\"}} no erro quanto à pessoa (Q24, B). Como descobrir: quem desiste responde {{negrito|só pelos atos já praticados}}; no erro quanto à pessoa valem {{negrito|as condições da pessoa pretendida, não as da vítima}}.",
@@ -4269,6 +4359,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 28 - Não excluem a imputabilidade penal:\nI - a emoção ou a paixão;\nII - a embriaguez, voluntária ou culposa, pelo álcool ou substância de efeitos análogos.",
         "chaves": "paixão, emoção, embriaguez voluntária e embriaguez culposa não excluem a imputabilidade penal (art. 28, I e II)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Inteiramente incapaz é isento, não era inteiramente capaz reduz de 1/3 a 2/3; menores de 18 anos são inimputáveis."
       }
     ],
     "insight": "Se cobrou \"qual é a incorreta\" sobre imputabilidade → {{negrito|\"inteiramente incapaz\" com \"redução de pena\"}} (Q27, B). Se cobrou \"qual é a correta\" → {{negrito|\"menores de 18 anos são inimputáveis\"}} (V-Q27, E). Como descobrir: {{negrito|\"inteiramente\" + \"redução\"}} juntos está errado — inteiramente incapaz é {{negrito|isento}}; a redução é só para quem {{negrito|NÃO era inteiramente capaz}}.",
@@ -4553,6 +4649,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 317 - Solicitar ou receber, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida, ou aceitar promessa de tal vantagem:\nPena – reclusão, de 2 (dois) a 12 (doze) anos, e multa.\n§ 1º - A pena é aumentada de um terço, se, em conseqüência da vantagem ou promessa, o funcionário retarda ou deixa de praticar qualquer ato de ofício ou o pratica infringindo dever funcional.\n§ 2º - Se o funcionário pratica, deixa de praticar ou retarda ato de ofício, com infração de dever funcional, cedendo a pedido ou influência de outrem:\nPena - detenção, de três meses a um ano, ou multa.\nOs cinco artigos acima foram cobrados individualmente nas provas VUNESP contadas (art. 312: Escrevente 2024-09-08 Q29 e Escrevente 2015 Q27, gabarito C, §3º; art. 313-A: Escrevente 2025 Q19, gabarito C; art. 315: Escrevente 2018 Q27, gabarito C; art. 316: reaplicação 2024 Q28; art. 317: Escrevente 2023-05-28 Q26). Os arts. 313 e 314 nunca caíram sozinhos nas provas contadas — só dentro do intervalo \"arts. 312 a 317\". Leia os cinco artigos individualmente; não decore o intervalo. Isso é indício, não garantia: a AOCP não tem contagem por artigo.",
         "chaves": "corrupção passiva — solicitar ou receber, para si ou para outrem, vantagem indevida, ou aceitar promessa de tal vantagem; é crime formal (consuma-se com a solicitação, não precisa do recebimento); reclusão de 2 a 12 anos e multa (art. 317). Caiu individualmente na VUNESP: Escrevente 2023-05-28 Q26."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Feminicídio é crime autônomo de 20 a 40 anos; lesão grave 1 a 5, gravíssima 2 a 8; repouso noturno é aumento do furto."
       }
     ],
     "insight": "Se cobrou qualificadora do homicídio → {{negrito|feminicídio}} (Q26, A) — em 2022, era a qualificadora do {{negrito|art. 121, § 2º, VI}}; hoje, com a Lei nº 14.994/2024, o feminicídio é crime autônomo no {{negrito|art. 121-A (reclusão de 20 a 40 anos)}}. Se cobrou lesão corporal grave → {{negrito|aceleração de parto, reclusão de 1 a 5 anos}} (Q28, D). Como descobrir: feminicídio é qualificadora; {{negrito|valor moral e violenta emoção são causas de diminuição}}. Lesão grave é a lista do {{negrito|§ 1º}}; {{negrito|deformidade permanente, perda de membro, enfermidade incurável e incapacidade permanente são gravíssimas (§ 2º, 2 a 8 anos)}}. {{negrito|Repouso noturno não é qualificadora nem agravante do art. 61}} — é aumento de pena do furto (art. 155, § 1º).",
@@ -4889,6 +4991,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 11. Os instrumentos do crime, bem como os objetos que interessarem à prova, acompanharão os autos do inquérito.",
         "chaves": "instrumentos do crime e objetos que interessarem à prova acompanham os autos."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Ação privada só a requerimento de quem pode intentá-la; inquérito é 10 dias preso e 30 dias solto."
       }
     ],
     "insight": "Se cobrou a instauração do inquérito → a incorreta é 'inquérito de ação privada por {{negrito|requisição do juiz ou do MP}}' (Q29, D). Se cobrou o prazo → a incorreta é '{{negrito|20 e 60 dias}}'; o certo é {{negrito|10 dias preso e 30 dias solto}} (Q30, C). Como descobrir: ação privada = {{negrito|só a requerimento de quem tem qualidade para intentá-la}}; prazo = {{negrito|10/30}} — a banca dobra os números.",
@@ -5204,6 +5312,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 20. A autoridade assegurará no inquérito o sigilo necessário à elucidação do fato ou exigido pelo interesse da sociedade.\nParágrafo único. Nos atestados de antecedentes que lhe forem solicitados, a autoridade policial não poderá mencionar quaisquer anotações referentes a instauração de inquérito contra os requerentes.",
         "chaves": "sigilo necessário à elucidação do fato ou exigido pelo interesse da sociedade."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Representar a prisão preventiva incumbe à autoridade policial; mandar arquivar os autos do inquérito, não pode."
       }
     ],
     "insight": "Se cobrou o que incumbe à autoridade policial → {{negrito|representar acerca da prisão preventiva}} (Q31, B). Se cobrou a vedação → {{negrito|não pode mandar arquivar autos de inquérito}} (Q32, E). Como descobrir: art. 13 = lista do que incumbe ({{negrito|juiz ou MP}}, não advogado, defensoria ou militares); art. 17 = {{negrito|arquivar, não pode}}.",
@@ -5505,6 +5619,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "§ 4º Às polícias civis, dirigidas por delegados de polícia de carreira, incumbem, ressalvada a competência da União, as funções de polícia judiciária e a apuração de infrações penais, exceto as militares.\n§ 5º Às polícias militares cabem a polícia ostensiva e a preservação da ordem pública; aos corpos de bombeiros militares, além das atribuições definidas em lei, incumbe a execução de atividades de defesa civil.",
         "chaves": "a Polícia Militar não exerce polícia judiciária — polícia judiciária é a Polícia Civil, dirigida por delegado de polícia de carreira; à Polícia Militar cabe a polícia ostensiva; o promotor de justiça não preside a investigação pelo inquérito policial — quem preside é a autoridade policial (delegado)."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Quem preside o inquérito é o delegado; polícia judiciária é a Civil e polícia ostensiva é a Militar."
       }
     ],
     "insight": "Se cobrou quem preside a investigação → a incorreta é '{{negrito|o promotor de justiça preside o inquérito}}' — quem preside é o {{negrito|delegado}} (Q33, D). Se cobrou quem exerce a polícia judiciária → a incorreta é '{{negrito|a Polícia Militar exerce polícia judiciária}}' — é a {{negrito|Polícia Civil}} (Q34, E). Como descobrir: preside = {{negrito|delegado}}; judiciária = {{negrito|Civil}}; ostensiva = {{negrito|Militar}}.",
@@ -5834,6 +5954,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 248. Em casa habitada, a busca será feita de modo que não moleste os moradores mais do que o indispensável para o êxito da diligência.",
         "chaves": "em casa habitada, sem molestar os moradores mais do que o indispensável."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Reconhecimento é em separado, sem comunicação; busca domiciliar é de dia, à noite só com o consentimento do morador."
       }
     ],
     "insight": "Se cobrou reconhecimento de pessoas → a incorreta é '{{negrito|em conjunto, permitindo-se comunicação}}' — é {{negrito|em separado}} (Q35, B). Se cobrou busca domiciliar → a incorreta é '{{negrito|de dia ou de noite, independentemente do consentimento}}' — é {{negrito|de dia, salvo consentimento para a noite}} (Q38, E). Como descobrir: reconhecimento = {{negrito|em separado}}; busca em casa = {{negrito|dia, noite só com consentimento}}.",
@@ -6177,6 +6303,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "",
         "texto": "Art. 238. Os documentos originais, juntos a processo findo, quando não exista motivo relevante que justifique a sua conservação nos autos, poderão, mediante requerimento, e ouvido o Ministério Público, ser entregues à parte que os produziu, ficando traslado nos autos.",
         "chaves": "documentos originais em processo findo podem ser devolvidos à parte que os produziu, ouvido o MP, ficando traslado nos autos."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "O destinatário exibe a carta mesmo sem consentimento do signatário; letra e firma contestadas vão a exame pericial."
       }
     ],
     "insight": "Se cobrou cartas e fotografia → a incorreta é '{{negrito|a carta só pode ser exibida com consentimento do signatário}}' — o destinatário pode exibi-la {{negrito|ainda que sem consentimento}} (Q36, A). Se cobrou públicas-formas e letra → a incorreta é '{{negrito|letra e firma presumem-se verdadeiras}}' — vão a {{negrito|exame pericial}} (Q37, C). Como descobrir: carta = {{negrito|destinatário pode, mesmo sem consentimento}}; documento particular contestado = {{negrito|perícia, não presunção}}.",
@@ -6492,6 +6624,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Delegado-Geral (decisão em último grau)",
         "texto": "Art. 19 - Ao Delegado-Geral da Polícia Civil, compete:\nV - decidir, em último grau de recurso, sobre a instauração de inquérito policial e de outros procedimentos formais;",
         "chaves": "decide, em último grau de recurso, sobre a instauração de inquérito policial e de outros procedimentos formais."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Órgãos de Gestão de Policiais Infiltrados não existe na estrutura; o Governador nomeia o Delegado-Geral entre os delegados da classe Especial, o Adjunto o substitui nas faltas, férias e impedimentos, e ele decide em último grau sobre a instauração do inquérito."
       }
     ],
     "insight": "Se cobrou o órgão que {{negrito|NÃO}} integra a estrutura → '{{negrito|Órgãos de Gestão de Policiais Infiltrados}}' (Q39, A). Se cobrou o Delegado-Geral → tudo V: nomeado pelo {{negrito|Governador}} dentre Delegados {{negrito|classe Especial}}, substituído pelo {{negrito|Adjunto}}, decide em {{negrito|último grau}} (Q40, D). Como descobrir: estrutura = 4 órgãos (Direção Superior, Gestão Estratégica, Gestão Tática, Suporte Operacional); Delegado-Geral = {{negrito|Governador}} + {{negrito|classe Especial}}.",
@@ -6807,6 +6945,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Ato de imposição da penalidade",
         "texto": "Art. 96 - O ato de imposição da penalidade mencionará sempre o fundamento legal e a causa da sanção disciplinar.\nParágrafo único - Na motivação da penalidade a autoridade deverá justificar a punição imposta relacionando-a com o ato irregular cometido pelo servidor e a repercussão danosa para o Poder Público, bem como apontar os dispositivos legais ou regulamentares violados e a cominação prevista.",
         "chaves": "o ato menciona sempre o fundamento legal e a causa da sanção; na motivação, a autoridade justifica a punição relacionando-a com o ato irregular e a repercussão danosa, apontando os dispositivos violados e a cominação prevista."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Advertência, suspensão, demissão e cassação de aposentadoria ou disponibilidade; ausenta, simula, indica, usurpa, escandaliza, atrasa, bebe, insubordina."
       }
     ],
     "insight": "Se cobrou penalidades → só II e III: '{{negrito|proibição de contratar com o Poder Público}}' não é penalidade disciplinar (Q41, A). Se cobrou falta disciplinar → a incorreta é '{{negrito|ausentar-se ainda que com prévia autorização}}' — a falta é {{negrito|SEM autorização}} (Q42, B). Como descobrir: penalidade = lista fechada, contratar não entra; falta = '{{negrito|sem prévia autorização}}' — o '{{negrito|ainda que com}}' inverte o tipo.",
@@ -7129,6 +7273,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Porte de arma de fogo",
         "texto": "Art. 10. A autorização para o porte de arma de fogo de uso permitido, em todo o território nacional, é de competência da Polícia Federal e somente será concedida após autorização do Sinarm.\n§ 1º A autorização prevista neste artigo poderá ser concedida com eficácia temporária e territorial limitada, nos termos de atos regulamentares, e dependerá de o requerente:\nI – demonstrar a sua efetiva necessidade por exercício de atividade profissional de risco ou de ameaça à sua integridade física;\nII – atender às exigências previstas no art. 4º desta Lei;\nIII – apresentar documentação de propriedade de arma de fogo, bem como o seu devido registro no órgão competente.\n§ 2º A autorização de porte de arma de fogo, prevista neste artigo, perderá automaticamente sua eficácia caso o portador dela seja detido ou abordado em estado de embriaguez ou sob efeito de substâncias químicas ou alucinógenas.",
         "chaves": "o porte de arma de uso permitido é de competência da Polícia Federal, após autorização do Sinarm — não o contrário."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Sinarm é do Ministério da Justiça, na Polícia Federal; munição só no calibre da arma registrada."
       }
     ],
     "insight": "Se cobrou 'qual é a correta' sobre o Desarmamento → {{negrito|aquisição de munição só no calibre da arma registrada}} (Q43, C). Se cobrou 'qual é a INCORRETA' → {{negrito|'Sinarm instituído no Ministério da Defesa'}} (V-Q43, E). Como descobrir: Sinarm = {{negrito|Justiça}} + Polícia Federal; {{negrito|'Defesa'}} é a troca da banca — Exército e Polícia Militar também aparecem como trocas de órgão.",
@@ -7337,6 +7487,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Discriminação e símbolos nazistas",
         "texto": "Art. 20. Praticar, induzir ou incitar a discriminação ou preconceito de raça, cor, etnia, religião ou procedência nacional.\nPena: reclusão de um a três anos e multa.\n§ 1º Fabricar, comercializar, distribuir ou veicular símbolos, emblemas, ornamentos, distintivos ou propaganda que utilizem a cruz suástica ou gamada, para fins de divulgação do nazismo.\nPena: reclusão de dois a cinco anos e multa.",
         "chaves": "fabricar, comercializar, distribuir ou veicular símbolos com a cruz suástica para divulgar o nazismo: {{negrito|reclusão de 2 a 5 anos e multa}}; o caput (praticar, induzir ou incitar a discriminação) é {{negrito|reclusão de 1 a 3 anos e multa}}. Na Lei 7.716/1989 {{negrito|não há pena de detenção}} — todas as penas são de reclusão — e {{negrito|não há pena de 3 a 8 anos}}: as penas da lei são de 1 a 3, 2 a 4, 2 a 5 e 3 a 5 anos de reclusão."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Fabricar, comercializar, distribuir ou veicular é reclusão de 2 a 5 anos e multa; na Lei 7.716 não há detenção."
       }
     ],
     "insight": "Se cobrou com o verbo {{negrito|'distribuiu'}} → {{negrito|reclusão de 2 a 5 anos e multa}} (Q44, D). Se cobrou com o verbo {{negrito|'comercializou'}} → a mesma pena, {{negrito|reclusão de 2 a 5 anos e multa}} (V-Q44, D). Como descobrir: o tipo lista quatro verbos — {{negrito|fabricar, comercializar, distribuir, veicular}} — e a banca troca o verbo; a pena não muda. Não confunda com {{negrito|detenção}} nem com outros prazos.",
@@ -7516,6 +7672,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Informações e sigilo da colaboração",
         "texto": "§ 1º As informações pormenorizadas da colaboração serão dirigidas diretamente ao juiz a que recair a distribuição, que decidirá no prazo de 48 (quarenta e oito) horas.\n§ 3º O acordo de colaboração premiada e os depoimentos do colaborador serão mantidos em sigilo até o recebimento da denúncia ou da queixa-crime, sendo vedado ao magistrado decidir por sua publicidade em qualquer hipótese.",
         "chaves": "as informações da colaboração vão ao juiz, que decide em {{negrito|48 horas}} (não 72); {{negrito|sigilo do acordo e dos depoimentos até o recebimento da denúncia ou da queixa-crime, vedado ao magistrado decidir por sua publicidade}}."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Sigilo até o recebimento da denúncia, juiz decide em 48 horas; perdão e redução de até 2/3 a requerimento das partes; interdição de 8 anos e suspensão de 6 meses."
       }
     ],
     "insight": "Se cobrou o {{negrito|sigilo da colaboração}} → sigilo até o recebimento da denúncia, vedado ao magistrado decidir por sua publicidade (Q45, A). Se cobrou o {{negrito|perdão e a redução}} → a requerimento das partes, redução em até {{negrito|2/3}} (V-Q45, C). Como descobrir: decore os quatro números da Lei 12.850/2013 — {{negrito|48 horas, 2/3, 8 anos, 6 meses}} — e risque a alternativa que trocar qualquer um deles.",
@@ -7759,6 +7921,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Duração da proteção",
         "texto": "Art. 11. A proteção oferecida pelo programa terá a duração máxima de dois anos.\nParágrafo único. Em circunstâncias excepcionais, perdurando os motivos que autorizam a admissão, a permanência poderá ser prorrogada.",
         "chaves": "a proteção oferecida pelo programa tem duração máxima de {{negrito|2 anos}} (não 1, 3 ou 5); em circunstâncias excepcionais, a permanência {{negrito|poderá ser prorrogada}} (parágrafo único) — a prorrogação não tem prazo fixo na lei."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "No Juizado, divórcio sim, partilha de bens não; a proteção dura no máximo 2 anos."
       }
     ],
     "insight": "Se cobrou Maria da Penha → a incorreta é {{negrito|'divórcio e partilha de bens no Juizado'}} — a partilha está excluída (Q46, E). Se cobrou proteção a vítimas e testemunhas → duração máxima de {{negrito|2 anos}} (Q47, B). Como descobrir: Juizado = {{negrito|divórcio sim, partilha não}}; proteção = {{negrito|2 anos}}, não 1, 3 ou 5.",
@@ -8053,6 +8221,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Tortura",
         "texto": "§ 2º Aquele que se omite em face dessas condutas, quando tinha o dever de evitá-las ou apurá-las, incorre na pena de detenção de um a quatro anos.\n§ 3º Se resulta lesão corporal de natureza grave ou gravíssima, a pena é de reclusão de quatro a dez anos; se resulta morte, a reclusão é de oito a dezesseis anos.\n§ 4º Aumenta-se a pena de um sexto até um terço:\nI – se o crime é cometido por agente público;\nII – se o crime é cometido contra criança, gestante, portador de deficiência, adolescente ou maior de 60 (sessenta) anos;\nIII – se o crime é cometido mediante seqüestro.\n§ 5º A condenação acarretará a perda do cargo, função ou emprego público e a interdição para seu exercício pelo dobro do prazo da pena aplicada.\n§ 6º O crime de tortura é inafiançável e insuscetível de graça ou anistia.",
         "chaves": "omissão diante da tortura, havendo dever de evitá-la ou apurá-la: {{negrito|detenção de 1 a 4 anos}} (não 2 a 4); lesão grave ou gravíssima: {{negrito|reclusão de 4 a 10 anos}} (não 4 a 12); morte: 8 a 16 anos; aumento de {{negrito|1/6 até 1/3}} (não até 2/3), inclusive por sequestro; condenação: {{negrito|perda do cargo e interdição pelo dobro do prazo da pena}} (não pelo mesmo prazo); {{negrito|inafiançável e insuscetível de graça ou anistia — tortura não é imprescritível}}."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Omissão é detenção de 1 a 4 anos; condenação perde o cargo e interdita pelo dobro do prazo da pena; tortura é inafiançável, mas não é imprescritível."
       }
     ],
     "insight": "Se cobrou a {{negrito|condenação}} por tortura → perda do cargo e interdição pelo {{negrito|dobro do prazo da pena}} (Q48, E). Se cobrou a {{negrito|omissão}} diante da tortura → detenção de {{negrito|1 a 4 anos}} (V-Q48, B). Como descobrir: na tortura a banca só troca número — {{negrito|1-4}} e não 2-4; {{negrito|4-10}} e não 4-12; {{negrito|1/3}} e não 2/3; {{negrito|dobro}} e não o mesmo prazo. Leia o número e compare com o parágrafo exato.",
@@ -8282,6 +8456,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Trabalho do preso e CLT",
         "texto": "§ 2º O trabalho do preso não está sujeito ao regime da Consolidação das Leis do Trabalho.",
         "chaves": "o trabalho do preso {{negrito|não está sujeito à CLT}}."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Liberado definitivo é egresso por 1 ano; alojamento e alimentação por 2 meses."
       }
     ],
     "insight": "Se cobrou 'qual é a incorreta' sobre o egresso → {{negrito|alojamento e alimentação por até 1 ano}} (Q49, B). Se cobrou 'qual é a correta' → {{negrito|alojamento e alimentação por até 2 meses}} (V-Q49, E). Como descobrir: o liberado definitivo é egresso por {{negrito|1 ano}} (art. 26, I) e o alojamento é por {{negrito|2 meses}} (art. 25, II); a banca troca um prazo pelo outro.",
@@ -8504,6 +8684,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Atos contra os princípios",
         "texto": "Art. 11. Constitui ato de improbidade administrativa que atenta contra os princípios da administração pública a ação ou omissão dolosa que viole os deveres de honestidade, de imparcialidade e de legalidade, caracterizada por uma das seguintes condutas:\nVII - revelar ou permitir que chegue ao conhecimento de terceiro, antes da respectiva divulgação oficial, teor de medida política ou econômica capaz de afetar o preço de mercadoria, bem ou serviço.",
         "chaves": "{{negrito|art. 11, VII = revelar teor de medida política ou econômica ANTES da divulgação oficial}} — ato contra os princípios."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Art. 9º enriquece, art. 10 lesa o erário, art. 11 fere princípios; revelar teor de medida antes da divulgação oficial é art. 11, VII."
       }
     ],
     "insight": "Se cobrou {{negrito|ato contra os princípios}} → {{negrito|revelar teor de medida antes da divulgação oficial, art. 11, VII}} (Q50, D). Se cobrou {{negrito|lesão ao erário}} → {{negrito|permitir aquisição por preço superior ao de mercado, art. 10, V}} (V-Q50, C). Como descobrir: pergunte primeiro 'qual artigo a banca quer?' — {{negrito|art. 9º enriquece, art. 10 lesa o erário, art. 11 fere princípios}} — depois confira o {{negrito|'antes'}} da divulgação oficial. {{negrito|Atenção à pegadinha da (b):}} 'permitir que terceiro se enriqueça ilicitamente' parece art. 9º (enriquecimento), mas é {{negrito|art. 10, XII (lesão ao erário)}}.",
@@ -8747,6 +8933,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Prazo",
         "texto": "Art. 12 Inexistindo disposição específica, os atos da autoridade competente e dos administrados, que participem do processo, devem ser praticados no prazo de 10 (dez) dias.\nParágrafo único O prazo previsto neste artigo poderá ser prorrogado, mediante comprovada justificação.",
         "chaves": "inexistindo disposição específica, o prazo é de {{negrito|10 (dez) dias}} — não 15. Pode ser prorrogado, mediante comprovada justificação."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Vedada a aplicação retroativa de nova interpretação; atos sem forma determinada; prazo de 10 dias e prioridade a quem tem 60 anos ou mais."
       }
     ],
     "insight": "Se cobrou os princípios do processo (art. 3º) → resposta é V-V-F: a troca é '{{negrito|admitindo-se a aplicação retroativa}}' por '{{negrito|sendo vedada a aplicação retroativa}}' (Q51, B). Se cobrou a alternativa correta sobre o processo → resposta é E: {{negrito|atos sem forma determinada}} (Q52, E). Como descobrir: no art. 3º, § 7º, procure '{{negrito|vedada a aplicação retroativa}}'; no art. 10, procure '{{negrito|não dependem de forma determinada}}'. Os números que a banca troca: {{negrito|10 dias}} (não 15), {{negrito|60 anos}} (não 55).",
@@ -9048,6 +9240,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Medidas socioeducativas",
         "texto": "Art. 112. Verificada a prática de ato infracional, a autoridade competente poderá aplicar ao adolescente as seguintes medidas:\nI - advertência;\nII - obrigação de reparar o dano;\nIII - prestação de serviços à comunidade;\nIV - liberdade assistida;\nV - inserção em regime de semi-liberdade;\nVI - internação em estabelecimento educacional;\nVII - qualquer uma das previstas no art. 101, I a VI.",
         "chaves": "medidas socioeducativas (art. 112): {{negrito|advertência, obrigação de reparar o dano, prestação de serviços à comunidade, liberdade assistida, semi-liberdade, internação}}. Não confundir com as medidas de proteção do art. 101 ({{negrito|acolhimento institucional, colocação em família substituta}})."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Acolhimento institucional e família substituta são proteção, art. 101; advertência e obrigação de reparar o dano são socioeducativas, art. 112."
       }
     ],
     "insight": "Se cobrou {{negrito|medidas de proteção}} → {{negrito|acolhimento institucional e colocação em família substituta}} (Q53, E). Se cobrou {{negrito|medidas socioeducativas}} → {{negrito|advertência e obrigação de reparar o dano}} (V-Q53, B). Como descobrir: proteção = art. 101 ({{negrito|acolhimento, família substituta}}); socioeducativa = art. 112 ({{negrito|advertência, reparar o dano, liberdade assistida, internação}}) — a banca mistura as duas listas.",
@@ -9284,6 +9482,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Repouso e lazeres",
         "texto": "Artigo 24º Toda a pessoa tem direito ao repouso e aos lazeres, especialmente, a uma limitação razoável da duração do trabalho e as férias periódicas pagas.",
         "chaves": "toda pessoa tem direito ao repouso, à limitação razoável do trabalho e às {{negrito|férias periódicas pagas}}."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Art. 18 inclui mudar de religião; ninguém pode ser arbitrariamente preso, detido ou exilado."
       }
     ],
     "insight": "Se cobrou uma {{negrito|asserção contrária}} à DUDH → a que {{negrito|nega a liberdade de mudar de religião}} (Q54, B). Se cobrou uma {{negrito|asserção conforme ao art. 9º}} → {{negrito|ninguém pode ser arbitrariamente preso, detido ou exilado}} (V-Q54, A). Como descobrir: o art. 18 {{negrito|INCLUI}} mudar de religião — o {{negrito|'não implica'}} é a troca da banca.",
@@ -9513,6 +9717,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Obrigação de trabalhar",
         "texto": "Art. 31. O condenado à pena privativa de liberdade está obrigado ao trabalho na medida de suas aptidões e capacidade.",
         "chaves": "o condenado à pena privativa de liberdade está {{negrito|obrigado ao trabalho}}, na medida de suas aptidões e capacidade."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "O trabalho do preso não está sujeito à CLT e a remuneração não pode ser inferior a 3/4 do salário-mínimo."
       }
     ],
     "insight": "Se cobrou a {{negrito|incorreta}} sobre o trabalho do preso → {{negrito|'está sujeito à CLT'}} (Q55, D). Se cobrou a {{negrito|remuneração}} → não pode ser inferior a {{negrito|3/4 do salário-mínimo}} (V-Q55, A). Como descobrir: o trabalho do preso {{negrito|NÃO está sujeito à CLT}} (art. 28, §2º) — o {{negrito|'está sujeito'}} é a troca da banca.",
@@ -9749,6 +9959,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Termo circunstanciado",
         "texto": "Art. 69. A autoridade policial que tomar conhecimento da ocorrência lavrará termo circunstanciado e o encaminhará imediatamente ao Juizado, com o autor do fato e a vítima, providenciando-se as requisições dos exames periciais necessários.",
         "chaves": "a autoridade policial lavrará {{negrito|termo circunstanciado}} e o encaminhará imediatamente ao Juizado, com o autor do fato e a vítima."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Menor potencial ofensivo é pena máxima até 2 anos, não 4; a competência é o lugar em que foi praticada a infração."
       }
     ],
     "insight": "Se cobrou a {{negrito|incorreta}} sobre o Juizado → menor potencial ofensivo é pena máxima até {{negrito|2 anos, não 4}} (Q56, B). Se cobrou o {{negrito|lugar que determina a competência}} → o {{negrito|lugar em que foi praticada a infração}} (V-Q56, A). Como descobrir: art. 61 = {{negrito|2 anos}}; o {{negrito|'4 anos'}} é a troca da banca.",
@@ -9978,6 +10194,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Requisição do MPF e sigilo financeiro",
         "texto": "Art. 29. O órgão do Ministério Público Federal, sempre que julgar necessário, poderá requisitar, a qualquer autoridade, informação, documento ou diligência, relativa à prova dos crimes previstos nesta lei.\nParágrafo único. O sigilo dos serviços e operações financeiras não pode ser invocado como óbice ao atendimento da requisição prevista no caput deste artigo.",
         "chaves": "o MPF pode requisitar informação, documento ou diligência; o {{negrito|sigilo financeiro NÃO pode ser invocado como óbice}} à requisição."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "O sigilo financeiro não pode ser invocado como óbice à requisição do MPF; a ação penal é do MPF perante a Justiça Federal."
       }
     ],
     "insight": "Se cobrou a {{negrito|incorreta}} sobre o sigilo financeiro → o sigilo {{negrito|NÃO pode ser invocado como óbice}} à requisição do MPF (Q57, B). Se cobrou a {{negrito|ação penal}} → {{negrito|MPF, perante a Justiça Federal}} (V-Q57, C). Como descobrir: art. 29, parágrafo único — o sigilo {{negrito|não é óbice}}; o {{negrito|'poderá ser invocado'}} é a troca da banca.",
@@ -10214,6 +10436,12 @@ export const PARES_V4: ParEstrategico[] = [
         "titulo": "Envio de criança ou adolescente para o exterior",
         "texto": "Art. 239. Promover ou auxiliar a efetivação de ato destinado ao envio de criança ou adolescente para o exterior com inobservância das formalidades legais ou com o fito de obter lucro:\nPena - reclusão de quatro a seis anos, e multa.",
         "chaves": "promover o envio de criança ou adolescente para o exterior é crime do {{negrito|ECA (art. 239)}} — não do Estatuto do Idoso; a alternativa (e) da Q58 troca \"criança ou adolescente\" por \"idoso\"."
+      },
+      {
+        "lei": "Frase",
+        "artigo": "",
+        "titulo": "",
+        "texto": "Reter o cartão magnético do idoso é art. 104; submeter criança ou adolescente a vexame é ECA, não Estatuto do Idoso."
       }
     ],
     "insight": "Se cobrou {{negrito|crime do Estatuto do Idoso}} → {{negrito|reter o cartão magnético de conta bancária do idoso}} (Q58, D). Se cobrou {{negrito|crime do ECA}} → {{negrito|submeter criança ou adolescente a vexame ou constrangimento}} (V-Q58, A). Como descobrir: art. 104 = {{negrito|reter o cartão magnético}}; {{negrito|'criança ou adolescente'}} é ECA, não Estatuto do Idoso — a banca troca o sujeito. As alternativas (b), (c) e (e) também são crimes do ECA (arts. 230, 234 e 239) com o sujeito trocado por \"idoso\".",

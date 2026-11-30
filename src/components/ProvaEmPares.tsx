@@ -1,25 +1,36 @@
 /**
- * Prova em pares — deck da Prova Estratégica v4 (PC-BA Investigador, AOCP).
+ * Prova em pares — decks das Provas Estratégicas (v4 PC-BA/AOCP, VUNESP
+ * Fase 1 e Fase 2 — TJ SP).
  *
  * Só ACRESCENTA: a Prova atual de 20 questões e o banco não foram tocados.
  * Cada questão em 3 versões (original + 2 variantes, outra alternativa vira
  * a certa); ao tocar, verde ou vermelho na hora; na resposta: Por quê: por
  * alternativa + Onde olhar + artigo escrito + inciso que decide (★).
+ * No final de cada par concluído (todas as versões respondidas): caixa
+ * "Para ler e gravar" — o artigo da leitura escrito, as respostas certas
+ * do par e a frase de gravar, quando o arquivo traz uma.
  *
- * PC-BA apenas: com outra banca ativa, mostra só o aviso para trocar o
- * concurso — os pares são da AOCP.
+ * A banca ativa decide o deck: AOCP → v4 (PC-BA); VUNESP → Fase 1 + Fase 2
+ * (TJ SP, Escrevente e Oficial — a marca [AMBOS]/[ESCREVENTE]/[OFICIAL] de
+ * cada par é mostrada no cartão). Outra banca → só o aviso para trocar o
+ * concurso — o banco atual continua como está.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Shuffle } from "lucide-react";
 import { Marcado } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
 import { grupoDaMateria, useEdital } from "@/lib/edital";
 import {
-  PARES_V4,
+  blocosLeituraSemFrase,
   contagemPares,
+  decksDaBanca,
   embaralharComSemente,
+  fraseDeGravarDoPar,
   incisosQueDecidem,
+  parConcluido,
+  respostasCertasDoPar,
   versaoParaQuestao,
+  type DeckPares,
   type IncisoQueDecide,
   type ParEstrategico,
   type ParQuestao,
@@ -27,10 +38,12 @@ import {
 } from "@/lib/pares-estrategicos";
 import { registrarResposta } from "@/lib/revisao";
 
-const TOTAL = contagemPares();
+function idVersao(deck: DeckPares, par: ParEstrategico, versao: ParVersao) {
+  return `${deck.prefixo}:${par.id}:${versao.id}`;
+}
 
-function idVersao(par: ParEstrategico, versao: ParVersao) {
-  return `par-v4:${par.id}:${versao.id}`;
+function chavePar(deck: DeckPares, par: ParEstrategico) {
+  return `${deck.id}:${par.id}`;
 }
 
 /** Uma versão de uma questão: enunciado, 5 alternativas, resposta direta. */
@@ -154,6 +167,11 @@ function CartaoVersao({
               o que decide.
             </p>
           )}
+          {versao.atencao && (
+            <p className="rounded-lg bg-mark-yellow-soft/70 p-2 text-sm">
+              <Marcado texto={versao.atencao} />
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             Resposta registrada na Revisão
             {correta ? ` · alternativa ${correta.letra}.` : "."}
@@ -164,8 +182,74 @@ function CartaoVersao({
   );
 }
 
+/**
+ * Caixa "Para ler e gravar" — no final do par, SÓ quando todas as versões
+ * foram respondidas. Mesmo padrão das rodadas "Existe ou é inventado?":
+ * o artigo da leitura escrito, as respostas certas do par (a correta da
+ * versão original de cada questão, com o seu sentido) e a frase de gravar,
+ * quando o arquivo traz uma — hoje nenhum dos 3 decks traz, então a frase
+ * não aparece; nunca se inventa uma.
+ */
+function CaixaParaLerEGravar({
+  par,
+  acertos,
+  total,
+}: {
+  par: ParEstrategico;
+  acertos: number;
+  total: number;
+}) {
+  const frase = useMemo(() => fraseDeGravarDoPar(par), [par]);
+  const certas = useMemo(() => respostasCertasDoPar(par), [par]);
+  const blocos = useMemo(() => blocosLeituraSemFrase(par), [par]);
+
+  return (
+    <div className="rounded-xl border-2 border-primary bg-card p-4">
+      <h4 className="text-sm font-bold text-primary">Para ler e gravar</h4>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Você acertou {acertos} de {total} versões neste par.
+      </p>
+      <div className="mt-3 space-y-3">
+        {blocos.map((bloco, i) => (
+          <div key={i}>
+            <p className="text-sm font-semibold">
+              {[bloco.lei, bloco.artigo].filter(Boolean).join(", ")}
+              {bloco.titulo ? ` — ${bloco.titulo}` : ""}
+            </p>
+            <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">
+              <Marcado texto={bloco.texto} />
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1 text-sm">
+        <p className="font-bold">As respostas certas deste par:</p>
+        {certas.map((certa) => (
+          <p key={certa.questaoId}>
+            {certa.questaoId} —{" "}
+            <span className="font-bold">{certa.letra})</span>{" "}
+            <Marcado texto={certa.texto} />
+            {certa.glosa && (
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                <Marcado texto={certa.glosa} />
+              </span>
+            )}
+          </p>
+        ))}
+      </div>
+      {frase && (
+        <p className="mt-3 rounded-lg bg-secondary/60 p-2.5 text-sm">
+          <span className="font-bold">Frase de gravar:</span>{" "}
+          <Marcado texto={frase} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Um par: leitura + INSIGHT + as 2 questões em 3 versões. */
 function CartaoPar({
+  deck,
   par,
   aberto,
   semente,
@@ -174,6 +258,7 @@ function CartaoPar({
   onResponder,
   onRepetir,
 }: {
+  deck: DeckPares;
   par: ParEstrategico;
   aberto: boolean;
   semente: number;
@@ -184,9 +269,9 @@ function CartaoPar({
 }) {
   const decide = useMemo(() => incisosQueDecidem(par), [par]);
   const versoesDoPar = par.questoes.flatMap((q) => q.versoes);
-  const respondidas = versoesDoPar.filter((v) => respostas[idVersao(par, v)]);
+  const respondidas = versoesDoPar.filter((v) => respostas[idVersao(deck, par, v)]);
   const acertos = versoesDoPar.filter(
-    (v) => respostas[idVersao(par, v)]?.toUpperCase() === v.gabarito,
+    (v) => respostas[idVersao(deck, par, v)]?.toUpperCase() === v.gabarito,
   ).length;
 
   return (
@@ -199,6 +284,11 @@ function CartaoPar({
         <span>
           <span className="font-display text-base font-bold">
             Par {par.id} — {par.titulo}
+            {par.marca && (
+              <span className="ml-2 rounded bg-mark-yellow-soft px-1.5 py-0.5 text-[11px] font-semibold">
+                [{par.marca}]
+              </span>
+            )}
           </span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
             {par.bloco} · {par.materia} · {par.questoes.length} questões ·{" "}
@@ -263,7 +353,7 @@ function CartaoPar({
                     par={par}
                     questao={questao}
                     versao={versao}
-                    escolha={respostas[idVersao(par, versao)]}
+                    escolha={respostas[idVersao(deck, par, versao)]}
                     decide={decide}
                     onResponder={(letra) => onResponder(questao, versao, letra)}
                   />
@@ -271,6 +361,14 @@ function CartaoPar({
               </section>
             );
           })}
+
+          {parConcluido(par, respostas, deck.prefixo) && (
+            <CaixaParaLerEGravar
+              par={par}
+              acertos={acertos}
+              total={versoesDoPar.length}
+            />
+          )}
 
           <Button variant="outline" onClick={onRepetir}>
             <Shuffle className="mr-2 size-4" /> Repetir embaralhando
@@ -281,70 +379,149 @@ function CartaoPar({
   );
 }
 
+/** Um deck (v4, Fase 1 ou Fase 2) dentro da seção. */
+function SecaoDeck({
+  deck,
+  aberto,
+  sementes,
+  respostas,
+  onToggle,
+  onResponder,
+  onRepetir,
+}: {
+  deck: DeckPares;
+  aberto: string | null;
+  sementes: Record<string, number>;
+  respostas: Record<string, string>;
+  onToggle: (chave: string) => void;
+  onResponder: (
+    deck: DeckPares,
+    par: ParEstrategico,
+    questao: ParQuestao,
+    versao: ParVersao,
+    letra: string,
+  ) => void;
+  onRepetir: (deck: DeckPares, par: ParEstrategico) => void;
+}) {
+  const contagem = useMemo(() => contagemPares(deck.pares), [deck]);
+  return (
+    <div className="space-y-3">
+      <h3 className="font-display text-sm font-bold">{deck.titulo}</h3>
+      <p className="text-xs text-muted-foreground">
+        {deck.subtitulo}: {contagem.questoesReais} questões reais em{" "}
+        {contagem.versoesReais} versões (original + 2 variantes — outra
+        alternativa vira a certa)
+        {contagem.versoesTreino > 0 && (
+          <> + {contagem.versoesTreino} variações de treino</>
+        )}
+        . Toque numa alternativa: fica verde ou vermelha na hora, com o
+        Por quê: de cada alternativa, o artigo escrito e o inciso que decide
+        (★).
+      </p>
+      {deck.pares.map((par) => {
+        const chave = chavePar(deck, par);
+        return (
+          <CartaoPar
+            key={chave}
+            deck={deck}
+            par={par}
+            aberto={aberto === chave}
+            semente={sementes[chave] ?? 0}
+            respostas={respostas}
+            onToggle={() => onToggle(chave)}
+            onResponder={(questao, versao, letra) =>
+              onResponder(deck, par, questao, versao, letra)
+            }
+            onRepetir={() => onRepetir(deck, par)}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Seção dos pares, para Treinar > Questões e para o modo "Prova em pares"
- * de Treinar > Prova. PC-BA (AOCP) apenas.
+ * de Treinar > Prova. A banca ativa decide o deck: AOCP → v4 (PC-BA);
+ * VUNESP → Fase 1 + Fase 2 (TJ SP).
  */
 export function SecaoParesEstrategicos({ bancaAtual }: { bancaAtual: string }) {
   const { edital } = useEdital();
-  const [aberto, setAberto] = useState<number | null>(1);
-  const [sementes, setSementes] = useState<Record<number, number>>({});
+  const decks = useMemo(() => decksDaBanca(bancaAtual), [bancaAtual]);
+  const [aberto, setAberto] = useState<string | null>(() =>
+    decks[0] ? `${decks[0].id}:1` : null,
+  );
+  const [sementes, setSementes] = useState<Record<string, number>>({});
   const [respostas, setRespostas] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setAberto(decks[0] ? `${decks[0].id}:1` : null);
+  }, [decks]);
 
   const gabaritos = useMemo(() => {
     const mapa = new Map<string, string>();
-    for (const par of PARES_V4) {
-      for (const questao of par.questoes) {
-        for (const versao of questao.versoes) {
-          mapa.set(idVersao(par, versao), versao.gabarito);
+    for (const deck of decks) {
+      for (const par of deck.pares) {
+        for (const questao of par.questoes) {
+          for (const versao of questao.versoes) {
+            mapa.set(idVersao(deck, par, versao), versao.gabarito);
+          }
         }
       }
     }
     return mapa;
-  }, []);
+  }, [decks]);
 
   const respondidas = Object.keys(respostas).length;
   const acertos = Object.entries(respostas).filter(
     ([id, letra]) => letra.toUpperCase() === gabaritos.get(id),
   ).length;
 
-  const ehAOCP = bancaAtual.trim().toUpperCase() === "AOCP";
+  const ehVunesp = bancaAtual.trim().toUpperCase() === "VUNESP";
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
       <h2 className="font-display text-base font-bold">
-        Prova em pares — PC-BA (AOCP)
+        Prova em pares — {ehVunesp ? "TJ SP (VUNESP)" : "PC-BA (AOCP)"}
       </h2>
-      {ehAOCP ? (
+      {decks.length > 0 ? (
         <>
-          <p className="text-xs text-muted-foreground">
-            Os 38 pares da Prova Estratégica v4: {TOTAL.questoesReais} questões
-            reais em {TOTAL.versoes} versões (original + 2 variantes — outra
-            alternativa vira a certa) + {TOTAL.treino} variações de treino.
-            Toque numa alternativa: fica verde ou vermelha na hora, com o
-            Por quê: de cada alternativa, o artigo escrito e o inciso que
-            decide (★).{" "}
-            {respondidas > 0 && (
+          {ehVunesp && (
+            <p className="text-xs text-muted-foreground">
+              Os pares [AMBOS] valem para os dois cargos; os [ESCREVENTE] só
+              para Escrevente. Se você for de Oficial, estude só os [AMBOS].{" "}
+              {respondidas > 0 && (
+                <span className="font-semibold text-foreground">
+                  {acertos} acertos em {respondidas} versões respondidas.
+                </span>
+              )}
+            </p>
+          )}
+          {!ehVunesp && respondidas > 0 && (
+            <p className="text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">
                 {acertos} acertos em {respondidas} versões respondidas.
               </span>
-            )}
-          </p>
-          <div className="space-y-3">
-            {PARES_V4.map((par) => (
-              <CartaoPar
-                key={par.id}
-                par={par}
-                aberto={aberto === par.id}
-                semente={sementes[par.id] ?? 0}
+            </p>
+          )}
+          <div className="space-y-6">
+            {decks.map((deck) => (
+              <SecaoDeck
+                key={deck.id}
+                deck={deck}
+                aberto={aberto}
+                sementes={sementes}
                 respostas={respostas}
-                onToggle={() => setAberto((a) => (a === par.id ? null : par.id))}
-                onResponder={(questao, versao, letra) => {
-                  const id = idVersao(par, versao);
+                onToggle={(chave) =>
+                  setAberto((a) => (a === chave ? null : chave))
+                }
+                onResponder={(deckAlvo, par, questao, versao, letra) => {
+                  const id = idVersao(deckAlvo, par, versao);
                   if (respostas[id]) return;
                   setRespostas((r) => ({ ...r, [id]: letra }));
                   registrarResposta(
                     versaoParaQuestao(
+                      deckAlvo,
                       par,
                       questao,
                       versao,
@@ -353,12 +530,19 @@ export function SecaoParesEstrategicos({ bancaAtual }: { bancaAtual: string }) {
                     letra.toUpperCase() === versao.gabarito,
                   );
                 }}
-                onRepetir={() => {
-                  setSementes((s) => ({ ...s, [par.id]: (s[par.id] ?? 0) + 1 }));
+                onRepetir={(deckAlvo, par) => {
+                  const chave = chavePar(deckAlvo, par);
+                  setSementes((s) => ({ ...s, [chave]: (s[chave] ?? 0) + 1 }));
                   setRespostas((r) => {
                     const copia = { ...r };
-                    for (const chave of Object.keys(copia)) {
-                      if (chave.startsWith(`par-v4:${par.id}:`)) delete copia[chave];
+                    for (const chaveResposta of Object.keys(copia)) {
+                      if (
+                        chaveResposta.startsWith(
+                          `${deckAlvo.prefixo}:${par.id}:`,
+                        )
+                      ) {
+                        delete copia[chaveResposta];
+                      }
                     }
                     return copia;
                   });
@@ -369,9 +553,9 @@ export function SecaoParesEstrategicos({ bancaAtual }: { bancaAtual: string }) {
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Os pares são da prova PC-BA (banca AOCP). Troque o concurso no topo
-          para AOCP · PC-BA para treinar os 38 pares — o banco atual continua
-          como está.
+          Os pares são das provas PC-BA (banca AOCP) e TJ SP (banca VUNESP).
+          Troque o concurso no topo para AOCP · PC-BA ou VUNESP · TJ SP para
+          treinar — o banco atual continua como está.
         </p>
       )}
     </section>
