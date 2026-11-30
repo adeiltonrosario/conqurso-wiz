@@ -208,7 +208,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     artigo: "Arts. 312 a 317 (funcionário contra a Administração)",
     resumo: "Crimes de funcionário contra a Administração: peculato, concussão, corrupção passiva e prevaricação.",
     provas: 5,
-    exemplo: "Corrupção passiva é crime formal — 2023-05-28 Q26. Peculato: reparar o dano antes da sentença irrecorrível extingue a punibilidade (art. 312, §3º) — 2018 Q27 e 2024-09-08 Q29 (PDF). Reaplicação 2024-11-24 Q28 (art. 316 — concussão, citado no enunciado). Escrevente 2025 Q19, gabarito C (art. 313-A — inserção de dados falsos; basta o fim de obter vantagem indevida).",
+    exemplo: "Corrupção passiva é crime formal — 2023-05-28 Q26. Peculato: reparar o dano antes da sentença irrecorrível extingue a punibilidade (art. 312, §3º) — Escrevente 2015 Q27, gabarito C, e 2024-09-08 Q29 (PDF). Art. 315 caiu sozinho: Escrevente 2018 Q27, gabarito C (emprego irregular de verbas — Caio emprega verba da educação na saúde). Reaplicação 2024-11-24 Q28 (art. 316 — concussão, citado no enunciado). Escrevente 2025 Q19, gabarito C (art. 313-A — inserção de dados falsos; basta o fim de obter vantagem indevida).",
   },
   {
     materia: "Direito Penal",
@@ -985,12 +985,86 @@ export const MATERIAS_POR_BLOCO: { bloco: BlocoEdital; materias: string[] }[] = 
 /** Todas as matérias com leitura resumida, na ordem dos blocos. */
 export const MATERIAS_LEITURA_RESUMIDA: string[] = MATERIAS_POR_BLOCO.flatMap((b) => b.materias);
 
-/** Quantos itens formam o Top 5 de cada matéria na leitura resumida. */
-export const TOP5_LEITURA = 5;
+/** Quantos itens formam o Top 7 de cada matéria na leitura resumida. */
+export const TOP7_LEITURA = 7;
+
+/**
+ * Nível de estrelas de um item/artigo cobrado: 5 é o mais cobrado, 1 o
+ * menos; 0 = nunca cobrado (sem estrela). O Top 7 é UM SÓ grupo
+ * (1º ao 7º lugar por matéria) e a classificação por estrelas é um
+ * SUBCONJUNTO dele, aplicada DENTRO dele: 1º–2º → 5★, 3º–4º → 4★,
+ * 5º–7º → 3★. Fora do Top 7, o cobrado leva 2★ ou 1★.
+ */
+export type NivelEstrela = 0 | 1 | 2 | 3 | 4 | 5;
+
+/**
+ * Nível do Top 7 pela posição (0-based) no ranking da matéria:
+ * 1º–2º → 5★, 3º–4º → 4★, 5º–7º → 3★. Fora do Top 7 → null
+ * (o nível aí vem de `nivelForaTop7`).
+ */
+export function nivelTop7PorPosicao(indice: number): 5 | 4 | 3 | null {
+  if (indice < 0 || indice >= TOP7_LEITURA) return null;
+  if (indice < 2) return 5;
+  if (indice < 4) return 4;
+  return 3;
+}
+
+/**
+ * Nível de um item cobrado FORA do Top 7: 2★ se questões ≥ 2 OU
+ * provas ≥ 2, senão 1★.
+ */
+export function nivelForaTop7(item: ItemLeitura): 2 | 1 {
+  return (item.questoes ?? 0) >= 2 || item.provas >= 2 ? 2 : 1;
+}
+
+/** Nível de um item pela sua posição no ranking da matéria. */
+export function nivelEstrelaDoItem(item: ItemLeitura, indice: number): NivelEstrela {
+  return nivelTop7PorPosicao(indice) ?? nivelForaTop7(item);
+}
+
+/**
+ * Cor da estrela por nível, como classes Tailwind do ícone (fill + text).
+ * 5★ vermelho, 4★ preto ("preto mesmo" — no escuro vira branco, senão
+ * some: o app usa a variante `dark:` da classe `.dark`, ver styles.css),
+ * 3★ amarelo dourado, 1–2★ azul claro. Sem estrela (0) não tem cor aqui:
+ * o chip fica cinza (`text-muted-foreground`).
+ */
+export const COR_ESTRELA: Record<Exclude<NivelEstrela, 0>, string> = {
+  5: "fill-mark-red text-mark-red",
+  4: "fill-black text-black dark:fill-white dark:text-white",
+  3: "fill-mark-yellow text-mark-yellow",
+  2: "fill-sky-300 text-sky-400 dark:fill-sky-300 dark:text-sky-300",
+  1: "fill-sky-300 text-sky-400 dark:fill-sky-300 dark:text-sky-300",
+};
+
+/** Rótulo do nível para o `title` dos chips (fala "Top 7" e o nível). */
+export function rotuloNivel(nivel: NivelEstrela): string {
+  switch (nivel) {
+    case 5:
+      return "Top 7 — 5 estrelas (1º–2º lugar da matéria)";
+    case 4:
+      return "Top 7 — 4 estrelas (3º–4º lugar da matéria)";
+    case 3:
+      return "Top 7 — 3 estrelas (5º–7º lugar da matéria)";
+    case 2:
+      return "Cobrado em prova — 2 estrelas (fora do Top 7)";
+    case 1:
+      return "Cobrado em prova — 1 estrela (fora do Top 7)";
+    default:
+      return "Nunca cobrado em prova";
+  }
+}
+
+/**
+ * @deprecated Mantido para os consumidores fora do escopo do núcleo
+ * Top 7 (`EditalRelevancia.tsx`, `prova-local.ts`): vale o Top 7.
+ * Use `TOP7_LEITURA`.
+ */
+export const TOP5_LEITURA = TOP7_LEITURA;
 
 /**
  * Ordena do mais para o menos cobrado: primeiro por nº de questões,
- * depois por nº de provas. Mantém TODOS os cobrados — o Top 5 é só
+ * depois por nº de provas. Mantém TODOS os cobrados — o Top 7 é só
  * um destaque, nunca um corte.
  */
 export function ordenarPorCobranca(itens: ItemLeitura[]): ItemLeitura[] {
@@ -1005,15 +1079,24 @@ export function itensDaMateria(materia: string): ItemLeitura[] {
   return ordenarPorCobranca(LEITURA_RESUMIDA.filter((i) => chaveMateria(i.materia) === chave));
 }
 
-/** Os 5 mais cobrados de uma matéria — destaque, sem cortar o resto. */
-export function top5DaMateria(materia: string): ItemLeitura[] {
-  return itensDaMateria(materia).slice(0, TOP5_LEITURA);
+/** Os 7 mais cobrados de uma matéria — destaque, sem cortar o resto. */
+export function top7DaMateria(materia: string): ItemLeitura[] {
+  return itensDaMateria(materia).slice(0, TOP7_LEITURA);
 }
 
-/** Se um item está no Top 5 da sua matéria. */
-export function ehTop5(item: ItemLeitura): boolean {
-  return top5DaMateria(item.materia).some((t) => t.artigo === item.artigo);
+/** Se um item está no Top 7 da sua matéria. */
+export function ehTop7(item: ItemLeitura): boolean {
+  return top7DaMateria(item.materia).some((t) => t.artigo === item.artigo);
 }
+
+/**
+ * @deprecated Mantido para os consumidores fora do escopo do núcleo
+ * Top 7 (`EditalRelevancia.tsx`, `prova-local.ts`): vale o Top 7.
+ * Use `top7DaMateria` / `ehTop7`.
+ */
+export const top5DaMateria = top7DaMateria;
+/** @deprecated Use `ehTop7`. */
+export const ehTop5 = ehTop7;
 
 /* ------------------------------------------------------------------ */
 /* Números de artigos cobrados — para marcar o sumário do Vade Mecum  */
@@ -1054,22 +1137,38 @@ export function numerosDoArtigo(texto: string): Set<number> {
 
 /**
  * Artigos cobrados de uma matéria, como conjuntos de números — para marcar
- * os chips do sumário do Vade Mecum. `top5` são os 5 primeiros de
- * `itensDaMateria` (o Top 5); `cobrados` são todos os itens da matéria.
+ * os chips do sumário do Vade Mecum. `top7` são os 7 primeiros de
+ * `itensDaMateria` (o Top 7); `cobrados` são todos os itens da matéria.
+ * `niveis` dá o nível de estrelas de cada número: o nível do item do
+ * Top 7 que contém o número (o primeiro item do ranking que o cobre
+ * vence, quando um número aparece em mais de um item); fora do Top 7,
+ * 2★/1★ pela regra do item (questões ≥ 2 OU provas ≥ 2 → 2★, senão 1★).
+ * Número nunca cobrado não entra em `niveis` (sem estrela).
+ * `top5` é só um apelido depreciado de `top7` (ver acima).
  */
 export function artigosCobradosDaMateria(materia: string): {
+  top7: Set<number>;
+  /** @deprecated Use `top7`. */
   top5: Set<number>;
   cobrados: Set<number>;
+  niveis: Map<number, NivelEstrela>;
 } {
+  const itens = itensDaMateria(materia);
   const cobrados = new Set<number>();
-  for (const item of itensDaMateria(materia)) {
-    for (const n of numerosDoArtigo(item.artigo)) cobrados.add(n);
+  const niveis = new Map<number, NivelEstrela>();
+  for (let i = 0; i < itens.length; i++) {
+    const item = itens[i]!;
+    const nivel = nivelEstrelaDoItem(item, i);
+    for (const n of numerosDoArtigo(item.artigo)) {
+      cobrados.add(n);
+      if (!niveis.has(n)) niveis.set(n, nivel);
+    }
   }
-  const top5 = new Set<number>();
-  for (const item of top5DaMateria(materia)) {
-    for (const n of numerosDoArtigo(item.artigo)) top5.add(n);
+  const top7 = new Set<number>();
+  for (const item of top7DaMateria(materia)) {
+    for (const n of numerosDoArtigo(item.artigo)) top7.add(n);
   }
-  return { top5, cobrados };
+  return { top7, top5: top7, cobrados, niveis };
 }
 
 /** Bloco de uma matéria da leitura resumida. */
@@ -1094,8 +1193,8 @@ export const NUNCA_COBRADOS: ItemNuncaCobrado[] = [
     materia: "Direito Penal",
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
-    artigo: "Arts. 322 a 327",
-    motivo: "Arts. 319 e 320 saíram da lista: 319 cobrado na Analista 2025 Q66 (prevaricação); 320 cobrado na Escrevente 2025 Q20 (condescendência criminosa). O art. 321 só apareceu numa alternativa da 2018 Q27, sem questão própria.",
+    artigo: "Arts. 322, 324 a 327",
+    motivo: "Arts. 319 e 320 saíram da lista: 319 cobrado na Analista 2025 Q66 (prevaricação); 320 cobrado na Escrevente 2025 Q20 (condescendência criminosa). O art. 321 só apareceu numa alternativa da 2018 Q27, sem questão própria. O art. 323 saiu em 30/11/2026: aparece como distrator na Fase 1 Par 28 Q54 (abandono de função, alt. A) e como contraste no Par 29 Q56/Q57.",
   },
   /* Direito Processual Penal — o art. 274 saiu em 26/11/2026: cobrado na
      reaplicação 2024-11-24 Q33 (Q3252501). */
@@ -1103,8 +1202,8 @@ export const NUNCA_COBRADOS: ItemNuncaCobrado[] = [
     materia: "Direito Processual Penal",
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
-    artigo: "Arts. 531 a 538",
-    motivo: "Procedimento sumário não aparece separado nas provas contadas.",
+    artigo: "Arts. 531, 533 a 537",
+    motivo: "Arts. 532 e 538 saíram da lista em 30/11/2026: aparecem nas questões do Par 33 da Fase 1 (Q64 — o rito passa a ser o sumário, CPP art. 538). O resto do procedimento sumário não aparece separado nas provas contadas.",
   },
   {
     materia: "Direito Processual Penal",

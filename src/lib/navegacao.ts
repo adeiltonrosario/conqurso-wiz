@@ -5,7 +5,7 @@
  * /analise-padroes, /revisao, /flashcards, /redacao, /inclusao, / e /auth
  * continuam existindo com as mesmas URLs. Só o menu agrupa as rotas:
  * Hoje junta / e /trilha, Treinar junta /questoes, /prova-interativa e
- * /analise-padroes, Revisar junta /revisao e /flashcards. Redação e
+ * /analise-padroes, Revisar junta /revisao, /flashcards e /explicacao-prompt. Redação e
  * Incluir não têm tela própria no menu — moram na seção "Mais" da Hoje.
  *
  * O relógio automático (src/lib/tempo-estudo.ts) deriva a atividade da
@@ -28,7 +28,7 @@ export const ROTAS_DA_TELA: Record<Tela, readonly string[]> = {
   hoje: ["/", "/trilha"],
   leis: ["/leis"],
   treinar: ["/questoes", "/prova-interativa", "/analise-padroes"],
-  revisar: ["/revisao", "/flashcards"],
+  revisar: ["/revisao", "/flashcards", "/explicacao-prompt"],
 } as const;
 
 /** A qual das 4 telas uma rota pertence — null quando não pertence a nenhuma (ex.: /redacao, /inclusao, /auth). */
@@ -49,8 +49,9 @@ export const ABAS_TREINAR: readonly AbaGrupo[] = [
   { to: "/analise-padroes", label: "Padrões" },
 ] as const;
 
-/** Abas dentro de Revisar: Revisão espaçada e Cards são a mesma tela. */
+/** Abas dentro de Revisar: Revisão espaçada, Cards e Explicação prompt são a mesma tela. */
 export const ABAS_REVISAR: readonly AbaGrupo[] = [
   { to: "/revisao", label: "Revisão" },
   { to: "/flashcards", label: "Cards" },
+  { to: "/explicacao-prompt", label: "Explicação prompt" },
 ] as const;

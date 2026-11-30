@@ -27,6 +27,12 @@ import { Label } from "@/components/ui/label";
 import { ehDoEdital, todasAsMaterias, useEdital } from "@/lib/edital";
 import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
+import {
+  PROMPT_MENTOR,
+  montarTextoParaCopiar,
+  opcoesAssunto,
+  substituirAssunto,
+} from "@/lib/prompt-mentor";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
 import { consolidarConteudo, lerArquivoRef, type ArquivoRef } from "@/lib/documentos";
 
@@ -57,11 +63,47 @@ function AnalisePage() {
   const [lendo, setLendo] = useState(false);
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
+  const [assuntoPrompt, setAssuntoPrompt] = useState("");
+  const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
+  const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
   const [indice, setIndice] = useState(0);
 
   const textoTotal = consolidarConteudo(conteudo, arquivos);
   const podeAnalisar = textoTotal.trim().length >= 10;
+
+  // Prompt para a IA: só para copiar, nada é enviado para nenhuma IA.
+  const opcoes = opcoesAssunto(edital, materia);
+  const assuntoTrim = assuntoPrompt.trim();
+  const promptFinal = substituirAssunto(promptModelo, assuntoPrompt);
+
+  async function copiarPrompt() {
+    const texto = montarTextoParaCopiar(promptModelo, assuntoPrompt, textoTotal);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(texto);
+      } else {
+        throw new Error("clipboard indisponível");
+      }
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        toast.error("Não foi possível copiar o prompt.");
+        return;
+      }
+    }
+    setCopiado(true);
+    toast.success("Prompt copiado!");
+    window.setTimeout(() => setCopiado(false), 2000);
+  }
 
   async function receberArquivos(files: File[]) {
     if (!files.length) return;
@@ -100,6 +142,82 @@ function AnalisePage() {
       <AbasGrupo abas={ABAS_TREINAR} />
       <FiltroConcurso compacto />
       <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-base font-bold">Prompt para a IA</h2>
+          <span className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground">
+            só para copiar
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="assunto-prompt-select">Assunto</Label>
+          <select
+            id="assunto-prompt-select"
+            value={opcoes.includes(assuntoPrompt) ? assuntoPrompt : ""}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v) setAssuntoPrompt(v);
+            }}
+            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="">Escolher um assunto do edital…</option>
+            {opcoes.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+          <input
+            id="assunto-prompt"
+            type="text"
+            value={assuntoPrompt}
+            onChange={(e) => setAssuntoPrompt(e.target.value)}
+            placeholder="Digite o assunto ou escolha acima"
+            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="prompt-modelo">Prompt</Label>
+          <Textarea
+            id="prompt-modelo"
+            rows={10}
+            value={promptModelo}
+            onChange={(e) => setPromptModelo(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Como fica o prompt</Label>
+          <div className="whitespace-pre-wrap rounded-lg border border-border bg-secondary/40 p-3 text-sm">
+            {assuntoTrim ? (
+              promptFinal
+                .split(assuntoTrim)
+                .map((parte, i, arr) => (
+                  <span key={i}>
+                    {parte}
+                    {i < arr.length - 1 && <strong className="text-primary">{assuntoTrim}</strong>}
+                  </span>
+                ))
+            ) : (
+              promptFinal
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button className="flex-1" onClick={() => void copiarPrompt()}>
+            Copiar prompt pronto
+          </Button>
+          {copiado && <span className="text-xs font-semibold text-mark-blue">Copiado!</span>}
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Só para copiar: nada é enviado para nenhuma IA. O prompt usa o assunto escrito no campo.
+        </p>
+
+        <div className="border-t border-border" />
+
         <Label>Arquivos de referência (PDF, Word, texto)</Label>
         <input
           ref={inputRef}

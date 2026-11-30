@@ -51,6 +51,7 @@ const ACERVO: Acervo = {
     questao({ id: "pdf:prova-2024.pdf:2" }),
     questao({ id: "quest:12345", origem: "Quest API" }),
   ],
+  explicacoesPrompt: [],
 };
 
 describe("limpeza seletiva das extraídas do PDF", () => {

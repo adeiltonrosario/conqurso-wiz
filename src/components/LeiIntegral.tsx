@@ -61,7 +61,13 @@ import {
   type LinkLei,
 } from "@/lib/edital";
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
-import { artigosCobradosDaMateria } from "@/lib/leis-resumidas";
+import {
+  COR_ESTRELA,
+  artigosCobradosDaMateria,
+  rotuloNivel,
+  type NivelEstrela,
+} from "@/lib/leis-resumidas";
+import { incisosCobradosPorParagrafo } from "@/lib/incisos-cobrados";
 
 /** Realça as ocorrências da palavra-chave dentro do texto legal. */
 function Realce({ texto, termo }: { texto: string; termo: string }) {
@@ -232,16 +238,19 @@ function Sumario({
   arvore,
   marcados,
   onIr,
-  top5,
+  top7,
   cobrados,
+  niveis,
 }: {
   arvore: NoTitulo[];
   marcados: string[];
   onIr: (id: string) => void;
-  /** Artigos do Top 5 da matéria (contados) — ★ cheia no chip. */
-  top5: Set<number>;
-  /** Todos os artigos cobrados da matéria — ★ vazia no chip. */
+  /** Artigos do Top 7 da matéria (contados) — ★ cheia no chip, na cor do nível. */
+  top7: Set<number>;
+  /** Todos os artigos cobrados da matéria — ★ azul clara no chip. */
   cobrados: Set<number>;
+  /** Nível de estrelas por número de artigo (0 = nunca cobrado, sem estrela). */
+  niveis: Map<number, NivelEstrela>;
 }) {
   const [abertos, setAbertos] = useState<string[]>([]);
   const alternar = (chave: string) =>
@@ -257,14 +266,19 @@ function Sumario({
       <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
         <List className="size-3.5" /> Sumário
       </p>
-      {(top5.size > 0 || cobrados.size > 0) && (
+      {(top7.size > 0 || cobrados.size > 0) && (
         <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <Star className="size-3 fill-mark-yellow text-mark-yellow" aria-hidden /> Top 5
-            cobrado
+            <Star className={`size-3 ${COR_ESTRELA[5]}`} aria-hidden /> Top 7 — 5★
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star className="size-3 text-muted-foreground/60" aria-hidden /> Cobrado em prova
+            <Star className={`size-3 ${COR_ESTRELA[4]}`} aria-hidden /> Top 7 — 4★
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Star className={`size-3 ${COR_ESTRELA[3]}`} aria-hidden /> Top 7 — 3★
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Star className={`size-3 ${COR_ESTRELA[2]}`} aria-hidden /> Cobrado fora do Top 7
           </span>
         </p>
       )}
@@ -324,7 +338,8 @@ function Sumario({
                                       `${artigo.referencia} — ${artigo.texto}`,
                                     );
                                     const n = numeroArtigo(artigo);
-                                    const ehTop5 = top5.has(n);
+                                    const nivel: NivelEstrela = niveis.get(n) ?? 0;
+                                    const ehTop7 = nivel >= 3;
                                     const ehCobrado = cobrados.has(n);
                                     return (
                                       <li key={idArtigo(artigo, indice)}>
@@ -332,28 +347,23 @@ function Sumario({
                                           type="button"
                                           onClick={() => onIr(idArtigo(artigo, indice))}
                                           title={
-                                            ehTop5
-                                              ? "Top 5 cobrado em prova"
-                                              : ehCobrado
-                                                ? "Cobrado em prova"
-                                                : undefined
+                                            nivel > 0
+                                              ? rotuloNivel(nivel)
+                                              : undefined
                                           }
                                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] ${
-                                            marcado || ehTop5
+                                            marcado
                                               ? "border-primary bg-primary/10 font-semibold text-primary"
-                                              : ehCobrado
-                                                ? "border-border bg-background font-medium text-foreground"
-                                                : "border-border bg-background text-muted-foreground"
+                                              : ehTop7
+                                                ? "border-border bg-background font-semibold text-foreground"
+                                                : ehCobrado
+                                                  ? "border-border bg-background font-medium text-foreground"
+                                                  : "border-border bg-background text-muted-foreground"
                                           }`}
                                         >
-                                          {ehTop5 ? (
+                                          {nivel > 0 ? (
                                             <Star
-                                              className="size-3 fill-mark-yellow text-mark-yellow"
-                                              aria-hidden
-                                            />
-                                          ) : ehCobrado ? (
-                                            <Star
-                                              className="size-3 text-muted-foreground/60"
+                                              className={`size-3 ${COR_ESTRELA[nivel as Exclude<NivelEstrela, 0>]}`}
                                               aria-hidden
                                             />
                                           ) : null}
@@ -404,7 +414,7 @@ export function LeiIntegralPainel({
   const [faixa, setFaixa] = useState("");
   const [soMarcados, setSoMarcados] = useState(false);
   const [soFavoritos, setSoFavoritos] = useState(false);
-  const [soTop5, setSoTop5] = useState(false);
+  const [soTop7, setSoTop7] = useState(false);
   const [soAssuntos, setSoAssuntos] = useState(false);
   const [modoLeitura, setModoLeitura] = useState<"todos" | "alta" | "incidencia" | "anotados">("todos");
   const anotacoes = useAnotacoes();
@@ -552,7 +562,7 @@ export function LeiIntegralPainel({
    * funcionar (não abre, não responde ou não dá para extrair artigos),
    * cai para o PDF/texto salvo da matéria. O texto lido do link nunca é
    * salvo automaticamente — "Buscar texto" continua sendo o caminho que
-   * salva. Os artigos do link passam pelo mesmo `leisPdf`, então o Top 5
+   * salva. Os artigos do link passam pelo mesmo `leisPdf`, então o Top 7
    * selecionado ao abrir continua valendo para eles.
    */
   const leiAbertaId = leiAberta?.id ?? "";
@@ -674,24 +684,24 @@ export function LeiIntegralPainel({
    */
   const topsSumario = useMemo(() => artigosCobradosDaMateria(materia), [materia]);
 
-  /** Trocar de matéria desliga o filtro Top 5: sem ele, uma matéria sem
-      Top 5 contado ficaria com a lista vazia e o seletor escondido. */
+  /** Trocar de matéria desliga o filtro Top 7: sem ele, uma matéria sem
+      Top 7 contado ficaria com a lista vazia e o seletor escondido. */
   useEffect(() => {
-    setSoTop5(false);
+    setSoTop7(false);
   }, [materia]);
 
   /**
-   * Abrir a lei já seleciona o Top 5: o texto mostra primeiro só os
+   * Abrir a lei já seleciona o Top 7: o texto mostra primeiro só os
    * artigos mais cobrados da matéria — isso é o principal ao abrir.
-   * Se a lei aberta não tem nenhum artigo do Top 5 (na lista já
+   * Se a lei aberta não tem nenhum artigo do Top 7 (na lista já
    * filtrada pelo capítulo), o filtro fica desligado e a lei abre
    * inteira, como antes. Desmarcar vale só para aquela abertura:
-   * ao abrir outra lei, o Top 5 volta a vir selecionado.
+   * ao abrir outra lei, o Top 7 volta a vir selecionado.
    */
   useEffect(() => {
     if (!leiPdfAtiva) return;
-    const temTop5 = brutos.some((a) => topsSumario.top5.has(numeroArtigo(a)));
-    setSoTop5(temTop5);
+    const temTop7 = brutos.some((a) => topsSumario.top7.has(numeroArtigo(a)));
+    setSoTop7(temTop7);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leiPdfAtiva]);
 
@@ -718,7 +728,7 @@ export function LeiIntegralPainel({
         if (soMarcados && !marcados.includes(`${artigo.referencia} — ${artigo.texto}`))
           return false;
         if (soFavoritos && !chavesFavoritas.has(chaveFavorito(baseLegal, artigo))) return false;
-        if (soTop5 && !topsSumario.top5.has(numeroArtigo(artigo))) return false;
+        if (soTop7 && !topsSumario.top7.has(numeroArtigo(artigo))) return false;
         if (soAssuntos && !chavesAssuntos.has(chaveArtigo(baseLegal, artigo))) return false;
         if (modoLeitura !== "todos") {
           const inc = incidencia.mapa.get(numeroArtigo(artigo));
@@ -741,7 +751,7 @@ export function LeiIntegralPainel({
     marcados,
     soFavoritos,
     chavesFavoritas,
-    soTop5,
+    soTop7,
     topsSumario,
     soAssuntos,
     chavesAssuntos,
@@ -1039,15 +1049,15 @@ export function LeiIntegralPainel({
                   />
                   Ver só os favoritos (★)
                 </label>
-                {topsSumario.top5.size > 0 && (
+                {topsSumario.top7.size > 0 && (
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
-                      checked={soTop5}
-                      onChange={(e) => setSoTop5(e.target.checked)}
+                      checked={soTop7}
+                      onChange={(e) => setSoTop7(e.target.checked)}
                       className="size-3.5 accent-primary"
                     />
-                    Ver só o Top 5 (★)
+                    Ver só o Top 7 (★)
                   </label>
                 )}
               </span>
@@ -1090,8 +1100,9 @@ export function LeiIntegralPainel({
               arvore={arvore}
               marcados={marcados}
               onIr={irPara}
-              top5={topsSumario.top5}
+              top7={topsSumario.top7}
               cobrados={topsSumario.cobrados}
+              niveis={topsSumario.niveis}
             />
           )}
 
@@ -1118,6 +1129,12 @@ export function LeiIntegralPainel({
                             const id = idArtigo(a, indice);
                             const chave = chaveArtigo(baseLegal, a);
                             const oculto = artigosOcultos.has(chave);
+                            // Estrela dourada: incisos cobrados deste artigo.
+                            const incisoDourado = incisosCobradosPorParagrafo(
+                              baseLegal,
+                              numeroArtigo(a),
+                              a.paragrafos ?? [],
+                            );
                             return (
                               <li
                                 key={id}
@@ -1273,6 +1290,12 @@ export function LeiIntegralPainel({
                                               <span
                                                 className={pOculto ? "line-through opacity-60" : ""}
                                               >
+                                                {incisoDourado[j] && (
+                                                  <Star
+                                                    className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                                                    aria-label="Inciso cobrado em prova"
+                                                  />
+                                                )}
                                                 <TextoOcultavel
                                                   texto={p}
                                                   termo={termo}

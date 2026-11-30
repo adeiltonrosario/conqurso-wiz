@@ -31,13 +31,14 @@ describe("relógio automático de estudo", () => {
     expect(formatarTempo(61)).toBe("1min");
   });
 
-  it("atividadeDaRota: leis é leitura, questões/prova/padrões são questões, revisão/cards são revisão, o resto não conta", () => {
+  it("atividadeDaRota: leis é leitura, questões/prova/padrões são questões, revisão/cards/explicação prompt são revisão, o resto não conta", () => {
     expect(atividadeDaRota("/leis")).toBe("leitura");
     expect(atividadeDaRota("/questoes")).toBe("questoes");
     expect(atividadeDaRota("/prova-interativa")).toBe("questoes");
     expect(atividadeDaRota("/analise-padroes")).toBe("questoes");
     expect(atividadeDaRota("/revisao")).toBe("revisao");
     expect(atividadeDaRota("/flashcards")).toBe("revisao");
+    expect(atividadeDaRota("/explicacao-prompt")).toBe("revisao");
     expect(atividadeDaRota("/trilha")).toBe("outro");
     expect(atividadeDaRota("/")).toBe("outro");
     expect(atividadeDaRota("/inclusao")).toBe("outro");

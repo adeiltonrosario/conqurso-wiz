@@ -5,8 +5,8 @@ import { useRouterState } from "@tanstack/react-router";
  * Relógio automático de estudo — sem botão de start/stop e sem IA.
  *
  * Abrir uma tela já começa a contar: /leis conta como leitura, /questoes,
- * /prova-interativa e /analise-padroes contam como questões, /revisao e
- * /flashcards contam como revisão. Trocar de tela pausa a atividade
+ * /prova-interativa e /analise-padroes contam como questões, /revisao,
+ * /flashcards e /explicacao-prompt contam como revisão. Trocar de tela pausa a atividade
  * anterior e começa a nova na hora; voltar para a mesma lei retoma o
  * tempo dela, somando no total daquela lei no dia.
  *
@@ -262,7 +262,7 @@ export function atividadeDaRota(pathname: string): Atividade {
   const rota = pathname.split("?")[0] ?? "";
   if (rota === "/leis") return "leitura";
   if (rota === "/questoes" || rota === "/prova-interativa" || rota === "/analise-padroes") return "questoes";
-  if (rota === "/revisao" || rota === "/flashcards") return "revisao";
+  if (rota === "/revisao" || rota === "/flashcards" || rota === "/explicacao-prompt") return "revisao";
   return "outro";
 }
 

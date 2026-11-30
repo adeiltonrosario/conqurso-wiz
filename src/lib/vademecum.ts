@@ -24,7 +24,10 @@ const RE_MARCADOR = new RegExp(
 );
 
 const RE_DIVISOR =
-  /(?=§\s*\d+[º°]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,5}\s*[-–—]\s|(?:^|\s)[a-z]\)\s)/gu;
+  /(?=§\s*\d+[º°]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,8}\s*[-–—]\s|(?:^|\s)[a-z]\)\s)/gu;
+// Incisos romanos vão além de 5 letras (CF, art. 5º: XXXVIII, LXVIII,
+// LXXVII) — com {1,5} eles não separavam e ficavam grudados no inciso
+// anterior, sem estrela dourada própria.
 
 /** Marca inserida na extração do PDF para localizar a página de cada trecho. */
 const RE_PAGINA = /\[\[p:(\d+)\]\]/g;

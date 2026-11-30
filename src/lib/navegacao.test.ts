@@ -17,9 +17,10 @@ describe("telaDaRota", () => {
     expect(telaDaRota("/analise-padroes")).toBe("treinar");
   });
 
-  it("Revisar junta Revisão e Cards", () => {
+  it("Revisar junta Revisão, Cards e Explicação prompt", () => {
     expect(telaDaRota("/revisao")).toBe("revisar");
     expect(telaDaRota("/flashcards")).toBe("revisar");
+    expect(telaDaRota("/explicacao-prompt")).toBe("revisar");
   });
 
   it("Redação, Incluir e Auth não pertencem a nenhuma tela do menu", () => {
@@ -39,8 +40,8 @@ describe("abas dos grupos", () => {
     expect(ROTA_DA_TELA.treinar).toBe("/questoes");
   });
 
-  it("Revisar tem Revisão e Cards, e o menu leva para /revisao", () => {
-    expect(ABAS_REVISAR.map((a) => a.to)).toEqual(["/revisao", "/flashcards"]);
+  it("Revisar tem Revisão, Cards e Explicação prompt, e o menu leva para /revisao", () => {
+    expect(ABAS_REVISAR.map((a) => a.to)).toEqual(["/revisao", "/flashcards", "/explicacao-prompt"]);
     expect(ROTA_DA_TELA.revisar).toBe("/revisao");
   });
 

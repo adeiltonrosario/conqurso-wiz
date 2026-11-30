@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import type { EditalEstado } from "./edital";
+import {
+  MARCADOR_ASSUNTO,
+  PROMPT_MENTOR,
+  montarTextoParaCopiar,
+  opcoesAssunto,
+  substituirAssunto,
+} from "./prompt-mentor";
+
+const EDITAL: EditalEstado = {
+  texto: "",
+  materias: [
+    {
+      id: "1",
+      nome: "Língua Portuguesa",
+      grupo: "Conhecimento Geral",
+      topicos: ["Crase", "Interpretação de texto"],
+      banca: "VUNESP",
+      cargo: "Escrevente",
+    },
+    {
+      id: "2",
+      nome: "Direito Administrativo",
+      grupo: "Conhecimento Específico",
+      topicos: ["Crase", "Improbidade Administrativa"],
+      banca: "VUNESP",
+      cargo: "Escrevente",
+    },
+  ],
+  cargos: ["Escrevente"],
+  bancas: ["VUNESP"],
+  bancaAtiva: "VUNESP",
+  cargoAtivo: "Escrevente",
+};
+
+describe("PROMPT_MENTOR (texto exato do arquivo)", () => {
+  it("tem um só [ASSUNTO] e os trechos do modelo", () => {
+    expect(PROMPT_MENTOR.split(MARCADOR_ASSUNTO).length - 1).toBe(1);
+    expect(PROMPT_MENTOR).toContain("Preciso aprender **[ASSUNTO]** com clareza");
+    expect(PROMPT_MENTOR).toContain("Atue como um mentor de estudos focado em andragogia");
+    expect(PROMPT_MENTOR).toContain("Na Rota do Dia a Dia (Exemplos práticos)");
+    expect(PROMPT_MENTOR).toContain("Tabela de Decisão / Resumo Visual");
+    expect(PROMPT_MENTOR).toContain("Alerta de Pegadinha / Erro Comum");
+    expect(PROMPT_MENTOR).toContain("1 pergunta rápida de verificação");
+  });
+});
+
+describe("substituirAssunto", () => {
+  it("substitui todas as ocorrências e mantém o negrito", () => {
+    expect(substituirAssunto("aprender [ASSUNTO] e rever [ASSUNTO]", "Crase")).toBe(
+      "aprender Crase e rever Crase",
+    );
+    expect(substituirAssunto(PROMPT_MENTOR, "Crase")).toContain("Preciso aprender **Crase**");
+    expect(substituirAssunto(PROMPT_MENTOR, "Crase")).not.toContain(MARCADOR_ASSUNTO);
+  });
+
+  it("assunto vazio mantém o marcador; sem marcador não muda nada", () => {
+    expect(substituirAssunto(PROMPT_MENTOR, "")).toBe(PROMPT_MENTOR);
+    expect(substituirAssunto(PROMPT_MENTOR, "   ")).toBe(PROMPT_MENTOR);
+    expect(substituirAssunto("sem marcador", "Crase")).toBe("sem marcador");
+  });
+
+  it("remove espaços do assunto", () => {
+    expect(substituirAssunto("tema [ASSUNTO]", "  Crase  ")).toBe("tema Crase");
+  });
+});
+
+describe("montarTextoParaCopiar", () => {
+  it("só o prompt quando não há prova", () => {
+    expect(montarTextoParaCopiar(PROMPT_MENTOR, "Crase")).toBe(
+      substituirAssunto(PROMPT_MENTOR, "Crase"),
+    );
+    expect(montarTextoParaCopiar(PROMPT_MENTOR, "Crase", "")).toBe(
+      substituirAssunto(PROMPT_MENTOR, "Crase"),
+    );
+  });
+
+  it("prompt + prova, separados por linha em branco", () => {
+    const texto = montarTextoParaCopiar(PROMPT_MENTOR, "Crase", "Q1. Texto da prova…");
+    expect(texto).toContain("Preciso aprender **Crase**");
+    expect(texto).toContain("Q1. Texto da prova…");
+    expect(texto.indexOf("Q1. Texto da prova…")).toBeGreaterThan(
+      texto.indexOf("meu entendimento."),
+    );
+  });
+
+  it("prompt + prova + gabarito, com o gabarito no fim", () => {
+    const texto = montarTextoParaCopiar(PROMPT_MENTOR, "Crase", "Q1. …", "1-A, 2-C");
+    expect(texto).toContain("Gabarito:\n1-A, 2-C");
+    expect(texto.endsWith("Gabarito:\n1-A, 2-C")).toBe(true);
+  });
+});
+
+describe("opcoesAssunto", () => {
+  it("tópicos da matéria escolhida, na ordem do edital", () => {
+    expect(opcoesAssunto(EDITAL, "Língua Portuguesa")).toEqual(["Crase", "Interpretação de texto"]);
+    expect(opcoesAssunto(EDITAL, "Direito Administrativo")).toEqual([
+      "Crase",
+      "Improbidade Administrativa",
+    ]);
+  });
+
+  it("com 'Todas', a união sem repetir", () => {
+    expect(opcoesAssunto(EDITAL, "Todas")).toEqual([
+      "Crase",
+      "Interpretação de texto",
+      "Improbidade Administrativa",
+    ]);
+    expect(opcoesAssunto(EDITAL, "")).toEqual(opcoesAssunto(EDITAL, "Todas"));
+  });
+
+  it("matéria desconhecida ou edital sem matérias → vazio", () => {
+    expect(opcoesAssunto(EDITAL, "Matemática")).toEqual([]);
+    expect(opcoesAssunto({ ...EDITAL, materias: [] }, "Todas")).toEqual([]);
+  });
+});

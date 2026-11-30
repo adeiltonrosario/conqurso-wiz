@@ -40,7 +40,7 @@ import {
   type LinkLei,
 } from "@/lib/edital";
 import {
-  ehTop5,
+  ehTop7,
   itensDaMateria,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
@@ -472,7 +472,7 @@ function LeisPage() {
             Artigos cobrados desta lei — leia só isto
           </h2>
           <p className="text-xs text-muted-foreground">
-            Só o que caiu em prova, do mais para o menos cobrado. Os 5 primeiros são o Top 5.
+            Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
           </p>
           <ol className="space-y-1.5 text-sm">
             {artigosCobrados.map((item, indice) => (
@@ -482,9 +482,9 @@ function LeisPage() {
               >
                 <span className="font-medium">
                   {indice + 1}. <span className="font-bold">{item.artigo}</span>
-                  {ehTop5(item) && (
+                  {ehTop7(item) && (
                     <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
-                      TOP 5
+                      TOP 7
                     </span>
                   )}
                   {" — "}

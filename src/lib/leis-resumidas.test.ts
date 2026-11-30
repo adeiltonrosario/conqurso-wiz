@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  COR_ESTRELA,
   LEITURA_RESUMIDA,
   MATERIAS_LEITURA_RESUMIDA,
   MATERIAS_POR_BLOCO,
   NUNCA_COBRADOS,
+  TOP7_LEITURA,
   artigosCobradosDaMateria,
   blocoDaMateria,
-  ehTop5,
+  ehTop7,
   itensDaMateria,
   materiasComNuncaCobrados,
+  nivelEstrelaDoItem,
+  nivelForaTop7,
+  nivelTop7PorPosicao,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
-  top5DaMateria,
+  top7DaMateria,
 } from "./leis-resumidas";
 import { numeroArtigo } from "./vademecum";
 import type { ArtigoIntegral } from "./ai.functions";
@@ -86,9 +91,10 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     expect(itens).toContain("Res. TJSP 850/2021 (teletrabalho)");
     expect(itens).toContain("LC 1.111/2010 (Plano de Cargos e Carreiras)");
     expect(itens).toContain("Regimento Interno do TJSP");
-    // CP art. 320 e art. 319 também saíram: ficam só os arts. 322 a 327.
+    // CP art. 320 e art. 319 também saíram: ficam só os arts. 322, 324 a 327
+    // (o art. 323 saiu em 30/11/2026: distrator no Par 28 Q54, contraste no Par 29).
     const penal = nuncaCobradosDaMateria("Direito Penal").map((n) => n.artigo);
-    expect(penal).toContain("Arts. 322 a 327");
+    expect(penal).toContain("Arts. 322, 324 a 327");
     expect(penal.join(" ")).not.toMatch(/319|320/);
     // Lei 10.261: faixa 1–86 saiu; fica só 171–175.
     const adm = nuncaCobradosDaMateria("Direito Administrativo").map((n) => n.artigo);
@@ -117,7 +123,7 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
   it("NUNCA_COBRADOS tem 14 itens: art. 274 e Regra de três saíram (caíram nas provas de 2024)", () => {
     expect(NUNCA_COBRADOS).toHaveLength(14);
     const pp = nuncaCobradosDaMateria("Direito Processual Penal").map((n) => n.artigo);
-    expect(pp).toEqual(["Arts. 531 a 538", "Arts. 541 a 548"]);
+    expect(pp).toEqual(["Arts. 531, 533 a 537", "Arts. 541 a 548"]);
     const mat = nuncaCobradosDaMateria("Matemática").map((n) => n.artigo);
     expect(mat).toEqual(["MMC e MDC", "Equação do 2º grau", "Sistemas de medidas usuais"]);
     // Os dois viraram itens cobrados.
@@ -219,7 +225,7 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     ]);
   });
 
-  it("mantém todos os cobrados, ordenados do mais para o menos cobrado, com Top 5 por matéria", () => {
+  it("mantém todos os cobrados, ordenados do mais para o menos cobrado, com Top 7 por matéria", () => {
     // Português: 10 cobrados, ordenados por questões (69, 50, 29, 26, 17, 12, 12, 9, 7, 7).
     const port = itensDaMateria("Língua Portuguesa");
     expect(port).toHaveLength(10);
@@ -235,23 +241,26 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
       "Regência verbal e nominal",
       "Colocação pronominal",
     ]);
-    expect(top5DaMateria("Língua Portuguesa").map((i) => i.artigo)).toEqual([
+    expect(top7DaMateria("Língua Portuguesa").map((i) => i.artigo)).toEqual([
       "Interpretação de Textos",
       "Sintaxe (concordância, regência e colocação)",
       "Significação Contextual de Palavras e Expressões",
       "Morfologia (classes de palavras)",
       "Crase",
+      "Noções Gerais de Compreensão e Interpretação de Texto",
+      "Concordância verbal e nominal",
     ]);
-    expect(ehTop5(port[0]!)).toBe(true);
-    expect(ehTop5(port[5]!)).toBe(false);
-    // Constitucional: art. 5º no topo, Top 5 não corta o art. 92 (6º, raro).
+    expect(ehTop7(port[0]!)).toBe(true);
+    expect(ehTop7(port[6]!)).toBe(true);
+    expect(ehTop7(port[7]!)).toBe(false);
+    // Constitucional: art. 5º no topo; com 6 itens, o Top 7 cobre tudo — o art. 92 (6º, raro) entra.
     const consti = itensDaMateria("Direito Constitucional");
     expect(consti).toHaveLength(6);
-    expect(top5DaMateria("Direito Constitucional")).toHaveLength(5);
-    expect(ehTop5(consti.find((i) => i.artigo.includes("Art. 92"))!)).toBe(false);
+    expect(top7DaMateria("Direito Constitucional")).toHaveLength(6);
+    expect(ehTop7(consti.find((i) => i.artigo.includes("Art. 92"))!)).toBe(true);
   });
 
-  it("seção 'Artigos cobrados desta lei' na tela Leis: Direito Penal traz os 10 itens em ordem, com Top 5 certo", () => {
+  it("seção 'Artigos cobrados desta lei' na tela Leis: Direito Penal traz os 10 itens em ordem, com Top 7 certo", () => {
     // Ordem da prévia mostrada ao usuário (26/11/2026): ordenado por questões
     // e depois por provas — os 3 artigos de 1 questão primeiro, depois os de
     // 5, 4, 3 e 1 provas.
@@ -268,14 +277,14 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
       "Art. 357 (exploração de prestígio)",
       "Arts. 328 a 333 e 335 a 337 (particular contra a Administração)",
     ]);
-    expect(top5DaMateria("Direito Penal").map((i) => i.artigo)).toEqual(
-      penal.slice(0, 5).map((i) => i.artigo),
+    expect(top7DaMateria("Direito Penal").map((i) => i.artigo)).toEqual(
+      penal.slice(0, 7).map((i) => i.artigo),
     );
-    for (const item of penal.slice(0, 5)) expect(ehTop5(item)).toBe(true);
-    for (const item of penal.slice(5)) expect(ehTop5(item)).toBe(false);
+    for (const item of penal.slice(0, 7)) expect(ehTop7(item)).toBe(true);
+    for (const item of penal.slice(7)) expect(ehTop7(item)).toBe(false);
     expect(nuncaCobradosDaMateria("Direito Penal").map((n) => n.artigo)).toEqual([
       "Art. 359",
-      "Arts. 322 a 327",
+      "Arts. 322, 324 a 327",
     ]);
   });
 
@@ -323,6 +332,14 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
     expect(mista.has(88)).toBe(true);
     expect(mista.has(89)).toBe(true);
     expect(mista.has(90)).toBe(false);
+    // Faixa com buraco (art. 323 e arts. 532/538 saíram da lista de nunca
+    // cobrados em 30/11/2026): número solto + faixa.
+    expect([...numerosDoArtigo("Arts. 322, 324 a 327")].sort((a, b) => a - b)).toEqual([
+      322, 324, 325, 326, 327,
+    ]);
+    expect([...numerosDoArtigo("Arts. 531, 533 a 537")].sort((a, b) => a - b)).toEqual([
+      531, 533, 534, 535, 536, 537,
+    ]);
     const ordinal = numerosDoArtigo("Arts. 1º a 13 (atendimento prioritário)");
     expect(ordinal.size).toBe(13);
     expect(ordinal.has(1)).toBe(true);
@@ -333,64 +350,83 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
     expect(numerosDoArtigo("Penas disciplinares (demissão; suspensão de até 90 dias)").size).toBe(0);
   });
 
-  it("Direito Penal: Top 5 cobre 320, 319, 344, 293–305 e 312–317; 359 e 322–327 fora", () => {
-    const { top5, cobrados } = artigosCobradosDaMateria("Direito Penal");
-    for (const n of [320, 319, 344]) expect(top5.has(n)).toBe(true);
-    for (let n = 293; n <= 305; n++) expect(top5.has(n)).toBe(true);
-    for (let n = 312; n <= 317; n++) expect(top5.has(n)).toBe(true);
-    expect(top5.has(311)).toBe(false);
-    expect(top5.has(307)).toBe(false);
-    expect(top5.has(339)).toBe(false);
-    for (const n of [311, 307, 308, 357]) expect(cobrados.has(n)).toBe(true);
+  it("Direito Penal: Top 7 cobre 320, 319, 344, 293–305, 312–317, 311 e 307–308; 359 e 322–327 fora", () => {
+    const { top7, cobrados, niveis } = artigosCobradosDaMateria("Direito Penal");
+    for (const n of [320, 319, 344]) expect(top7.has(n)).toBe(true);
+    for (let n = 293; n <= 305; n++) expect(top7.has(n)).toBe(true);
+    for (let n = 312; n <= 317; n++) expect(top7.has(n)).toBe(true);
+    // Acréscimos do Top 7 sobre o Top 5: 311 (6º item) e 307–308 (7º item).
+    expect(top7.has(311)).toBe(true);
+    expect(top7.has(307)).toBe(true);
+    expect(top7.has(308)).toBe(true);
+    expect(top7.has(339)).toBe(false);
+    for (const n of [339, 357]) expect(cobrados.has(n)).toBe(true);
     for (let n = 339; n <= 347; n++) expect(cobrados.has(n)).toBe(true);
     for (let n = 328; n <= 333; n++) expect(cobrados.has(n)).toBe(true);
     for (let n = 335; n <= 337; n++) expect(cobrados.has(n)).toBe(true);
     for (let n = 322; n <= 327; n++) {
       expect(cobrados.has(n)).toBe(false);
-      expect(top5.has(n)).toBe(false);
+      expect(top7.has(n)).toBe(false);
+      expect(niveis.has(n)).toBe(false);
     }
     expect(cobrados.has(359)).toBe(false);
     expect(cobrados.has(321)).toBe(false);
+    // Níveis por número (posição do item que cobre o número): 1º–2º → 5★,
+    // 3º–4º → 4★, 5º–7º → 3★; fora do Top 7, 339–347 tem 3 provas → 2★,
+    // 357 e 328–337 têm 1 prova e 0 questões → 1★.
+    expect(niveis.get(320)).toBe(5);
+    expect(niveis.get(319)).toBe(5);
+    expect(niveis.get(344)).toBe(4);
+    expect(niveis.get(293)).toBe(4);
+    expect(niveis.get(312)).toBe(3);
+    expect(niveis.get(311)).toBe(3);
+    expect(niveis.get(307)).toBe(3);
+    expect(niveis.get(339)).toBe(2);
+    expect(niveis.get(357)).toBe(1);
+    expect(niveis.get(328)).toBe(1);
   });
 
-  it("Constitucional: Top 5 sem o art. 92 (raro); Língua Portuguesa não tem números", () => {
-    const { top5, cobrados } = artigosCobradosDaMateria("Direito Constitucional");
-    expect(top5.has(5)).toBe(true);
-    for (let n = 37; n <= 41; n++) expect(top5.has(n)).toBe(true);
-    expect(top5.has(12)).toBe(true);
-    expect(top5.has(7)).toBe(true);
-    expect(top5.has(8)).toBe(true);
-    expect(top5.has(92)).toBe(false);
+  it("Constitucional: Top 7 inclui o art. 92 (raro); Língua Portuguesa não tem números", () => {
+    const { top7, cobrados, niveis } = artigosCobradosDaMateria("Direito Constitucional");
+    expect(top7.has(5)).toBe(true);
+    for (let n = 37; n <= 41; n++) expect(top7.has(n)).toBe(true);
+    expect(top7.has(12)).toBe(true);
+    expect(top7.has(7)).toBe(true);
+    expect(top7.has(8)).toBe(true);
+    expect(top7.has(92)).toBe(true);
+    expect(niveis.get(92)).toBe(3);
     expect(cobrados.has(92)).toBe(true);
     const port = artigosCobradosDaMateria("Língua Portuguesa");
-    expect(port.top5.size).toBe(0);
+    expect(port.top7.size).toBe(0);
     expect(port.cobrados.size).toBe(0);
+    expect(port.niveis.size).toBe(0);
   });
 
-  it("seletor 'Ver só o Top 5': o filtro deixa passar só os artigos do Top 5 (mesma regra do painel)", () => {
-    // A regra do painel é: soTop5 && !top5.has(numeroArtigo(artigo)) → fora.
-    const { top5 } = artigosCobradosDaMateria("Direito Penal");
+  it("seletor 'Ver só o Top 7': o filtro deixa passar só os artigos do Top 7 (mesma regra do painel)", () => {
+    // A regra do painel é: soTop7 && !top7.has(numeroArtigo(artigo)) → fora.
+    const { top7 } = artigosCobradosDaMateria("Direito Penal");
     const passa = (referencia: string) =>
-      top5.has(numeroArtigo({ referencia, texto: "" } as ArtigoIntegral));
+      top7.has(numeroArtigo({ referencia, texto: "" } as ArtigoIntegral));
     expect(passa("Art. 320")).toBe(true);
     expect(passa("Art. 299")).toBe(true); // dentro da faixa 293–305
     expect(passa("Art. 312")).toBe(true);
-    expect(passa("Art. 311-A")).toBe(false); // cobrado, mas fora do Top 5
-    expect(passa("Art. 357")).toBe(false);
+    expect(passa("Art. 311-A")).toBe(true); // cobrado, no Top 7 (6º item)
+    expect(passa("Art. 307")).toBe(true); // cobrado, no Top 7 (7º item)
+    expect(passa("Art. 357")).toBe(false); // cobrado, mas fora do Top 7
     expect(passa("Art. 359")).toBe(false); // nunca cobrado
     expect(passa("Art. 1º")).toBe(false);
   });
 });
 
 describe("casamento de matéria ignora caixa e apelidos (chaveMateria)", () => {
-  it("\"DIREITO PENAL\" devolve o mesmo Top 5 que \"Direito Penal\" (22 números, inclui 320)", () => {
+  it("\"DIREITO PENAL\" devolve o mesmo Top 7 que \"Direito Penal\" (25 números, inclui 320)", () => {
     const canonico = artigosCobradosDaMateria("Direito Penal");
     const caixaAlta = artigosCobradosDaMateria("DIREITO PENAL");
-    expect([...caixaAlta.top5].sort((a, b) => a - b)).toEqual(
-      [...canonico.top5].sort((a, b) => a - b),
+    expect([...caixaAlta.top7].sort((a, b) => a - b)).toEqual(
+      [...canonico.top7].sort((a, b) => a - b),
     );
-    expect(caixaAlta.top5.size).toBe(22);
-    expect(caixaAlta.top5.has(320)).toBe(true);
+    expect(caixaAlta.top7.size).toBe(25);
+    expect(caixaAlta.top7.has(320)).toBe(true);
     expect([...caixaAlta.cobrados].sort((a, b) => a - b)).toEqual(
       [...canonico.cobrados].sort((a, b) => a - b),
     );
@@ -409,5 +445,126 @@ describe("casamento de matéria ignora caixa e apelidos (chaveMateria)", () => {
   it("apelido: \"Português\" casa com \"Língua Portuguesa\"", () => {
     expect(itensDaMateria("Português")).toEqual(itensDaMateria("Língua Portuguesa"));
     expect(itensDaMateria("Português")).toHaveLength(10);
+  });
+});
+describe("nível por posição — Top 7 é um só grupo, estrelas são subconjunto dele", () => {
+  it("posição → nível: 1º–2º → 5★, 3º–4º → 4★, 5º–7º → 3★, fora → null", () => {
+    expect(nivelTop7PorPosicao(0)).toBe(5);
+    expect(nivelTop7PorPosicao(1)).toBe(5);
+    expect(nivelTop7PorPosicao(2)).toBe(4);
+    expect(nivelTop7PorPosicao(3)).toBe(4);
+    expect(nivelTop7PorPosicao(4)).toBe(3);
+    expect(nivelTop7PorPosicao(5)).toBe(3);
+    expect(nivelTop7PorPosicao(6)).toBe(3);
+    expect(nivelTop7PorPosicao(7)).toBeNull();
+    expect(nivelTop7PorPosicao(-1)).toBeNull();
+  });
+
+  it("fora do Top 7: 2★ se questões ≥ 2 OU provas ≥ 2, senão 1★", () => {
+    const item = (questoes: number | undefined, provas: number) =>
+      ({ materia: "Direito Penal", bloco: "BLOCO II", lei: "x", artigo: "Art. 1", resumo: "x", provas, questoes }) as Parameters<typeof nivelForaTop7>[0];
+    expect(nivelForaTop7(item(2, 1))).toBe(2);
+    expect(nivelForaTop7(item(1, 2))).toBe(2);
+    expect(nivelForaTop7(item(3, 5))).toBe(2);
+    expect(nivelForaTop7(item(1, 1))).toBe(1);
+    expect(nivelForaTop7(item(undefined, 1))).toBe(1);
+    expect(nivelForaTop7(item(0, 0))).toBe(1);
+  });
+
+  it("nivelEstrelaDoItem combina posição e regra fora do Top 7", () => {
+    const item = (questoes: number | undefined, provas: number) =>
+      ({ materia: "Direito Penal", bloco: "BLOCO II", lei: "x", artigo: "Art. 1", resumo: "x", provas, questoes }) as Parameters<typeof nivelEstrelaDoItem>[0];
+    expect(nivelEstrelaDoItem(item(1, 1), 0)).toBe(5);
+    expect(nivelEstrelaDoItem(item(1, 1), 3)).toBe(4);
+    expect(nivelEstrelaDoItem(item(1, 1), 6)).toBe(3);
+    expect(nivelEstrelaDoItem(item(1, 1), 7)).toBe(1);
+    expect(nivelEstrelaDoItem(item(1, 2), 7)).toBe(2);
+    expect(nivelEstrelaDoItem(item(2, 1), 9)).toBe(2);
+  });
+
+  it("5★ e 4★ também SÃO Top 7, não um grupo separado", () => {
+    // O 1º item (5★) e o 3º item (4★) estão no Top 7 — a estrela não
+    // cria outro grupo: o conjunto é um só, do 1º ao 7º lugar.
+    const penal = itensDaMateria("Direito Penal");
+    expect(ehTop7(penal[0]!)).toBe(true);
+    expect(nivelEstrelaDoItem(penal[0]!, 0)).toBe(5);
+    expect(ehTop7(penal[2]!)).toBe(true);
+    expect(nivelEstrelaDoItem(penal[2]!, 2)).toBe(4);
+    expect(top7DaMateria("Direito Penal")).toHaveLength(7);
+  });
+});
+
+describe("conjunto Top 7 por matéria — acréscimos verificados (lado VUNESP)", () => {
+  it("Administrativo acrescenta os arts. 9 e 11 da Lei 8.429 (6º item, 3★)", () => {
+    const { top7, niveis } = artigosCobradosDaMateria("Direito Administrativo");
+    expect(top7.has(9)).toBe(true);
+    expect(top7.has(11)).toBe(true);
+    expect(niveis.get(9)).toBe(3);
+    expect(niveis.get(11)).toBe(3);
+    expect(niveis.get(60)).toBe(5);
+  });
+
+  it("Penal acrescenta 307, 308 e 311", () => {
+    const { top7 } = artigosCobradosDaMateria("Direito Penal");
+    expect(top7.has(307)).toBe(true);
+    expect(top7.has(308)).toBe(true);
+    expect(top7.has(311)).toBe(true);
+    expect(top7.size).toBe(25);
+  });
+
+  it("Constitucional acrescenta o art. 92", () => {
+    const { top7 } = artigosCobradosDaMateria("Direito Constitucional");
+    expect(top7.has(92)).toBe(true);
+  });
+
+  it("CPP vai de 161 para 262 números, entrando 261–267 e 574–667", () => {
+    // Os 5 primeiros itens (o antigo Top 5) somam 161 números; com os
+    // itens 6 (574–667) e 7 (261–267) o Top 7 soma 262 — tudo sai da
+    // ordenação existente, nada foi digitado como lista.
+    const cinco = itensDaMateria("Direito Processual Penal").slice(0, 5);
+    const nums5 = new Set<number>();
+    for (const item of cinco) for (const n of numerosDoArtigo(item.artigo)) nums5.add(n);
+    expect(nums5.size).toBe(161);
+    const { top7, niveis } = artigosCobradosDaMateria("Direito Processual Penal");
+    expect(top7.size).toBe(262);
+    for (let n = 261; n <= 267; n++) {
+      expect(top7.has(n)).toBe(true);
+      expect(niveis.get(n)).toBe(3);
+    }
+    for (let n = 574; n <= 667; n++) {
+      expect(top7.has(n)).toBe(true);
+      expect(niveis.get(n)).toBe(3);
+    }
+    expect(niveis.get(274)).toBe(5);
+  });
+
+  it("CPC acrescenta 144–155 (7º item, 3★)", () => {
+    const { top7, niveis } = artigosCobradosDaMateria("Direito Processual Civil");
+    for (let n = 144; n <= 155; n++) {
+      expect(top7.has(n)).toBe(true);
+      expect(niveis.get(n)).toBe(3);
+    }
+  });
+});
+
+describe("mapa de cores por nível e selo TOP 7", () => {
+  it("COR_ESTRELA: 5★ vermelho, 4★ preto (claro no escuro), 3★ dourado, 1–2★ azul claro", () => {
+    expect(COR_ESTRELA[5]).toMatch(/red/);
+    expect(COR_ESTRELA[4]).toMatch(/black/);
+    expect(COR_ESTRELA[4]).toMatch(/dark:\S*white/);
+    expect(COR_ESTRELA[3]).toMatch(/yellow/);
+    expect(COR_ESTRELA[2]).toMatch(/sky/);
+    expect(COR_ESTRELA[1]).toBe(COR_ESTRELA[2]);
+    expect(Object.keys(COR_ESTRELA).sort()).toEqual(["1", "2", "3", "4", "5"]);
+  });
+
+  it("TOP7_LEITURA = 7 e a condição do selo cobre os 7 primeiros itens", () => {
+    // Afirmação via camada de dados: o painel marca o selo TOP 7 quando
+    // `indice < TOP7_LEITURA`. Não há harness de teste de componente
+    // neste repo para afirmar o selo renderizado — ver relatório.
+    expect(TOP7_LEITURA).toBe(7);
+    const itens = itensDaMateria("Direito Penal");
+    expect(itens.filter((_, indice) => indice < TOP7_LEITURA)).toHaveLength(7);
+    expect(itens.filter((_, indice) => indice < TOP7_LEITURA)).toEqual(top7DaMateria("Direito Penal"));
   });
 });

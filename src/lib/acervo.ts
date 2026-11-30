@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Questao } from "./ai.functions";
+import type { ExplicacaoPrompt } from "./explicacoes-prompt";
 
 export type QuestaoCadastrada = {
   id: string;
@@ -36,6 +37,8 @@ export type Acervo = {
   simulado: Questao[];
   /** Questões extraídas dos PDFs das provas, sem IA. */
   extraidas: Questao[];
+  /** Explicações coladas da outra IA (aba "Explicação prompt" em Revisar). */
+  explicacoesPrompt: ExplicacaoPrompt[];
 };
 
 const VAZIO: Acervo = {
@@ -46,6 +49,7 @@ const VAZIO: Acervo = {
   edital: [],
   simulado: [],
   extraidas: [],
+  explicacoesPrompt: [],
 };
 
 const KEY = "concurseiro:acervo";
@@ -73,6 +77,26 @@ function normalizarAnexos(valor: unknown): ArquivoAnexo[] {
 }
 
 
+/** Explicações do prompt: só entram itens com assunto e texto (strings); o resto é descartado. */
+function normalizarExplicacoes(valor: unknown): ExplicacaoPrompt[] {
+  if (!Array.isArray(valor)) return [];
+  return valor
+    .filter(
+      (item): item is ExplicacaoPrompt =>
+        !!item &&
+        typeof item === "object" &&
+        typeof (item as ExplicacaoPrompt).assunto === "string" &&
+        typeof (item as ExplicacaoPrompt).texto === "string",
+    )
+    .map((e) => ({
+      assunto: e.assunto,
+      banca: typeof e.banca === "string" ? e.banca : "",
+      cargo: typeof e.cargo === "string" ? e.cargo : "",
+      texto: e.texto,
+      atualizadaEm: typeof e.atualizadaEm === "number" ? e.atualizadaEm : 0,
+    }));
+}
+
 export function lerAcervo(): Acervo {
   if (typeof window === "undefined") return VAZIO;
   try {
@@ -86,6 +110,7 @@ export function lerAcervo(): Acervo {
       provas: normalizarAnexos(bruto.provas),
       edital: normalizarAnexos(bruto.edital),
       extraidas: Array.isArray(bruto.extraidas) ? bruto.extraidas : [],
+      explicacoesPrompt: normalizarExplicacoes(bruto.explicacoesPrompt),
     };
   } catch {
     return VAZIO;
