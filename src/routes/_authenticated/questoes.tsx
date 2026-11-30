@@ -48,6 +48,7 @@ import { useBancaPrevista } from "@/lib/trilha";
 import { daCadastrada, daCadernoMuse, ehDoCaderno } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { BancaAtual } from "@/components/BancaAtual";
+import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { QuestoesPorLink } from "@/components/QuestoesPorLink";
 import { QuestoesQuestApi } from "@/components/QuestoesQuestApi";
 
@@ -794,6 +795,16 @@ function QuestoesPage() {
           ),
         )
       )}
+
+      {/* Existe ou é inventado? — logo abaixo das questões do assunto,
+          no mesmo lugar, sem trocar de tela. Só aparece quando há rodada
+          para a matéria/assunto em alguma banca. */}
+      <SecaoExisteOuInventado
+        materia={materiaAtiva}
+        assunto={assuntoAtivo}
+        questoes={lista}
+        bancaAtual={banca}
+      />
 
       {pendentes.length > 0 && (
         <section className="space-y-3 rounded-xl border border-dashed border-border bg-card p-4 shadow-card">
