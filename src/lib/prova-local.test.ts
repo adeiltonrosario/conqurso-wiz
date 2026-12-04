@@ -2,14 +2,20 @@ import { describe, expect, it } from "vitest";
 import type { Questao } from "./ai.functions";
 import type { Acervo } from "./acervo";
 import { questoesTreinaveis } from "./caderno-muse";
+import { questoesTreinaveis2 } from "./caderno-muse-2";
 import type { EditalEstado } from "./edital";
+import { questaoPermitida } from "./edital";
 import { top5DaMateria } from "./leis-resumidas";
 import {
   bancoLocal,
   daCadernoMuse,
+  daCadernoMuse2,
+  editalDoCargo,
   ehDoCaderno,
+  ehDoCaderno2,
   montarProvaLocal,
   questoesDoCaderno,
+  questoesDoCaderno2,
 } from "./prova-local";
 
 const MATERIA = "Língua Portuguesa";
@@ -180,5 +186,136 @@ describe("Caderno Muse no banco", () => {
     expect(ehDoCaderno(questao({ id: "caderno:Q1" }))).toBe(true);
     expect(ehDoCaderno(questao({ id: "pdf:prova.pdf:1" }))).toBe(false);
     expect(ehDoCaderno(questao({ id: "acervo:abc" }))).toBe(false);
+  });
+
+  it("daCadernoMuse devolve o artigo quando determinado", () => {
+    const original = questoesTreinaveis()[0]!;
+    const semArtigo = daCadernoMuse(EDITAL_VAZIO, original);
+    expect(semArtigo.artigo).toBeUndefined();
+    const comArtigo = daCadernoMuse(EDITAL_VAZIO, { ...original, artigo: "Art. 320" });
+    expect(comArtigo.artigo).toBe("Art. 320");
+  });
+});
+
+describe("Caderno Muse 2 no banco", () => {
+  it("converte questão treinável para o formato padrão, com cargo e artigo", () => {
+    const original = questoesTreinaveis2().find((q) => q.id === "Q3769021")!;
+    const q = daCadernoMuse2(EDITAL_VAZIO, original);
+    expect(q.id).toBe("caderno2:Q3769021");
+    expect(q.banca).toBe("VUNESP");
+    expect(q.materia).toBe(original.materia);
+    expect(q.enunciado).toBe(original.enunciado);
+    expect(q.alternativas).toHaveLength(5);
+    expect(q.alternativas.map((a) => a.letra)).toEqual(["A", "B", "C", "D", "E"]);
+    expect(q.alternativas.filter((a) => a.correta)).toHaveLength(1);
+    expect(q.explicacao).toBe(original.insight);
+    expect(q.explicacao.length).toBeGreaterThan(0);
+    expect(q.origem).toBe("Caderno Muse 2");
+    expect(q.cargo).toBe("Escrevente Técnico Judiciário");
+    expect(q.artigo).toBe("Art. 9º");
+    expect(q.ano).toBe(2025);
+  });
+
+  it("usa a banca da questão (nem todas são VUNESP)", () => {
+    const atualidades = questoesTreinaveis2().find((q) => q.id === "Q4303841")!;
+    expect(daCadernoMuse2(EDITAL_VAZIO, atualidades).banca).toBe("UNIOESTE");
+    const fcc = questoesTreinaveis2().find((q) => q.id === "Q2235424")!;
+    expect(daCadernoMuse2(EDITAL_VAZIO, fcc).banca).toBe("FCC");
+  });
+
+  it("questoesDoCaderno2 traz as 53 treináveis", () => {
+    const lista = questoesDoCaderno2(EDITAL_VAZIO);
+    expect(lista).toHaveLength(53);
+    expect(lista.every((q) => q.id.startsWith("caderno2:"))).toBe(true);
+    expect(lista.every((q) => q.enunciado.trim().length > 10)).toBe(true);
+    expect(lista.every((q) => q.cargo === "Escrevente Técnico Judiciário")).toBe(true);
+  });
+
+  it("bancoLocal inclui o Caderno Muse 2", () => {
+    const banco = bancoLocal(EDITAL_VAZIO, ACERVO_VAZIO);
+    const doCaderno2 = banco.filter(ehDoCaderno2);
+    expect(doCaderno2).toHaveLength(53);
+    expect(banco.some((q) => q.id === "caderno2:Q3769021")).toBe(true);
+  });
+
+  it("ehDoCaderno2 distingue o prefixo do Muse 1", () => {
+    expect(ehDoCaderno2(questao({ id: "caderno2:Q1" }))).toBe(true);
+    expect(ehDoCaderno2(questao({ id: "caderno:Q1" }))).toBe(false);
+    expect(ehDoCaderno2(questao({ id: "pdf:prova.pdf:1" }))).toBe(false);
+  });
+
+  it("editalDoCargo monta o edital do cargo a partir de EDITAIS_MATERIAS", () => {
+    const escrevente = editalDoCargo("Escrevente Técnico Judiciário");
+    expect(escrevente.cargoAtivo).toBe("Escrevente Técnico Judiciário");
+    expect(escrevente.bancaAtiva).toBe("VUNESP");
+    expect(escrevente.materias.map((m) => m.nome)).toHaveLength(12);
+    expect(escrevente.materias.map((m) => m.nome)).toContain("Direito Administrativo");
+    const oficial = editalDoCargo("Oficial de Justiça");
+    expect(oficial.materias.map((m) => m.nome)).toHaveLength(13);
+    expect(oficial.materias.map((m) => m.nome)).toContain("Direito Civil");
+  });
+});
+
+describe("filtro por cargo — questaoPermitida", () => {
+  /** Edital restrito com as 3 matérias do Caderno Muse 2, para um cargo. */
+  function editalComCargo(cargo: string): EditalEstado {
+    return {
+      texto: "",
+      materias: [
+        {
+          id: "m1",
+          nome: "Direito Administrativo",
+          grupo: "Conhecimento Específico",
+          topicos: [],
+          banca: "VUNESP",
+          cargo,
+        },
+        {
+          id: "m2",
+          nome: "Direito Constitucional",
+          grupo: "Conhecimento Específico",
+          topicos: [],
+          banca: "VUNESP",
+          cargo,
+        },
+        {
+          id: "m3",
+          nome: "Atualidades",
+          grupo: "Conhecimento Geral",
+          topicos: [],
+          banca: "VUNESP",
+          cargo,
+        },
+      ],
+      cargos: [cargo],
+      bancas: ["VUNESP"],
+      bancaAtiva: "VUNESP",
+      cargoAtivo: cargo,
+    };
+  }
+
+  it("questão do Escrevente passa no edital do Escrevente e não no do Oficial", () => {
+    const q = { materia: "Direito Administrativo", cargo: "Escrevente Técnico Judiciário" };
+    expect(
+      questaoPermitida(editalComCargo("Escrevente Técnico Judiciário"), q),
+    ).toBe(true);
+    expect(questaoPermitida(editalComCargo("Oficial de Justiça"), q)).toBe(false);
+  });
+
+  it("questão sem cargo vale para os dois cargos", () => {
+    const q = { materia: "Direito Administrativo" };
+    expect(questaoPermitida(editalComCargo("Escrevente Técnico Judiciário"), q)).toBe(true);
+    expect(questaoPermitida(editalComCargo("Oficial de Justiça"), q)).toBe(true);
+  });
+
+  it("bancoLocal com o edital do Oficial não traz o Caderno Muse 2", () => {
+    const banco = bancoLocal(editalComCargo("Oficial de Justiça"), ACERVO_VAZIO);
+    expect(banco.filter(ehDoCaderno2)).toHaveLength(0);
+    expect(banco.some((q) => q.id === "caderno2:Q3769021")).toBe(false);
+  });
+
+  it("bancoLocal com o edital do Escrevente traz as 53 do Caderno Muse 2", () => {
+    const banco = bancoLocal(editalComCargo("Escrevente Técnico Judiciário"), ACERVO_VAZIO);
+    expect(banco.filter(ehDoCaderno2)).toHaveLength(53);
   });
 });

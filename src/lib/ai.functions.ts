@@ -65,6 +65,13 @@ export type Questao = {
   numero?: number;
   /** Marcada com estrela pelo candidato, para estudo direcionado. */
   favorita?: boolean;
+  /**
+   * Cargo do concurso a que a questão pertence (só Caderno Muse 2);
+   * ausente = vale para os dois cargos (Escrevente e Oficial).
+   */
+  cargo?: string;
+  /** Artigo que decide a questão (só Caderno Muse 2); ausente = não determinado. */
+  artigo?: string;
   enunciado: string;
   alternativas: Alternativa[];
   explicacao: string;

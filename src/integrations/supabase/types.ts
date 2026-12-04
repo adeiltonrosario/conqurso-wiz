@@ -104,9 +104,12 @@ export type Database = {
       questoes_extraidas: {
         Row: {
           alternativas: Json
+          ano: number | null
+          artigo: string | null
           assunto: string | null
           atualizado_em: string
           banca: string | null
+          cargo: string | null
           criado_em: string
           enunciado: string
           explicacao: string | null
@@ -121,9 +124,12 @@ export type Database = {
         }
         Insert: {
           alternativas?: Json
+          ano?: number | null
+          artigo?: string | null
           assunto?: string | null
           atualizado_em?: string
           banca?: string | null
+          cargo?: string | null
           criado_em?: string
           enunciado: string
           explicacao?: string | null
@@ -138,9 +144,12 @@ export type Database = {
         }
         Update: {
           alternativas?: Json
+          ano?: number | null
+          artigo?: string | null
           assunto?: string | null
           atualizado_em?: string
           banca?: string | null
+          cargo?: string | null
           criado_em?: string
           enunciado?: string
           explicacao?: string | null

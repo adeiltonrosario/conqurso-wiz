@@ -363,7 +363,7 @@ export function topicoPermitido(edital: EditalEstado, materia: string, topico: s
 /** Questão visível/importável no filtro atual. */
 export function questaoPermitida(
   edital: EditalEstado,
-  questao: { materia?: string | undefined; assunto?: string | undefined },
+  questao: { materia?: string | undefined; assunto?: string | undefined; cargo?: string | undefined },
 ) {
   if (!editalRestrito(edital)) return true;
   const materia = (questao.materia ?? "").trim();
@@ -372,6 +372,14 @@ export function questaoPermitida(
     (m) => igual(m.nome, materia) || materia.toLowerCase().includes(m.nome.trim().toLowerCase()),
   );
   if (!casa) return false;
+  // Regra do cargo (Caderno Muse 2): se a questão tem cargo e o edital tem
+  // cargo ativo diferente, ela não é permitida. Sem cargo (Caderno Muse 1
+  // e demais) vale para os dois cargos, como antes.
+  const cargoQuestao = (questao.cargo ?? "").trim();
+  const cargoAtivo = (edital.cargoAtivo ?? "").trim();
+  if (cargoQuestao && cargoAtivo && cargoQuestao.toLowerCase() !== cargoAtivo.toLowerCase()) {
+    return false;
+  }
   if (!questao.assunto) return true;
   return topicoPermitido(edital, casa.nome, questao.assunto);
 }

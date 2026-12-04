@@ -19,6 +19,12 @@ type LinhaQuestao = {
   explicacao: string | null;
   origem: string | null;
   favorita: boolean | null;
+  /** Cargo do concurso (só Caderno Muse 2); null = vale para os dois cargos. */
+  cargo: string | null;
+  /** Artigo que decide a questão (só Caderno Muse 2). */
+  artigo: string | null;
+  /** Ano da prova de origem. */
+  ano: number | null;
 };
 
 function anoDoNome(nome: string | null) {
@@ -27,11 +33,11 @@ function anoDoNome(nome: string | null) {
   return n >= 1990 && n <= new Date().getFullYear() + 1 ? n : undefined;
 }
 
-function paraQuestao(l: LinhaQuestao): Questao {
+export function paraQuestao(l: LinhaQuestao): Questao {
   const alternativas = Array.isArray(l.alternativas)
     ? (l.alternativas as Questao["alternativas"])
     : [];
-  const ano = anoDoNome(l.prova);
+  const ano = typeof l.ano === "number" ? l.ano : anoDoNome(l.prova);
   const titulo = [l.materia, l.assunto, l.banca, ano ? String(ano) : ""]
     .map((p) => (p ?? "").trim())
     .filter(Boolean)
@@ -48,6 +54,8 @@ function paraQuestao(l: LinhaQuestao): Questao {
     ...(l.prova ? { prova: l.prova } : {}),
     ...(typeof l.numero === "number" ? { numero: l.numero } : {}),
     ...(l.favorita ? { favorita: true } : {}),
+    ...(l.cargo ? { cargo: l.cargo } : {}),
+    ...(l.artigo ? { artigo: l.artigo } : {}),
     enunciado: l.enunciado,
     alternativas,
     explicacao: l.explicacao ?? "",
@@ -55,7 +63,7 @@ function paraQuestao(l: LinhaQuestao): Questao {
 }
 
 
-function paraLinha(q: Questao, userId: string) {
+export function paraLinha(q: Questao, userId: string) {
   return {
     user_id: userId,
     id: q.id,
@@ -70,11 +78,14 @@ function paraLinha(q: Questao, userId: string) {
     explicacao: q.explicacao ?? "",
     origem: q.origem ?? null,
     favorita: q.favorita ?? false,
+    cargo: q.cargo ?? null,
+    artigo: q.artigo ?? null,
+    ano: q.ano ?? null,
   };
 }
 
 const SELECT =
-  "id, prova, numero, banca, grupo, materia, assunto, enunciado, alternativas, explicacao, origem, favorita";
+  "id, prova, numero, banca, grupo, materia, assunto, enunciado, alternativas, explicacao, origem, favorita, cargo, artigo, ano";
 
 /** Todas as questões extraídas do usuário. */
 export const listarQuestoesExtraidas = createServerFn({ method: "GET" })

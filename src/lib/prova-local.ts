@@ -4,7 +4,13 @@
  */
 import type { Questao } from "./ai.functions";
 import type { Acervo, QuestaoCadastrada } from "./acervo";
+import { MATERIAS_ESPECIFICO } from "./acervo";
 import { questoesTreinaveis, type QuestaoCadernoMuse } from "./caderno-muse";
+import {
+  questoesTreinaveis2,
+  type QuestaoCadernoMuse2,
+} from "./caderno-muse-2";
+import { EDITAIS_MATERIAS } from "./incidencia-provas";
 import { top5DaMateria } from "./leis-resumidas";
 import {
   grupoDaMateria,
@@ -12,6 +18,8 @@ import {
   todasAsMaterias,
   topicosDaMateria,
   type EditalEstado,
+  type GrupoEdital,
+  type MateriaEdital,
 } from "./edital";
 import {
   classificarQuestao,
@@ -118,6 +126,7 @@ export function daCadernoMuse(edital: EditalEstado, q: QuestaoCadernoMuse): Ques
     origem: "Caderno Muse",
     ...(q.prova ? { prova: q.prova } : {}),
     ...(typeof q.numero === "number" ? { numero: q.numero } : {}),
+    ...(q.artigo ? { artigo: q.artigo } : {}),
     enunciado: q.enunciado,
     alternativas: q.alternativas.map((a, i) => ({
       letra: LETRAS[i] ?? "?",
@@ -136,6 +145,90 @@ export function questoesDoCaderno(edital: EditalEstado): Questao[] {
     .filter((q) => q.enunciado.trim().length > 10);
 }
 
+/** Prefixo das questões do Caderno Muse 2 no banco (não colide com `caderno:`, `pdf:`, `quest:` e `acervo:`). */
+export const PREFIXO_CADERNO_2 = "caderno2:";
+
+/** Uma questão do banco é do Caderno Muse 2 (verificada, só leitura no Treinar). */
+export function ehDoCaderno2(q: Questao) {
+  return q.id.startsWith(PREFIXO_CADERNO_2);
+}
+
+/**
+ * Converte uma questão treinável do Caderno Muse 2 para o formato padrão.
+ * A banca é a da questão (nem todas são VUNESP); o `insight` vira a
+ * explicação; quando não há assunto, o artigo cobrado ocupa o lugar. O
+ * `cargo` e o `artigo` atravessam para a nuvem (colunas `cargo`/`artigo`).
+ */
+export function daCadernoMuse2(edital: EditalEstado, q: QuestaoCadernoMuse2): Questao {
+  const assunto = q.assunto ?? q.artigo ?? undefined;
+  return {
+    id: `${PREFIXO_CADERNO_2}${q.id}`,
+    banca: q.banca,
+    grupo: grupoDaMateria(edital, q.materia),
+    materia: q.materia,
+    ...(assunto ? { assunto } : {}),
+    titulo: tituloDaQuestao({
+      materia: q.materia,
+      ...(assunto ? { assunto } : {}),
+      banca: q.banca,
+      ...(q.ano ? { ano: q.ano } : {}),
+    }),
+    ...(q.ano ? { ano: q.ano } : {}),
+    origem: "Caderno Muse 2",
+    ...(q.prova ? { prova: q.prova } : {}),
+    ...(typeof q.numero === "number" ? { numero: q.numero } : {}),
+    ...(q.artigo ? { artigo: q.artigo } : {}),
+    cargo: q.cargo,
+    enunciado: q.enunciado,
+    alternativas: q.alternativas.map((a, i) => ({
+      letra: LETRAS[i] ?? "?",
+      texto: a.texto,
+      correta: a.correta,
+      explicacao: a.porQue ?? "",
+    })),
+    explicacao: q.insight,
+  };
+}
+
+/** Questões treináveis do Caderno Muse 2, já no formato padrão (53). */
+export function questoesDoCaderno2(edital: EditalEstado): Questao[] {
+  return questoesTreinaveis2()
+    .map((q) => daCadernoMuse2(edital, q))
+    .filter((q) => q.enunciado.trim().length > 10);
+}
+
+/**
+ * Edital do cargo (Escrevente/Oficial) montado a partir de
+ * EDITAIS_MATERIAS — é o edital usado para converter as questões do
+ * Caderno Muse 2 na importação para a nuvem, não o edital ativo na hora
+ * (o grupo da matéria depende do edital do cargo). O grupo segue a mesma
+ * regra de `grupoDaMateria` quando a matéria não está no edital ativo.
+ */
+export function editalDoCargo(cargo: string): EditalEstado {
+  const chave = Object.keys(EDITAIS_MATERIAS).find((k) =>
+    k.toLowerCase().includes(cargo.trim().toLowerCase()),
+  );
+  const nomes = chave ? EDITAIS_MATERIAS[chave]! : [];
+  const materias: MateriaEdital[] = nomes.map((nome, i) => ({
+    id: `cargo-${i}`,
+    nome,
+    grupo: (MATERIAS_ESPECIFICO.includes(nome)
+      ? "Conhecimento Específico"
+      : "Conhecimento Geral") as GrupoEdital,
+    topicos: [],
+    banca: "VUNESP",
+    cargo,
+  }));
+  return {
+    texto: "",
+    materias,
+    cargos: [cargo],
+    bancas: ["VUNESP"],
+    bancaAtiva: "VUNESP",
+    cargoAtivo: cargo,
+  };
+}
+
 /** Banco local completo (PDFs + acervo), já filtrado pelo edital/banca/cargo. */
 export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao[] = []) {
   const mapa = new Map<string, Questao>();
@@ -145,6 +238,7 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
     mapa.set(convertida.id, convertida);
   }
   for (const q of questoesDoCaderno(edital)) mapa.set(q.id, q);
+  for (const q of questoesDoCaderno2(edital)) mapa.set(q.id, q);
   return Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q));
 }
 
