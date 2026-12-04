@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FilePlus2,
+  MessageCircle,
   PenLine,
   Target,
   PlayCircle,
@@ -12,6 +13,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
+import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
 import {
@@ -294,6 +296,32 @@ function Pagina() {
           >
             <FilePlus2 className="size-4 text-accent" /> Adicionar conteúdo
           </Link>
+          <a
+            href={
+              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
+                ? LINK_CONVERSA_MUSE
+                : undefined
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!conversaMuseDisponivel(LINK_CONVERSA_MUSE)}
+            title={
+              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
+                ? "Abrir a conversa com a Muse numa nova aba"
+                : "O endereço da conversa ainda será colocado"
+            }
+            onClick={(e) => {
+              if (!conversaMuseDisponivel(LINK_CONVERSA_MUSE))
+                e.preventDefault();
+            }}
+            className={`flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold ${
+              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
+                ? ""
+                : "cursor-not-allowed opacity-50"
+            }`}
+          >
+            <MessageCircle className="size-4 text-accent" /> Falar com a Muse
+          </a>
         </div>
       </section>
     </AppShell>
