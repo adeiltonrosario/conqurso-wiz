@@ -1129,6 +1129,9 @@ export function LeiIntegralPainel({
                             const id = idArtigo(a, indice);
                             const chave = chaveArtigo(baseLegal, a);
                             const oculto = artigosOcultos.has(chave);
+                            // Nível do Top 7 deste artigo (0 = nunca cobrado, sem estrela).
+                            const nivel: NivelEstrela =
+                              topsSumario.niveis.get(numeroArtigo(a)) ?? 0;
                             // Estrela dourada: incisos cobrados deste artigo.
                             const incisoDourado = incisosCobradosPorParagrafo(
                               baseLegal,
@@ -1149,7 +1152,7 @@ export function LeiIntegralPainel({
                                         : "border-border/70"
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
                                   <label className="flex cursor-pointer items-center gap-2">
                                     <input
                                       type="checkbox"
@@ -1160,6 +1163,22 @@ export function LeiIntegralPainel({
                                     <span className="text-xs font-bold text-primary">
                                       {a.referencia}
                                     </span>
+                                    {nivel > 0 && (
+                                      <span
+                                        className="flex items-center"
+                                        role="img"
+                                        aria-label={rotuloNivel(nivel)}
+                                        title={rotuloNivel(nivel)}
+                                      >
+                                        {Array.from({ length: nivel }, (_, i) => (
+                                          <Star
+                                            key={i}
+                                            className={`size-3 ${COR_ESTRELA[nivel as Exclude<NivelEstrela, 0>]}`}
+                                            aria-hidden
+                                          />
+                                        ))}
+                                      </span>
+                                    )}
                                   </label>
                                   <SeloIncidencia
                                     item={incidencia.mapa.get(numeroArtigo(a))}
