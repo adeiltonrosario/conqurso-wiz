@@ -240,7 +240,7 @@ function Pagina() {
                   <button
                     key={dia}
                     onClick={() => setSelecionado(dia)}
-                    className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border text-xs transition-colors ${
+                    className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-xs transition-colors ${
                       selecionado === dia
                         ? "border-primary bg-primary text-primary-foreground"
                         : ehProva
