@@ -9,6 +9,12 @@ import {
   questoesTreinaveis,
   repetirQuestaoCadernoMuse,
 } from "./caderno-muse";
+import type { EditalEstado } from "./edital";
+import { daCadernoMuse } from "./prova-local";
+import { paraLinha, paraQuestao } from "./questoes-banco.functions";
+
+/** Edital vazio (sem matérias ativas): nada é filtrado. */
+const EDITAL_VAZIO = { texto: "", materias: [], cargos: [], bancas: [] } as unknown as EditalEstado;
 
 /** Códigos mencionados nos arquivos mas FORA das 111 confirmadas do caderno. */
 const EXTRAS_FORA_DO_CADERNO = [
@@ -153,5 +159,35 @@ describe("treino caderno muse — só as 111 confirmadas", () => {
     const repeticao = repetirQuestaoCadernoMuse(q);
     expect(repeticao.questao.id).toBe(q.id);
     expect(repeticao.alternativasEmbaralhadas).toHaveLength(5);
+  });
+
+  it("conversão semente → linha preserva artigo e ano, sem inventar cargo, e porQue intacto", () => {
+    const original = QUESTOES_CADERNO_MUSE.find((q) => q.id === "Q3777379")!;
+    const convertida = daCadernoMuse(EDITAL_VAZIO, original);
+    expect(convertida.id).toBe("caderno:Q3777379");
+    expect(convertida.origem).toBe("Caderno Muse");
+    expect(convertida.banca).toBe("VUNESP");
+    expect(convertida.cargo).toBeUndefined();
+    expect(convertida.artigo).toBe("CF, art. 37, §6º");
+    expect(convertida.ano).toBe(2025);
+    expect(convertida.explicacao).toBe(original.insight);
+    const linha = paraLinha(convertida, "usuario-teste");
+    expect(linha.cargo).toBeNull();
+    expect(linha.artigo).toBe("CF, art. 37, §6º");
+    expect(linha.ano).toBe(2025);
+    expect(linha.origem).toBe("Caderno Muse");
+    const deVolta = paraQuestao(linha);
+    expect(deVolta.cargo).toBeUndefined();
+    expect(deVolta.artigo).toBe("CF, art. 37, §6º");
+    expect(deVolta.ano).toBe(2025);
+    expect(deVolta.alternativas.filter((a) => a.correta)).toHaveLength(1);
+    // Gabarito casado pelo texto, não pela letra.
+    expect(deVolta.alternativas.find((a) => a.correta)!.texto).toBe(
+      original.alternativas.find((a) => a.correta)!.texto,
+    );
+    // porQue atravessa a nuvem intacto (vira explicacao e volta).
+    expect(deVolta.alternativas.find((a) => a.correta)!.explicacao).toBe(
+      original.alternativas.find((a) => a.correta)!.porQue,
+    );
   });
 });

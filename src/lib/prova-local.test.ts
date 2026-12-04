@@ -175,6 +175,16 @@ describe("Caderno Muse no banco", () => {
     expect(lista.every((q) => q.enunciado.trim().length > 10)).toBe(true);
   });
 
+  it("questoesDoCaderno com o edital do Escrevente traz as 103, sem cargo inventado", () => {
+    const lista = questoesDoCaderno(editalDoCargo("Escrevente Técnico Judiciário"));
+    expect(lista).toHaveLength(103);
+    expect(lista.every((q) => q.id.startsWith("caderno:"))).toBe(true);
+    expect(lista.every((q) => !q.id.startsWith("caderno2:"))).toBe(true);
+    expect(lista.every((q) => q.cargo === undefined)).toBe(true);
+    expect(lista.every((q) => q.enunciado.trim().length > 10)).toBe(true);
+    expect(lista.every((q) => q.alternativas.filter((a) => a.correta).length === 1)).toBe(true);
+  });
+
   it("bancoLocal inclui o Caderno Muse", () => {
     const banco = bancoLocal(EDITAL_VAZIO, ACERVO_VAZIO);
     const doCaderno = banco.filter(ehDoCaderno);
@@ -194,6 +204,32 @@ describe("Caderno Muse no banco", () => {
     expect(semArtigo.artigo).toBeUndefined();
     const comArtigo = daCadernoMuse(EDITAL_VAZIO, { ...original, artigo: "Art. 320" });
     expect(comArtigo.artigo).toBe("Art. 320");
+  });
+});
+
+describe("Importação do Caderno Muse para a nuvem", () => {
+  /** A mesma regra do botão no Treinar: só envia as que ainda não estão na nuvem. */
+  function faltandoNaNuvem(idsNaNuvem: string[]): Questao[] {
+    return questoesDoCaderno(editalDoCargo("Escrevente Técnico Judiciário")).filter(
+      (q) => !idsNaNuvem.includes(q.id),
+    );
+  }
+
+  it("com a nuvem vazia, faltam as 103 treináveis", () => {
+    expect(faltandoNaNuvem([])).toHaveLength(103);
+  });
+
+  it("não reenvia as que já estão na nuvem", () => {
+    const todas = questoesDoCaderno(editalDoCargo("Escrevente Técnico Judiciário"));
+    const presentes = todas.slice(0, 3).map((q) => q.id);
+    const faltando = faltandoNaNuvem(presentes);
+    expect(faltando).toHaveLength(100);
+    expect(faltando.some((q) => presentes.includes(q.id))).toBe(false);
+  });
+
+  it("com tudo na nuvem, não falta nenhuma", () => {
+    const todas = questoesDoCaderno(editalDoCargo("Escrevente Técnico Judiciário"));
+    expect(faltandoNaNuvem(todas.map((q) => q.id))).toHaveLength(0);
   });
 });
 
