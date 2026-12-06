@@ -35,7 +35,7 @@ import { calcularRelevanciaContada, macrosDoConcurso } from "@/lib/relevancia-co
 import {
   LEITURA_RESUMIDA,
   NUNCA_COBRADOS,
-  ehTop5,
+  ehTop7,
   ordenarPorCobranca,
 } from "@/lib/leis-resumidas";
 import { chaveMateria } from "@/lib/incidencia-provas";
@@ -463,7 +463,7 @@ function LinhaMateria({
    * fora do fluxo principal de leitura.
    */
   const chave = chaveMateria(materia.nome);
-  /** Todos os cobrados, ordenados do mais para o menos cobrado; Top 5 é destaque, não corte. */
+  /** Todos os cobrados, ordenados do mais para o menos cobrado; Top 7 é destaque, não corte. */
   const artigosCobrados = ordenarPorCobranca(
     LEITURA_RESUMIDA.filter((i) => chaveMateria(i.materia) === chave),
   );
@@ -503,7 +503,7 @@ function LinhaMateria({
             <div className="mt-3 rounded-lg border border-border p-3">
               <p className="text-xs font-semibold">Só o artigo cobrado — leia só isto</p>
               <p className="text-xs text-muted-foreground">
-                Todos os cobrados, do mais para o menos cobrado. Os 5 primeiros são o Top 5 da
+                Todos os cobrados, do mais para o menos cobrado. Os 7 primeiros são o Top 7 da
                 matéria. Número exato do artigo, relevância contada e onde ele caiu.
               </p>
               <ul className="mt-2 space-y-2">
@@ -511,9 +511,9 @@ function LinhaMateria({
                   <li key={item.artigo} className="rounded-md border border-border/70 px-2 py-1.5 text-xs">
                     <span className="font-semibold">
                       {indice + 1}. {item.artigo}
-                      {ehTop5(item) && (
+                      {ehTop7(item) && (
                         <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
-                          TOP 5
+                          TOP 7
                         </span>
                       )}
                     </span>

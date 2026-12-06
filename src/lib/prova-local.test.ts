@@ -21,10 +21,10 @@ import {
 const MATERIA = "Língua Portuguesa";
 /** Nomes dos 5 itens mais cobrados da matéria, na ordem contada. */
 const TOP5 = top5DaMateria(MATERIA).map((t) => t.artigo);
-/** Nome do item i do Top 5 (falha se o dado contado mudar de forma). */
+/** Nome do item i do Top 7 (falha se o dado contado mudar de forma). */
 const T = (i: number): string => {
   const nome = TOP5[i];
-  if (!nome) throw new Error(`Top 5 de ${MATERIA} sem item ${i}`);
+  if (!nome) throw new Error(`Top 7 de ${MATERIA} sem item ${i}`);
   return nome;
 };
 
@@ -67,8 +67,8 @@ const ACERVO_VAZIO = {
   extraidas: [],
 } as unknown as Acervo;
 
-describe("montarProvaLocal — prioridade ao Top 5", () => {
-  it("monta 20 com 15 do Top 5 e 5 dos outros", () => {
+describe("montarProvaLocal — prioridade ao Top 7", () => {
+  it("monta 20 com 15 do Top 7 e 5 dos outros", () => {
     const banco = [
       ...Array.from({ length: 8 }, (_, i) => questao({ id: `t5a-${i}`, assunto: T(0) })),
       ...Array.from({ length: 8 }, (_, i) => questao({ id: `t5b-${i}`, assunto: T(1) })),
@@ -84,7 +84,7 @@ describe("montarProvaLocal — prioridade ao Top 5", () => {
     expect(prova.disponiveis).toBe(26);
   });
 
-  it("completa com os outros quando o Top 5 é curto", () => {
+  it("completa com os outros quando o Top 7 é curto", () => {
     const banco = [
       ...Array.from({ length: 8 }, (_, i) => questao({ id: `t5-${i}`, assunto: T(0) })),
       ...Array.from({ length: 20 }, (_, i) =>
@@ -98,7 +98,7 @@ describe("montarProvaLocal — prioridade ao Top 5", () => {
     expect(prova.faltam).toBe(0);
   });
 
-  it("volta ao Top 5 quando os outros são curtos", () => {
+  it("volta ao Top 7 quando os outros são curtos", () => {
     const banco = [
       ...Array.from({ length: 20 }, (_, i) => questao({ id: `t5-${i}`, assunto: T(0) })),
       ...Array.from({ length: 3 }, (_, i) => questao({ id: `out-${i}`, assunto: "Outro Assunto" })),
@@ -120,7 +120,7 @@ describe("montarProvaLocal — prioridade ao Top 5", () => {
     expect(prova.disponiveis).toBe(12);
   });
 
-  it("Top 5 sem gabarito passa na frente de outros com gabarito", () => {
+  it("Top 7 sem gabarito passa na frente de outros com gabarito", () => {
     const banco = [
       ...Array.from({ length: 16 }, (_, i) => semGabarito({ id: `t5-${i}`, assunto: T(0) })),
       ...Array.from({ length: 10 }, (_, i) =>
@@ -132,7 +132,7 @@ describe("montarProvaLocal — prioridade ao Top 5", () => {
     expect(prova.semGabarito).toBe(15);
   });
 
-  it("faz rodízio por assunto dentro do Top 5", () => {
+  it("faz rodízio por assunto dentro do Top 7", () => {
     const banco = [
       ...Array.from({ length: 10 }, (_, i) => questao({ id: `a-${i}`, assunto: T(0) })),
       ...Array.from({ length: 2 }, (_, i) => questao({ id: `b-${i}`, assunto: T(1) })),
@@ -142,7 +142,7 @@ describe("montarProvaLocal — prioridade ao Top 5", () => {
     expect(prova.questoes.filter((q) => q.assunto === T(1))).toHaveLength(2);
   });
 
-  it("casa o Top 5 sem maiúsculas e sem acentos", () => {
+  it("casa o Top 7 sem maiúsculas e sem acentos", () => {
     const banco = [
       questao({ id: "t5", assunto: "interpretacao de textos" }),
       questao({ id: "out", assunto: "Outro Assunto" }),

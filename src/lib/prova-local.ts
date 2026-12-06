@@ -11,7 +11,7 @@ import {
   type QuestaoCadernoMuse2,
 } from "./caderno-muse-2";
 import { EDITAIS_MATERIAS } from "./incidencia-provas";
-import { top5DaMateria } from "./leis-resumidas";
+import { top7DaMateria } from "./leis-resumidas";
 import {
   grupoDaMateria,
   questaoPermitida,
@@ -252,11 +252,11 @@ export type ProvaMontada = {
 };
 
 /**
- * Seleciona até `alvo` questões da matéria, principalmente do Top 5:
- * 3/4 das vagas (15 de 20) vão para os 5 assuntos/artigos mais cobrados da
- * matéria; o resto vai para os outros assuntos cobrados. Se o Top 5 não
+ * Seleciona até `alvo` questões da matéria, principalmente do Top 7:
+ * 3/4 das vagas (15 de 20) vão para os 7 assuntos/artigos mais cobrados da
+ * matéria; o resto vai para os outros assuntos cobrados. Se o Top 7 não
  * tiver o suficiente, completa com os outros; se os outros não tiverem,
- * volta ao Top 5. Dentro de cada grupo, prioriza as que já têm gabarito
+ * volta ao Top 7. Dentro de cada grupo, prioriza as que já têm gabarito
  * e explicação (questões resolvidas) e faz rodízio por assunto para não
  * concentrar tudo no mesmo tópico.
  */
@@ -274,9 +274,9 @@ export function montarProvaLocal(
   const ordenar = (lista: Questao[]) =>
     [...lista].sort((a, b) => pontuar(b) - pontuar(a) || (a.numero ?? 0) - (b.numero ?? 0));
 
-  /** Nomes normalizados dos 5 itens mais cobrados da matéria. */
-  const top5 = new Set(top5DaMateria(materia).map((t) => chave(t.artigo)));
-  const ehTop5 = (q: Questao) => !!q.assunto && top5.has(chave(q.assunto));
+  /** Nomes normalizados dos 7 itens mais cobrados da matéria. */
+  const top7 = new Set(top7DaMateria(materia).map((t) => chave(t.artigo)));
+  const ehTop7 = (q: Questao) => !!q.assunto && top7.has(chave(q.assunto));
 
   // Rodízio por assunto para não concentrar tudo no mesmo tópico.
   const rodizio = (ordenadas: Questao[], n: number, jaEscolhidas: Set<string>) => {
@@ -304,8 +304,8 @@ export function montarProvaLocal(
     return escolhidas;
   };
 
-  const doTop5 = ordenar(naMateria.filter(ehTop5));
-  const dosOutros = ordenar(naMateria.filter((q) => !ehTop5(q)));
+  const doTop7 = ordenar(naMateria.filter(ehTop7));
+  const dosOutros = ordenar(naMateria.filter((q) => !ehTop7(q)));
   const escolhidas: Questao[] = [];
   const ids = new Set<string>();
   const pegar = (lista: Questao[], n: number) => {
@@ -315,9 +315,9 @@ export function montarProvaLocal(
       escolhidas.push(q);
     }
   };
-  pegar(doTop5, Math.ceil((alvo * 3) / 4));
+  pegar(doTop7, Math.ceil((alvo * 3) / 4));
   pegar(dosOutros, alvo - escolhidas.length);
-  pegar(doTop5, alvo - escolhidas.length);
+  pegar(doTop7, alvo - escolhidas.length);
 
   return {
     questoes: escolhidas,

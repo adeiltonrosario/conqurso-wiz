@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/prova-interativa")({
       {
         name: "description",
         content:
-          "Prova simulada com 20 questões por matéria do edital, principalmente do Top 5, tiradas do seu banco, com gabarito e explicações já resolvidas.",
+          "Prova simulada com 20 questões por matéria do edital, principalmente do Top 7, tiradas do seu banco, com gabarito e explicações já resolvidas.",
       },
       { property: "og:title", content: "Prova interativa em PDF" },
       {
@@ -109,7 +109,7 @@ function ProvaPage() {
       descricao={
         modo === "pares"
           ? "38 pares da Prova Estratégica v4 — PC-BA (AOCP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
-          : `20 questões por matéria do edital, principalmente do Top 5, tiradas do seu banco — no formato da banca ${banca}.`
+          : `20 questões por matéria do edital, principalmente do Top 7, tiradas do seu banco — no formato da banca ${banca}.`
       }
     >
       <AbasGrupo abas={ABAS_TREINAR} />
