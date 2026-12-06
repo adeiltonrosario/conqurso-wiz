@@ -138,9 +138,11 @@ describe("relevância contada por tópico — dentro da matéria", () => {
     expect(art5).toBe(45);
     const demais = Object.values(r.relevanciaTopicos).filter((v) => v !== art5);
     for (const v of demais) expect(v).toBeLessThan(art5!);
-    // Capítulo II (arts. 7º+8º) e Capítulo III (art. 12): 5 em 40 = 12,5%
-    expect(r.relevanciaTopicos["Constituição Federal — Título II — Capítulo II"]).toBe(12.5);
-    expect(r.relevanciaTopicos["Constituição Federal — Título II — Capítulo III"]).toBe(12.5);
+    // Capítulo II (arts. 7º+8º) e Capítulo III (art. 12): 6 em 40 = 15%
+    // (correção 05/12/2026: entram a 2024-09-08 Q46, art. 7º, e a 2023 Q51,
+    // art. 12 — art. 5º segue o maior, 45%).
+    expect(r.relevanciaTopicos["Constituição Federal — Título II — Capítulo II"]).toBe(15);
+    expect(r.relevanciaTopicos["Constituição Federal — Título II — Capítulo III"]).toBe(15);
     expect(r.relevanciaTopicos["Constituição Federal — artigo 92"]).toBe(2.5);
   });
 
@@ -214,8 +216,9 @@ describe("macros diretos — o que estudar primeiro", () => {
     expect(macro("fe-publica-funcionario").questoes).toBe(10);
     expect(macro("pcd-prioritario-trabalho").questoes).toBe(8);
     expect(macro("pcd-prioritario-trabalho").provas).toBe(5);
-    expect(macro("tutela-provisoria").questoes).toBe(4);
-    expect(macro("tutela-provisoria").provas).toBe(4);
+    // Correção 05/12/2026: entra a 2024-09-08 Q40 (PDF oficial), antes fora da contagem.
+    expect(macro("tutela-provisoria").questoes).toBe(5);
+    expect(macro("tutela-provisoria").provas).toBe(5);
   });
 
   it("macros existem para as 12 matérias de Escrevente (sem inventar fora do escopo)", () => {
