@@ -11,6 +11,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { DashboardTrilha } from "@/components/DashboardTrilha";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
@@ -87,6 +88,8 @@ function Pagina() {
       descricao="Cargo, data da prova e o plano de cada dia — sem perder o direcionamento."
     >
       <RelogioEstudo variante="resumo" />
+
+      <DashboardTrilha />
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
         <h2 className="flex items-center gap-2 font-display text-base font-bold">
