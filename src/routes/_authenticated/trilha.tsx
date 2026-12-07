@@ -13,6 +13,7 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { DashboardTrilha } from "@/components/DashboardTrilha";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
+import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
@@ -90,6 +91,8 @@ function Pagina() {
       <RelogioEstudo variante="resumo" />
 
       <DashboardTrilha />
+
+      <PlanoVunesp />
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
         <h2 className="flex items-center gap-2 font-display text-base font-bold">

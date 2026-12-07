@@ -108,17 +108,19 @@ describe("relevância contada por matéria — VUNESP Escrevente", () => {
 
   it("Direito Administrativo soma Improbidade + Lei 10.261 (alias do edital 2027)", () => {
     const r = relevanciaEscrevente().find((x) => x.materia === "Direito Administrativo")!;
-    // 14 (Improbidade) + 19 (Lei 10.261) = 33 em 4 provas + 6 (3 + 3) na 2025 = 39 em 5 provas = 8,3%
-    expect(r.questoes).toBe(39);
+    // 14 (Improbidade) + 19 (Lei 10.261) = 33 em 4 provas + 3 na 2025 = 36 em 5 provas = 7,7%
+    // (correção 07/12/2026: Escrevente 2025 Adm 6→3, verificado na prova).
+    expect(r.questoes).toBe(36);
     expect(r.provas).toBe(5);
-    expect(r.relevancia).toBe(8.3);
+    expect(r.relevancia).toBe(7.7);
   });
 
-  it("Legislação Interna: 25 questões em 5 provas (5,3%) — Corregedoria + os 4 itens novos", () => {
+  it("Legislação Interna: 28 questões em 5 provas (6,0%) — Corregedoria + os 4 itens novos", () => {
     const r = relevanciaEscrevente().find((x) => x.materia === "Legislação Interna")!;
-    // 20 (Corregedoria, 5 por prova em 4 provas) + 5 (2025: 4 itens novos + 1 Corregedoria) = 25 em 470 questões
-    expect(r.relevancia).toBe(5.3);
-    expect(r.questoes).toBe(25);
+    // 20 (Corregedoria, 5 por prova em 4 provas) + 8 (2025: 4 itens novos + 4 Corregedoria) = 28 em 470 questões
+    // (correção 07/12/2026: Escrevente 2025 LegInt 5→8, verificado na prova).
+    expect(r.relevancia).toBe(6);
+    expect(r.questoes).toBe(28);
     expect(r.provas).toBe(5);
   });
 
@@ -158,7 +160,8 @@ describe("relevância contada por tópico — dentro da matéria", () => {
     expect(matematica.semContagem).toContain("Equação do 2º grau");
     expect(matematica.semContagem).toContain("MMC e MDC");
     // ...mas a matéria continua no resultado, com os tópicos contados
-    expect(matematica.relevancia).toBe(6);
+    // (correção 07/12/2026: Escrevente 2025 Mat 4→3, verificado na prova).
+    expect(matematica.relevancia).toBe(5.7);
     expect(matematica.relevanciaTopicos["Porcentagem e juros simples"]).toBe(24.4);
 
     const legislacao = r.find((x) => x.materia === "Legislação Interna")!;
@@ -168,7 +171,7 @@ describe("relevância contada por tópico — dentro da matéria", () => {
     expect(legislacao.relevanciaTopicos["Res. TJSP 963/2025 (eproc)"]).toBe(3.3);
     expect(legislacao.relevanciaTopicos["Normas da Corregedoria Geral da Justiça"]).toBe(86.7);
     expect(legislacao.semContagem).toHaveLength(0);
-    expect(legislacao.relevancia).toBe(5.3);
+    expect(legislacao.relevancia).toBe(6);
   });
 
   it("Lei 10.261 arts. 239–323 pesa 59,6% do Administrativo; faixa 1–86 agora tem contagem; 171–175 segue sem", () => {

@@ -1,0 +1,321 @@
+import { describe, expect, it } from "vitest";
+import {
+  DECK_FASE1,
+  DECK_FASE2,
+  contagemPares,
+} from "./pares-estrategicos";
+import { RODADAS_EXISTE_OU_INVENTADO } from "./existe-ou-inventado";
+import {
+  DIAS_PLANO,
+  DISTRIBUICAO_SIMULADO_ESCREVENTE,
+  DURACAO_SIMULADO_MINUTOS,
+  FASES_PLANO,
+  META_MINUTOS_DIA,
+  PLANO_DATA_PROVA,
+  PLANO_INICIO,
+  SEMANAS_PLANO,
+  alternarEm,
+  blocosDoDia,
+  cargoPlanoDoCargoAtivo,
+  diaConcluido,
+  diaDaSemanaIso,
+  parDeRef,
+  planoDia,
+  progressoDia,
+  progressoSemana,
+  rotuloRecurso,
+  semanaDoDia,
+  somarDiasIso,
+  type BlocoPlano,
+  type DiaPlano,
+} from "./plano-vunesp";
+
+describe("plano-vunesp — cobertura de datas", () => {
+  it("cobre 07/12/2026 → 14/03/2027 sem buraco, sem duplicata e em ordem", () => {
+    expect(DIAS_PLANO[0]?.data).toBe(PLANO_INICIO);
+    expect(DIAS_PLANO[DIAS_PLANO.length - 1]?.data).toBe(PLANO_DATA_PROVA);
+    // 07/12/2026 → 14/03/2027 = 98 dias.
+    expect(DIAS_PLANO).toHaveLength(98);
+    const vistos = new Set<string>();
+    for (let i = 0; i < DIAS_PLANO.length; i += 1) {
+      const dia = DIAS_PLANO[i]!;
+      expect(vistos.has(dia.data)).toBe(false);
+      vistos.add(dia.data);
+      if (i > 0) expect(dia.data).toBe(somarDiasIso(DIAS_PLANO[i - 1]!.data, 1));
+    }
+  });
+
+  it("tem 14 semanas, cada uma com 7 dias", () => {
+    expect(SEMANAS_PLANO).toHaveLength(14);
+    for (const semana of SEMANAS_PLANO) {
+      expect(semana.dias).toHaveLength(7);
+      expect(semana.inicio).toBe(semana.dias[0]!.data);
+      expect(semana.fim).toBe(semana.dias[6]!.data);
+    }
+  });
+
+  it("todo domingo é descanso, exceto 14/03 (prova)", () => {
+    for (const dia of DIAS_PLANO) {
+      if (dia.data === PLANO_DATA_PROVA) {
+        expect(dia.titulo).toContain("Prova");
+        expect(dia.blocos).toHaveLength(0);
+      } else if (diaDaSemanaIso(dia.data) === 0) {
+        expect(dia.tipo).toBe("descanso");
+        expect(dia.blocos).toHaveLength(0);
+      }
+    }
+  });
+
+  it("as fases batem com o desenho aprovado", () => {
+    expect(FASES_PLANO).toHaveLength(4);
+    expect(FASES_PLANO[0]).toMatchObject({ id: "decisao", inicio: "2026-12-07", fim: "2026-12-13" });
+    expect(FASES_PLANO[1]).toMatchObject({ id: "base", inicio: "2026-12-14", fim: "2027-01-24" });
+    expect(FASES_PLANO[2]).toMatchObject({ id: "aprofundamento", inicio: "2027-01-25", fim: "2027-02-21" });
+    expect(FASES_PLANO[3]).toMatchObject({ id: "reta-final", inicio: "2027-02-22", fim: "2027-03-14" });
+  });
+
+  it("a meta é 2h líquidas por dia", () => {
+    expect(META_MINUTOS_DIA).toBe(120);
+  });
+});
+
+describe("plano-vunesp — dias de estudo", () => {
+  it("todo dia de estudo tem 4 blocos (por cargo, nos dias de cargo)", () => {
+    for (const dia of DIAS_PLANO) {
+      if (dia.tipo === "descanso") continue;
+      if (dia.data === PLANO_DATA_PROVA) continue;
+      const semCargo = blocosDoDia(dia);
+      const escrevente = blocosDoDia(dia, "ESCREVENTE");
+      const oficial = blocosDoDia(dia, "OFICIAL");
+      // Dias normais: 4 blocos para os dois cargos. Dias de cargo: 6 no
+      // total, 4 por cargo. Véspera: 3 blocos leves.
+      if (dia.titulo.startsWith("Véspera")) {
+        expect(semCargo).toHaveLength(3);
+      } else if (escrevente.length !== semCargo.length || oficial.length !== semCargo.length) {
+        expect(escrevente).toHaveLength(4);
+        expect(oficial).toHaveLength(4);
+        expect(semCargo).toHaveLength(6);
+      } else {
+        expect(semCargo).toHaveLength(4);
+      }
+    }
+  });
+
+  it("todo bloco tem título, objetivo, verificação, recurso e minutos", () => {
+    for (const dia of DIAS_PLANO) {
+      for (const bloco of dia.blocos) {
+        expect(bloco.titulo.trim().length).toBeGreaterThan(0);
+        expect(bloco.objetivo.trim().length).toBeGreaterThan(0);
+        expect(bloco.verificacao.trim().length).toBeGreaterThan(0);
+        expect(bloco.minutos).toBeGreaterThan(0);
+        expect(rotuloRecurso(bloco.recurso).trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("os ids dos blocos são únicos dentro do dia", () => {
+    for (const dia of DIAS_PLANO) {
+      const ids = dia.blocos.map((b) => b.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(id.startsWith(`${dia.data}-`)).toBe(true);
+    }
+  });
+
+  it("o dia de estudo soma 120 minutos líquidos (exceto simulados e véspera)", () => {
+    for (const dia of DIAS_PLANO) {
+      if (dia.tipo !== "estudo") continue;
+      const soma = blocosDoDia(dia, "ESCREVENTE").reduce((s, b) => s + b.minutos, 0);
+      expect(soma).toBe(120);
+    }
+  });
+});
+
+describe("plano-vunesp — pares e rodadas", () => {
+  it("cada par VUNESP aparece exatamente uma vez (71 pares)", () => {
+    const refs = DIAS_PLANO.flatMap((d) => d.pares ?? []).map(
+      (r) => `${r.deck}:${r.parId}`,
+    );
+    expect(refs).toHaveLength(71);
+    expect(new Set(refs).size).toBe(71);
+    const fase1 = contagemPares(DECK_FASE1.pares);
+    const fase2 = contagemPares(DECK_FASE2.pares);
+    expect(fase1.pares + fase2.pares).toBe(71);
+    for (const ref of DIAS_PLANO.flatMap((d) => d.pares ?? [])) {
+      expect(parDeRef(ref)).toBeDefined();
+    }
+  });
+
+  it("toda rodada 'Existe ou é inventado?' referenciada existe", () => {
+    const ids = new Set(RODADAS_EXISTE_OU_INVENTADO.map((r) => r.id));
+    for (const dia of DIAS_PLANO) {
+      for (const bloco of dia.blocos) {
+        if (bloco.recurso.tipo === "existe") {
+          expect(ids.has(bloco.recurso.rodadaId)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("o Par 1 (tese do autor) abre a Semana 1, na segunda 14/12", () => {
+    const dia = planoDia("2026-12-14");
+    expect(dia).toBeDefined();
+    expect(dia!.pares).toContainEqual({ deck: "fase1", parId: 1 });
+    expect(dia!.titulo).toContain("Par 1");
+  });
+});
+
+describe("plano-vunesp — marcos", () => {
+  it("inscrição 10/12 e pagamento 11/12 estão no plano", () => {
+    expect(planoDia("2026-12-10")?.titulo).toContain("Inscrição");
+    expect(planoDia("2026-12-11")?.titulo).toContain("Pagamento");
+  });
+
+  it("os 3 simulados caem nos sábados 20/02, 27/02 e 06/03", () => {
+    for (const [data, numero] of [
+      ["2027-02-20", 1],
+      ["2027-02-27", 2],
+      ["2027-03-06", 3],
+    ] as const) {
+      const dia = planoDia(data);
+      expect(dia?.titulo).toContain(`Simulado ${numero}`);
+      expect(diaDaSemanaIso(data)).toBe(6);
+    }
+  });
+
+  it("a véspera é 13/03 e a prova é 14/03", () => {
+    expect(planoDia("2027-03-13")?.titulo).toContain("Véspera");
+    expect(planoDia("2027-03-14")?.titulo).toContain("Prova");
+  });
+
+  it("a semana do dia resolve (14/12 é Semana 1, Fase 1)", () => {
+    const semana = semanaDoDia("2026-12-14");
+    expect(semana?.numero).toBe(1);
+    expect(semana?.faseId).toBe("base");
+  });
+});
+
+describe("plano-vunesp — cargo", () => {
+  it("o cargo ativo do edital vira o filtro do plano", () => {
+    expect(cargoPlanoDoCargoAtivo("Escrevente Técnico Judiciário")).toBe("ESCREVENTE");
+    expect(cargoPlanoDoCargoAtivo("Oficial de Justiça")).toBe("OFICIAL");
+    expect(cargoPlanoDoCargoAtivo("Investigador de Polícia Civil")).toBeUndefined();
+    expect(cargoPlanoDoCargoAtivo(undefined)).toBeUndefined();
+  });
+
+  it("nos dias de cargo, cada cargo vê 4 blocos e nenhum do outro cargo", () => {
+    const dia = planoDia("2027-02-09")!;
+    const esc = blocosDoDia(dia, "ESCREVENTE");
+    const ofi = blocosDoDia(dia, "OFICIAL");
+    expect(esc).toHaveLength(4);
+    expect(ofi).toHaveLength(4);
+    expect(esc.every((b) => b.cargo !== "OFICIAL")).toBe(true);
+    expect(ofi.every((b) => b.cargo !== "ESCREVENTE")).toBe(true);
+  });
+});
+
+describe("plano-vunesp — progresso e marcação", () => {
+  const diaExemplo: DiaPlano = {
+    data: "2026-12-14",
+    tipo: "estudo",
+    titulo: "Exemplo",
+    faseId: "base",
+    semana: 1,
+    blocos: [
+      { id: "2026-12-14-A", tipo: "aprender", titulo: "A", objetivo: "o", verificacao: "v", recurso: { tipo: "revisao", rota: "/revisao" }, minutos: 30 },
+      { id: "2026-12-14-B", tipo: "praticar", titulo: "B", objetivo: "o", verificacao: "v", recurso: { tipo: "revisao", rota: "/revisao" }, minutos: 30 },
+    ] as BlocoPlano[],
+  };
+
+  it("alternarEm marca e desmarca sem tocar nos outros dias", () => {
+    const vazio = {};
+    const marcado = alternarEm(vazio, "2026-12-14", "2026-12-14-A");
+    expect(marcado).toEqual({ "2026-12-14": ["2026-12-14-A"] });
+    const desmarcado = alternarEm(marcado, "2026-12-14", "2026-12-14-A");
+    expect(desmarcado).toEqual({});
+    const outro = alternarEm(marcado, "2026-12-15", "2026-12-15-A");
+    expect(outro).toEqual({
+      "2026-12-14": ["2026-12-14-A"],
+      "2026-12-15": ["2026-12-15-A"],
+    });
+  });
+
+  it("progressoDia e diaConcluido contam os blocos feitos", () => {
+    expect(progressoDia(diaExemplo, {})).toEqual({ feitas: 0, total: 2 });
+    expect(diaConcluido(diaExemplo, {})).toBe(false);
+    const meio = { "2026-12-14": ["2026-12-14-A"] };
+    expect(progressoDia(diaExemplo, meio)).toEqual({ feitas: 1, total: 2 });
+    const tudo = { "2026-12-14": ["2026-12-14-A", "2026-12-14-B"] };
+    expect(progressoDia(diaExemplo, tudo)).toEqual({ feitas: 2, total: 2 });
+    expect(diaConcluido(diaExemplo, tudo)).toBe(true);
+  });
+
+  it("progressoSemana ignora descanso e o dia da prova", () => {
+    const semana = semanaDoDia("2027-03-08")!;
+    const p = progressoSemana(semana, {});
+    expect(p.diasTotal).toBe(6);
+    expect(p.blocosTotal).toBeGreaterThan(0);
+    expect(p.diasFeitos).toBe(0);
+  });
+});
+
+describe("plano-vunesp — simulado", () => {
+  it("a distribuição do Simulado soma 80, nos números do dono", () => {
+    expect(DISTRIBUICAO_SIMULADO_ESCREVENTE).toEqual({
+      "Língua Portuguesa": 15,
+      "Raciocínio Lógico": 8,
+      "Direito Administrativo": 10,
+      "Direito Constitucional": 9,
+      "Noções de Informática": 7,
+      "Matemática": 5,
+      "Direito Penal": 6,
+      "Direito Processual Penal": 6,
+      "Direito Processual Civil": 7,
+      "Legislação Interna": 5,
+      "Atualidades": 1,
+      "Estatuto da Pessoa com Deficiência": 1,
+    });
+    const soma = Object.values(DISTRIBUICAO_SIMULADO_ESCREVENTE).reduce((s, n) => s + n, 0);
+    expect(soma).toBe(80);
+  });
+
+  it("o simulado dura ~5h45", () => {
+    expect(DURACAO_SIMULADO_MINUTOS).toBe(345);
+  });
+
+  it("os 3 simulados têm 2 partes de 40 questões (~2h50 cada) + corrigir + gravar", () => {
+    for (const [data, numero] of [
+      ["2027-02-20", 1],
+      ["2027-02-27", 2],
+      ["2027-03-06", 3],
+    ] as const) {
+      const dia = planoDia(data);
+      expect(dia?.titulo).toContain(`Simulado ${numero} — 80 questões`);
+      const blocos = blocosDoDia(dia!);
+      expect(blocos).toHaveLength(4);
+      expect(blocos[0]!.minutos).toBe(170);
+      expect(blocos[0]!.titulo).toContain("40 questões");
+      expect(blocos[1]!.minutos).toBe(170);
+      expect(blocos[1]!.titulo).toContain("40 questões");
+      expect(blocos[0]!.recurso).toEqual({ tipo: "simulado", numero, rota: "/prova-interativa" });
+      expect(blocos[1]!.recurso).toEqual({ tipo: "simulado", numero, rota: "/prova-interativa" });
+      expect(rotuloRecurso(blocos[0]!.recurso)).toBe(
+        `Treinar → Prova → Simulado ${numero} — 80 questões`,
+      );
+    }
+  });
+});
+
+describe("plano-vunesp — rótulos de recurso", () => {
+  it("todo recurso tem um rótulo que diz onde fica no app", () => {
+    expect(rotuloRecurso({ tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" })).toContain(
+      "Prova em pares",
+    );
+    expect(
+      rotuloRecurso({ tipo: "existe", rodadaId: "vunesp-remedios-constitucionais-art5", rota: "/questoes" }),
+    ).toContain("Remédios constitucionais");
+    expect(rotuloRecurso({ tipo: "revisao", rota: "/revisao" })).toContain("Revisar");
+    expect(rotuloRecurso({ tipo: "fora-do-app", rotulo: "Site da VUNESP — inscrição" })).toBe(
+      "Site da VUNESP — inscrição",
+    );
+  });
+});

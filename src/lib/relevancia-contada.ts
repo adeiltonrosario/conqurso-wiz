@@ -29,10 +29,11 @@
  *     que no edital 2027 é Legislação Interna (Normas da Corregedoria).
  *     Por isso, para VUNESP + Escrevente, Direito Administrativo soma
  *     "Direito Administrativo" (Improbidade) + "Legislação Estadual"
- *     (Lei 10.261) = 39 questões em 5 provas = 8,3%; e Legislação
+ *     (Lei 10.261) = 36 questões em 5 provas = 7,7%; e Legislação
  *     Interna soma "Legislação dos Tribunais de Justiça (TJs)" (20)
- *     + "Legislação Interna" (5, só na 2025, já no rótulo novo) = 25
- *     em 5 provas = 5,3%.
+ *     + "Legislação Interna" (8, só na 2025, já no rótulo novo) = 28
+ *     em 5 provas = 6,0%. (Correção 07/12/2026: Escrevente 2025
+ *     Adm 6→3 e LegInt 5→8, verificados na prova; total segue 70.)
  *     Esse alias só vale para esse escopo — em outro concurso, a
  *     "Legislação Estadual" é outra coisa (ex.: PC-BA, Lei 11.370/09).
  *  2. Pesos por tópico são pisos quando a contagem é um subconjunto
@@ -121,10 +122,11 @@ function escopoPara(banca: string | undefined, cargo: string | undefined): Escop
  */
 const ALIASES_ESCOPO_ESCREVENTE: Record<string, string[]> = {
   "Direito Administrativo": ["Direito Administrativo", "Legislação Estadual"],
-  // A 2025 já vem no rótulo novo "Legislação Interna" (5 questões: 4
-  // itens novos + 1 Corregedoria); as antigas vêm como "Legislação
-  // dos Tribunais de Justiça (TJs)" (só Corregedoria, 5 por prova).
-  // Nenhuma prova tem os dois rótulos, então não há dupla contagem.
+  // A 2025 já vem no rótulo novo "Legislação Interna" (8 questões: 4
+  // itens novos + 4 Corregedoria — correção 07/12/2026, era 5); as
+  // antigas vêm como "Legislação dos Tribunais de Justiça (TJs)" (só
+  // Corregedoria, 5 por prova). Nenhuma prova tem os dois rótulos,
+  // então não há dupla contagem.
   "Legislação Interna": ["Legislação dos Tribunais de Justiça (TJs)", "Legislação Interna"],
 };
 

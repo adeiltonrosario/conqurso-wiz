@@ -26,6 +26,30 @@ describe("peso por matéria — provas contadas no Qconcursos", () => {
     }
   });
 
+  it("Escrevente 2025 soma 70 com a distribuição verificada da prova", () => {
+    // Correção 07/12/2026: os números antigos (RL 7, Adm 6, Mat 4,
+    // LegInt 5) estavam errados; conferido na página pública do
+    // Qconcursos da prova aplicada em 06/12/2025 e no documento da Fase 1.
+    const escrevente2025 = PROVAS_CONTADAS.find(
+      (p) => p.cargo === "Escrevente Técnico Judiciário" && p.ano === 2025,
+    )!;
+    expect(escrevente2025.disciplinas.reduce((s, d) => s + d.questoes, 0)).toBe(70);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Língua Portuguesa")!.questoes).toBe(16);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Noções de Informática")!.questoes).toBe(9);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Raciocínio Lógico")!.questoes).toBe(8);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Legislação Interna")!.questoes).toBe(8);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Direito Processual Penal")!.questoes).toBe(5);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Direito Processual Civil")!.questoes).toBe(5);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Direito Constitucional")!.questoes).toBe(5);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Direito Penal")!.questoes).toBe(4);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Direito Administrativo")!.questoes).toBe(3);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Matemática")!.questoes).toBe(3);
+    expect(escrevente2025.disciplinas.find((d) => d.materia === "Atualidades")!.questoes).toBe(3);
+    expect(
+      escrevente2025.disciplinas.find((d) => d.materia === "Estatuto da Pessoa com Deficiência")!.questoes,
+    ).toBe(1);
+  });
+
   it("VUNESP Escrevente: Português 23,9% em 10 provas", () => {
     const escopo = escoposPeso().find(
       (e) => e.banca === "VUNESP" && e.cargo === "Escrevente Técnico Judiciário",

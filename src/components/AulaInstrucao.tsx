@@ -1,0 +1,191 @@
+import { useState } from "react";
+import { ChevronDown, ChevronRight, Volume2 } from "lucide-react";
+import type { AulaVunesp } from "@/lib/aulas-vunesp";
+
+/**
+ * Aula de instrução do Plano VUNESP — áudio de explicação + texto.
+ *
+ * Aparece na tela Hoje, na seção do plano, no dia do assunto — antes
+ * dos blocos do dia (a aula explica o assunto; as questões vêm depois).
+ * Não muda nada do que já existe: é uma seção nova, só no dia que tem
+ * aula. Por enquanto só há a aula de amostra (Fase 1, Par 1).
+ */
+export function AulaInstrucao({ aula }: { aula: AulaVunesp }) {
+  const [aberta, setAberta] = useState(false);
+  const [respostaVisivel, setRespostaVisivel] = useState(false);
+  // Voz escolhida pelo dono; guardada no navegador para valer nas próximas aulas.
+  const [vozId, setVozId] = useState<"palhaco" | "aria">(() => {
+    try {
+      const salva = window.localStorage.getItem("voz-aula-vunesp");
+      return salva === "aria" ? "aria" : "palhaco";
+    } catch {
+      return "palhaco";
+    }
+  });
+  const vozAtual =
+    aula.vozes.find((v) => v.id === vozId) ?? aula.vozes[0] ?? null;
+
+  function trocarVoz(id: "palhaco" | "aria") {
+    setVozId(id);
+    try {
+      window.localStorage.setItem("voz-aula-vunesp", id);
+    } catch {
+      // Sem armazenamento: a troca vale só nesta aula.
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-accent/40 bg-accent/10 p-4">
+      <button
+        type="button"
+        onClick={() => setAberta(!aberta)}
+        aria-expanded={aberta}
+        className="flex w-full items-center gap-2 text-left"
+      >
+        {aberta ? (
+          <ChevronDown className="size-4 shrink-0 text-accent" />
+        ) : (
+          <ChevronRight className="size-4 shrink-0 text-accent" />
+        )}
+        <Volume2 className="size-4 shrink-0 text-accent" />
+        <span className="min-w-0 flex-1 font-display text-base font-bold">
+          Aula de instrução — {aula.assunto} (áudio {vozAtual?.duracaoAudio ?? aula.duracaoAudio})
+        </span>
+      </button>
+
+      {aberta && (
+        <div className="mt-3 space-y-3 text-sm">
+          {vozAtual && (
+            <>
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label="Trocar a voz da aula"
+              >
+                <span className="text-xs font-semibold">Voz:</span>
+                {aula.vozes.map((voz) => (
+                  <button
+                    key={voz.id}
+                    type="button"
+                    onClick={() => trocarVoz(voz.id)}
+                    aria-pressed={voz.id === vozAtual.id}
+                    className={
+                      voz.id === vozAtual.id
+                        ? "rounded-full border border-accent bg-accent px-3 py-1 text-xs font-bold text-accent-foreground"
+                        : "rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold"
+                    }
+                  >
+                    {voz.id === "palhaco" ? "🤡 " : "🎙️ "}
+                    {voz.rotulo} ({voz.duracaoAudio})
+                  </button>
+                ))}
+              </div>
+              <audio
+                key={vozAtual.audio}
+                controls
+                preload="none"
+                src={vozAtual.audio}
+                className="w-full"
+              >
+                Seu navegador não reproduz áudio.
+              </audio>
+            </>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Ouça antes de começar os blocos do dia — a aula explica o assunto; as questões
+            vêm depois.
+          </p>
+
+          <div>
+            <h3 className="font-display text-sm font-bold">1. Conceito Essencial</h3>
+            <p className="mt-1">{aula.conceito}</p>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold">2. Na Rota do Dia a Dia</h3>
+            <p className="mt-1">{aula.diaADia}</p>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold">3. Tabela de Decisão</h3>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr>
+                    <th className="border border-border bg-secondary px-2 py-1.5 text-left">
+                      O comando pede...
+                    </th>
+                    <th className="border border-border bg-secondary px-2 py-1.5 text-left">
+                      Procure...
+                    </th>
+                    <th className="border border-border bg-secondary px-2 py-1.5 text-left">
+                      A certa...
+                    </th>
+                    <th className="border border-border bg-secondary px-2 py-1.5 text-left">
+                      Elimine...
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {aula.tabela.map((linha) => (
+                    <tr key={linha.comando}>
+                      <td className="border border-border px-2 py-1.5 align-top">{linha.comando}</td>
+                      <td className="border border-border px-2 py-1.5 align-top">{linha.procure}</td>
+                      <td className="border border-border px-2 py-1.5 align-top">{linha.certa}</td>
+                      <td className="border border-border px-2 py-1.5 align-top">{linha.elimine}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-bold">4. Alerta de Pegadinha</h3>
+            <p className="mt-1">{aula.pegadinha}</p>
+          </div>
+
+          <div className="rounded-lg border border-border bg-card p-3">
+            <p className="font-semibold">Pergunta de verificação</p>
+            <p className="mt-1">{aula.verificacao}</p>
+            {respostaVisivel ? (
+              <p className="mt-2">
+                <span className="font-semibold">Resposta: </span>
+                {aula.respostaVerificacao}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRespostaVisivel(true)}
+                className="mt-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold"
+              >
+                Ver resposta
+              </button>
+            )}
+          </div>
+
+          <p className="rounded-lg bg-secondary p-3 text-xs">
+            <span className="font-semibold">Frase para gravar: </span>
+            {aula.fraseGravar}
+          </p>
+
+          <details>
+            <summary className="cursor-pointer text-xs font-semibold">
+              Base da banca — questões reais que sustentam esta aula
+            </summary>
+            <ul className="mt-2 space-y-2 text-xs">
+              {aula.base.map((item) => (
+                <li key={item.questao} className="rounded-lg border border-border p-2">
+                  <p className="font-semibold">
+                    {item.questao} — {item.prova} — gabarito {item.gabarito}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">Troca da banca: {item.troca}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}

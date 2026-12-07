@@ -32,11 +32,14 @@ function historico(
       questao: {
         id: `q${i}`,
         banca: "VUNESP",
-        grupo: "Direito",
+        grupo: "Conhecimento Específico",
         materia,
         enunciado: `Enunciado q${i}`,
-        alternativas: ["A", "B"],
-        gabarito: "A",
+        alternativas: [
+          { letra: "A", texto: "A", correta: true, explicacao: "" },
+          { letra: "B", texto: "B", correta: false, explicacao: "" },
+        ],
+        explicacao: "",
       },
       materia,
       acertos,
