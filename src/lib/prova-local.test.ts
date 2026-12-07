@@ -3,6 +3,7 @@ import type { Questao } from "./ai.functions";
 import type { Acervo } from "./acervo";
 import { questoesTreinaveis } from "./caderno-muse";
 import { questoesTreinaveis2 } from "./caderno-muse-2";
+import { questoesTreinaveis3 } from "./caderno-muse-3";
 import type { EditalEstado } from "./edital";
 import { questaoPermitida } from "./edital";
 import { top5DaMateria } from "./leis-resumidas";
@@ -12,14 +13,17 @@ import {
   bancoSimulado,
   daCadernoMuse,
   daCadernoMuse2,
+  daCadernoMuse3,
   editalDoCargo,
   ehDoCaderno,
   ehDoCaderno2,
+  ehDoCaderno3,
   materiaUnicaDoPar,
   montarProvaLocal,
   montarSimulado,
   questoesDoCaderno,
   questoesDoCaderno2,
+  questoesDoCaderno3,
   stemDaQuestao,
 } from "./prova-local";
 import { temGabarito } from "./questoes-pdf";
@@ -299,6 +303,73 @@ describe("Caderno Muse 2 no banco", () => {
   });
 });
 
+describe("Caderno Muse 3 no banco", () => {
+  it("converte questão treinável para o formato padrão, com artigo e sem cargo", () => {
+    const original = questoesTreinaveis3().find((q) => q.id === "Q3776963")!;
+    const q = daCadernoMuse3(EDITAL_VAZIO, original);
+    expect(q.id).toBe("caderno3:Q3776963");
+    expect(q.banca).toBe("VUNESP");
+    expect(q.materia).toBe(original.materia);
+    expect(q.enunciado).toBe(original.enunciado);
+    expect(q.alternativas).toHaveLength(5);
+    expect(q.alternativas.map((a) => a.letra)).toEqual(["A", "B", "C", "D", "E"]);
+    expect(q.alternativas.filter((a) => a.correta)).toHaveLength(1);
+    expect(q.explicacao).toBe(original.insight);
+    expect(q.explicacao.length).toBeGreaterThan(0);
+    expect(q.origem).toBe("Caderno Muse 3");
+    expect(q.cargo).toBeUndefined();
+    expect(q.artigo).toBe("CPC, art. 932, parágrafo único");
+    expect(q.ano).toBe(2025);
+  });
+
+  it("converte questão com 4 alternativas mantendo as 4", () => {
+    const original = questoesTreinaveis3().find((q) => q.id === "Q3759879")!;
+    const q = daCadernoMuse3(EDITAL_VAZIO, original);
+    expect(q.id).toBe("caderno3:Q3759879");
+    expect(q.alternativas).toHaveLength(4);
+    expect(q.alternativas.map((a) => a.letra)).toEqual(["A", "B", "C", "D"]);
+    expect(q.alternativas.filter((a) => a.correta)).toHaveLength(1);
+    expect(q.artigo).toBe("Provimento CSM nº 2.762/2024, art. 4º");
+  });
+
+  it("questoesDoCaderno3 traz as 45 treináveis", () => {
+    const lista = questoesDoCaderno3(EDITAL_VAZIO);
+    expect(lista).toHaveLength(45);
+    expect(lista.every((q) => q.id.startsWith("caderno3:"))).toBe(true);
+    expect(lista.every((q) => q.enunciado.trim().length > 10)).toBe(true);
+    expect(lista.every((q) => q.cargo === undefined)).toBe(true);
+    expect(lista.every((q) => q.banca === "VUNESP")).toBe(true);
+  });
+
+  it("bancoLocal inclui o Caderno Muse 3", () => {
+    const banco = bancoLocal(EDITAL_VAZIO, ACERVO_VAZIO);
+    const doCaderno3 = banco.filter(ehDoCaderno3);
+    expect(doCaderno3).toHaveLength(45);
+    expect(banco.some((q) => q.id === "caderno3:Q3776963")).toBe(true);
+    expect(banco.some((q) => q.id === "caderno3:Q3759879")).toBe(true);
+  });
+
+  it("ehDoCaderno3 distingue o prefixo do Muse 1 e do Muse 2", () => {
+    expect(ehDoCaderno3(questao({ id: "caderno3:Q1" }))).toBe(true);
+    expect(ehDoCaderno3(questao({ id: "caderno:Q1" }))).toBe(false);
+    expect(ehDoCaderno3(questao({ id: "caderno2:Q1" }))).toBe(false);
+    expect(ehDoCaderno3(questao({ id: "pdf:prova.pdf:1" }))).toBe(false);
+  });
+
+  it("bancoLocal com o edital do Oficial traz as 45 do Caderno Muse 3 (LegInt conta como Legislação Especial)", () => {
+    // CPP e CPC estão no edital do Oficial também; sem cargo, valem para
+    // os dois cargos, como o Muse 1. A de Legislação Interna (Q3759879)
+    // entra como Legislação Especial: decisão do dono, 07/12/2026 — é
+    // assunto da matéria (normas internas do TJ-SP, Corregedoria,
+    // Provimento CSM nº 2.762/2024), o mesmo conjunto de questões que a
+    // relevância contada mostra nas duas matérias.
+    const banco = bancoLocal(editalDoCargo("Oficial de Justiça"), ACERVO_VAZIO);
+    expect(banco.filter(ehDoCaderno3)).toHaveLength(45);
+    expect(banco.some((q) => q.id === "caderno3:Q3759879")).toBe(true);
+    expect(banco.some((q) => q.id === "caderno3:Q3776963")).toBe(true);
+  });
+});
+
 describe("filtro por cargo — questaoPermitida", () => {
   /** Edital restrito com as 3 matérias do Caderno Muse 2, para um cargo. */
   function editalComCargo(cargo: string): EditalEstado {
@@ -349,6 +420,18 @@ describe("filtro por cargo — questaoPermitida", () => {
     const q = { materia: "Direito Administrativo" };
     expect(questaoPermitida(editalComCargo("Escrevente Técnico Judiciário"), q)).toBe(true);
     expect(questaoPermitida(editalComCargo("Oficial de Justiça"), q)).toBe(true);
+  });
+
+  it("Legislação Interna casa com Legislação Especial (alias aprovado pelo dono, 07/12/2026)", () => {
+    // Escrevente tem "Legislação Interna"; Oficial tem "Legislação
+    // Especial" — o mesmo conjunto de questões do TJ SP. O alias vale
+    // nos dois sentidos, desde que seja assunto da matéria.
+    const legInt = { materia: "Legislação Interna" };
+    expect(questaoPermitida(editalDoCargo("Oficial de Justiça"), legInt)).toBe(true);
+    expect(questaoPermitida(editalDoCargo("Escrevente Técnico Judiciário"), legInt)).toBe(true);
+    const legEsp = { materia: "Legislação Especial" };
+    expect(questaoPermitida(editalDoCargo("Escrevente Técnico Judiciário"), legEsp)).toBe(true);
+    expect(questaoPermitida(editalDoCargo("Oficial de Justiça"), legEsp)).toBe(true);
   });
 
   it("bancoLocal com o edital do Oficial não traz o Caderno Muse 2", () => {
@@ -596,9 +679,11 @@ describe("montarSimulado — distribuição de 80 (Escrevente)", () => {
   });
 
   it("com o banco atual, reporta as faltas por matéria em vez de falhar", () => {
-    // Banco de hoje: CPP 15 versões/18 vagas, CPC 17/21, LegInt 12/15.
-    // As versões que faltam serão extraídas antes de 20/02 — quando
-    // entrarem, os 3 simulados passam a 80/80/80 e este teste muda.
+    // Banco de hoje: CPP 36 versões/18 vagas, CPC 40/21, LegInt 13/15.
+    // O Caderno Muse 3 (lotes 01–03) fechou CPP e CPC; só Legislação
+    // Interna segue curta — as 2 versões que faltam serão extraídas
+    // antes de 20/02; quando entrarem, os 3 simulados passam a 80/80/80
+    // e este teste muda.
     const banco = bancoSimulado(EDITAL_VAZIO, ACERVO_VAZIO);
     const [s1, s2, s3] = encadear(banco);
     expect(s1!.questoes).toHaveLength(80);
@@ -606,24 +691,24 @@ describe("montarSimulado — distribuição de 80 (Escrevente)", () => {
     expect(s2!.questoes).toHaveLength(79);
     expect(s2!.faltam).toBe(1);
     expect(s2!.porMateria["Legislação Interna"]).toEqual({ escolhidas: 4, alvo: 5, faltam: 1 });
-    expect(s3!.questoes).toHaveLength(69);
-    expect(s3!.faltam).toBe(11);
+    expect(s3!.questoes).toHaveLength(77);
+    expect(s3!.faltam).toBe(3);
     expect(s3!.porMateria["Direito Processual Penal"]).toEqual({
-      escolhidas: 2,
+      escolhidas: 6,
       alvo: 6,
-      faltam: 4,
+      faltam: 0,
     });
     expect(s3!.porMateria["Direito Processual Civil"]).toEqual({
-      escolhidas: 3,
+      escolhidas: 7,
       alvo: 7,
-      faltam: 4,
+      faltam: 0,
     });
     expect(s3!.porMateria["Legislação Interna"]).toEqual({ escolhidas: 2, alvo: 5, faltam: 3 });
-    // Totais nos 3 simulados: CPP 14/18, CPC 17/21, LegInt 11/15.
+    // Totais nos 3 simulados: CPP 18/18, CPC 21/21, LegInt 11/15.
     const escolhidas = (materia: string) =>
       [s1, s2, s3].reduce((s, sim) => s + (sim!.porMateria[materia]?.escolhidas ?? 0), 0);
-    expect(escolhidas("Direito Processual Penal")).toBe(14);
-    expect(escolhidas("Direito Processual Civil")).toBe(17);
+    expect(escolhidas("Direito Processual Penal")).toBe(18);
+    expect(escolhidas("Direito Processual Civil")).toBe(21);
     expect(escolhidas("Legislação Interna")).toBe(11);
     for (const s of [s1, s2, s3]) {
       const ids = s!.questoes.map((q) => q.id);

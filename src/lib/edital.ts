@@ -339,6 +339,24 @@ export function ehDoEdital(edital: EditalEstado, nome: string) {
 
 const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/**
+ * Matérias equivalentes entre editais do TJ SP: Legislação Interna
+ * (Escrevente) e Legislação Especial (Oficial) são o mesmo conjunto de
+ * questões — a relevância contada mostra as mesmas 10 questões nas duas
+ * matérias. Decisão do dono, 07/12/2026, para a Q3759879: vale como
+ * Legislação Especial quando for assunto da matéria (a Q3759879 é sobre
+ * normas internas do TJ-SP — Corregedoria, Provimento CSM nº 2.762/2024).
+ */
+const MATERIAS_EQUIVALENTES: [string, string][] = [
+  ["Legislação Interna", "Legislação Especial"],
+];
+
+function materiaEquivalente(a: string, b: string) {
+  return MATERIAS_EQUIVALENTES.some(
+    ([x, y]) => (igual(a, x) && igual(b, y)) || (igual(a, y) && igual(b, x)),
+  );
+}
+
 /** A matéria pode ser vista/importada com o filtro atual? */
 export function materiaPermitida(edital: EditalEstado, nome: string) {
   if (!nome?.trim()) return false;
@@ -369,7 +387,10 @@ export function questaoPermitida(
   const materia = (questao.materia ?? "").trim();
   if (!materia) return false;
   const casa = materiasAtivas(edital).find(
-    (m) => igual(m.nome, materia) || materia.toLowerCase().includes(m.nome.trim().toLowerCase()),
+    (m) =>
+      igual(m.nome, materia) ||
+      materia.toLowerCase().includes(m.nome.trim().toLowerCase()) ||
+      materiaEquivalente(m.nome, materia),
   );
   if (!casa) return false;
   // Regra do cargo (Caderno Muse 2): se a questão tem cargo e o edital tem
@@ -386,7 +407,9 @@ export function questaoPermitida(
 
 export function grupoDaMateria(edital: EditalEstado, nome: string): GrupoEdital {
   const achada = materiasAtivas(edital).find(
-    (m) => m.nome.trim().toLowerCase() === nome.trim().toLowerCase(),
+    (m) =>
+      m.nome.trim().toLowerCase() === nome.trim().toLowerCase() ||
+      materiaEquivalente(m.nome, nome),
   );
   if (achada) return achada.grupo;
   return MATERIAS_ESPECIFICO.includes(nome) ? "Conhecimento Específico" : "Conhecimento Geral";

@@ -10,6 +10,7 @@ import {
   questoesTreinaveis2,
   type QuestaoCadernoMuse2,
 } from "./caderno-muse-2";
+import { questoesTreinaveis3 } from "./caderno-muse-3";
 import { EDITAIS_MATERIAS } from "./incidencia-provas";
 import {
   artigosCobradosDaMateria,
@@ -208,6 +209,58 @@ export function questoesDoCaderno2(edital: EditalEstado): Questao[] {
     .filter((q) => q.enunciado.trim().length > 10);
 }
 
+/** Prefixo das questões do Caderno Muse 3 no banco (não colide com `caderno:`, `caderno2:`, `pdf:`, `quest:` e `acervo:`). */
+export const PREFIXO_CADERNO_3 = "caderno3:";
+
+/** Uma questão do banco é do Caderno Muse 3 (verificada, só leitura no Treinar). */
+export function ehDoCaderno3(q: Questao) {
+  return q.id.startsWith(PREFIXO_CADERNO_3);
+}
+
+/**
+ * Converte uma questão treinável do Caderno Muse 3 para o formato padrão.
+ * A banca é VUNESP (todas as 47 são de provas oficiais VUNESP 2025); o
+ * `insight` vira a explicação; quando não há assunto, o artigo cobrado
+ * ocupa o lugar. Sem cargo, como o Muse 1 — vale para Escrevente e
+ * Oficial (o grupo da matéria depende do edital do cargo).
+ */
+export function daCadernoMuse3(edital: EditalEstado, q: QuestaoCadernoMuse): Questao {
+  const assunto = q.assunto ?? q.artigo ?? undefined;
+  return {
+    id: `${PREFIXO_CADERNO_3}${q.id}`,
+    banca: "VUNESP",
+    grupo: grupoDaMateria(edital, q.materia),
+    materia: q.materia,
+    ...(assunto ? { assunto } : {}),
+    titulo: tituloDaQuestao({
+      materia: q.materia,
+      ...(assunto ? { assunto } : {}),
+      banca: "VUNESP",
+      ...(q.ano ? { ano: q.ano } : {}),
+    }),
+    ...(q.ano ? { ano: q.ano } : {}),
+    origem: "Caderno Muse 3",
+    ...(q.prova ? { prova: q.prova } : {}),
+    ...(typeof q.numero === "number" ? { numero: q.numero } : {}),
+    ...(q.artigo ? { artigo: q.artigo } : {}),
+    enunciado: q.enunciado,
+    alternativas: q.alternativas.map((a, i) => ({
+      letra: LETRAS[i] ?? "?",
+      texto: a.texto,
+      correta: a.correta,
+      explicacao: a.porQue ?? "",
+    })),
+    explicacao: q.insight,
+  };
+}
+
+/** Questões treináveis do Caderno Muse 3, já no formato padrão (45). */
+export function questoesDoCaderno3(edital: EditalEstado): Questao[] {
+  return questoesTreinaveis3()
+    .map((q) => daCadernoMuse3(edital, q))
+    .filter((q) => q.enunciado.trim().length > 10);
+}
+
 /**
  * Edital do cargo (Escrevente/Oficial) montado a partir de
  * EDITAIS_MATERIAS — é o edital usado para converter as questões do
@@ -250,6 +303,7 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
   }
   for (const q of questoesDoCaderno(edital)) mapa.set(q.id, q);
   for (const q of questoesDoCaderno2(edital)) mapa.set(q.id, q);
+  for (const q of questoesDoCaderno3(edital)) mapa.set(q.id, q);
   return Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q));
 }
 
@@ -424,7 +478,7 @@ function dedupPorEnunciado(questoes: Questao[]): Questao[] {
 }
 
 /**
- * Banco do simulado: o banco local (PDFs + acervo + Caderno Muse 1 e 2)
+ * Banco do simulado: o banco local (PDFs + acervo + Caderno Muse 1, 2 e 3)
  * mais as versões dos pares (Fase 1 + Fase 2, originais + variantes,
  * sem as de treino), com a matéria única do par e o artigo da leitura
  * (para o casamento Top 7 por número). Só entram questões VUNESP com
