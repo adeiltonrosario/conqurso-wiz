@@ -281,7 +281,9 @@ function Pagina() {
         </div>
       </section>
 
-      <EditalRelevancia />
+      <div id="detalhamento-edital" className="scroll-mt-4">
+        <EditalRelevancia />
+      </div>
 
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">

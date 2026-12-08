@@ -38,6 +38,18 @@ const NOME_TIPO: Record<BlocoPlano["tipo"], string> = {
 };
 
 /**
+ * O Detalhamento do edital fica na mesma tela Hoje, abaixo do plano —
+ * por isso o botão dos blocos que apontam para ele não pode ser um
+ * Link para /trilha (recarregaria a mesma página sem mudar nada, e o
+ * senhor perdia o foco). Em vez disso, rola a página até ele.
+ */
+function rolarParaDetalhamento() {
+  document
+    .getElementById("detalhamento-edital")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/**
  * Plano VUNESP — hoje (tela Hoje, logo abaixo do Painel da trilha).
  *
  * Mostra o dia do plano (07/12/2026 → 14/03/2027): os 4 blocos de
@@ -191,6 +203,14 @@ export function PlanoVunesp() {
                         >
                           Abrir: {rotuloRecurso(bloco.recurso)}
                         </Link>
+                      ) : bloco.recurso.tipo === "trilha" ? (
+                        <button
+                          type="button"
+                          onClick={rolarParaDetalhamento}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+                        >
+                          Abrir: {rotuloRecurso(bloco.recurso)}
+                        </button>
                       ) : (
                         <Link
                           to={bloco.recurso.rota}
