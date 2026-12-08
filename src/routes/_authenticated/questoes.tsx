@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Pencil, Plus, Star, Trash2, XCircle } from "lucide-react";
 
@@ -452,6 +452,28 @@ function QuestoesPage() {
   // O endereço pediu uma matéria que não existe no edital: avisa na tela em
   // vez de mostrar a primeira matéria em silêncio.
   const materiaDoLinkNaoEncontrada = Boolean(busca.materia) && !materiaResolvida;
+
+  /**
+   * O edital nasce vazio e só carrega do aparelho depois da primeira
+   * renderização (useEdital). A matéria do link (?materia=...) era
+   * resolvida contra esse edital vazio — Direito Processual Penal,
+   * Processo Civil, Legislação Interna, Matemática e PcD não estão nas
+   * listas padrão, então a tela caía na primeira matéria (Língua
+   * Portuguesa) e o estado ficava preso nela mesmo depois do edital
+   * carregar: era o botão "Ir para questões" do Detalhamento levando
+   * só para a tela de questões, sem a matéria certa (erro grave
+   * relatado pelo dono, 07/12/2026). Sincroniza a matéria do link
+   * sempre que a resolução muda. A escolha manual do senhor não é
+   * tocada: a resolução só muda quando o endereço ou o edital muda.
+   */
+  const materiaDoLinkAplicada = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!materiaResolvida) return;
+    if (materiaDoLinkAplicada.current === materiaResolvida) return;
+    materiaDoLinkAplicada.current = materiaResolvida;
+    setGrupo(grupoDaMateria(edital, materiaResolvida));
+    setMateria(materiaResolvida);
+  }, [materiaResolvida, edital]);
 
   // Banco: questões dos PDFs + questões cadastradas à mão no acervo +
   // questões treináveis do Caderno Muse, todas classificadas por

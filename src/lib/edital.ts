@@ -351,7 +351,7 @@ const MATERIAS_EQUIVALENTES: [string, string][] = [
   ["Legislação Interna", "Legislação Especial"],
 ];
 
-function materiaEquivalente(a: string, b: string) {
+export function materiaEquivalente(a: string, b: string) {
   return MATERIAS_EQUIVALENTES.some(
     ([x, y]) => (igual(a, x) && igual(b, y)) || (igual(a, y) && igual(b, x)),
   );
