@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ehLinkReal, leiTemTextoSalvo, type LinkLei } from "./edital";
+import {
+  ehLinkReal,
+  leiTemTextoSalvo,
+  repararBloco3Escrevente,
+  type EditalEstado,
+  type LinkLei,
+  type MateriaEdital,
+} from "./edital";
 
 const lei = (patch: Partial<LinkLei>): LinkLei => ({
   id: "l1",
@@ -59,5 +66,108 @@ describe("ehLinkReal", () => {
 
   it("vazio → não é link", () => {
     expect(ehLinkReal("")).toBe(false);
+  });
+});
+
+describe("repararBloco3Escrevente", () => {
+  const materia = (patch: Partial<MateriaEdital>): MateriaEdital => ({
+    id: patch.id ?? "m1",
+    nome: patch.nome ?? "Atualidades",
+    grupo: patch.grupo ?? "Conhecimento Geral",
+    bloco: patch.bloco ?? "BLOCO III",
+    topicos: patch.topicos ?? ["t1"],
+    banca: patch.banca ?? "VUNESP",
+    cargo: patch.cargo ?? "ESCREVENTE",
+  });
+
+  const estado = (materias: MateriaEdital[]): EditalEstado => ({
+    texto: "",
+    materias,
+    cargos: ["ESCREVENTE"],
+    bancas: ["VUNESP"],
+    bancaAtiva: "VUNESP",
+    cargoAtivo: "ESCREVENTE",
+  });
+
+  it("Escrevente sem RL e sem Informática → acrescenta as duas no BLOCO III", () => {
+    const antes = estado([
+      materia({ id: "a1", nome: "Atualidades", topicos: ["t1", "t2"] }),
+      materia({ id: "a2", nome: "Matemática", topicos: ["t1"] }),
+    ]);
+    const depois = repararBloco3Escrevente(antes);
+    expect(depois).not.toBe(antes);
+    expect(depois.materias).toHaveLength(4);
+    const rl = depois.materias.find((m) => m.nome === "Raciocínio Lógico");
+    expect(rl?.bloco).toBe("BLOCO III");
+    expect(rl?.grupo).toBe("Conhecimento Geral");
+    expect(rl?.banca).toBe("VUNESP");
+    expect(rl?.cargo).toBe("ESCREVENTE");
+    expect(rl?.topicos).toEqual([
+      "Estruturas lógicas",
+      "Lógicas de argumentação",
+      "Diagramas lógicos",
+      "Sequências",
+    ]);
+    const info = depois.materias.find((m) => m.nome === "Informática");
+    expect(info?.bloco).toBe("BLOCO III");
+    expect(info?.topicos).toHaveLength(7);
+    expect(info?.topicos[0]).toContain("MS-Windows 10");
+    expect(info?.topicos[6]).toContain("OneDrive");
+    // o que já existia não muda
+    expect(depois.materias[0]?.nome).toBe("Atualidades");
+    expect(depois.materias[1]?.nome).toBe("Matemática");
+  });
+
+  it("RL da Cebraspe (Agente) não conta: cria o registro de Escrevente sem tocar no outro", () => {
+    const antes = estado([
+      materia({ id: "a1", nome: "Atualidades" }),
+      materia({
+        id: "c1",
+        nome: "Raciocínio Lógico",
+        bloco: "BLOCO I",
+        banca: "CEBRASPE",
+        cargo: "AGENTE DE POLÍCIA",
+        topicos: ["tópico da PC PE"],
+      }),
+    ]);
+    const depois = repararBloco3Escrevente(antes);
+    const rls = depois.materias.filter((m) => m.nome === "Raciocínio Lógico");
+    expect(rls).toHaveLength(2);
+    expect(rls.find((m) => m.banca === "CEBRASPE")?.topicos).toEqual(["tópico da PC PE"]);
+    expect(rls.find((m) => m.banca === "VUNESP")?.bloco).toBe("BLOCO III");
+    expect(rls.find((m) => m.banca === "VUNESP")?.cargo).toBe("ESCREVENTE");
+  });
+
+  it("edital completo → devolve o mesmo estado, sem mudança", () => {
+    const antes = estado([
+      materia({ id: "a1", nome: "Atualidades" }),
+      materia({ id: "a2", nome: "Raciocínio Lógico" }),
+      materia({ id: "a3", nome: "Informática" }),
+    ]);
+    expect(repararBloco3Escrevente(antes)).toBe(antes);
+  });
+
+  it("sem Escrevente guardado → não inventa edital", () => {
+    const antes = estado([
+      materia({
+        id: "c1",
+        nome: "Raciocínio Lógico",
+        bloco: "BLOCO I",
+        banca: "CEBRASPE",
+        cargo: "AGENTE DE POLÍCIA",
+      }),
+    ]);
+    expect(repararBloco3Escrevente(antes)).toBe(antes);
+  });
+
+  it("só falta uma → acrescenta só ela", () => {
+    const antes = estado([
+      materia({ id: "a1", nome: "Atualidades" }),
+      materia({ id: "a2", nome: "Informática", topicos: ["Windows"] }),
+    ]);
+    const depois = repararBloco3Escrevente(antes);
+    expect(depois.materias).toHaveLength(3);
+    expect(depois.materias.find((m) => m.nome === "Raciocínio Lógico")).toBeDefined();
+    expect(depois.materias.find((m) => m.nome === "Informática")?.topicos).toEqual(["Windows"]);
   });
 });

@@ -71,10 +71,90 @@ export function lerEdital(): EditalEstado {
   if (typeof window === "undefined") return VAZIO;
   try {
     const raw = window.localStorage.getItem(KEY);
-    return raw ? validarFiltro({ ...VAZIO, ...(JSON.parse(raw) as EditalEstado) }) : VAZIO;
+    if (!raw) return VAZIO;
+    const estado = validarFiltro({ ...VAZIO, ...(JSON.parse(raw) as EditalEstado) });
+    const reparado = repararBloco3Escrevente(estado);
+    if (reparado !== estado) {
+      // Persiste o reparo em silêncio (sem evento): quem leu já recebeu
+      // o dado certo, e a próxima leitura encontra tudo no lugar.
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(reparado));
+      } catch {
+        // sem espaço ou sem acesso: o reparo vale só nesta leitura
+      }
+    }
+    return reparado;
   } catch {
     return VAZIO;
   }
+}
+
+/**
+ * Tópicos do BLOCO III de Escrevente (VUNESP) copiados do edital oficial
+ * (Edital de Abertura n.º 02/2026, BLOCO III — Conhecimentos Gerais),
+ * conferido pelo dono em 08/12/2026: o edital guardado no app tinha só
+ * Atualidades e Matemática nesse bloco — faltavam Raciocínio Lógico
+ * (7 questões) e Informática (9 questões).
+ */
+const TOPICOS_RACIOCINIO_LOGICO_ESCREVENTE = [
+  "Estruturas lógicas",
+  "Lógicas de argumentação",
+  "Diagramas lógicos",
+  "Sequências",
+];
+
+const TOPICOS_INFORMATICA_ESCREVENTE = [
+  "MS-Windows 10 ou superior: conceito de pastas, diretórios, arquivos e atalhos, área de trabalho, área de transferência, manipulação de arquivos e pastas, uso dos menus, programas e aplicativos, interação com o conjunto de aplicativos do Microsoft-365",
+  "MS-Word: estrutura básica dos documentos, edição e formatação de textos, cabeçalhos, parágrafos, fontes, colunas, marcadores simbólicos e numéricos, tabelas, impressão, controle de quebras e numeração de páginas, legendas, índices, inserção de objetos, campos predefinidos, caixas de texto",
+  "MS-Excel: estrutura básica das planilhas, conceitos de células, linhas, colunas, pastas e gráficos, elaboração de tabelas e gráficos, uso de fórmulas, funções e macros, impressão, inserção de objetos, campos predefinidos, controle de quebras e numeração de páginas, obtenção de dados externos, classificação de dados",
+  "Correio Eletrônico: uso de correio eletrônico, preparo e envio de mensagens, anexação de arquivos",
+  "Internet: navegação internet, conceitos de URL, links, sites, busca e impressão de páginas",
+  "MS Teams: chats, chamadas de áudio e vídeo, criação de grupos, trabalho em equipe: Word, Excel, PowerPoint, SharePoint e OneNote, agendamento de reuniões e gravação",
+  "OneDrive: armazenamento e compartilhamento de arquivos",
+];
+
+/**
+ * Reparo do BLOCO III de Escrevente (VUNESP): o edital guardado no app
+ * chegou sem Raciocínio Lógico e sem Informática nesse bloco. Acrescenta
+ * só as duas que faltam, com banca e cargo copiados das matérias de
+ * Escrevente já guardadas. Não toca em nada do que já existe — nem no
+ * Raciocínio Lógico da Cebraspe (Agente de Polícia, PC PE). Idempotente:
+ * sem falta, devolve o mesmo estado, sem mudança.
+ */
+export function repararBloco3Escrevente(estado: EditalEstado): EditalEstado {
+  const escrevente = (estado.materias ?? []).filter(
+    (m) => igual(m.banca ?? "", "VUNESP") && igual(m.cargo ?? "", "ESCREVENTE"),
+  );
+  if (!escrevente.length) return estado;
+  const banca = escrevente[0]?.banca ?? "VUNESP";
+  const cargo = escrevente[0]?.cargo ?? "ESCREVENTE";
+  const tem = (nome: string, apelido?: string) =>
+    escrevente.some((m) => igual(m.nome, nome) || (apelido !== undefined && igual(m.nome, apelido)));
+  const novas: MateriaEdital[] = [];
+  if (!tem("Raciocínio Lógico")) {
+    novas.push({
+      id: novoId(),
+      nome: "Raciocínio Lógico",
+      grupo: "Conhecimento Geral",
+      bloco: "BLOCO III",
+      topicos: [...TOPICOS_RACIOCINIO_LOGICO_ESCREVENTE],
+      banca,
+      cargo,
+    });
+  }
+  if (!tem("Informática", "Noções de Informática")) {
+    novas.push({
+      id: novoId(),
+      nome: "Informática",
+      grupo: "Conhecimento Geral",
+      bloco: "BLOCO III",
+      topicos: [...TOPICOS_INFORMATICA_ESCREVENTE],
+      banca,
+      cargo,
+    });
+  }
+  if (!novas.length) return estado;
+  return { ...estado, materias: [...(estado.materias ?? []), ...novas] };
 }
 
 /**
