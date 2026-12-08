@@ -49,7 +49,14 @@ export function AppShell({
     <div className="min-h-screen pb-8">
       <header className="no-print sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="font-display text-sm font-bold tracking-tight">
+          <Link to="/" className="flex items-center gap-2 font-display text-sm font-bold tracking-tight">
+            <img
+              src="/ijireh-avatar.webp"
+              alt="IJireh"
+              width={32}
+              height={32}
+              className="size-8 shrink-0 rounded-full border border-border object-cover"
+            />
             Concurseiro <span className="text-accent">Inteligente</span>
           </Link>
           {user ? (
