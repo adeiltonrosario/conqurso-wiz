@@ -60,7 +60,16 @@ function rolarParaDetalhamento() {
  * dia tem aula; nos demais dias, a primeira aula (a amostra).
  * Não muda nada do que já existe — é uma seção nova.
  */
-export function PlanoVunesp() {
+export function PlanoVunesp({
+  onAbrirDetalhamento,
+}: {
+  /**
+   * Quando a tela Hoje passa, o botão dos blocos da Fase 0 usa ele em
+   * vez de só rolar: abre o Detalhamento (que nasce fechado) e rola
+   * até ele. Sem ele, vale a rolagem direta de antes.
+   */
+  onAbrirDetalhamento?: () => void;
+}) {
   const hoje = hojeIso();
   const dia = planoDia(hoje);
   const semana = semanaDoDia(hoje);
@@ -207,7 +216,7 @@ export function PlanoVunesp() {
                       ) : bloco.recurso.tipo === "trilha" ? (
                         <button
                           type="button"
-                          onClick={rolarParaDetalhamento}
+                          onClick={onAbrirDetalhamento ?? rolarParaDetalhamento}
                           className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
                         >
                           Abrir: {rotuloRecurso(bloco.recurso)}

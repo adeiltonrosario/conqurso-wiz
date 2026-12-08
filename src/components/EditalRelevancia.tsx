@@ -599,7 +599,18 @@ function LinhaMateria({
 }
 
 /** Detalhamento de relevância das matérias e assuntos do edital. */
-export function EditalRelevancia() {
+export function EditalRelevancia({
+  aberto = true,
+  onAlternar = () => {},
+}: {
+  /**
+   * Nasce aberto quando a tela Hoje não passa nada; a tela Hoje passa
+   * fechado (só abre quando o senhor toca) e guarda a escolha no
+   * aparelho. O botão é o mesmo do dropdown de cada matéria, com a seta.
+   */
+  aberto?: boolean;
+  onAlternar?: () => void;
+}) {
   const { edital, definirMaterias, atualizarMateria } = useEdital();
   const { historico } = useRevisao();
   const { trilha } = useTrilha();
@@ -656,20 +667,35 @@ export function EditalRelevancia() {
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="font-display text-base font-bold">Detalhamento do edital</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onAlternar}
+          aria-expanded={aberto}
+          className="flex flex-1 items-center gap-2 text-left"
+        >
+          {aberto ? (
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          )}
+          <span className="font-display text-base font-bold">Detalhamento do edital</span>
+        </button>
+        {aberto && (
+          <Button type="button" size="sm" variant="outline" onClick={calcularContada}>
+            <Calculator className="mr-2 size-4" /> Calcular relevância contada
+          </Button>
+        )}
+      </div>
+
+      {aberto && (
+        <>
           <p className="text-xs text-muted-foreground">
             Relevância de cada matéria na prova e de cada assunto dentro da matéria, com o seu
             desempenho e atalho para praticar. A relevância vem da contagem de provas reais
             (Qconcursos + PDFs enviados), sem IA e sem créditos — tópico sem contagem fica em
             branco e continua na lista, para estudar do zero.
           </p>
-        </div>
-        <Button type="button" size="sm" variant="outline" onClick={calcularContada}>
-          <Calculator className="mr-2 size-4" /> Calcular relevância contada
-        </Button>
-      </div>
 
       {macros.length > 0 && (
         <div className="rounded-lg border border-border p-3">
@@ -710,6 +736,8 @@ export function EditalRelevancia() {
           />
         ))}
       </ul>
+        </>
+      )}
     </section>
   );
 }

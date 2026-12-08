@@ -58,6 +58,54 @@ function Pagina() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [selecionado, setSelecionado] = useState(hojeIso());
+  /**
+   * Detalhamento do edital: fica à vista (aberto) e só fecha quando o
+   * senhor toca no botão de abrir/fechar, o mesmo do dropdown de cada
+   * matéria, com a seta. A escolha fica guardada no aparelho.
+   */
+  const [detalhamentoAberto, setDetalhamentoAberto] = useState(() => {
+    try {
+      return localStorage.getItem("concurseiro:detalhamento-aberto") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "concurseiro:detalhamento-aberto",
+        detalhamentoAberto ? "1" : "0",
+      );
+    } catch {
+      /* sem armazenamento no aparelho, vale só para esta tela */
+    }
+  }, [detalhamentoAberto]);
+  /** Botão "Abrir" da Fase 0: abre o Detalhamento e rola até ele. */
+  const abrirDetalhamento = () => {
+    setDetalhamentoAberto(true);
+    window.setTimeout(() => {
+      document.getElementById("detalhamento-edital")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+  /**
+   * Painel da trilha: fica à vista (aberto) e só fecha quando o senhor
+   * toca no botão de abrir/fechar, igual ao do Detalhamento. A escolha
+   * fica guardada no aparelho.
+   */
+  const [painelAberto, setPainelAberto] = useState(() => {
+    try {
+      return localStorage.getItem("concurseiro:painel-aberto") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("concurseiro:painel-aberto", painelAberto ? "1" : "0");
+    } catch {
+      /* sem armazenamento no aparelho, vale só para esta tela */
+    }
+  }, [painelAberto]);
   const { edital, definirFiltro } = useEdital();
   const BANCAS_EDITAL = bancasComMaterias(edital);
   const bancaSel = edital.bancaAtiva ?? "";
@@ -88,104 +136,101 @@ function Pagina() {
       titulo="Hoje"
       descricao="Cargo, data da prova e o plano de cada dia — sem perder o direcionamento."
     >
-      <RelogioEstudo variante="resumo" />
-
-      <DashboardTrilha />
-
-      <PlanoVunesp />
-
-      <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-        <h2 className="flex items-center gap-2 font-display text-base font-bold">
-          <Target className="size-4 text-accent" /> Meu objetivo
-        </h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm">
-            <span className="text-muted-foreground">Cargo (do edital)</span>
-            {CARGOS.length === 0 ? (
-              <>
+      <div className="grid grid-cols-2 gap-3">
+        <RelogioEstudo variante="resumo" />
+        <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold">
+            <Target className="size-4 text-accent" /> Meu objetivo
+          </h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">
+              <span className="text-muted-foreground">Cargo (do edital)</span>
+              {CARGOS.length === 0 ? (
+                <>
+                  <select
+                    disabled
+                    className="mt-1 w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-muted-foreground"
+                  >
+                    <option>{bancaSel ? "Nenhum cargo nesta banca" : "Escolha a banca primeiro"}</option>
+                  </select>
+                  <Link to="/inclusao" className="mt-1 block text-xs font-semibold text-primary">
+                    Cadastrar cargos do edital
+                  </Link>
+                </>
+              ) : (
                 <select
-                  disabled
-                  className="mt-1 w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-muted-foreground"
+                  value={CARGOS.includes(edital.cargoAtivo ?? "") ? edital.cargoAtivo : ""}
+                  onChange={(e) => definirFiltro({ cargo: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                 >
-                  <option>{bancaSel ? "Nenhum cargo nesta banca" : "Escolha a banca primeiro"}</option>
+                  <option value="">Selecione o cargo</option>
+                  {CARGOS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
-                <Link to="/inclusao" className="mt-1 block text-xs font-semibold text-primary">
-                  Cadastrar cargos do edital
-                </Link>
-              </>
-            ) : (
-              <select
-                value={CARGOS.includes(edital.cargoAtivo ?? "") ? edital.cargoAtivo : ""}
-                onChange={(e) => definirFiltro({ cargo: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-              >
-                <option value="">Selecione o cargo</option>
-                {CARGOS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            )}
-          </label>
-          <label className="text-sm">
-            <span className="text-muted-foreground">Banca prevista (do edital)</span>
-            {BANCAS_EDITAL.length === 0 ? (
-              <>
+              )}
+            </label>
+            <label className="text-sm">
+              <span className="text-muted-foreground">Banca prevista (do edital)</span>
+              {BANCAS_EDITAL.length === 0 ? (
+                <>
+                  <select
+                    disabled
+                    className="mt-1 w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-muted-foreground"
+                  >
+                    <option>Nenhuma banca no edital</option>
+                  </select>
+                  <Link to="/inclusao" className="mt-1 block text-xs font-semibold text-primary">
+                    Cadastrar bancas do edital
+                  </Link>
+                </>
+              ) : (
                 <select
-                  disabled
-                  className="mt-1 w-full rounded-lg border border-input bg-muted px-3 py-2 text-sm text-muted-foreground"
+                  value={BANCAS_EDITAL.includes(bancaSel) ? bancaSel : ""}
+                  onChange={(e) => definirFiltro({ banca: e.target.value, cargo: "" })}
+                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                 >
-                  <option>Nenhuma banca no edital</option>
+                  <option value="">Selecione a banca</option>
+                  {BANCAS_EDITAL.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
                 </select>
-                <Link to="/inclusao" className="mt-1 block text-xs font-semibold text-primary">
-                  Cadastrar bancas do edital
-                </Link>
-              </>
-            ) : (
-              <select
-                value={BANCAS_EDITAL.includes(bancaSel) ? bancaSel : ""}
-                onChange={(e) => definirFiltro({ banca: e.target.value, cargo: "" })}
+              )}
+            </label>
+            <label className="text-sm">
+              <span className="text-muted-foreground">Data prevista da prova</span>
+              <input
+                type="date"
+                value={trilha.dataProva}
+                onChange={(e) => aplicar({ dataProva: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-              >
-                <option value="">Selecione a banca</option>
-                {BANCAS_EDITAL.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
-            )}
-          </label>
-          <label className="text-sm">
-            <span className="text-muted-foreground">Data prevista da prova</span>
-            <input
-              type="date"
-              value={trilha.dataProva}
-              onChange={(e) => aplicar({ dataProva: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-            />
-          </label>
-          <div className="rounded-lg bg-secondary p-3 text-sm">
-            {restantes === null ? (
-              <span className="text-muted-foreground">Defina a data para ver a contagem.</span>
-            ) : (
-              <>
-                <strong className="font-display text-lg">
-                  {restantes > 0 ? `${restantes} dias` : restantes === 0 ? "É hoje!" : "Prova passou"}
-                </strong>
-                <span className="block text-muted-foreground">
-                  até {formatarData(trilha.dataProva)}
-                  {trilha.cargo ? ` — ${trilha.cargo}` : ""}
-                </span>
-              </>
-            )}
-            <span className="mt-1 block text-xs text-muted-foreground">
-              {progresso.feitas}/{progresso.total} tarefas concluídas
-            </span>
+              />
+            </label>
+            <div className="rounded-lg bg-secondary p-3 text-sm">
+              {restantes === null ? (
+                <span className="text-muted-foreground">Defina a data para ver a contagem.</span>
+              ) : (
+                <>
+                  <strong className="font-display text-lg">
+                    {restantes > 0 ? `${restantes} dias` : restantes === 0 ? "É hoje!" : "Prova passou"}
+                  </strong>
+                  <span className="block text-muted-foreground">
+                    até {formatarData(trilha.dataProva)}
+                    {trilha.cargo ? ` — ${trilha.cargo}` : ""}
+                  </span>
+                </>
+              )}
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {progresso.feitas}/{progresso.total} tarefas concluídas
+              </span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {retomar && (
         <section className="rounded-xl border border-accent/40 bg-accent/10 p-4">
@@ -203,6 +248,10 @@ function Pagina() {
           </Link>
         </section>
       )}
+
+      <DashboardTrilha aberto={painelAberto} onAlternar={() => setPainelAberto((v) => !v)} />
+
+      <PlanoVunesp onAbrirDetalhamento={abrirDetalhamento} />
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center justify-between">
@@ -282,7 +331,10 @@ function Pagina() {
       </section>
 
       <div id="detalhamento-edital" className="scroll-mt-4">
-        <EditalRelevancia />
+        <EditalRelevancia
+          aberto={detalhamentoAberto}
+          onAlternar={() => setDetalhamentoAberto((v) => !v)}
+        />
       </div>
 
 

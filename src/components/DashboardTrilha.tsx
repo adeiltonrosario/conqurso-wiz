@@ -1,4 +1,13 @@
-import { CalendarDays, Clock, Flame, LayoutDashboard, ListChecks, TrendingUp } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Flame,
+  LayoutDashboard,
+  ListChecks,
+  TrendingUp,
+} from "lucide-react";
 import { resumoDashboard, topDesempenho } from "@/lib/dashboard-trilha";
 import { useRevisao } from "@/lib/revisao";
 import { formatarTempo, totalDia, useTempoEstudo } from "@/lib/tempo-estudo";
@@ -9,7 +18,19 @@ import { formatarData, hojeIso, useTrilha } from "@/lib/trilha";
  * número grande e rótulo curto, com os dados que já existem no aparelho.
  * Sem dado, mostra "—" (ou o cartão some, no caso da sequência).
  */
-export function DashboardTrilha() {
+export function DashboardTrilha({
+  aberto = true,
+  onAlternar = () => {},
+}: {
+  /**
+   * Nasce aberto (à vista, como o Detalhamento) e só fecha quando o
+   * senhor toca no botão de abrir/fechar, o mesmo do dropdown de cada
+   * matéria, com a seta. A tela Hoje passa o estado e guarda a escolha
+   * no aparelho.
+   */
+  aberto?: boolean;
+  onAlternar?: () => void;
+}) {
   const { trilha } = useTrilha();
   const { historico } = useRevisao();
   const { hoje } = useTempoEstudo();
@@ -35,11 +56,25 @@ export function DashboardTrilha() {
       aria-label="Painel da trilha"
       className="rounded-xl border border-border bg-card p-4 shadow-card"
     >
-      <h2 className="flex items-center gap-2 font-display text-base font-bold">
-        <LayoutDashboard className="size-4 text-accent" /> Painel da trilha
-      </h2>
+      <button
+        type="button"
+        onClick={onAlternar}
+        aria-expanded={aberto}
+        className="flex items-center gap-2 text-left"
+      >
+        {aberto ? (
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+        ) : (
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        )}
+        <span className="flex items-center gap-2 font-display text-base font-bold">
+          <LayoutDashboard className="size-4 text-accent" /> Painel da trilha
+        </span>
+      </button>
 
-      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {aberto && (
+        <>
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <li className="rounded-lg bg-secondary p-3">
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <CalendarDays className="size-3.5" /> Dias até a prova
@@ -177,6 +212,8 @@ export function DashboardTrilha() {
           </>
         )}
       </div>
+        </>
+      )}
     </section>
   );
 }

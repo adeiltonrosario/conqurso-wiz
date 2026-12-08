@@ -9,7 +9,7 @@ import { useRastreadorTempoEstudo } from "@/lib/tempo-estudo";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
 
-/** Menu de baixo: só 4 telas — Hoje, Leis, Treinar, Revisar. */
+/** Menu de cima: só 4 telas — Hoje, Leis, Treinar, Revisar. */
 const NAV: readonly { tela: Tela; label: string; icon: typeof CalendarDays }[] = [
   { tela: "hoje", label: "Hoje", icon: CalendarDays },
   { tela: "leis", label: "Leis", icon: BookOpen },
@@ -46,7 +46,7 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-8">
       <header className="no-print sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="font-display text-sm font-bold tracking-tight">
@@ -71,6 +71,24 @@ export function AppShell({
             </Link>
           )}
         </div>
+        <nav aria-label="Menu" className="mx-auto max-w-3xl px-4">
+          <div className="flex border-t border-border/70">
+            {NAV.map(({ tela, label, icon: Icon }) => (
+              <Link
+                key={tela}
+                to={ROTA_DA_TELA[tela]}
+                className={
+                  telaAtiva === tela
+                    ? "flex flex-1 items-center justify-center gap-1.5 border-b-2 border-primary py-2.5 text-xs font-semibold text-primary transition-colors"
+                    : "flex flex-1 items-center justify-center gap-1.5 border-b-2 border-transparent py-2.5 text-xs text-muted-foreground transition-colors"
+                }
+              >
+                <Icon className="size-4" strokeWidth={1.9} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
         <div className="mx-auto max-w-3xl px-4 pb-2">
           <RelogioEstudo variante="compacto" />
         </div>
@@ -82,25 +100,6 @@ export function AppShell({
         <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>
         <div className="mt-5 space-y-5">{children}</div>
       </main>
-
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl">
-          {NAV.map(({ tela, label, icon: Icon }) => (
-            <Link
-              key={tela}
-              to={ROTA_DA_TELA[tela]}
-              className={
-                telaAtiva === tela
-                  ? "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-primary transition-colors"
-                  : "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] text-muted-foreground transition-colors"
-              }
-            >
-              <Icon className="size-5" strokeWidth={1.9} />
-              {label}
-            </Link>
-          ))}
-        </div>
-      </nav>
     </div>
   );
 }
