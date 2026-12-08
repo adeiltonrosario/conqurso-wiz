@@ -61,6 +61,8 @@ export const Route = createFileRoute("/_authenticated/questoes")({
   validateSearch: (search: Record<string, unknown>) => ({
     materia: typeof search['materia'] === "string" ? search['materia'] : undefined,
     assunto: typeof search['assunto'] === "string" ? search['assunto'] : undefined,
+    par: typeof search['par'] === "string" ? search['par'] : undefined,
+    rodada: typeof search['rodada'] === "string" ? search['rodada'] : undefined,
   }),
 
   head: () => ({
@@ -474,6 +476,22 @@ function QuestoesPage() {
     setGrupo(grupoDaMateria(edital, materiaResolvida));
     setMateria(materiaResolvida);
   }, [materiaResolvida, edital]);
+
+  /**
+   * O botão "Abrir" do plano leva o par ou a rodada no endereço — rola
+   * até a seção depois que ela renderiza com a matéria do link. Só rola
+   * uma vez por link; a rolagem manual do senhor não é tocada.
+   */
+  const roladoParaLink = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const chave = busca.par ?? busca.rodada;
+    const alvo = busca.par ? "prova-em-pares" : busca.rodada ? "existe-ou-inventado" : null;
+    if (!alvo || !chave || roladoParaLink.current === chave) return;
+    const secao = document.getElementById(alvo);
+    if (!secao) return;
+    roladoParaLink.current = chave;
+    secao.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [busca.par, busca.rodada, materiaAtiva]);
 
   // Banco: questões dos PDFs + questões cadastradas à mão no acervo +
   // questões treináveis do Caderno Muse, todas classificadas por
@@ -994,15 +1012,19 @@ function QuestoesPage() {
       {/* Existe ou é inventado? — logo abaixo das questões do assunto,
           no mesmo lugar, sem trocar de tela. Só aparece quando há rodada
           para a matéria/assunto em alguma banca. */}
-      <SecaoExisteOuInventado
-        materia={materiaAtiva}
-        assunto={assuntoAtivo}
-        questoes={lista}
-        bancaAtual={banca}
-      />
+      <div id="existe-ou-inventado" className="scroll-mt-4">
+        <SecaoExisteOuInventado
+          materia={materiaAtiva}
+          assunto={assuntoAtivo}
+          questoes={lista}
+          bancaAtual={banca}
+        />
+      </div>
 
       {/* Prova em pares (v4, PC-BA) — logo abaixo, sem mexer no banco. */}
-      <SecaoParesEstrategicos bancaAtual={banca} />
+      <div id="prova-em-pares" className="scroll-mt-4">
+        <SecaoParesEstrategicos bancaAtual={banca} parInicial={busca.par} />
+      </div>
 
       {pendentes.length > 0 && (
         <section className="space-y-3 rounded-xl border border-dashed border-border bg-card p-4 shadow-card">

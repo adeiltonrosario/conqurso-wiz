@@ -23,6 +23,7 @@ import {
   planoDia,
   progressoDia,
   progressoSemana,
+  buscaDoRecurso,
   rotuloRecurso,
   semanaDoDia,
   somarDiasIso,
@@ -317,5 +318,39 @@ describe("plano-vunesp — rótulos de recurso", () => {
     expect(rotuloRecurso({ tipo: "fora-do-app", rotulo: "Site da VUNESP — inscrição" })).toBe(
       "Site da VUNESP — inscrição",
     );
+  });
+});
+
+describe("plano-vunesp — buscaDoRecurso (botão Abrir leva o destino junto)", () => {
+  it("pares leva o par; existe leva matéria, assunto e rodada; caderno e leis levam a matéria", () => {
+    expect(buscaDoRecurso({ tipo: "pares", deck: "fase1", parId: 13, rota: "/questoes" })).toEqual({
+      par: "fase1:13",
+    });
+    expect(
+      buscaDoRecurso({
+        tipo: "existe",
+        rodadaId: "vunesp-remedios-constitucionais-art5",
+        rota: "/questoes",
+      }),
+    ).toEqual({
+      materia: "Direito Constitucional",
+      assunto: "Remédios constitucionais",
+      rodada: "vunesp-remedios-constitucionais-art5",
+    });
+    expect(
+      buscaDoRecurso({ tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" }),
+    ).toEqual({ materia: "Língua Portuguesa" });
+    expect(buscaDoRecurso({ tipo: "leis", materia: "Direito Penal", rota: "/leis" })).toEqual({
+      materia: "Direito Penal",
+    });
+  });
+
+  it("rodada desconhecida não inventa destino; os demais tipos não levam nada", () => {
+    const vazio = { materia: undefined, assunto: undefined, par: undefined, rodada: undefined };
+    expect(buscaDoRecurso({ tipo: "existe", rodadaId: "nao-existe", rota: "/questoes" })).toEqual(vazio);
+    expect(buscaDoRecurso({ tipo: "simulado", numero: 1, rota: "/prova-interativa" })).toEqual(vazio);
+    expect(buscaDoRecurso({ tipo: "trilha", rota: "/trilha" })).toEqual(vazio);
+    expect(buscaDoRecurso({ tipo: "revisao", rota: "/revisao" })).toEqual(vazio);
+    expect(buscaDoRecurso({ tipo: "prova", rota: "/prova-interativa" })).toEqual(vazio);
   });
 });

@@ -8,6 +8,7 @@ import {
   PLANO_DATA_PROVA,
   PLANO_INICIO,
   blocosDoDia,
+  buscaDoRecurso,
   cargoPlanoDoCargoAtivo,
   faseDoDia,
   frasesDoDia,
@@ -211,6 +212,24 @@ export function PlanoVunesp() {
                         >
                           Abrir: {rotuloRecurso(bloco.recurso)}
                         </button>
+                      ) : bloco.recurso.tipo === "pares" ||
+                        bloco.recurso.tipo === "existe" ||
+                        bloco.recurso.tipo === "caderno" ? (
+                        <Link
+                          to="/questoes"
+                          search={buscaDoRecurso(bloco.recurso)}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+                        >
+                          Abrir: {rotuloRecurso(bloco.recurso)}
+                        </Link>
+                      ) : bloco.recurso.tipo === "leis" ? (
+                        <Link
+                          to="/leis"
+                          search={{ materia: bloco.recurso.materia }}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+                        >
+                          Abrir: {rotuloRecurso(bloco.recurso)}
+                        </Link>
                       ) : (
                         <Link
                           to={bloco.recurso.rota}

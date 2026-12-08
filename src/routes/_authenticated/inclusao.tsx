@@ -518,7 +518,7 @@ function InclusaoPage() {
       }
       atualizar({ simulado: resultado.questoes });
       toast.success("Simulado gerado com explicações.");
-      navigate({ to: "/questoes", search: { materia: undefined, assunto: undefined } });
+      navigate({ to: "/questoes", search: { materia: undefined, assunto: undefined, par: undefined, rodada: undefined } });
     },
     onError: (e: Error) => toast.error(e.message || "Falha ao gerar o simulado."),
   });

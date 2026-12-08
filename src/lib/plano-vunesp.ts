@@ -1234,6 +1234,35 @@ export function rotuloRecurso(recurso: RecursoPlano): string {
   }
 }
 
+/**
+ * Parâmetros do endereço que o botão "Abrir" leva junto para o destino —
+ * o destino aplica depois de carregar (o mesmo padrão do botão
+ * "Ir para questões" do Detalhamento, decisão do dono, 07/12/2026:
+ * "tem que ser feita em todos esses links"). Sem isso o botão abria só
+ * a seção, sem o par, a rodada ou a matéria certa. Tudo indefinido
+ * quando o recurso não tem destino específico.
+ */
+export function buscaDoRecurso(
+  recurso: RecursoPlano,
+): { materia: string | undefined; assunto: string | undefined; par: string | undefined; rodada: string | undefined } {
+  const vazio = { materia: undefined, assunto: undefined, par: undefined, rodada: undefined };
+  switch (recurso.tipo) {
+    case "pares":
+      return { ...vazio, par: `${recurso.deck}:${recurso.parId}` };
+    case "existe": {
+      const rodada = RODADAS_EXISTE_OU_INVENTADO.find((r) => r.id === recurso.rodadaId);
+      return rodada
+        ? { materia: rodada.materia, assunto: rodada.assunto, rodada: rodada.id, par: undefined }
+        : vazio;
+    }
+    case "caderno":
+    case "leis":
+      return { ...vazio, materia: recurso.materia };
+    default:
+      return vazio;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Progresso                                                           */
 /* ------------------------------------------------------------------ */

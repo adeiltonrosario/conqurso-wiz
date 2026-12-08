@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   BookOpen,
@@ -58,9 +58,13 @@ import {
   type Leitura,
 } from "@/lib/leituras";
 import { registrarResposta } from "@/lib/revisao";
+import { resolverMateria } from "@/lib/resolver-materia";
 import { gerarQuestoes, resumirLei, type LeiResumida } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/leis")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    materia: typeof search["materia"] === "string" ? search["materia"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Leitura resumida das leis do edital | Concurseiro Inteligente" },
@@ -146,6 +150,22 @@ function LeisPage() {
   const gerarQ = useServerFn(gerarQuestoes);
 
   const [materia, setMateria] = useState("");
+  const busca = Route.useSearch();
+  /**
+   * O botão "Abrir" do plano leva a matéria no endereço (?materia=...) —
+   * aplica depois que o edital carrega, do mesmo jeito que a tela de
+   * questões (o edital nasce vazio na primeira renderização). A escolha
+   * manual do senhor não é tocada: a resolução só muda quando o endereço
+   * ou o edital muda.
+   */
+  const materiaDoLink = busca.materia ? resolverMateria(edital, busca.materia) : undefined;
+  const materiaDoLinkAplicada = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!materiaDoLink) return;
+    if (materiaDoLinkAplicada.current === materiaDoLink) return;
+    materiaDoLinkAplicada.current = materiaDoLink;
+    setMateria(materiaDoLink);
+  }, [materiaDoLink, edital]);
   const { banca: bancaTrilha } = useBancaPrevista();
   const [bancaSel, setBancaSel] = useState("");
   const banca = bancaSel || bancaTrilha;

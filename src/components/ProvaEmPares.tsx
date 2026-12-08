@@ -445,18 +445,33 @@ function SecaoDeck({
  * de Treinar > Prova. A banca ativa decide o deck: AOCP → v4 (PC-BA);
  * VUNESP → Fase 1 + Fase 2 (TJ SP).
  */
-export function SecaoParesEstrategicos({ bancaAtual }: { bancaAtual: string }) {
+export function SecaoParesEstrategicos({
+  bancaAtual,
+  parInicial,
+}: {
+  bancaAtual: string;
+  /** Par do link (?par=fase1:13), vindo do botão "Abrir" do plano. */
+  parInicial?: string | undefined;
+}) {
   const { edital } = useEdital();
   const decks = useMemo(() => decksDaBanca(bancaAtual), [bancaAtual]);
+  /** O par do link, quando ele existe nos decks da banca ativa. */
+  const parDoLink = (id: string | undefined): string | null => {
+    if (!id) return null;
+    for (const deck of decks) {
+      if (deck.pares.some((p) => `${deck.id}:${p.id}` === id)) return id;
+    }
+    return null;
+  };
   const [aberto, setAberto] = useState<string | null>(() =>
-    decks[0] ? `${decks[0].id}:1` : null,
+    parDoLink(parInicial) ?? (decks[0] ? `${decks[0].id}:1` : null),
   );
   const [sementes, setSementes] = useState<Record<string, number>>({});
   const [respostas, setRespostas] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setAberto(decks[0] ? `${decks[0].id}:1` : null);
-  }, [decks]);
+    setAberto(parDoLink(parInicial) ?? (decks[0] ? `${decks[0].id}:1` : null));
+  }, [decks, parInicial]);
 
   const gabaritos = useMemo(() => {
     const mapa = new Map<string, string>();
