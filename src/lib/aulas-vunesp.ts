@@ -165,3 +165,14 @@ export function aulaDoDia(dia: DiaPlano): AulaVunesp | undefined {
   }
   return undefined;
 }
+
+/**
+ * A aula que aparece primeiro na tela Hoje, antes dos blocos: a do dia,
+ * quando o dia tem uma; senão, a primeira aula (a amostra). Decisão do
+ * dono, 07/12/2026 ("Coloca a aula primeiro"). Enquanto só houver a
+ * amostra, ela abre todos os dias de estudo — a aula explica o assunto
+ * e as questões vêm depois.
+ */
+export function aulaPrimeiro(dia: DiaPlano): AulaVunesp | undefined {
+  return aulaDoDia(dia) ?? AULAS_VUNESP[0];
+}

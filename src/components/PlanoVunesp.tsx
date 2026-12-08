@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BookOpenCheck, Check, Clock } from "lucide-react";
 import { useEdital } from "@/lib/edital";
-import { aulaDoDia } from "@/lib/aulas-vunesp";
+import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { AulaInstrucao } from "@/components/AulaInstrucao";
 import {
   META_MINUTOS_DIA,
@@ -43,7 +43,8 @@ const NOME_TIPO: Record<BlocoPlano["tipo"], string> = {
  * Mostra o dia do plano (07/12/2026 → 14/03/2027): os 4 blocos de
  * 30 minutos (2h líquidas), com marcação de feito, o tempo líquido
  * contado pelo relógio que já existe e o progresso da semana. A aula
- * de instrução aparece acima dos blocos, só no dia que tem aula.
+ * de instrução aparece primeiro, acima dos blocos: a do dia, quando o
+ * dia tem aula; nos demais dias, a primeira aula (a amostra).
  * Não muda nada do que já existe — é uma seção nova.
  */
 export function PlanoVunesp() {
@@ -76,7 +77,7 @@ export function PlanoVunesp() {
   const blocos = blocosDoDia(dia, cargo);
   const progresso = progressoDia(dia, concluidos, cargo);
   const progressoDaSemana = semana ? progressoSemana(semana, concluidos, cargo) : null;
-  const aula = aulaDoDia(dia);
+  const aula = aulaPrimeiro(dia);
   const frases = frasesDoDia(dia);
   const amanha = planoDia(somarDiasIso(hoje, 1));
   const temBlocoDeCargo = dia.blocos.some((b) => b.cargo !== undefined);

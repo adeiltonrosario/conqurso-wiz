@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AULAS_VUNESP, aulaDoDia, aulaDoPar } from "./aulas-vunesp";
+import { AULAS_VUNESP, aulaDoDia, aulaDoPar, aulaPrimeiro } from "./aulas-vunesp";
 import { planoDia } from "./plano-vunesp";
 
 describe("aulas-vunesp — amostra", () => {
@@ -78,5 +78,13 @@ describe("aulas-vunesp — amostra", () => {
     expect(aulaDoDia(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
     expect(aulaDoDia(planoDia("2026-12-15")!)).toBeUndefined();
     expect(aulaDoDia(planoDia("2026-12-13")!)).toBeUndefined();
+  });
+
+  it("aulaPrimeiro: a do dia quando há; senão, a primeira aula (a amostra) — decisão do dono, 07/12/2026", () => {
+    // 14/12 tem aula: é a do dia.
+    expect(aulaPrimeiro(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    // 07/12 (Fase 0, Decisão) e 15/12 não têm aula: entra a primeira (a amostra).
+    expect(aulaPrimeiro(planoDia("2026-12-07")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULAS_VUNESP[0]!.id);
   });
 });
