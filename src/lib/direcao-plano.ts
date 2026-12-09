@@ -104,13 +104,13 @@ export type AulaDoPar = { deck: DeckPlano; parId: number };
  * não via o Par da aula do dia.
  *
  * Regra: primeiro valem os Pares do dia do plano. Quando o dia não
- * tem Pares nem matéria própria (só a semana Decisão: o dia é de
- * inscrição/pagamento e o estudo mostrado é a aula-amostra), vale o
- * Par da aula exibida naquele dia. Em dia de revisão, discursiva ou
- * simulado — que têm matéria ou assunto próprio — o Par da aula
- * (a amostra, que abre todos os dias) NÃO vale, para não mandar o
- * senhor para a matéria errada: aí continua o aviso de que hoje não
- * há Par. A aula de gramática (parId 0) nunca vale.
+ * tem Pares nem matéria própria (só o dia 09/12, Decisão, que não tem
+ * matéria e cujo estudo mostrado é a aula-amostra), vale o Par da aula
+ * exibida naquele dia. Em dia de revisão, discursiva ou simulado — que
+ * têm matéria ou assunto próprio — o Par da aula (a amostra, que abre
+ * todos os dias) NÃO vale, para não mandar o senhor para a matéria
+ * errada: aí continua o aviso de que hoje não há Par. A aula de
+ * gramática (parId 0) nunca vale.
  */
 export function paresDoFluxo(
   dia: DiaPlano | undefined,

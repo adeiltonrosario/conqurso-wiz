@@ -65,7 +65,35 @@ describe("plano-vunesp — cobertura de datas", () => {
     expect(planoDia("2026-12-07")).toBeUndefined();
     expect(planoDia("2026-12-08")).toBeUndefined();
     expect(planoDia("2026-12-09")?.titulo).toContain("cargo escolhido: Escrevente");
-    expect(planoDia("2026-12-09")?.blocos[0]?.titulo).toContain("Confirmar o cargo escolhido");
+  });
+
+  it("limpeza de 09/12/2026: o dia 1 começa direto no estudo — aula e Par 1, sem perguntar o cargo", () => {
+    const dia = planoDia("2026-12-09")!;
+    // A: a aula "Interpretação de Textos: a tese do autor" (aula-amostra, do Par 1).
+    expect(dia.blocos[0]?.titulo).toContain("Interpretação de Textos: a tese do autor");
+    expect(dia.blocos[0]?.tipo).toBe("aprender");
+    // B: as questões do Par 1, em 3 versões.
+    expect(dia.blocos[1]?.titulo).toContain("Par 1");
+    expect(dia.blocos[1]?.tipo).toBe("praticar");
+    // Os dois abrem o Par 1 em Treinar (nada de Detalhamento do edital).
+    for (const bloco of dia.blocos.slice(0, 2)) {
+      expect(bloco.recurso).toEqual({ tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" });
+    }
+    // Nenhum bloco do dia 09/12 fala de cargo, taxa ou prazo — a taxa
+    // e o pagamento não aparecem mais em nenhum dia do plano.
+    for (const bloco of dia.blocos) {
+      expect(`${bloco.titulo} ${bloco.objetivo} ${bloco.verificacao}`).not.toMatch(/cargo|taxa|prazo/i);
+    }
+    expect(planoDia("2026-12-10")?.titulo).toContain("Direito Constitucional");
+    expect(planoDia("2026-12-11")?.titulo).toContain("Improbidade");
+    // Os ids não mudam (2026-12-09-A/B): o bloco A já marcado como feito
+    // no app dele continua marcado.
+    expect(dia.blocos.map((b) => b.id)).toEqual([
+      "2026-12-09-A",
+      "2026-12-09-B",
+      "2026-12-09-C",
+      "2026-12-09-D",
+    ]);
   });
 
   it("reset de 09/12/2026: descartarConcluidosAntesDoReset apaga só o que é de antes de 09/12", () => {
@@ -190,9 +218,21 @@ describe("plano-vunesp — pares e rodadas", () => {
 });
 
 describe("plano-vunesp — marcos", () => {
-  it("inscrição 10/12 e pagamento 11/12 estão no plano", () => {
-    expect(planoDia("2026-12-10")?.titulo).toContain("Inscrição");
-    expect(planoDia("2026-12-11")?.titulo).toContain("Pagamento");
+  it("10/12 e 11/12 são dias normais de estudo, sem taxa nem pagamento", () => {
+    for (const data of ["2026-12-10", "2026-12-11"] as const) {
+      const dia = planoDia(data)!;
+      expect(dia.blocos).toHaveLength(4);
+      expect(dia.blocos.map((b) => b.tipo)).toEqual(["aprender", "praticar", "fixar", "gravar"]);
+      for (const bloco of dia.blocos) {
+        expect(`${dia.titulo} ${bloco.titulo} ${bloco.objetivo} ${bloco.verificacao}`).not.toMatch(
+          /\btaxa\b|\bpagamento\b|inscri/i,
+        );
+      }
+    }
+    expect(planoDia("2026-12-10")?.titulo).toContain("Aquecimento — Direito Constitucional");
+    expect(planoDia("2026-12-10")?.materia).toBe("Direito Constitucional");
+    expect(planoDia("2026-12-11")?.titulo).toContain("Aquecimento — Improbidade");
+    expect(planoDia("2026-12-11")?.materia).toBe("Direito Administrativo");
   });
 
   it("os 3 simulados caem nos sábados 20/02, 27/02 e 06/03", () => {

@@ -106,7 +106,7 @@ export const FASES_PLANO: FasePlano[] = [
     titulo: "Fase 0 — Decisão",
     inicio: "2026-12-09",
     fim: "2026-12-11",
-    descricao: "Escolher o cargo, fazer a inscrição (até 10/12) e pagar (até 11/12).",
+    descricao: "Cargo escolhido: Escrevente — aquecimento com Interpretação, Constitucional, Improbidade e Crase.",
   },
   {
     id: "base",
@@ -429,6 +429,7 @@ function diaEspecial(
   titulo: string,
   blocos: BlocoSpec[],
   nota?: string,
+  materia?: string,
 ): DiaPlano {
   return {
     data,
@@ -438,6 +439,7 @@ function diaEspecial(
     semana,
     blocos: blocos.map((b, i) => montarBloco(data, i, b)),
     ...(nota ? { nota } : {}),
+    ...(materia ? { materia } : {}),
   };
 }
 
@@ -456,7 +458,7 @@ type DiaSpec =
   | { d: "discursiva" }
   | { d: "descanso"; nota?: string }
   | { d: "cargo"; titulo: string; materia: string; blocos: BlocoSpec[] }
-  | { d: "especial"; titulo: string; nota?: string; blocos: BlocoSpec[] };
+  | { d: "especial"; titulo: string; materia?: string; nota?: string; blocos: BlocoSpec[] };
 
 /**
  * Distribuição do Simulado — Escrevente (TJ SP, VUNESP).
@@ -671,25 +673,40 @@ const ESPEC_SEMANAS: EspecSemana[] = [
     faseId: "decisao",
     titulo: "Semana 0 — Decisão",
     inicio: "2026-12-09",
-    foco: "Escolher o cargo e fazer a inscrição",
+    foco: "Aquecimento: Interpretação, Constitucional, Improbidade e Crase",
     dias: [
       {
         d: "especial",
         titulo: "Decisão — cargo escolhido: Escrevente",
         blocos: [
+          /*
+           * Limpeza de 09/12/2026, pedido do dono: o cargo já está
+           * escolhido e a trilha já mostra isso no topo, na direção e
+           * no Fluxo — o dia 1 não pergunta mais o cargo nem ocupa um
+           * bloco com ele. Começa direto no estudo: a aula
+           * "Interpretação de Textos: a tese do autor" (aula-amostra,
+           * do Par 1) e as questões do Par 1. Os ids dos blocos não mudam
+           * (2026-12-09-A/B), então o progresso já marcado não se perde.
+           * Remoção de 09/12/2026, pedido do dono: a taxa de inscrição
+           * não aparece mais no aplicativo — os dias 10/12 e 11/12
+           * viraram dias normais de estudo (Constitucional e
+           * Improbidade), e os prazos seguem só nos lembretes do chat.
+           */
           {
             tipo: "aprender",
-            titulo: "Confirmar o cargo escolhido: Escrevente Técnico Judiciário",
-            objetivo: "Você confirma o cargo: Escrevente Técnico Judiciário — taxa R$ 81,00, inscrição até 10/12 e pagamento até 11/12.",
-            verificacao: "Qual cargo você escolheu? Escrevente Técnico Judiciário.",
-            recurso: { tipo: "trilha", rota: "/trilha" },
+            titulo: "Aprender — Interpretação de Textos: a tese do autor",
+            objetivo:
+              "Você ouve e lê a aula e explica, com suas palavras, qual é a tese do autor do texto.",
+            verificacao: "Qual é a tese do autor? Diga com suas palavras, sem olhar.",
+            recurso: { tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" },
           },
           {
             tipo: "praticar",
-            titulo: "Conferir taxa e prazo da inscrição",
-            objetivo: "Você sabe a taxa e o prazo do seu cargo.",
-            verificacao: "Qual é a taxa? Até quando vai a inscrição?",
-            recurso: { tipo: "trilha", rota: "/trilha" },
+            titulo: "Praticar — questões do Par 1 em 3 versões",
+            objetivo:
+              "Você acerta a original e as 2 variantes de cada questão, dizendo a peladinha de cada uma.",
+            verificacao: "Qual foi a peladinha da questão que você errou? Onde você deveria ter olhado?",
+            recurso: { tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" },
           },
           {
             tipo: "fixar",
@@ -709,30 +726,31 @@ const ESPEC_SEMANAS: EspecSemana[] = [
       },
       {
         d: "especial",
-        titulo: "Inscrição TJ SP — até 23h59",
+        titulo: "Aquecimento — Direito Constitucional",
+        materia: "Direito Constitucional",
         blocos: [
           {
             tipo: "aprender",
-            titulo: "Fazer a inscrição no site da VUNESP",
-            objetivo: "Você sai com a inscrição feita e o número guardado.",
-            verificacao: "Você guardou o número da inscrição?",
-            recurso: { tipo: "fora-do-app", rotulo: "Site da VUNESP — inscrição" },
-          },
-          {
-            tipo: "praticar",
-            titulo: "Aquecimento — ler o art. 5º da CF (remédios)",
+            titulo: "Ler o art. 5º da CF (remédios)",
             objetivo: "Você sabe os 4 remédios constitucionais.",
             verificacao: "Diga os 4 remédios sem olhar.",
             recurso: { tipo: "leis", materia: "Direito Constitucional", rota: "/leis" },
           },
           {
-            tipo: "fixar",
+            tipo: "praticar",
             titulo: "Caderno Muse: Direito Constitucional (10 questões)",
             objetivo: "Você aquece com 10 questões de Constitucional.",
             verificacao: "Quantas você acertou?",
             recurso: { tipo: "caderno", materia: "Direito Constitucional", rota: "/questoes" },
           },
           {
+            tipo: "fixar",
+            titulo: "Fixar — \"Existe ou é inventado?\": Remédios constitucionais",
+            objetivo: "Você grava o que é real e o que a banca inventou neste assunto taxativo.",
+            verificacao: "Qual item você marcou errado? O que o artigo diz, escrito?",
+            recurso: { tipo: "existe", rodadaId: "vunesp-remedios-constitucionais-art5", rota: "/questoes" },
+          },
+          {
             tipo: "gravar",
             titulo: "Gravar — revisão",
             objetivo: "Você revê o que fez hoje.",
@@ -743,28 +761,29 @@ const ESPEC_SEMANAS: EspecSemana[] = [
       },
       {
         d: "especial",
-        titulo: "Pagamento da taxa",
+        titulo: "Aquecimento — Improbidade",
+        materia: "Direito Administrativo",
         blocos: [
           {
             tipo: "aprender",
-            titulo: "Pagar a taxa da inscrição",
-            objetivo: "Você sai com a taxa paga e o comprovante guardado.",
-            verificacao: "Você guardou o comprovante?",
-            recurso: { tipo: "fora-do-app", rotulo: "Pagamento da taxa" },
-          },
-          {
-            tipo: "praticar",
-            titulo: "Aquecimento — ler a Improbidade, arts. 9º e 11",
+            titulo: "Ler a Improbidade, arts. 9º e 11",
             objetivo: "Você sabe: art. 9º enriquece, art. 10 lesa o erário, art. 11 fere princípios.",
             verificacao: "Diga a frase sem olhar.",
             recurso: { tipo: "leis", materia: "Direito Administrativo", rota: "/leis" },
           },
           {
-            tipo: "fixar",
+            tipo: "praticar",
             titulo: "Caderno Muse: Direito Administrativo (10 questões)",
             objetivo: "Você aquece com 10 questões de Administrativo.",
             verificacao: "Quantas você acertou?",
             recurso: { tipo: "caderno", materia: "Direito Administrativo", rota: "/questoes" },
+          },
+          {
+            tipo: "fixar",
+            titulo: "Caderno Muse: Direito Constitucional (10 questões)",
+            objetivo: "Você fixa o assunto de ontem com 10 questões seguidas.",
+            verificacao: "Quantas você acertou? As que errou voltam amanhã na revisão.",
+            recurso: { tipo: "caderno", materia: "Direito Constitucional", rota: "/questoes" },
           },
           {
             tipo: "gravar",
@@ -1086,7 +1105,7 @@ function construirDia(spec: DiaSpec, data: string, semana: number, faseId: FaseI
         blocos: spec.blocos.map((b, i) => montarBloco(data, i, b)),
       };
     case "especial":
-      return diaEspecial(data, semana, faseId, spec.titulo, spec.blocos, spec.nota);
+      return diaEspecial(data, semana, faseId, spec.titulo, spec.blocos, spec.nota, spec.materia);
   }
 }
 
