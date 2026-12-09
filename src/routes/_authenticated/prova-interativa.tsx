@@ -23,6 +23,7 @@ import { provasExtraidas, temGabarito } from "@/lib/questoes-pdf";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { BancaAtual } from "@/components/BancaAtual";
+import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import {
   DISTRIBUICAO_SIMULADO_ESCREVENTE,
@@ -196,20 +197,23 @@ function ListaQuestoes({
               })}
             </ul>
             {mostrar && (
-              <p className="mt-3 rounded-lg bg-secondary p-3 text-sm leading-relaxed">
-                <span className="font-semibold text-primary">
-                  {temGabarito(q)
-                    ? `Gabarito: ${q.alternativas.find((a) => a.correta)?.letra}. `
-                    : "Gabarito não informado nesta prova. "}
-                </span>
-                {q.explicacao?.trim() ? (
-                  <Marcado texto={q.explicacao} />
-                ) : (
-                  <span className="text-muted-foreground">
-                    Esta prova não trouxe comentário. Peça a explicação da IA na aba Questões.
+              <div className="mt-3 space-y-2 rounded-lg bg-secondary p-3 text-sm leading-relaxed">
+                <p>
+                  <span className="font-semibold text-primary">
+                    {temGabarito(q)
+                      ? `Gabarito: ${q.alternativas.find((a) => a.correta)?.letra}. `
+                      : "Gabarito não informado nesta prova. "}
                   </span>
-                )}
-              </p>
+                  {q.explicacao?.trim() ? (
+                    <Marcado texto={q.explicacao} />
+                  ) : (
+                    <span className="text-muted-foreground">
+                      Esta prova não trouxe comentário. Peça a explicação da IA na aba Questões.
+                    </span>
+                  )}
+                </p>
+                <FonteCelsoCunha assunto={q.assunto} materia={q.materia || materiaPadrao} />
+              </div>
             )}
             <div className="no-print mt-3">
               <Button size="sm" variant="ghost" onClick={() => onAlternarCorrecao(q)}>

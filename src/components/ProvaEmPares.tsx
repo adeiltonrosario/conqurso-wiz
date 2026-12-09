@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Shuffle } from "lucide-react";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
+import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { Marcado } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
 import { grupoDaMateria, useEdital } from "@/lib/edital";
@@ -143,6 +144,7 @@ function CartaoVersao({
               <Marcado texto={versao.porque} />
             </p>
           )}
+          <FonteCelsoCunha assunto={par.titulo} materia={par.materia} />
           <AudioExplicacao audio={versao.audio} />
           <div>
             <p className="font-semibold">Onde olhar:</p>

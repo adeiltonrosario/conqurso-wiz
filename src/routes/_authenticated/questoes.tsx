@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
+import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
@@ -387,6 +388,7 @@ function CartaoQuestao({
               <Marcado texto={questao.explicacao} />
             </p>
           )}
+          <FonteCelsoCunha assunto={questao.assunto} materia={questao.materia} />
           <AudioExplicacao audio={questao.audio} />
         </div>
       )}
