@@ -17,6 +17,7 @@ import {
   planoDia,
   somarDiasIso,
   tituloDoPar,
+  type DeckPlano,
   type DiaPlano,
   type ParRef,
 } from "./plano-vunesp";
@@ -80,4 +81,58 @@ export function linhaParesDoDiaRefs(pares: ParRef[]): string {
     return "Hoje o plano não traz Par deste assunto — vá direto para as questões soltas.";
   }
   return `Hoje o plano pede primeiro: ${pares.map((r) => tituloDoPar(r)).join(" + ")} — comece por eles no Fluxo do dia.`;
+}
+
+/**
+ * A aula de um Par, quando a aula mostrada na tela é a aula de um Par
+ * real (a amostra é a aula do Par 1; a de gramática tem parId 0 e não
+ * é a aula de nenhum Par). Só deck e parId — sem importar as aulas
+ * aqui, para não criar ciclo entre os módulos.
+ */
+export type AulaDoPar = { deck: DeckPlano; parId: number };
+
+/**
+ * Os Pares que o passo 5 do Fluxo do dia deve indicar — correção de
+ * 09/12/2026, conferida ao vivo: no dia 1 (09/12, Decisão) o passo 5
+ * dizia "Hoje o plano não traz Par deste assunto", mas a aula mostrada
+ * na tela é a aula do Par 1 ("Interpretação de Textos: a tese do
+ * autor") e o Par 1 existe no app.
+ *
+ * Causa: o dia 09/12 é "especial" (Decisão) e não tem `pares` no
+ * plano — os Pares só começam em 14/12, e cada um dos 71 aparece
+ * exatamente uma vez no plano. O passo 5 só olhava `dia.pares`, então
+ * não via o Par da aula do dia.
+ *
+ * Regra: primeiro valem os Pares do dia do plano. Quando o dia não
+ * tem Pares nem matéria própria (só a semana Decisão: o dia é de
+ * inscrição/pagamento e o estudo mostrado é a aula-amostra), vale o
+ * Par da aula exibida naquele dia. Em dia de revisão, discursiva ou
+ * simulado — que têm matéria ou assunto próprio — o Par da aula
+ * (a amostra, que abre todos os dias) NÃO vale, para não mandar o
+ * senhor para a matéria errada: aí continua o aviso de que hoje não
+ * há Par. A aula de gramática (parId 0) nunca vale.
+ */
+export function paresDoFluxo(
+  dia: DiaPlano | undefined,
+  aula: AulaDoPar | undefined,
+): ParRef[] {
+  if (dia?.pares?.length) return dia.pares;
+  if (
+    dia &&
+    dia.faseId === "decisao" &&
+    !dia.materia &&
+    aula &&
+    aula.parId > 0
+  ) {
+    return [{ deck: aula.deck, parId: aula.parId }];
+  }
+  return [];
+}
+
+/** A linha dos Pares do dia, com o Par da aula quando ele vale. */
+export function linhaParesDoDiaComAula(
+  dia: DiaPlano | undefined,
+  aula: AulaDoPar | undefined,
+): string {
+  return linhaParesDoDiaRefs(paresDoFluxo(dia, aula));
 }

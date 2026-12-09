@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from "lucide-react";
 import { BotaoAbrirRecurso } from "@/components/BotaoAbrirRecurso";
+import { paresDoFluxo } from "@/lib/direcao-plano";
 import type { AulaVunesp } from "@/lib/aulas-vunesp";
 import {
   progressoDia,
@@ -76,11 +77,13 @@ export function FluxoDoDia({
    * tem que dizer QUAL Par estudar, número e título, para ele não ir
    * para a matéria errada. Os Pares vêm PRIMEIRO na Resolução de
    * questões; só depois vêm as questões soltas. Os Pares são os do
-   * dia do plano (`dia.pares`) — se o dia não tem Par, o fluxo diz
-   * isso claramente e aponta as questões soltas daquele assunto,
-   * nunca um Par de outra matéria.
+   * dia do plano (`dia.pares`) — ou, na semana Decisão, o Par da aula
+   * exibida naquele dia (09/12: a aula-amostra é a do Par 1, e o dia
+   * não tem Pares no plano). Se o dia não tem Par, o fluxo diz isso
+   * claramente e aponta as questões soltas daquele assunto, nunca um
+   * Par de outra matéria.
    */
-  const paresDoDia = dia.pares ?? [];
+  const paresDoDia = paresDoFluxo(dia, aula);
   const recursoPares: RecursoPlano | undefined =
     paresDoDia.length > 0
       ? {

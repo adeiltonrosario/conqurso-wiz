@@ -31,6 +31,8 @@ import {
   cargoPlanoDoCargoAtivo,
   planoDia,
 } from "@/lib/plano-vunesp";
+import { aulaPrimeiro } from "@/lib/aulas-vunesp";
+import { paresDoFluxo } from "@/lib/direcao-plano";
 
 export const Route = createFileRoute("/_authenticated/prova-interativa")({
   validateSearch: (search: Record<string, unknown>): { modo?: string; n?: number } => {
@@ -507,7 +509,7 @@ function ProvaPage() {
         </button>
       </div>
       {modo === "pares" ? (
-        <SecaoParesEstrategicos bancaAtual={banca} paresDoDia={diaHoje?.pares} />
+        <SecaoParesEstrategicos bancaAtual={banca} paresDoDia={diaHoje ? paresDoFluxo(diaHoje, aulaPrimeiro(diaHoje)) : undefined} />
       ) : modo === "simulado" ? (
         <>
           <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">

@@ -5,9 +5,12 @@ import {
   direcaoRevisar,
   direcaoTreinar,
   linhaParesDoDia,
+  linhaParesDoDiaComAula,
+  paresDoFluxo,
   textoParesTreinar,
 } from "./direcao-plano";
 import { planoDia } from "./plano-vunesp";
+import { aulaPrimeiro } from "./aulas-vunesp";
 
 describe("direcao-plano — Hoje", () => {
   it("dia 1 (09/12) traz o número do dia, a fase e o assunto, com os 4 blocos", () => {
@@ -75,5 +78,56 @@ describe("direcao-plano — Pares", () => {
     expect(dia.pares ?? []).toHaveLength(0);
     expect(linhaParesDoDia(dia)).toContain("não traz Par deste assunto");
     expect(linhaParesDoDia(dia)).toContain("questões soltas");
+  });
+});
+
+describe("direcao-plano — Par do Fluxo (correção 09/12)", () => {
+  it("dia 1 (09/12, Decisão) indica o Par 1 da aula-amostra, com número e título", () => {
+    const dia = planoDia("2026-12-09")!;
+    expect(dia.pares ?? []).toHaveLength(0);
+    const aula = aulaPrimeiro(dia)!;
+    expect(aula.parId).toBe(1);
+    expect(paresDoFluxo(dia, aula)).toEqual([{ deck: "fase1", parId: 1 }]);
+    expect(linhaParesDoDiaComAula(dia, aula)).toContain(
+      "Par 1 — Interpretação de Textos: tese do autor",
+    );
+  });
+
+  it("dia de pares continua valendo os Pares do plano, não o da aula", () => {
+    const dia = planoDia("2026-12-14")!;
+    const aula = aulaPrimeiro(dia)!;
+    expect(paresDoFluxo(dia, aula)).toEqual([
+      { deck: "fase1", parId: 1 },
+      { deck: "fase1", parId: 2 },
+    ]);
+  });
+
+  it("dia de revisão não usa o Par da aula-amostra", () => {
+    const dia = planoDia("2026-12-18")!;
+    expect(dia.titulo).toContain("Revisão");
+    expect(dia.pares ?? []).toHaveLength(0);
+    expect(paresDoFluxo(dia, { deck: "fase1", parId: 1 })).toEqual([]);
+    expect(linhaParesDoDiaComAula(dia, { deck: "fase1", parId: 1 })).toContain(
+      "não traz Par deste assunto",
+    );
+  });
+
+  it("dia de simulado não usa o Par da aula-amostra", () => {
+    const dia = planoDia("2027-02-20")!;
+    expect(dia.titulo).toContain("Simulado 1");
+    expect(paresDoFluxo(dia, { deck: "fase1", parId: 1 })).toEqual([]);
+  });
+
+  it("a aula de gramática (parId 0) nunca vale como Par", () => {
+    const dia = planoDia("2026-12-09")!;
+    expect(paresDoFluxo(dia, { deck: "fase1", parId: 0 })).toEqual([]);
+  });
+
+  it("sem aula, o dia 1 continua avisando que não traz Par", () => {
+    const dia = planoDia("2026-12-09")!;
+    expect(paresDoFluxo(dia, undefined)).toEqual([]);
+    expect(linhaParesDoDiaComAula(dia, undefined)).toContain(
+      "não traz Par deste assunto",
+    );
   });
 });

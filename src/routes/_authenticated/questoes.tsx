@@ -51,6 +51,8 @@ import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
+import { aulaPrimeiro } from "@/lib/aulas-vunesp";
+import { paresDoFluxo } from "@/lib/direcao-plano";
 import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3 } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
@@ -1036,7 +1038,7 @@ function QuestoesPage() {
         <SecaoParesEstrategicos
           bancaAtual={banca}
           parInicial={busca.par}
-          paresDoDia={diaHoje?.pares}
+          paresDoDia={diaHoje ? paresDoFluxo(diaHoje, aulaPrimeiro(diaHoje)) : undefined}
         />
       </div>
 
