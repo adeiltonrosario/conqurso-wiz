@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   FilePlus2,
@@ -133,6 +134,26 @@ function Pagina() {
       /* sem armazenamento no aparelho, vale só para esta tela */
     }
   }, [painelAberto]);
+  /**
+   * Calendário: nasce FECHADO (09/12/2026), igual ao Detalhamento — só
+   * a seta e o título ficam à vista. Tocar na seta abre o mês inteiro
+   * com o dia atual marcado; tocar de novo fecha. A escolha fica
+   * guardada no aparelho, como a do Detalhamento e a do Painel.
+   */
+  const [calendarioAberto, setCalendarioAberto] = useState(() => {
+    try {
+      return localStorage.getItem("concurseiro:calendario-aberto") === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("concurseiro:calendario-aberto", calendarioAberto ? "1" : "0");
+    } catch {
+      /* sem armazenamento no aparelho, vale só para esta tela */
+    }
+  }, [calendarioAberto]);
   const { edital, definirFiltro } = useEdital();
   const BANCAS_EDITAL = bancasComMaterias(edital);
   const bancaSel = edital.bancaAtiva ?? "";
@@ -330,80 +351,100 @@ function Pagina() {
       />
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold">
-            <CalendarDays className="size-4 text-accent" /> <span className="capitalize">{nomeMes}</span>
-          </h2>
-          <div className="flex gap-1">
-            <button
-              aria-label="Mês anterior"
-              onClick={() => setMesBase(new Date(mesBase.getFullYear(), mesBase.getMonth() - 1, 1))}
-              className="rounded-md border border-border p-1.5"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              aria-label="Próximo mês"
-              onClick={() => setMesBase(new Date(mesBase.getFullYear(), mesBase.getMonth() + 1, 1))}
-              className="rounded-md border border-border p-1.5"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
-          {SEMANA.map((d, i) => (
-            <span key={i}>{d}</span>
-          ))}
-        </div>
-        <div className="mt-1 grid grid-cols-7 gap-1">
-          {dias.map((dia, i) =>
-            dia === null ? (
-              <span key={`v${i}`} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setCalendarioAberto((v) => !v)}
+            aria-expanded={calendarioAberto}
+            className="flex flex-1 items-center gap-2 text-left"
+          >
+            {calendarioAberto ? (
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
             ) : (
-              (() => {
-                const tarefas = tarefasDoDia(trilha, dia);
-                const feitas = tarefas.filter((t) => t.concluida).length;
-                const ehHoje = dia === hojeIso();
-                const ehProva = dia === trilha.dataProva;
-                return (
-                  <button
-                    key={dia}
-                    onClick={() => setSelecionado(dia)}
-                    className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-xs transition-colors ${
-                      selecionado === dia
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : ehProva
-                          ? "border-accent bg-accent/15"
-                          : ehHoje
-                            ? "border-primary/50 bg-secondary"
-                            : "border-border"
-                    }`}
-                  >
-                    <span className={ehHoje ? "font-bold" : ""}>{Number(dia.slice(-2))}</span>
-                    {tarefas.length > 0 && (
-                      <span className="flex gap-0.5">
-                        {tarefas.slice(0, 3).map((t, k) => (
-                          <span
-                            key={t.id + k}
-                            className={`size-1.5 rounded-full ${
-                              t.concluida ? "bg-emerald-500" : "bg-muted-foreground/60"
-                            }`}
-                          />
-                        ))}
-                      </span>
-                    )}
-                    {ehProva && <span className="text-[9px] font-semibold">prova</span>}
-                    {tarefas.length > 0 && feitas === tarefas.length && (
-                      <span className="sr-only">dia concluído</span>
-                    )}
-                  </button>
-                );
-              })()
-            ),
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+            )}
+            <CalendarDays className="size-4 shrink-0 text-accent" />
+            <span className="font-display text-base font-bold">Calendário</span>
+            <span className="text-sm text-muted-foreground">
+              <span className="capitalize">{nomeMes}</span> • dia {new Date().getDate()}
+            </span>
+          </button>
+          {calendarioAberto && (
+            <div className="flex gap-1">
+              <button
+                aria-label="Mês anterior"
+                onClick={() => setMesBase(new Date(mesBase.getFullYear(), mesBase.getMonth() - 1, 1))}
+                className="rounded-md border border-border p-1.5"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                aria-label="Próximo mês"
+                onClick={() => setMesBase(new Date(mesBase.getFullYear(), mesBase.getMonth() + 1, 1))}
+                className="rounded-md border border-border p-1.5"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
           )}
         </div>
+
+        {calendarioAberto && (
+          <>
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
+              {SEMANA.map((d, i) => (
+                <span key={i}>{d}</span>
+              ))}
+            </div>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {dias.map((dia, i) =>
+                dia === null ? (
+                  <span key={`v${i}`} />
+                ) : (
+                  (() => {
+                    const tarefas = tarefasDoDia(trilha, dia);
+                    const feitas = tarefas.filter((t) => t.concluida).length;
+                    const ehHoje = dia === hojeIso();
+                    const ehProva = dia === trilha.dataProva;
+                    return (
+                      <button
+                        key={dia}
+                        onClick={() => setSelecionado(dia)}
+                        className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-xs transition-colors ${
+                          selecionado === dia
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : ehProva
+                              ? "border-accent bg-accent/15"
+                              : ehHoje
+                                ? "border-primary/50 bg-secondary"
+                                : "border-border"
+                        }`}
+                      >
+                        <span className={ehHoje ? "font-bold" : ""}>{Number(dia.slice(-2))}</span>
+                        {tarefas.length > 0 && (
+                          <span className="flex gap-0.5">
+                            {tarefas.slice(0, 3).map((t, k) => (
+                              <span
+                                key={t.id + k}
+                                className={`size-1.5 rounded-full ${
+                                  t.concluida ? "bg-emerald-500" : "bg-muted-foreground/60"
+                                }`}
+                              />
+                            ))}
+                          </span>
+                        )}
+                        {ehProva && <span className="text-[9px] font-semibold">prova</span>}
+                        {tarefas.length > 0 && feitas === tarefas.length && (
+                          <span className="sr-only">dia concluído</span>
+                        )}
+                      </button>
+                    );
+                  })()
+                ),
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <div id="detalhamento-edital" className="scroll-mt-4">

@@ -36,6 +36,7 @@ import {
 } from "@/lib/caderno-muse";
 import { listarCards, salvarCard } from "@/lib/cards.functions";
 import { lerCards, salvarCardsLocal } from "@/lib/cards";
+import { GuiaTop7 } from "@/components/GuiaTop7";
 
 export function EstrelasIcone({ n }: { n: Estrelas }) {
   return (
@@ -655,8 +656,18 @@ export function PainelIncidencia({
                             {" "}— cobrado em {item.provas} prova(s)
                             {item.questoes ? ` · ${item.questoes} questão(ões)` : ""}
                           </span>
-                          <span className="block text-muted-foreground">{item.resumo}</span>
-                          {item.exemplo && <span className="block text-muted-foreground">Como cobrou: {item.exemplo}</span>}
+                          {indice < TOP7_LEITURA ? (
+                            <GuiaTop7 item={item} />
+                          ) : (
+                            <>
+                              <span className="block text-muted-foreground">{item.resumo}</span>
+                              {item.exemplo && (
+                                <span className="block text-muted-foreground">
+                                  Como cobrou: {item.exemplo}
+                                </span>
+                              )}
+                            </>
+                          )}
                           {item.separacaoCraseRegencia && (
                             <span className="block">
                               Separado por comando — Crase pedida: {item.separacaoCraseRegencia.craseDireta} · Regência
