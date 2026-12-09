@@ -1350,6 +1350,33 @@ export function alternarEm(
   return { ...concluidos, [data]: feitos };
 }
 
+/**
+ * Finalizar estudo (botão vermelho, decisão do dono, 09/12/2026):
+ * marca o estudo do dia como feito — todos os blocos do dia (os que
+ * valem para o cargo) entram no mesmo registro de concluídos que o
+ * "Continuar de onde parou" e o Painel usam. Tocar de novo desmarca
+ * todos os blocos do dia. Dia sem bloco (descanso, dia da prova) não
+ * muda nada — quem chama mostra o botão desativado nesses dias.
+ */
+export function alternarDiaEm(
+  concluidos: ConcluidosPlano,
+  dia: DiaPlano,
+  cargo?: CargoPlano,
+): ConcluidosPlano {
+  const ids = blocosDoDia(dia, cargo).map((b) => b.id);
+  if (ids.length === 0) return concluidos;
+  if (diaConcluido(dia, concluidos, cargo)) {
+    const feitos = (concluidos[dia.data] ?? []).filter((id) => !ids.includes(id));
+    if (feitos.length === 0) {
+      const { [dia.data]: _removido, ...resto } = concluidos;
+      return resto;
+    }
+    return { ...concluidos, [dia.data]: feitos };
+  }
+  const feitos = Array.from(new Set([...(concluidos[dia.data] ?? []), ...ids]));
+  return { ...concluidos, [dia.data]: feitos };
+}
+
 /** Data do reset do estudo (09/12/2026, pedido do dono): a contagem recomeça hoje à noite. */
 export const RESET_PLANO_DATA = "2026-12-09";
 export const CHAVE_RESET_PLANO = "concurseiro:plano-vunesp:reset-2026-12-09";
@@ -1421,6 +1448,13 @@ export function alternarBlocoPlano(data: string, blocoId: string): ConcluidosPla
   return novo;
 }
 
+/** Marca/desmarca o estudo do dia inteiro (botão "Finalizar estudo"). */
+export function alternarDiaPlano(dia: DiaPlano, cargo?: CargoPlano): ConcluidosPlano {
+  const novo = alternarDiaEm(lerConcluidosPlano(), dia, cargo);
+  salvarConcluidosPlano(novo);
+  return novo;
+}
+
 /** Hook de leitura/escrita dos blocos feitos (só lê, como useTempoEstudo). */
 export function usePlanoVunesp() {
   const [concluidos, setConcluidos] = useState<ConcluidosPlano>(() => lerConcluidosPlano());
@@ -1434,5 +1468,7 @@ export function usePlanoVunesp() {
   return {
     concluidos,
     alternar: (data: string, blocoId: string) => setConcluidos(alternarBlocoPlano(data, blocoId)),
+    alternarDia: (dia: DiaPlano, cargo?: CargoPlano) =>
+      setConcluidos(alternarDiaPlano(dia, cargo)),
   };
 }

@@ -15,6 +15,7 @@ import {
   PLANO_INICIO,
   SEMANAS_PLANO,
   alternarEm,
+  alternarDiaEm,
   blocosDoDia,
   cargoPlanoDoCargoAtivo,
   descartarConcluidosAntesDoReset,
@@ -271,6 +272,35 @@ describe("plano-vunesp — progresso e marcação", () => {
     const tudo = { "2026-12-14": ["2026-12-14-A", "2026-12-14-B"] };
     expect(progressoDia(diaExemplo, tudo)).toEqual({ feitas: 2, total: 2 });
     expect(diaConcluido(diaExemplo, tudo)).toBe(true);
+  });
+
+  it("alternarDiaEm (Finalizar estudo) marca o dia inteiro e desmarca no segundo toque", () => {
+    const feito = alternarDiaEm({}, diaExemplo);
+    expect(feito).toEqual({ "2026-12-14": ["2026-12-14-A", "2026-12-14-B"] });
+    expect(diaConcluido(diaExemplo, feito)).toBe(true);
+    expect(alternarDiaEm(feito, diaExemplo)).toEqual({});
+  });
+
+  it("alternarDiaEm não toca nos outros dias nem no que já estava marcado", () => {
+    const antes = { "2026-12-15": ["2026-12-15-A"] };
+    const feito = alternarDiaEm(antes, diaExemplo);
+    expect(feito["2026-12-15"]).toEqual(["2026-12-15-A"]);
+    expect(feito["2026-12-14"]).toEqual(["2026-12-14-A", "2026-12-14-B"]);
+  });
+
+  it("alternarDiaEm respeita o cargo: só marca os blocos daquele cargo", () => {
+    const dia = planoDia("2027-02-09")!;
+    const feito = alternarDiaEm({}, dia, "ESCREVENTE");
+    expect(feito["2027-02-09"]).toHaveLength(4);
+    expect(diaConcluido(dia, feito, "ESCREVENTE")).toBe(true);
+    // Sem filtro de cargo o dia não está concluído: faltam os blocos do Oficial.
+    expect(diaConcluido(dia, feito)).toBe(false);
+  });
+
+  it("alternarDiaEm não muda nada em dia sem bloco (descanso)", () => {
+    const descanso = planoDia("2026-12-13")!;
+    expect(descanso.tipo).toBe("descanso");
+    expect(alternarDiaEm({}, descanso)).toEqual({});
   });
 
   it("progressoSemana ignora descanso e o dia da prova", () => {

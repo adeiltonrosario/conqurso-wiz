@@ -12,6 +12,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DashboardTrilha } from "@/components/DashboardTrilha";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
@@ -505,6 +506,7 @@ function Pagina() {
           </a>
         </div>
       </section>
+      <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>
   );
 }

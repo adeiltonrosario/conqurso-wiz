@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
@@ -21,7 +22,9 @@ import { Marcado, LegendaCores } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { contextoDoAcervo, useAcervo } from "@/lib/acervo";
-import { useBancaPrevista } from "@/lib/trilha";
+import { useBancaPrevista, hojeIso } from "@/lib/trilha";
+import { useEdital } from "@/lib/edital";
+import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { gerarQuestoes, type Questao } from "@/lib/ai.functions";
 import {
   contextoDaLeitura,
@@ -166,6 +169,8 @@ function RevisaoPage() {
   const { leituras } = useLeituras();
   const [indice, setIndice] = useState(0);
   const { banca, definida: bancaDefinida } = useBancaPrevista();
+  const { edital } = useEdital();
+  const diaHoje = planoDia(hojeIso());
   const gerar = useServerFn(gerarQuestoes);
 
   // Filtro por concurso (banca): começa na banca ativa; "todas" mostra o
@@ -453,6 +458,7 @@ function RevisaoPage() {
             : "Sua fila está vazia. Responda questões nas outras telas ou gere um reforço agora."}
         </p>
       )}
+      <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>
   );
 }

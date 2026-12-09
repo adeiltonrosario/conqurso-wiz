@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
@@ -26,6 +27,7 @@ import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import {
   DISTRIBUICAO_SIMULADO_ESCREVENTE,
   DURACAO_SIMULADO_MINUTOS,
+  cargoPlanoDoCargoAtivo,
   planoDia,
 } from "@/lib/plano-vunesp";
 
@@ -693,6 +695,8 @@ function ProvaPage() {
       )}
         </>
       )}
+
+      <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>
   );
 }

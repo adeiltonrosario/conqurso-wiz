@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Pencil, Plus, Star, Trash2, XCircle } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
 import { AbasGrupo } from "@/components/AbasGrupo";
@@ -48,7 +49,7 @@ import { type Questao } from "@/lib/ai.functions";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
-import { planoDia } from "@/lib/plano-vunesp";
+import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3 } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
@@ -1114,6 +1115,7 @@ function QuestoesPage() {
         </section>
       )}
 
+      <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>
   );
 }
