@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { DashboardTrilha } from "@/components/DashboardTrilha";
+import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
 import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
@@ -212,12 +213,15 @@ function Pagina() {
   const restantes = diasAte(trilha.dataProva);
   const progresso = progressoGeral(trilha);
   const nomeMes = mesBase.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  /** O dia do plano exibido — o dia tocado no calendário comanda o plano. */
+  const diaSelecionado = planoDia(selecionado);
 
   return (
     <AppShell
       titulo="Hoje"
       descricao="Cargo, data da prova e o plano de cada dia — sem perder o direcionamento."
     >
+      <DirecaoPlano tela="hoje" dia={diaSelecionado} dataIso={selecionado} />
       <div className="grid grid-cols-2 gap-3">
         <RelogioEstudo variante="resumo" />
         <section className="rounded-xl border border-border bg-card p-4 shadow-card">

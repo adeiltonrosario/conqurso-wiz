@@ -3,6 +3,7 @@ import { BotaoAbrirRecurso } from "@/components/BotaoAbrirRecurso";
 import type { AulaVunesp } from "@/lib/aulas-vunesp";
 import {
   progressoDia,
+  tituloDoPar,
   type BlocoPlano,
   type CargoPlano,
   type ConcluidosPlano,
@@ -28,7 +29,6 @@ function rolarPara(id: string) {
 }
 
 type NoFluxo = {
-  numero: number;
   titulo: string;
   descricao: string;
   /** O bloco que decide se o nó está feito. */
@@ -38,6 +38,8 @@ type NoFluxo = {
   recurso?: RecursoPlano;
   /** "aula" rola até o cartão da aula; "resumo" rola até o resumo do dia. */
   rolarPara?: "aula" | "resumo";
+  /** Quando true, o nó é só texto — não abre nada (ex.: dia sem Par). */
+  apenasTexto?: boolean;
 };
 
 export function FluxoDoDia({
@@ -69,58 +71,100 @@ export function FluxoDoDia({
     materia: dia.materia ?? "Todas as matérias",
     rota: "/leis",
   };
+  /**
+   * Pares do assunto de hoje — regra do dono (09/12/2026): o Fluxo
+   * tem que dizer QUAL Par estudar, número e título, para ele não ir
+   * para a matéria errada. Os Pares vêm PRIMEIRO na Resolução de
+   * questões; só depois vêm as questões soltas. Os Pares são os do
+   * dia do plano (`dia.pares`) — se o dia não tem Par, o fluxo diz
+   * isso claramente e aponta as questões soltas daquele assunto,
+   * nunca um Par de outra matéria.
+   */
+  const paresDoDia = dia.pares ?? [];
+  const recursoPares: RecursoPlano | undefined =
+    paresDoDia.length > 0
+      ? {
+          tipo: "pares",
+          deck: paresDoDia[0]!.deck,
+          parId: paresDoDia[0]!.parId,
+          rota: "/questoes",
+        }
+      : undefined;
+  const descricaoPares =
+    paresDoDia.length > 0
+      ? `Hoje: ${paresDoDia.map((r) => tituloDoPar(r)).join(" + ")} — responda as 2 questões parecidas de cada Par e leia o "Para ler e gravar".`
+      : "Hoje o plano não traz Par deste assunto — vá direto para as questões soltas abaixo.";
+  /**
+   * Questões soltas — o passo depois dos Pares. Quando o bloco Fixar
+   * já é Caderno Muse, ele é o destino; quando é "Existe ou é
+   * inventado?", as questões soltas são o Caderno Muse da matéria do
+   * dia (o recurso existe no app, sem inventar nada).
+   */
+  const recursoSoltas: RecursoPlano =
+    fixar.recurso.tipo === "caderno"
+      ? fixar.recurso
+      : {
+          tipo: "caderno",
+          materia: dia.materia ?? "Todas as matérias",
+          rota: "/questoes",
+        };
+  const descricaoSoltas =
+    fixar.recurso.tipo === "caderno"
+      ? fixar.titulo
+      : `Questões soltas — Caderno Muse: ${dia.materia ?? "o assunto de hoje"} (10 questões)`;
 
   const nos: NoFluxo[] = [
     {
-      numero: 1,
       titulo: "Aula",
       descricao: aula ? `Ouça e leia a aula: ${aula.assunto}` : "Ouça e leia a aula do assunto",
       blocoFeito: aprender,
       rolarPara: "aula",
     },
     {
-      numero: 2,
       titulo: "Leitura do assunto",
       descricao: aprender.titulo,
       blocoFeito: aprender,
       recurso: aprender.recurso,
     },
     {
-      numero: 3,
       titulo: "Explicações",
       descricao: "Conceito, exemplo do dia a dia, tabela e pegadinha",
       blocoFeito: aprender,
       rolarPara: "aula",
     },
     {
-      numero: 4,
       titulo: "Inside das questões",
       descricao: praticar.titulo,
       blocoFeito: praticar,
       recurso: praticar.recurso,
     },
     {
-      numero: 5,
-      titulo: "Resolução de questões",
-      descricao: fixar.titulo,
-      blocoFeito: fixar,
-      recurso: fixar.recurso,
+      titulo: "Pares do assunto de hoje",
+      descricao: descricaoPares,
+      blocoFeito: praticar,
+      ...(recursoPares ? { recurso: recursoPares } : { apenasTexto: true }),
     },
     {
-      numero: 6,
+      titulo: "Questões soltas",
+      descricao: descricaoSoltas,
+      blocoFeito: fixar,
+      recurso: recursoSoltas,
+    },
+    {
       titulo: "Leitura de lei",
       descricao: "Leia a lei com atenção aos mais cobrados",
       blocoFeito: gravar,
       recurso: recursoLeis,
     },
     {
-      numero: 7,
       titulo: "Feedback — resumo do dia",
       descricao: "Veja o resumo do dia com as partes importantes",
       feitoQuandoDiaConcluido: true,
       rolarPara: "resumo",
     },
   ];
+  /** Os números dos passos seguem a ordem da lista — nunca fixos. */
+  const nosNumerados = nos.map((no, i) => ({ ...no, numero: i + 1 }));
 
   const progresso = progressoDia(dia, concluidos, cargo);
   const diaConcluido = progresso.total > 0 && progresso.feitas === progresso.total;
@@ -131,13 +175,13 @@ export function FluxoDoDia({
       : no.blocoFeito
         ? feitosDoDia.includes(no.blocoFeito.id)
         : false;
-  const proximo = nos.findIndex((no) => !noFeito(no));
+  const proximo = nosNumerados.findIndex((no) => !noFeito(no));
 
   return (
     <div>
       <p className="text-xs font-semibold">Fluxo do dia — siga os passos</p>
       <div className="mt-2 space-y-0">
-        {nos.map((no, i) => {
+        {nosNumerados.map((no, i) => {
           const feito = noFeito(no);
           const ehProximo = i === proximo;
           const classeNo = `block w-full rounded-lg border p-3 text-left ${
@@ -175,7 +219,9 @@ export function FluxoDoDia({
           );
           return (
             <div key={no.numero}>
-              {no.recurso ? (
+              {no.apenasTexto ? (
+                <div className={classeNo}>{conteudo}</div>
+              ) : no.recurso ? (
                 <BotaoAbrirRecurso
                   recurso={no.recurso}
                   onAbrirDetalhamento={onAbrirDetalhamento}
@@ -194,7 +240,7 @@ export function FluxoDoDia({
                   {conteudo}
                 </button>
               )}
-              {i < nos.length - 1 && (
+              {i < nosNumerados.length - 1 && (
                 <div className="flex justify-center py-0.5" aria-hidden="true">
                   <ChevronDown className="size-4 text-muted-foreground" />
                 </div>

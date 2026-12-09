@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { LeiIntegralPainel } from "@/components/LeiIntegral";
@@ -58,6 +59,8 @@ import {
   type Leitura,
 } from "@/lib/leituras";
 import { registrarResposta } from "@/lib/revisao";
+import { planoDia } from "@/lib/plano-vunesp";
+import { hojeIso } from "@/lib/trilha";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { gerarQuestoes, resumirLei, type LeiResumida } from "@/lib/ai.functions";
 
@@ -167,6 +170,8 @@ function LeisPage() {
     setMateria(materiaDoLink);
   }, [materiaDoLink, edital]);
   const { banca: bancaTrilha } = useBancaPrevista();
+  /** O dia do plano de hoje — é ele que diz qual lei ler nesta página. */
+  const diaHoje = planoDia(hojeIso());
   const [bancaSel, setBancaSel] = useState("");
   const banca = bancaSel || bancaTrilha;
   const opcoesBanca = BANCAS.includes(banca) ? BANCAS : [banca, ...BANCAS];
@@ -308,6 +313,7 @@ function LeisPage() {
       titulo="Leis do edital, em resumo"
       descricao="Escolha a matéria e o capítulo exigido no edital: a leitura vem só desse trecho, em tópicos curtos."
     >
+      <DirecaoPlano tela="leis" dia={diaHoje} />
       <FiltroConcurso compacto />
       <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="space-y-2">

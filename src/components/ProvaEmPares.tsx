@@ -37,6 +37,8 @@ import {
   type ParQuestao,
   type ParVersao,
 } from "@/lib/pares-estrategicos";
+import { linhaParesDoDiaRefs, textoParesTreinar } from "@/lib/direcao-plano";
+import { type ParRef } from "@/lib/plano-vunesp";
 import { registrarResposta } from "@/lib/revisao";
 
 function idVersao(deck: DeckPares, par: ParEstrategico, versao: ParVersao) {
@@ -450,10 +452,13 @@ function SecaoDeck({
 export function SecaoParesEstrategicos({
   bancaAtual,
   parInicial,
+  paresDoDia,
 }: {
   bancaAtual: string;
   /** Par do link (?par=fase1:13), vindo do botão "Abrir" do plano. */
   parInicial?: string | undefined;
+  /** Os Pares do dia do plano, quando a tela é Treinar — para dizer qual Par estudar hoje. */
+  paresDoDia?: ParRef[] | undefined;
 }) {
   const { edital } = useEdital();
   const decks = useMemo(() => decksDaBanca(bancaAtual), [bancaAtual]);
@@ -501,6 +506,12 @@ export function SecaoParesEstrategicos({
       <h2 className="font-display text-base font-bold">
         Prova em pares — {ehVunesp ? "TJ SP (VUNESP)" : "PC-BA (AOCP)"}
       </h2>
+      <div className="rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm leading-relaxed">
+        <p>{textoParesTreinar()}</p>
+        {paresDoDia !== undefined && (
+          <p className="mt-1 font-semibold">{linhaParesDoDiaRefs(paresDoDia)}</p>
+        )}
+      </div>
       {decks.length > 0 ? (
         <>
           {ehVunesp && (

@@ -1124,6 +1124,18 @@ export function faseDoDia(dataIso: string): FasePlano | undefined {
   return semana ? FASES_PLANO.find((f) => f.id === semana.faseId) : undefined;
 }
 
+/** O número do dia no plano (09/12/2026 = dia 1) — undefined fora do período. */
+export function numeroDoDia(dataIso: string): number | undefined {
+  const indice = DIAS_PLANO.findIndex((d) => d.data === dataIso);
+  return indice === -1 ? undefined : indice + 1;
+}
+
+/** "Par 3 — Significação Contextual: ..." — só o que existe nos dados. */
+export function tituloDoPar(ref: ParRef): string {
+  const par = parDeRef(ref);
+  return par ? `Par ${par.id} — ${par.titulo}` : `Par ${ref.parId}`;
+}
+
 /** O cargo ativo do edital ("Escrevente Técnico Judiciário" etc.) no plano. */
 export function cargoPlanoDoCargoAtivo(cargoAtivo: string | undefined): CargoPlano | undefined {
   const c = (cargoAtivo ?? "").trim().toLowerCase();

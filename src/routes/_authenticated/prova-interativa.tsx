@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
@@ -19,12 +20,13 @@ import { listarQuestoesExtraidas } from "@/lib/questoes-banco.functions";
 import { bancoLocal, bancoSimulado, montarProvaLocal, montarSimulado, stemDaQuestao } from "@/lib/prova-local";
 import { provasExtraidas, temGabarito } from "@/lib/questoes-pdf";
 import { registrarResposta } from "@/lib/revisao";
-import { useBancaPrevista } from "@/lib/trilha";
+import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import {
   DISTRIBUICAO_SIMULADO_ESCREVENTE,
   DURACAO_SIMULADO_MINUTOS,
+  planoDia,
 } from "@/lib/plano-vunesp";
 
 export const Route = createFileRoute("/_authenticated/prova-interativa")({
@@ -231,6 +233,8 @@ function ProvaPage() {
   const [respostas, setRespostas] = useState<Record<string, string>>({});
   const [corrigida, setCorrigida] = useState<Record<string, boolean>>({});
   const { banca, definida: bancaDefinida } = useBancaPrevista();
+  /** O dia do plano de hoje — é ele que diz qual Par estudar em Treinar. */
+  const diaHoje = planoDia(hojeIso());
   // "banco" é a Prova atual de 20 questões (não muda); "pares" é o modo
   // novo da Prova Estratégica v4 (PC-BA, AOCP); "simulado" é o Simulado
   // do Plano VUNESP — 80 questões, ?modo=simulado&n=1|2|3.
@@ -454,6 +458,7 @@ function ProvaPage() {
       <AbasGrupo abas={ABAS_TREINAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
       <FiltroConcurso compacto />
+      <DirecaoPlano tela="treinar" dia={diaHoje} />
       <div className="no-print flex gap-2" role="tablist" aria-label="Modo da prova">
         <button
           type="button"
@@ -496,7 +501,7 @@ function ProvaPage() {
         </button>
       </div>
       {modo === "pares" ? (
-        <SecaoParesEstrategicos bancaAtual={banca} />
+        <SecaoParesEstrategicos bancaAtual={banca} paresDoDia={diaHoje?.pares} />
       ) : modo === "simulado" ? (
         <>
           <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">

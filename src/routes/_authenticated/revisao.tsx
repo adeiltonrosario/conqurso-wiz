@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
 import { BancaAtual } from "@/components/BancaAtual";
@@ -300,6 +301,7 @@ function RevisaoPage() {
     >
       <AbasGrupo abas={ABAS_REVISAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
+      <DirecaoPlano tela="revisar" />
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold text-muted-foreground">Concurso:</span>
         <button

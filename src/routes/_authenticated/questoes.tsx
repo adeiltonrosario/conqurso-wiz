@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Pencil, Plus, Star, Trash2, XCircle } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
@@ -46,7 +47,8 @@ import {
 import { type Questao } from "@/lib/ai.functions";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
-import { useBancaPrevista } from "@/lib/trilha";
+import { hojeIso, useBancaPrevista } from "@/lib/trilha";
+import { planoDia } from "@/lib/plano-vunesp";
 import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3 } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
@@ -449,6 +451,8 @@ function QuestoesPage() {
   );
   const [materia, setMateria] = useState(materiaResolvida ?? "");
   const { banca, definida: bancaDefinida } = useBancaPrevista();
+  /** O dia do plano de hoje — é ele que diz qual Par estudar em Treinar. */
+  const diaHoje = planoDia(hojeIso());
 
   const materias = materiasPorGrupo(edital, grupo);
   const materiaAtiva = materias.includes(materia) ? materia : (materias[0] ?? "");
@@ -745,6 +749,7 @@ function QuestoesPage() {
       <AbasGrupo abas={ABAS_TREINAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
       <FiltroConcurso compacto />
+      <DirecaoPlano tela="treinar" dia={diaHoje} />
 
       <QuestoesPorLink
         edital={edital}
@@ -1025,7 +1030,11 @@ function QuestoesPage() {
 
       {/* Prova em pares (v4, PC-BA) — logo abaixo, sem mexer no banco. */}
       <div id="prova-em-pares" className="scroll-mt-4">
-        <SecaoParesEstrategicos bancaAtual={banca} parInicial={busca.par} />
+        <SecaoParesEstrategicos
+          bancaAtual={banca}
+          parInicial={busca.par}
+          paresDoDia={diaHoje?.pares}
+        />
       </div>
 
       {pendentes.length > 0 && (
