@@ -41,7 +41,7 @@ const NOME_TIPO: Record<BlocoPlano["tipo"], string> = {
 /**
  * Plano VUNESP — hoje (tela Hoje, logo abaixo do Painel da trilha).
  *
- * Mostra o dia do plano (07/12/2026 → 14/03/2027): os 4 blocos de
+ * Mostra o dia do plano (09/12/2026 → 14/03/2027): os 4 blocos de
  * 30 minutos (2h líquidas), com marcação de feito, o tempo líquido
  * contado pelo relógio que já existe e o progresso da semana. A aula
  * de instrução aparece primeiro, acima dos blocos: a do dia, quando o

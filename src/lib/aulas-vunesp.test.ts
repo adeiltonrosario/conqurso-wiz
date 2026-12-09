@@ -83,8 +83,8 @@ describe("aulas-vunesp — amostra", () => {
   it("aulaPrimeiro: a do dia quando há; senão, a primeira aula (a amostra) — decisão do dono, 07/12/2026", () => {
     // 14/12 tem aula: é a do dia.
     expect(aulaPrimeiro(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
-    // 07/12 (Fase 0, Decisão) e 15/12 não têm aula: entra a primeira (a amostra).
-    expect(aulaPrimeiro(planoDia("2026-12-07")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    // 09/12 (Fase 0, Decisão, dia 1 após o reset) e 15/12 não têm aula: entra a primeira (a amostra).
+    expect(aulaPrimeiro(planoDia("2026-12-09")!)?.id).toBe(AULAS_VUNESP[0]!.id);
     expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULAS_VUNESP[0]!.id);
   });
 });

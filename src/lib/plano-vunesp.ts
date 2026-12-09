@@ -10,8 +10,15 @@
  * repetição espaçada (1, 3 e 7 dias). Nada de assunto novo na última
  * semana.
  *
- * Período: 07/12/2026 → 14/03/2027 (prova no domingo 14/03/2027, à
- * tarde, VUNESP). Base comum: 12 matérias do Escrevente. Oficial =
+ * Período: 09/12/2026 → 14/03/2027 (prova no domingo 14/03/2027, à
+ * tarde, VUNESP).
+ *
+ * Reset de 09/12/2026, pedido do dono: o dia 1 do plano passa a ser
+ * 09/12/2026 e a contagem recomeça hoje à noite — a data da prova não
+ * muda e o cargo já está escolhido (Escrevente). Os dias 07 e 08/12
+ * saem do plano; os blocos feitos e o tempo de estudo de antes de
+ * 09/12 são zerados na primeira abertura após o reset (migração de
+ * uso único em lerConcluidosPlano e em tempo-estudo.ts). Base comum: 12 matérias do Escrevente. Oficial =
  * base + Direito Civil + Legislação Especial (13 matérias).
  *
  * Os 71 pares VUNESP (Fase 1: 45 + Fase 2: 26) aparecem exatamente uma
@@ -41,8 +48,8 @@ import {
 } from "./existe-ou-inventado";
 import type { DistribuicaoSimulado } from "./prova-local";
 
-/** Primeiro dia do plano (segunda-feira). */
-export const PLANO_INICIO = "2026-12-07";
+/** Primeiro dia do plano (quarta-feira) — reset de 09/12/2026. */
+export const PLANO_INICIO = "2026-12-09";
 /** Dia da prova (domingo) — último dia do plano, sem estudo. */
 export const PLANO_DATA_PROVA = "2027-03-14";
 /** Meta de tempo líquido por dia de estudo, em minutos. */
@@ -97,8 +104,8 @@ export const FASES_PLANO: FasePlano[] = [
   {
     id: "decisao",
     titulo: "Fase 0 — Decisão",
-    inicio: "2026-12-07",
-    fim: "2026-12-13",
+    inicio: "2026-12-09",
+    fim: "2026-12-11",
     descricao: "Escolher o cargo, fazer a inscrição (até 10/12) e pagar (até 11/12).",
   },
   {
@@ -663,86 +670,18 @@ const ESPEC_SEMANAS: EspecSemana[] = [
     numero: 0,
     faseId: "decisao",
     titulo: "Semana 0 — Decisão",
-    inicio: "2026-12-07",
+    inicio: "2026-12-09",
     foco: "Escolher o cargo e fazer a inscrição",
     dias: [
       {
         d: "especial",
-        titulo: "Decisão — comparar os cargos",
+        titulo: "Decisão — cargo escolhido: Escrevente",
         blocos: [
           {
             tipo: "aprender",
-            titulo: "Ler o plano VUNESP no app",
-            objetivo: "Você sabe as 4 fases do plano e o que acontece em cada uma.",
-            verificacao: "Quais são as 4 fases? Diga as datas de cada uma.",
-            recurso: { tipo: "trilha", rota: "/trilha" },
-          },
-          {
-            tipo: "praticar",
-            titulo: "Comparar Escrevente × Oficial no Detalhamento do edital",
-            objetivo: "Você sabe o que muda de um cargo para o outro: matérias e discursiva.",
-            verificacao: "Quantas matérias tem cada cargo? O que cai na discursiva de cada um?",
-            recurso: { tipo: "trilha", rota: "/trilha" },
-          },
-          {
-            tipo: "fixar",
-            titulo: "Ver as matérias do Oficial (Civil e Legislação Especial)",
-            objetivo: "Você sabe o que precisaria estudar a mais se escolher Oficial.",
-            verificacao: "Quais são as 2 matérias a mais do Oficial?",
-            recurso: { tipo: "trilha", rota: "/trilha" },
-          },
-          {
-            tipo: "gravar",
-            titulo: "Fixar — Caderno Muse: Língua Portuguesa (10 questões)",
-            objetivo: "Você aquece com 10 questões de Português.",
-            verificacao: "Quantas você acertou?",
-            recurso: { tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" },
-          },
-        ],
-      },
-      {
-        d: "especial",
-        titulo: "Aquecimento — Português",
-        blocos: [
-          {
-            tipo: "aprender",
-            titulo: "Ler o Top 7 de Língua Portuguesa",
-            objetivo: "Você sabe quais são os assuntos mais cobrados de Português.",
-            verificacao: "Qual é o assunto nº 1 de Português?",
-            recurso: { tipo: "leis", materia: "Língua Portuguesa", rota: "/leis" },
-          },
-          {
-            tipo: "praticar",
-            titulo: "Caderno Muse: Língua Portuguesa (10 questões)",
-            objetivo: "Você aquece com 10 questões de Português.",
-            verificacao: "Quantas você acertou?",
-            recurso: { tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" },
-          },
-          {
-            tipo: "fixar",
-            titulo: "Caderno Muse: Atualidades (10 questões)",
-            objetivo: "Você aquece com 10 questões de Atualidades.",
-            verificacao: "Quantas você acertou?",
-            recurso: { tipo: "caderno", materia: "Atualidades", rota: "/questoes" },
-          },
-          {
-            tipo: "gravar",
-            titulo: "Gravar — revisão",
-            objetivo: "Você revê o que fez hoje.",
-            verificacao: "O que você errou hoje? Onde deveria ter olhado?",
-            recurso: { tipo: "revisao", rota: "/revisao" },
-          },
-        ],
-      },
-      {
-        d: "especial",
-        titulo: "Decisão — escolher o cargo",
-        blocos: [
-          {
-            tipo: "aprender",
-            titulo: "Decidir o cargo (definitivo)",
-            objetivo: "Você sai com o cargo escolhido.",
-            verificacao: "Qual cargo você escolheu? Por quê?",
+            titulo: "Confirmar o cargo escolhido: Escrevente Técnico Judiciário",
+            objetivo: "Você confirma o cargo: Escrevente Técnico Judiciário — taxa R$ 81,00, inscrição até 10/12 e pagamento até 11/12.",
+            verificacao: "Qual cargo você escolheu? Escrevente Técnico Judiciário.",
             recurso: { tipo: "trilha", rota: "/trilha" },
           },
           {
@@ -1165,7 +1104,7 @@ export const SEMANAS_PLANO: SemanaPlano[] = ESPEC_SEMANAS.map((s) => {
   };
 });
 
-/** Todos os dias do plano, em ordem (07/12/2026 → 14/03/2027). */
+/** Todos os dias do plano, em ordem (09/12/2026 → 14/03/2027). */
 export const DIAS_PLANO: DiaPlano[] = SEMANAS_PLANO.flatMap((s) => s.dias);
 
 /* ------------------------------------------------------------------ */
@@ -1399,7 +1338,47 @@ export function alternarEm(
   return { ...concluidos, [data]: feitos };
 }
 
+/** Data do reset do estudo (09/12/2026, pedido do dono): a contagem recomeça hoje à noite. */
+export const RESET_PLANO_DATA = "2026-12-09";
+export const CHAVE_RESET_PLANO = "concurseiro:plano-vunesp:reset-2026-12-09";
+
+/** Puro: descarta os blocos feitos antes do reset (07 e 08/12/2026). */
+export function descartarConcluidosAntesDoReset(concluidos: ConcluidosPlano): ConcluidosPlano {
+  const limpo: ConcluidosPlano = {};
+  for (const [data, ids] of Object.entries(concluidos)) {
+    if (data >= RESET_PLANO_DATA) limpo[data] = ids;
+  }
+  return limpo;
+}
+
+/**
+ * Migração de uso único: na primeira leitura após o reset, apaga do
+ * aparelho os blocos feitos antes de 09/12/2026 e marca o reset como
+ * feito, para não apagar o que o senhor fizer depois. Não dispara o
+ * evento do plano: é só limpeza, a tela relê no próximo ciclo.
+ */
+function aplicarResetConcluidos() {
+  if (typeof window === "undefined") return;
+  try {
+    if (window.localStorage.getItem(CHAVE_RESET_PLANO)) return;
+    const raw = window.localStorage.getItem(CHAVE_PLANO_VUNESP);
+    if (raw) {
+      const bruto = JSON.parse(raw) as unknown;
+      if (bruto && typeof bruto === "object") {
+        window.localStorage.setItem(
+          CHAVE_PLANO_VUNESP,
+          JSON.stringify(descartarConcluidosAntesDoReset(bruto as ConcluidosPlano)),
+        );
+      }
+    }
+    window.localStorage.setItem(CHAVE_RESET_PLANO, "1");
+  } catch {
+    // Sem armazenamento, não há nada para resetar.
+  }
+}
+
 export function lerConcluidosPlano(): ConcluidosPlano {
+  aplicarResetConcluidos();
   if (typeof window === "undefined") return {};
   try {
     const raw = window.localStorage.getItem(CHAVE_PLANO_VUNESP);

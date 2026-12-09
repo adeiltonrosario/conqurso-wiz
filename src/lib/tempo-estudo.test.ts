@@ -3,6 +3,7 @@ import {
   atividadeDaRota,
   definirLei,
   diaIso,
+  estadoAposResetTempo,
   estadoVazio,
   fecharSegmento,
   formatarTempo,
@@ -20,6 +21,37 @@ const BASE = new Date(2026, 10, 24, 10, 0, 0).getTime();
 const MIN = 60 * 1000;
 
 describe("relógio automático de estudo", () => {
+
+  it("reset de 09/12/2026: zera o tempo de antes de 09/12 e mantém o de 09/12 em diante", () => {
+    const estado = estadoVazio(new Date(2026, 11, 9, 10, 0, 0).getTime());
+    estado.hoje = {
+      data: "2026-12-08",
+      porAtividade: { leitura: 600, questoes: 0, revisao: 0, outro: 0 },
+      porLei: { "Lei 8.429/92": 600 },
+    };
+    estado.historico = [
+      { data: "2026-12-07", porAtividade: { leitura: 3600, questoes: 0, revisao: 0, outro: 0 }, porLei: {} },
+      { data: "2026-12-09", porAtividade: { leitura: 60, questoes: 0, revisao: 0, outro: 0 }, porLei: {} },
+    ];
+    estado.segmento = { atividade: "leitura", lei: "Lei 8.429/92", inicio: BASE, pausado: false };
+    const limpo = estadoAposResetTempo(estado, "2026-12-09");
+    expect(limpo.hoje.data).toBe("2026-12-09");
+    expect(totalDia(limpo.hoje)).toBe(0);
+    expect(limpo.historico.map((d) => d.data)).toEqual(["2026-12-09"]);
+    expect(limpo.segmento).toBeNull();
+  });
+
+  it("reset de 09/12/2026: não mexe no dia do reset em diante", () => {
+    const estado = estadoVazio(new Date(2026, 11, 9, 10, 0, 0).getTime());
+    estado.hoje = {
+      data: "2026-12-09",
+      porAtividade: { leitura: 600, questoes: 0, revisao: 0, outro: 0 },
+      porLei: { "Lei 8.429/92": 600 },
+    };
+    const limpo = estadoAposResetTempo(estado, "2026-12-09");
+    expect(totalDia(limpo.hoje)).toBe(600);
+    expect(limpo.historico).toEqual([]);
+  });
   it("formata segundos como 38s, 45min, 1h23min e 2h05min", () => {
     expect(formatarTempo(0)).toBe("0s");
     expect(formatarTempo(38)).toBe("38s");

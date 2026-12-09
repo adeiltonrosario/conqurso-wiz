@@ -17,6 +17,7 @@ import {
   alternarEm,
   blocosDoDia,
   cargoPlanoDoCargoAtivo,
+  descartarConcluidosAntesDoReset,
   diaConcluido,
   diaDaSemanaIso,
   parDeRef,
@@ -35,11 +36,12 @@ import {
 } from "./plano-vunesp";
 
 describe("plano-vunesp — cobertura de datas", () => {
-  it("cobre 07/12/2026 → 14/03/2027 sem buraco, sem duplicata e em ordem", () => {
+  it("cobre 09/12/2026 → 14/03/2027 sem buraco, sem duplicata e em ordem", () => {
+    expect(PLANO_INICIO).toBe("2026-12-09");
     expect(DIAS_PLANO[0]?.data).toBe(PLANO_INICIO);
     expect(DIAS_PLANO[DIAS_PLANO.length - 1]?.data).toBe(PLANO_DATA_PROVA);
-    // 07/12/2026 → 14/03/2027 = 98 dias.
-    expect(DIAS_PLANO).toHaveLength(98);
+    // 09/12/2026 → 14/03/2027 = 96 dias (reset de 09/12/2026).
+    expect(DIAS_PLANO).toHaveLength(96);
     const vistos = new Set<string>();
     for (let i = 0; i < DIAS_PLANO.length; i += 1) {
       const dia = DIAS_PLANO[i]!;
@@ -49,13 +51,31 @@ describe("plano-vunesp — cobertura de datas", () => {
     }
   });
 
-  it("tem 14 semanas, cada uma com 7 dias", () => {
+  it("tem 14 semanas; a Semana 0 tem 5 dias (09–13/12, reset) e as demais, 7", () => {
     expect(SEMANAS_PLANO).toHaveLength(14);
     for (const semana of SEMANAS_PLANO) {
-      expect(semana.dias).toHaveLength(7);
+      expect(semana.dias).toHaveLength(semana.numero === 0 ? 5 : 7);
       expect(semana.inicio).toBe(semana.dias[0]!.data);
-      expect(semana.fim).toBe(semana.dias[6]!.data);
+      expect(semana.fim).toBe(semana.dias[semana.dias.length - 1]!.data);
     }
+  });
+
+  it("reset de 09/12/2026: 07 e 08/12 não existem mais; 09/12 é o dia 1 e já traz o cargo escolhido", () => {
+    expect(planoDia("2026-12-07")).toBeUndefined();
+    expect(planoDia("2026-12-08")).toBeUndefined();
+    expect(planoDia("2026-12-09")?.titulo).toContain("cargo escolhido: Escrevente");
+    expect(planoDia("2026-12-09")?.blocos[0]?.titulo).toContain("Confirmar o cargo escolhido");
+  });
+
+  it("reset de 09/12/2026: descartarConcluidosAntesDoReset apaga só o que é de antes de 09/12", () => {
+    expect(
+      descartarConcluidosAntesDoReset({
+        "2026-12-07": ["2026-12-07-A"],
+        "2026-12-08": ["2026-12-08-B"],
+        "2026-12-09": ["2026-12-09-A"],
+        "2026-12-14": ["2026-12-14-A"],
+      }),
+    ).toEqual({ "2026-12-09": ["2026-12-09-A"], "2026-12-14": ["2026-12-14-A"] });
   });
 
   it("todo domingo é descanso, exceto 14/03 (prova)", () => {
@@ -72,7 +92,7 @@ describe("plano-vunesp — cobertura de datas", () => {
 
   it("as fases batem com o desenho aprovado", () => {
     expect(FASES_PLANO).toHaveLength(4);
-    expect(FASES_PLANO[0]).toMatchObject({ id: "decisao", inicio: "2026-12-07", fim: "2026-12-13" });
+    expect(FASES_PLANO[0]).toMatchObject({ id: "decisao", inicio: "2026-12-09", fim: "2026-12-11" });
     expect(FASES_PLANO[1]).toMatchObject({ id: "base", inicio: "2026-12-14", fim: "2027-01-24" });
     expect(FASES_PLANO[2]).toMatchObject({ id: "aprofundamento", inicio: "2027-01-25", fim: "2027-02-21" });
     expect(FASES_PLANO[3]).toMatchObject({ id: "reta-final", inicio: "2027-02-22", fim: "2027-03-14" });

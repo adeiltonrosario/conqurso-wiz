@@ -35,6 +35,9 @@ export const ATIVIDADES_ESTUDO: Atividade[] = ["leitura", "questoes", "revisao"]
 export const CHAVE_TEMPO_ESTUDO = "concurseiro:tempo-estudo";
 export const EVENTO_TEMPO_ESTUDO = "tempo-estudo:mudou";
 export const EVENTO_LEI_ATUAL = "tempo-estudo:lei-mudou";
+/** Data do reset do estudo (09/12/2026, pedido do dono): o tempo acumulado recomeça hoje à noite. */
+export const RESET_TEMPO_DATA = "2026-12-09";
+export const CHAVE_RESET_TEMPO = "concurseiro:tempo-estudo:reset-2026-12-09";
 /** Nome usado quando a leitura não tem uma lei aberta. */
 export const LEITURA_GERAL = "Leitura geral";
 /** Sem interação por 5 minutos, a contagem pausa sozinha. */
@@ -288,6 +291,38 @@ function normalizarDia(bruto: unknown, data: string): DiaTempo {
   return { data: typeof b.data === "string" && b.data ? b.data : data, porAtividade, porLei };
 }
 
+/**
+ * Puro: zera o tempo acumulado antes do reset — o histórico anterior
+ * some, o dia anterior some e o trecho em contagem é descartado. O dia
+ * do reset em diante fica como está.
+ */
+export function estadoAposResetTempo(estado: TempoEstudoEstado, hojeIso: string): TempoEstudoEstado {
+  return {
+    hoje: estado.hoje.data >= RESET_TEMPO_DATA ? estado.hoje : diaVazio(hojeIso),
+    historico: estado.historico.filter((d) => d.data >= RESET_TEMPO_DATA),
+    segmento: null,
+  };
+}
+
+/**
+ * Migração de uso único: na primeira leitura após o reset, zera no
+ * aparelho o tempo de estudo de antes de 09/12/2026 e marca o reset
+ * como feito, para não zerar o que o senhor estudar depois. Escreve
+ * direto no armazenamento, sem disparar o evento do relógio.
+ */
+function aplicarResetTempo(estado: TempoEstudoEstado, hojeIso: string): TempoEstudoEstado {
+  if (typeof window === "undefined") return estado;
+  try {
+    if (window.localStorage.getItem(CHAVE_RESET_TEMPO)) return estado;
+    const limpo = estadoAposResetTempo(estado, hojeIso);
+    window.localStorage.setItem(CHAVE_TEMPO_ESTUDO, JSON.stringify(limpo));
+    window.localStorage.setItem(CHAVE_RESET_TEMPO, "1");
+    return limpo;
+  } catch {
+    return estado;
+  }
+}
+
 export function lerTempoEstudo(): TempoEstudoEstado {
   if (typeof window === "undefined") return estadoVazio(Date.now());
   try {
@@ -312,7 +347,7 @@ export function lerTempoEstudo(): TempoEstudoEstado {
             pausado: s.pausado === true || s.inicio == null,
           }
         : null;
-    return { hoje, historico, segmento };
+    return aplicarResetTempo({ hoje, historico, segmento }, hojeIso);
   } catch {
     return estadoVazio(Date.now());
   }
