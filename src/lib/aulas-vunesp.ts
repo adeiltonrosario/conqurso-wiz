@@ -10,6 +10,11 @@
  * (v2, com os comandos das questões no áudio): palhaço 3min48s e Aria
  * 3min40s. A duração é truncada ao segundo, conferida por ffprobe.
  *
+ * AULA DE GRAMÁTICA (09/12/2026): os 5 temas que mais caem, aprovada
+ * por ele com o texto acima. Só texto, sem áudio — o áudio fica para
+ * depois da aprovação dele. Aparece na tela Hoje nos dias de gramática
+ * (Semana 2 — Crase, Regência e Sintaxe), no lugar da amostra.
+ *
  * DUAS VOZES (07/12/2026, pedido dele: "Teria como manter as duas
  * vozes?"): cada aula tem um áudio por voz, mesmo roteiro. O cartão da
  * aula tem um botão para trocar a voz e guarda a escolha no navegador.
@@ -27,6 +32,7 @@
  * relatório piloto da formiguinha, Caderno Muse). Nada inventado.
  */
 import type { DiaPlano, DeckPlano } from "./plano-vunesp";
+import { FONTE_CELSO_CUNHA } from "./fonte-celso-cunha";
 
 export type LinhaTabelaDecisao = {
   comando: string;
@@ -56,6 +62,19 @@ export type VozAula = {
   duracaoAudio: string;
 };
 
+export type TemaAula = {
+  /** "1. A função do QUE". */
+  titulo: string;
+  /** Conceito Essencial do tema. */
+  conceito: string;
+  /** Na Rota do Dia a Dia do tema. */
+  diaADia: string;
+  /** Tabela de Decisão do tema. */
+  tabela: LinhaTabelaDecisao[];
+  /** Alerta de Pegadinha do tema. */
+  pegadinha: string;
+};
+
 export type AulaVunesp = {
   id: string;
   deck: DeckPlano;
@@ -78,6 +97,14 @@ export type AulaVunesp = {
   /** Questões reais que sustentam a aula. */
   base: BaseBancaAula[];
   fraseGravar: string;
+  /**
+   * Aula com vários temas (a de gramática): cada tema tem as suas
+   * 4 partes. Quando presente, o cartão mostra os temas; as 4 partes
+   * de cima são o resumo da aula inteira.
+   */
+  temas?: TemaAula[];
+  /** Fonte citada na aula (ex.: a gramática do Celso Cunha). */
+  fonte?: string;
 };
 
 export const AULA_PAR1_INTERPRETACAO: AulaVunesp = {
@@ -150,8 +177,230 @@ export const AULA_PAR1_INTERPRETACAO: AulaVunesp = {
   fraseGravar: "Procure a conclusão para a posição do autor; a ideia predominante refutada não é a tese dele.",
 };
 
+/**
+ * Aula de gramática — os 5 temas que mais caem (aprovada pelo senhor
+ * Adeilton, 09/12/2026). Texto aprovado por ele, sem áudio ainda: o
+ * áudio fica para depois da aprovação dele (mesma regra das demais
+ * aulas — nada é gravado antes de ele aprovar o texto). Por isso
+ * `audio` vazio e `vozes` vazio: o cartão mostra só o texto e avisa
+ * que o áudio vem depois. Não é ligada a um Par (`parId: 0`): aparece
+ * nos dias de gramática do plano (Semana 2 — Crase, Regência e
+ * Sintaxe, 21 a 26/12/2026), ligada a Língua Portuguesa/Sintaxe.
+ * `base` vazia: nenhuma questão real da VUNESP foi aprovada como
+ * base desta aula — nada inventado aqui.
+ */
+export const AULA_GRAMATICA_5_TEMAS: AulaVunesp = {
+  id: "aula-gramatica-5-temas-mais-caem",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Gramática — os 5 temas que mais caem",
+  audio: "",
+  duracaoAudio: "",
+  vozes: [],
+  conceito:
+    "Os 5 temas de gramática que mais caem na VUNESP: a função do QUE, o uso da vírgula, o uso do pronome, as funções do SE e o pronome relativo QUE. Cada tema abaixo traz o conceito, o exemplo do dia a dia, a tabela de decisão e a pegadinha da banca.",
+  diaADia:
+    "Na rota do dia a dia, cada tema usa um exemplo da rotina: o livro que você leu, a pausa da frase, o pronome que aponta sem dizer o nome, o “vende-se” da placa e o “que” que diz qual livro é.",
+  tabela: [
+    {
+      comando: "QUE",
+      procure: "O que o “que” retoma ou liga",
+      certa: "Troque por “o qual”: se der, é relativo",
+      elimine: "A que confunde relativo com conjunção",
+    },
+    {
+      comando: "VÍRGULA",
+      procure: "O que a vírgula separa",
+      certa: "Separa oposição, aposto e coordenadas",
+      elimine: "A que separa sujeito e verbo",
+    },
+    {
+      comando: "PRONOME",
+      procure: "Se o pronome é sujeito ou objeto",
+      certa: "Reto é sujeito; “o/a” é direto, “lhe” é indireto",
+      elimine: "A que usa “lhe” como direto",
+    },
+    {
+      comando: "SE",
+      procure: "O verbo que vem com o “se”",
+      certa: "Transitivo direto: concorda; indireto: singular",
+      elimine: "A que troca apassivador por indeterminação",
+    },
+    {
+      comando: "QUE relativo",
+      procure: "Se a oração diz qual é ou só explica",
+      certa: "Restritiva sem vírgula; explicativa com vírgula",
+      elimine: "A que troca a vírgula",
+    },
+  ],
+  pegadinha:
+    "O “se” é o tema que mais confunde: com apassivador, o verbo concorda (“Buscam-se meios”); com indeterminação, fica no singular (“Precisa-se de ajuda”). A banca troca os dois — e troca também a vírgula do relativo e o “lhe” do pronome.",
+  verificacao:
+    "“Precisa-se de funcionários” — o “se” é: A) Apassivador B) Índice de indeterminação do sujeito C) Reflexivo D) Recíproco",
+  respostaVerificacao:
+    "B — Índice de indeterminação do sujeito. O verbo “precisar” é transitivo indireto (“precisa-se DE funcionários”), então o “se” indetermina o sujeito e o verbo fica no singular.",
+  base: [],
+  fraseGravar:
+    "QUE — VÍRGULA — PRONOME — SE — RELATIVO: a banca cobra o que liga, o que separa e o que concorda.",
+  fonte: FONTE_CELSO_CUNHA,
+  temas: [
+    {
+      titulo: "1. A função do QUE",
+      conceito:
+        "O “que” muda de função conforme o que ele faz na frase: pode ser pronome relativo, conjunção integrante ou pronome interrogativo. Para descobrir qual é, olhe o que vem antes dele e o que ele liga.",
+      diaADia:
+        "No dia a dia você usa os três sem perceber: “o livro que eu li” — o “que” retoma o livro; “disse que vem” — o “que” liga o verbo “disse” à outra oração; “que dia é hoje?” — o “que” pergunta.",
+      tabela: [
+        {
+          comando: "O “que” retoma um nome antes dele",
+          procure: "Troque por “o qual / a qual”",
+          certa: "Se der certo, é pronome relativo",
+          elimine: "Se não der, não é relativo",
+        },
+        {
+          comando: "O “que” liga um verbo a outra oração",
+          procure: "Veja se ele retoma algum nome",
+          certa: "Se não retoma nome, é conjunção integrante",
+          elimine: "A que diz que ele retoma um nome",
+        },
+        {
+          comando: "O “que” pergunta (direto ou indireto)",
+          procure: "Há uma pergunta na frase?",
+          certa: "É pronome interrogativo",
+          elimine: "A que o trata como relativo",
+        },
+      ],
+      pegadinha:
+        "A banca troca o relativo pelo integrante. Teste: se der para trocar por “o qual / a qual”, é relativo. Se não der, é conjunção. “O livro que eu li” — “o livro o qual eu li” dá certo: relativo. “Disse que vem” — “disse o qual vem” não dá: conjunção.",
+    },
+    {
+      titulo: "2. O uso da VÍRGULA",
+      conceito:
+        "A vírgula marca pausa e separação, mas nunca separa o que não pode separar: sujeito do verbo, verbo do objeto. Antes de colocar a vírgula, pergunte o que ela está separando.",
+      diaADia:
+        "É como respirar na frase: a vírgula marca onde a gente respira, mas não corta o que está junto. Você respira entre as ideias, não no meio do sujeito e do verbo.",
+      tabela: [
+        {
+          comando: "Antes de “mas”, “porém”, “contudo”",
+          procure: "A oposição entre as duas partes",
+          certa: "Usa a vírgula",
+          elimine: "A que tira a vírgula antes da oposição",
+        },
+        {
+          comando: "Para isolar aposto e vocativo",
+          procure: "O trecho que explica ou chama alguém",
+          certa: "Usa a vírgula dos dois lados",
+          elimine: "A que deixa o aposto sem vírgula",
+        },
+        {
+          comando: "Para separar orações coordenadas",
+          procure: "Duas orações ligadas sem conjunção",
+          certa: "Usa a vírgula",
+          elimine: "A que junta tudo sem pausa",
+        },
+        {
+          comando: "Entre sujeito e verbo, ou entre verbo e objeto",
+          procure: "Quem faz a ação e o verbo",
+          certa: "NÃO usa vírgula",
+          elimine: "A que separa sujeito e verbo — o erro mais cobrado",
+        },
+      ],
+      pegadinha:
+        "Vírgula entre sujeito e verbo é o erro que a VUNESP mais cobra. Se o sujeito é longo, a banca coloca a vírgula para confundir — não caia. E antes de “que” relativo restritivo não vai vírgula: “o livro que eu li”, sem vírgula.",
+    },
+    {
+      titulo: "3. O uso do PRONOME",
+      conceito:
+        "O pronome retoma ou aponta sem dizer o nome. O pessoal do caso reto é sujeito (eu, tu, ele, nós, vós, eles); o oblíquo é objeto: direto (me, te, o, a, nos, vos, os, as) e indireto (me, te, lhe, nos, vos, lhes).",
+      diaADia:
+        "É como apontar para alguém sem dizer o nome: “ele chegou”, “vi-o ontem”. Antes de escolher o pronome, pergunte: ele é sujeito ou é objeto? E, se é objeto, o verbo pede objeto direto ou indireto?",
+      tabela: [
+        {
+          comando: "O pronome é sujeito",
+          procure: "Quem faz a ação",
+          certa: "Caso reto: eu, tu, ele, nós, vós, eles",
+          elimine: "A que usa oblíquo como sujeito (“para mim fazer” — o certo é “para eu fazer”)",
+        },
+        {
+          comando: "O pronome é objeto direto",
+          procure: "O verbo sem preposição",
+          certa: "me, te, o, a, nos, vos, os, as",
+          elimine: "A que usa “lhe” como direto",
+        },
+        {
+          comando: "O pronome é objeto indireto",
+          procure: "O verbo com preposição (a, para)",
+          certa: "me, te, lhe, nos, vos, lhes",
+          elimine: "A que usa “o” como indireto",
+        },
+      ],
+      pegadinha:
+        "“Lhe” é indireto, nunca direto. “Vi-lhe” está errado; o certo é “vi-o”. A banca troca os dois: quando o verbo pede objeto direto, o pronome é “o/a”; quando pede indireto, é “lhe”.",
+    },
+    {
+      titulo: "4. As funções do SE",
+      conceito:
+        "O “se” tem 4 funções principais: apassivador, índice de indeterminação do sujeito, reflexivo e recíproco. Para descobrir qual é, olhe o verbo que vem com ele e quem faz a ação.",
+      diaADia:
+        "É como o “se” da placa “vende-se casa” — ninguém sabe quem vende — e de “eles se abraçaram” — um abraçou o outro. O mesmo “se”, quatro trabalhos diferentes.",
+      tabela: [
+        {
+          comando: "Verbo transitivo direto + sujeito",
+          procure: "O sujeito da frase",
+          certa: "Apassivador — o verbo concorda com o sujeito: “Buscam-se meios”",
+          elimine: "A que deixa o verbo no singular (“Busca-se meios”)",
+        },
+        {
+          comando: "Verbo intransitivo ou transitivo indireto",
+          procure: "Se há preposição depois do verbo",
+          certa: "Índice de indeterminação — o verbo fica no singular: “Precisa-se de ajuda”",
+          elimine: "A que concorda o verbo (“Precisam-se de ajuda”)",
+        },
+        {
+          comando: "A ação volta para quem faz",
+          procure: "Quem faz e quem recebe são a mesma pessoa",
+          certa: "Reflexivo: “ele se machucou”",
+          elimine: "A que diz que é apassivador",
+        },
+        {
+          comando: "A ação é de um para o outro",
+          procure: "Duas pessoas fazendo uma na outra",
+          certa: "Recíproco: “eles se abraçaram”",
+          elimine: "A que diz que é reflexivo",
+        },
+      ],
+      pegadinha:
+        "Com apassivador, o verbo concorda (“Buscam-se meios”); com indeterminação, fica no singular (“Precisa-se de ajuda”). A banca troca os dois: ela põe o verbo no singular onde devia concordar, ou concorda onde devia ficar no singular.",
+    },
+    {
+      titulo: "5. O pronome relativo QUE",
+      conceito:
+        "O “que” relativo retoma um nome anterior e liga uma oração que explica ou restringe esse nome. Ele é o nome: em “o livro que eu li”, o “que” é o livro.",
+      diaADia:
+        "“O livro que eu li” — o “que” é o livro, e a oração diz qual livro é. Se a oração só dá uma informação a mais sobre um livro que você já sabe qual é, ela vem entre vírgulas.",
+      tabela: [
+        {
+          comando: "A oração diz qual é o nome",
+          procure: "Tire a oração e veja se o sentido muda",
+          certa: "Restritiva, sem vírgula: “o livro que eu li”",
+          elimine: "A que põe vírgula na restritiva",
+        },
+        {
+          comando: "A oração só dá uma informação a mais",
+          procure: "Tire a oração e veja se o sentido fica igual",
+          certa: "Explicativa, com vírgula: “o livro, que eu li ontem, é bom”",
+          elimine: "A que tira a vírgula da explicativa",
+        },
+      ],
+      pegadinha:
+        "Se tirar a oração e o sentido mudar, é restritiva, sem vírgula. Se o sentido ficar igual, é explicativa, com vírgula. A banca troca só a vírgula — e a classificação muda junto.",
+    },
+  ],
+};
+
 /** Só a amostra, por enquanto — as demais aulas só depois da aprovação. */
-export const AULAS_VUNESP: AulaVunesp[] = [AULA_PAR1_INTERPRETACAO];
+export const AULAS_VUNESP: AulaVunesp[] = [AULA_PAR1_INTERPRETACAO, AULA_GRAMATICA_5_TEMAS];
 
 export function aulaDoPar(deck: DeckPlano, parId: number): AulaVunesp | undefined {
   return AULAS_VUNESP.find((a) => a.deck === deck && a.parId === parId);
@@ -167,12 +416,24 @@ export function aulaDoDia(dia: DiaPlano): AulaVunesp | undefined {
 }
 
 /**
+ * A aula de gramática do dia, quando o dia é de Língua Portuguesa da
+ * Semana 2 — Crase, Regência e Sintaxe (21 a 26/12/2026, Pares 9 a 16
+ * e revisão de Crase e regência). Dia de descanso não tem aula.
+ */
+export function aulaGramaticaDoDia(dia: DiaPlano): AulaVunesp | undefined {
+  if (dia.tipo === "descanso") return undefined;
+  if (dia.semana !== 2) return undefined;
+  if (dia.materia !== "Língua Portuguesa") return undefined;
+  return AULA_GRAMATICA_5_TEMAS;
+}
+
+/**
  * A aula que aparece primeiro na tela Hoje, antes dos blocos: a do dia,
- * quando o dia tem uma; senão, a primeira aula (a amostra). Decisão do
- * dono, 07/12/2026 ("Coloca a aula primeiro"). Enquanto só houver a
- * amostra, ela abre todos os dias de estudo — a aula explica o assunto
- * e as questões vêm depois.
+ * quando o dia tem uma; a de gramática, nos dias de gramática; senão,
+ * a primeira aula (a amostra). Decisão do dono, 07/12/2026 ("Coloca a
+ * aula primeiro"). Enquanto só houver a amostra, ela abre todos os dias
+ * de estudo — a aula explica o assunto e as questões vêm depois.
  */
 export function aulaPrimeiro(dia: DiaPlano): AulaVunesp | undefined {
-  return aulaDoDia(dia) ?? AULAS_VUNESP[0];
+  return aulaGramaticaDoDia(dia) ?? aulaDoDia(dia) ?? AULAS_VUNESP[0];
 }
