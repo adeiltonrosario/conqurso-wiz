@@ -1263,6 +1263,79 @@ export function buscaDoRecurso(
   }
 }
 
+/** A letra do bloco (A, B, C ou D) — o sufixo do id ("2026-12-14-A"). */
+export function letraDoBloco(bloco: BlocoPlano): string {
+  return bloco.id.slice(-1);
+}
+
+/**
+ * O destino dentro do app para onde o botão "Abrir" do bloco leva —
+ * rota + parâmetros do endereço, no mesmo padrão do botão. `null`
+ * quando o recurso não tem destino dentro do app ("fora-do-app"):
+ * quem chama decide o que fazer (pular o bloco, mostrar só o rótulo).
+ * "trilha" volta com `irParaDetalhamento`: o destino é a seção
+ * Detalhamento da mesma tela Hoje — rolar até ela, em vez de trocar
+ * de rota (que recarregaria a mesma página sem mudar nada).
+ */
+export type DestinoRecurso = {
+  rota: "/questoes" | "/leis" | "/revisao" | "/redacao" | "/prova-interativa" | "/trilha";
+  /**
+   * Parâmetros do endereço, quando o destino precisa deles — as chaves
+   * que as rotas aceitam (o mesmo formato do botão "Abrir").
+   */
+  search?: {
+    assunto?: string | undefined;
+    materia?: string | undefined;
+    n?: number;
+    modo?: string;
+    par?: string | undefined;
+    rodada?: string | undefined;
+  };
+  irParaDetalhamento?: boolean;
+};
+
+export function destinoDoRecurso(recurso: RecursoPlano): DestinoRecurso | null {
+  switch (recurso.tipo) {
+    case "pares":
+    case "existe":
+    case "caderno":
+      return { rota: "/questoes", search: buscaDoRecurso(recurso) };
+    case "leis":
+      return { rota: "/leis", search: { materia: recurso.materia } };
+    case "revisao":
+      return { rota: "/revisao" };
+    case "redacao":
+      return { rota: "/redacao" };
+    case "prova":
+      return { rota: "/prova-interativa" };
+    case "simulado":
+      return { rota: "/prova-interativa", search: { modo: "simulado", n: recurso.numero } };
+    case "trilha":
+      return { rota: "/trilha", irParaDetalhamento: true };
+    case "fora-do-app":
+      return null;
+  }
+}
+
+/**
+ * O bloco para retomar o estudo: o próximo bloco não feito do dia, com
+ * destino dentro do app. Se todos já foram feitos, o último bloco
+ * marcado (com destino). Sem bloco com destino, `undefined` — quem
+ * chama usa o fallback antigo. Puro: dá para testar sem o app.
+ */
+export function proximoBlocoParaRetomar(
+  dia: DiaPlano,
+  concluidos: ConcluidosPlano,
+  cargo?: CargoPlano,
+): BlocoPlano | undefined {
+  const blocos = blocosDoDia(dia, cargo);
+  const feitos = concluidos[dia.data] ?? [];
+  const comDestino = (b: BlocoPlano) => destinoDoRecurso(b.recurso) !== null;
+  const proximo = blocos.find((b) => !feitos.includes(b.id) && comDestino(b));
+  if (proximo) return proximo;
+  return [...blocos].reverse().find((b) => feitos.includes(b.id) && comDestino(b));
+}
+
 /* ------------------------------------------------------------------ */
 /* Progresso                                                           */
 /* ------------------------------------------------------------------ */

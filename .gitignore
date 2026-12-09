@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Identificador da build (gerado em tempo de build — scripts/build-id.mjs)
+build-id.json
+public/build.json

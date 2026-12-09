@@ -75,6 +75,12 @@ export type Questao = {
   enunciado: string;
   alternativas: Alternativa[];
   explicacao: string;
+  /**
+   * Áudio da explicação da questão (ex.: "/aulas/..."), quando houver.
+   * O cartão da questão mostra o player junto com a explicação transcrita.
+   * Ausente = sem áudio — nada muda no cartão.
+   */
+  audio?: string;
 };
 
 export type ResultadoGeracaoQuestoes = {

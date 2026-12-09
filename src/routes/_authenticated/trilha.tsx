@@ -19,6 +19,14 @@ import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
 import {
+  cargoPlanoDoCargoAtivo,
+  destinoDoRecurso,
+  letraDoBloco,
+  planoDia,
+  proximoBlocoParaRetomar,
+  usePlanoVunesp,
+} from "@/lib/plano-vunesp";
+import {
   diasAte,
   formatarData,
   hojeIso,
@@ -57,7 +65,26 @@ function Pagina() {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
-  const [selecionado, setSelecionado] = useState(hojeIso());
+  /**
+   * O dia tocado no calendário comanda o plano (09/12/2026): a escolha
+   * fica guardada no aparelho, no mesmo padrão do Detalhamento e do
+   * Painel, para o plano não voltar sozinho para hoje ao trocar de tela.
+   */
+  const [selecionado, setSelecionado] = useState(() => {
+    try {
+      const salvo = localStorage.getItem("concurseiro:dia-selecionado");
+      return salvo && /^\d{4}-\d{2}-\d{2}$/.test(salvo) ? salvo : hojeIso();
+    } catch {
+      return hojeIso();
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("concurseiro:dia-selecionado", selecionado);
+    } catch {
+      /* sem armazenamento no aparelho, vale só para esta tela */
+    }
+  }, [selecionado]);
   /**
    * Detalhamento do edital: fica à vista (aberto) e só fecha quando o
    * senhor toca no botão de abrir/fechar, o mesmo do dropdown de cada
@@ -126,7 +153,41 @@ function Pagina() {
     return [...vazios, ...doMes];
   }, [mesBase]);
 
-  const retomar = pontoDeRetomada(trilha);
+  /**
+   * Continuar de onde parou: primeiro o plano — o próximo bloco não
+   * feito de hoje (ou o último bloco marcado), com o destino do botão
+   * "Abrir" daquele bloco. Só quando o plano não tem nada (dia de
+   * descanso, fora do período, ou só bloco fora do app) vale o ponto
+   * antigo, das tarefas manuais. O sistema antigo não foi apagado.
+   */
+  const { concluidos } = usePlanoVunesp();
+  const diaHoje = planoDia(hojeIso());
+  const blocoRetomar = diaHoje
+    ? proximoBlocoParaRetomar(diaHoje, concluidos, cargoPlanoDoCargoAtivo(edital.cargoAtivo))
+    : undefined;
+  const destinoRetomar = blocoRetomar ? destinoDoRecurso(blocoRetomar.recurso) : null;
+  const retomarPlano =
+    blocoRetomar && destinoRetomar
+      ? {
+          data: hojeIso(),
+          rotulo: `Plano VUNESP — Bloco ${letraDoBloco(blocoRetomar)} — ${blocoRetomar.titulo}`,
+          rota: destinoRetomar.rota,
+          search: destinoRetomar.search,
+          irParaDetalhamento: destinoRetomar.irParaDetalhamento ?? false,
+        }
+      : null;
+  const retomarAntigo = pontoDeRetomada(trilha);
+  const retomar =
+    retomarPlano ??
+    (retomarAntigo
+      ? {
+          data: retomarAntigo.data,
+          rotulo: retomarAntigo.rotulo,
+          rota: retomarAntigo.rota,
+          search: undefined,
+          irParaDetalhamento: false,
+        }
+      : null);
   const restantes = diasAte(trilha.dataProva);
   const progresso = progressoGeral(trilha);
   const nomeMes = mesBase.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
@@ -240,18 +301,33 @@ function Pagina() {
           <p className="mt-1 text-sm text-muted-foreground">
             {formatarData(retomar.data)} — {retomar.rotulo}
           </p>
-          <Link
-            to={retomar.rota}
-            className="mt-3 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
-          >
-            Retomar agora <ChevronRight className="size-4" />
-          </Link>
+          {retomar.irParaDetalhamento ? (
+            <button
+              type="button"
+              onClick={abrirDetalhamento}
+              className="mt-3 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
+            >
+              Retomar agora <ChevronRight className="size-4" />
+            </button>
+          ) : (
+            <Link
+              to={retomar.rota}
+              {...(retomar.search ? { search: retomar.search } : {})}
+              className="mt-3 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
+            >
+              Retomar agora <ChevronRight className="size-4" />
+            </Link>
+          )}
         </section>
       )}
 
       <DashboardTrilha aberto={painelAberto} onAlternar={() => setPainelAberto((v) => !v)} />
 
-      <PlanoVunesp onAbrirDetalhamento={abrirDetalhamento} />
+      <PlanoVunesp
+        onAbrirDetalhamento={abrirDetalhamento}
+        data={selecionado}
+        onVoltarParaHoje={() => setSelecionado(hojeIso())}
+      />
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center justify-between">

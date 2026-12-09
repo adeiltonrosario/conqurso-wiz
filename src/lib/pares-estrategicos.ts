@@ -48,6 +48,13 @@ export type ParVersao = {
   porquePorAlternativa: Record<string, string>;
   /** Nota de divergência registrada no arquivo (só Fase 2, Par 1, Q1). */
   atencao?: string;
+  /**
+   * Áudio da explicação desta versão (ex.: "/aulas/..."), quando houver.
+   * O cartão da questão mostra o player junto com a explicação transcrita
+   * ("Por quê:"). Ausente = sem áudio — nada muda no cartão. Nenhum áudio
+   * é gerado por este campo; ele só diz onde o arquivo está.
+   */
+  audio?: string;
 };
 
 export type ParQuestao = {
@@ -384,5 +391,6 @@ export function versaoParaQuestao(
       explicacao: versao.porquePorAlternativa[a.letra] ?? "",
     })),
     explicacao: versao.porque,
+    ...(versao.audio ? { audio: versao.audio } : {}),
   };
 }

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Pencil, Plus, Star, Trash2, XCircle } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { AudioExplicacao } from "@/components/AudioExplicacao";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
@@ -383,6 +384,7 @@ function CartaoQuestao({
               <Marcado texto={questao.explicacao} />
             </p>
           )}
+          <AudioExplicacao audio={questao.audio} />
         </div>
       )}
 

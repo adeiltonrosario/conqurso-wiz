@@ -1,21 +1,21 @@
-import { Link } from "@tanstack/react-router";
 import { BookOpenCheck, Check, Clock } from "lucide-react";
 import { useEdital } from "@/lib/edital";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { AulaInstrucao } from "@/components/AulaInstrucao";
+import { BotaoAbrirRecurso } from "@/components/BotaoAbrirRecurso";
+import { FluxoDoDia } from "@/components/FluxoDoDia";
+import { ResumoDoDia } from "@/components/ResumoDoDia";
 import {
   META_MINUTOS_DIA,
   PLANO_DATA_PROVA,
   PLANO_INICIO,
   blocosDoDia,
-  buscaDoRecurso,
   cargoPlanoDoCargoAtivo,
   faseDoDia,
   frasesDoDia,
   planoDia,
   progressoDia,
   progressoSemana,
-  rotuloRecurso,
   semanaDoDia,
   somarDiasIso,
   usePlanoVunesp,
@@ -39,18 +39,6 @@ const NOME_TIPO: Record<BlocoPlano["tipo"], string> = {
 };
 
 /**
- * O Detalhamento do edital fica na mesma tela Hoje, abaixo do plano —
- * por isso o botão dos blocos que apontam para ele não pode ser um
- * Link para /trilha (recarregaria a mesma página sem mudar nada, e o
- * senhor perdia o foco). Em vez disso, rola a página até ele.
- */
-function rolarParaDetalhamento() {
-  document
-    .getElementById("detalhamento-edital")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/**
  * Plano VUNESP — hoje (tela Hoje, logo abaixo do Painel da trilha).
  *
  * Mostra o dia do plano (07/12/2026 → 14/03/2027): os 4 blocos de
@@ -62,6 +50,8 @@ function rolarParaDetalhamento() {
  */
 export function PlanoVunesp({
   onAbrirDetalhamento,
+  data,
+  onVoltarParaHoje,
 }: {
   /**
    * Quando a tela Hoje passa, o botão dos blocos da Fase 0 usa ele em
@@ -69,11 +59,21 @@ export function PlanoVunesp({
    * até ele. Sem ele, vale a rolagem direta de antes.
    */
   onAbrirDetalhamento?: () => void;
+  /**
+   * O dia exibido, em YYYY-MM-DD — o dia tocado no calendário. Sem
+   * ele, vale hoje. O calendário comanda o plano: tocar num dia
+   * mostra o plano daquele dia (09/12/2026, decisão do dono).
+   */
+  data?: string;
+  /** Volta o plano para o dia de hoje (só aparece fora do dia de hoje). */
+  onVoltarParaHoje?: () => void;
 }) {
   const hoje = hojeIso();
-  const dia = planoDia(hoje);
-  const semana = semanaDoDia(hoje);
-  const fase = faseDoDia(hoje);
+  const dataExibida = data ?? hoje;
+  const ehHoje = dataExibida === hoje;
+  const dia = planoDia(dataExibida);
+  const semana = semanaDoDia(dataExibida);
+  const fase = faseDoDia(dataExibida);
   const { edital } = useEdital();
   const cargo = cargoPlanoDoCargoAtivo(edital.cargoAtivo);
   const { concluidos, alternar } = usePlanoVunesp();
@@ -101,20 +101,30 @@ export function PlanoVunesp({
   const progressoDaSemana = semana ? progressoSemana(semana, concluidos, cargo) : null;
   const aula = aulaPrimeiro(dia);
   const frases = frasesDoDia(dia);
-  const amanha = planoDia(somarDiasIso(hoje, 1));
+  const amanha = planoDia(somarDiasIso(dataExibida, 1));
   const temBlocoDeCargo = dia.blocos.some((b) => b.cargo !== undefined);
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
       <h2 className="flex items-center gap-2 font-display text-base font-bold">
-        <BookOpenCheck className="size-4 text-accent" /> Plano VUNESP — hoje
+        <BookOpenCheck className="size-4 text-accent" />{" "}
+        {ehHoje ? "Plano VUNESP — hoje" : `Plano VUNESP — ${formatarData(dataExibida)}`}
       </h2>
       <p className="text-sm text-muted-foreground">
         {fase?.titulo}
         {semana ? ` · ${semana.titulo} — ${semana.foco}` : ""}
       </p>
       <p className="text-sm">
-        <span className="font-semibold">{formatarData(hoje)}</span> — {dia.titulo}
+        <span className="font-semibold">{formatarData(dataExibida)}</span> — {dia.titulo}
+        {!ehHoje && onVoltarParaHoje && (
+          <button
+            type="button"
+            onClick={onVoltarParaHoje}
+            className="ml-2 rounded-full border border-border px-2.5 py-1 text-xs font-semibold"
+          >
+            Voltar para hoje
+          </button>
+        )}
       </p>
 
       <div className="rounded-lg bg-secondary p-3">
@@ -153,7 +163,22 @@ export function PlanoVunesp({
         </div>
       ) : (
         <>
-          {aula && <AulaInstrucao aula={aula} />}
+          {aula && (
+            <div id="aula-do-dia" className="scroll-mt-4">
+              <AulaInstrucao aula={aula} />
+            </div>
+          )}
+
+          {blocos.length > 0 && (
+            <FluxoDoDia
+              dia={dia}
+              cargo={cargo}
+              blocos={blocos}
+              concluidos={concluidos}
+              aula={aula}
+              onAbrirDetalhamento={onAbrirDetalhamento}
+            />
+          )}
 
           {!cargo && temBlocoDeCargo && (
             <p className="rounded-lg border border-border p-3 text-sm">
@@ -201,52 +226,10 @@ export function PlanoVunesp({
                         <span className="font-semibold">Pergunta: </span>
                         {bloco.verificacao}
                       </p>
-                      {bloco.recurso.tipo === "fora-do-app" ? (
-                        <p className="mt-2 text-sm font-semibold">
-                          {rotuloRecurso(bloco.recurso)}
-                        </p>
-                      ) : bloco.recurso.tipo === "simulado" ? (
-                        <Link
-                          to="/prova-interativa"
-                          search={{ modo: "simulado", n: bloco.recurso.numero }}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                        >
-                          Abrir: {rotuloRecurso(bloco.recurso)}
-                        </Link>
-                      ) : bloco.recurso.tipo === "trilha" ? (
-                        <button
-                          type="button"
-                          onClick={onAbrirDetalhamento ?? rolarParaDetalhamento}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                        >
-                          Abrir: {rotuloRecurso(bloco.recurso)}
-                        </button>
-                      ) : bloco.recurso.tipo === "pares" ||
-                        bloco.recurso.tipo === "existe" ||
-                        bloco.recurso.tipo === "caderno" ? (
-                        <Link
-                          to="/questoes"
-                          search={buscaDoRecurso(bloco.recurso)}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                        >
-                          Abrir: {rotuloRecurso(bloco.recurso)}
-                        </Link>
-                      ) : bloco.recurso.tipo === "leis" ? (
-                        <Link
-                          to="/leis"
-                          search={{ materia: bloco.recurso.materia }}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                        >
-                          Abrir: {rotuloRecurso(bloco.recurso)}
-                        </Link>
-                      ) : (
-                        <Link
-                          to={bloco.recurso.rota}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-                        >
-                          Abrir: {rotuloRecurso(bloco.recurso)}
-                        </Link>
-                      )}
+                      <BotaoAbrirRecurso
+                        recurso={bloco.recurso}
+                        onAbrirDetalhamento={onAbrirDetalhamento}
+                      />
                     </div>
                   </div>
                 </li>
@@ -271,6 +254,16 @@ export function PlanoVunesp({
                 ))}
               </ul>
             </div>
+          )}
+
+          {blocos.length > 0 && (
+            <ResumoDoDia
+              dia={dia}
+              blocos={blocos}
+              concluidos={concluidos}
+              aula={aula}
+              amanha={amanha}
+            />
           )}
         </>
       )}

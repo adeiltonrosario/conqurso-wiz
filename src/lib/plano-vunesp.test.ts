@@ -27,6 +27,9 @@ import {
   rotuloRecurso,
   semanaDoDia,
   somarDiasIso,
+  destinoDoRecurso,
+  letraDoBloco,
+  proximoBlocoParaRetomar,
   type BlocoPlano,
   type DiaPlano,
 } from "./plano-vunesp";
@@ -352,5 +355,68 @@ describe("plano-vunesp — buscaDoRecurso (botão Abrir leva o destino junto)", 
     expect(buscaDoRecurso({ tipo: "trilha", rota: "/trilha" })).toEqual(vazio);
     expect(buscaDoRecurso({ tipo: "revisao", rota: "/revisao" })).toEqual(vazio);
     expect(buscaDoRecurso({ tipo: "prova", rota: "/prova-interativa" })).toEqual(vazio);
+  });
+});
+
+describe("plano-vunesp — destino do recurso e retomada (09/12/2026)", () => {
+  const diaExemplo: DiaPlano = {
+    data: "2026-12-14",
+    tipo: "estudo",
+    titulo: "Exemplo",
+    faseId: "base",
+    semana: 1,
+    blocos: [
+      { id: "2026-12-14-A", tipo: "aprender", titulo: "A", objetivo: "o", verificacao: "v", recurso: { tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" }, minutos: 30 },
+      { id: "2026-12-14-B", tipo: "praticar", titulo: "B", objetivo: "o", verificacao: "v", recurso: { tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" }, minutos: 30 },
+      { id: "2026-12-14-C", tipo: "fixar", titulo: "C", objetivo: "o", verificacao: "v", recurso: { tipo: "leis", materia: "Direito Penal", rota: "/leis" }, minutos: 30 },
+      { id: "2026-12-14-D", tipo: "gravar", titulo: "D", objetivo: "o", verificacao: "v", recurso: { tipo: "revisao", rota: "/revisao" }, minutos: 30 },
+    ] as BlocoPlano[],
+  };
+
+  it("letraDoBloco é o sufixo do id (A, B, C, D)", () => {
+    expect(diaExemplo.blocos.map((b) => letraDoBloco(b))).toEqual(["A", "B", "C", "D"]);
+  });
+
+  it("destinoDoRecurso cobre todos os tipos; fora-do-app não tem destino", () => {
+    expect(destinoDoRecurso({ tipo: "pares", deck: "fase1", parId: 1, rota: "/questoes" })).toEqual({
+      rota: "/questoes",
+      search: { par: "fase1:1" },
+    });
+    expect(destinoDoRecurso({ tipo: "leis", materia: "Direito Penal", rota: "/leis" })).toEqual({
+      rota: "/leis",
+      search: { materia: "Direito Penal" },
+    });
+    expect(destinoDoRecurso({ tipo: "revisao", rota: "/revisao" })).toEqual({ rota: "/revisao" });
+    expect(destinoDoRecurso({ tipo: "simulado", numero: 2, rota: "/prova-interativa" })).toEqual({
+      rota: "/prova-interativa",
+      search: { modo: "simulado", n: 2 },
+    });
+    expect(destinoDoRecurso({ tipo: "trilha", rota: "/trilha" })).toEqual({
+      rota: "/trilha",
+      irParaDetalhamento: true,
+    });
+    expect(destinoDoRecurso({ tipo: "fora-do-app", rotulo: "Site da VUNESP" })).toBeNull();
+  });
+
+  it("proximoBlocoParaRetomar pega o primeiro não feito; com tudo feito, o último marcado", () => {
+    expect(proximoBlocoParaRetomar(diaExemplo, {})?.id).toBe("2026-12-14-A");
+    const meio = { "2026-12-14": ["2026-12-14-A", "2026-12-14-B"] };
+    expect(proximoBlocoParaRetomar(diaExemplo, meio)?.id).toBe("2026-12-14-C");
+    const tudo = { "2026-12-14": ["2026-12-14-A", "2026-12-14-B", "2026-12-14-C", "2026-12-14-D"] };
+    expect(proximoBlocoParaRetomar(diaExemplo, tudo)?.id).toBe("2026-12-14-D");
+  });
+
+  it("proximoBlocoParaRetomar pula bloco fora do app; sem bloco com destino, é undefined", () => {
+    const diaFora: DiaPlano = {
+      ...diaExemplo,
+      blocos: [
+        { id: "2026-12-14-A", tipo: "aprender", titulo: "A", objetivo: "o", verificacao: "v", recurso: { tipo: "fora-do-app", rotulo: "Site da VUNESP" }, minutos: 30 },
+        { id: "2026-12-14-B", tipo: "praticar", titulo: "B", objetivo: "o", verificacao: "v", recurso: { tipo: "revisao", rota: "/revisao" }, minutos: 30 },
+      ] as BlocoPlano[],
+    };
+    expect(proximoBlocoParaRetomar(diaFora, {})?.id).toBe("2026-12-14-B");
+    const soFora: DiaPlano = { ...diaExemplo, blocos: [diaFora.blocos[0]!] as BlocoPlano[] };
+    expect(proximoBlocoParaRetomar(soFora, {})).toBeUndefined();
+    expect(proximoBlocoParaRetomar({ ...diaExemplo, blocos: [] }, {})).toBeUndefined();
   });
 });

@@ -9,6 +9,15 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { resumoDashboard, topDesempenho } from "@/lib/dashboard-trilha";
+import { useEdital } from "@/lib/edital";
+import {
+  cargoPlanoDoCargoAtivo,
+  planoDia,
+  progressoDia,
+  progressoSemana,
+  semanaDoDia,
+  usePlanoVunesp,
+} from "@/lib/plano-vunesp";
 import { useRevisao } from "@/lib/revisao";
 import { formatarTempo, totalDia, useTempoEstudo } from "@/lib/tempo-estudo";
 import { formatarData, hojeIso, useTrilha } from "@/lib/trilha";
@@ -37,6 +46,24 @@ export function DashboardTrilha({
   const resumo = resumoDashboard(trilha, hojeIso());
   const { top3, maisFraca } = topDesempenho(historico);
   const tempoHoje = totalDia(hoje);
+  /**
+   * Os dois cartões de contagem leem o PLANO (blocos), não as tarefas
+   * manuais antigas — é o plano que manda no estudo do dia (09/12/2026).
+   * "Blocos de hoje" = os blocos do dia de hoje; "Progresso geral" = os
+   * blocos da semana. O sistema antigo não foi apagado: ele continua
+   * alimentando "Dias até a prova" e a sequência de dias estudados.
+   */
+  const { edital } = useEdital();
+  const cargoPlano = cargoPlanoDoCargoAtivo(edital.cargoAtivo);
+  const { concluidos } = usePlanoVunesp();
+  const diaHoje = planoDia(hojeIso());
+  const blocosHoje = diaHoje
+    ? progressoDia(diaHoje, concluidos, cargoPlano)
+    : { feitas: 0, total: 0 };
+  const semanaHoje = semanaDoDia(hojeIso());
+  const progressoDaSemana = semanaHoje
+    ? progressoSemana(semanaHoje, concluidos, cargoPlano)
+    : { diasFeitos: 0, diasTotal: 0, blocosFeitos: 0, blocosTotal: 0 };
 
   const diasTexto =
     resumo.diasAteProva == null
@@ -85,26 +112,26 @@ export function DashboardTrilha({
 
         <li className="rounded-lg bg-secondary p-3">
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <ListChecks className="size-3.5" /> Tarefas de hoje
+            <ListChecks className="size-3.5" /> Blocos de hoje
           </p>
           <p className="mt-1 font-display text-2xl font-bold">
-            {resumo.tarefasHoje.total === 0
+            {blocosHoje.total === 0
               ? "—"
-              : `${resumo.tarefasHoje.feitas}/${resumo.tarefasHoje.total}`}
+              : `${blocosHoje.feitas}/${blocosHoje.total}`}
           </p>
           <p className="text-xs text-muted-foreground">
-            {resumo.tarefasHoje.total === 0
-              ? "Nenhuma tarefa hoje"
-              : resumo.tarefasHoje.feitas === resumo.tarefasHoje.total
+            {blocosHoje.total === 0
+              ? "Nenhum bloco hoje"
+              : blocosHoje.feitas === blocosHoje.total
                 ? "Dia concluído"
-                : "tarefas feitas hoje"}
+                : "blocos feitos hoje"}
           </p>
-          {resumo.tarefasHoje.total > 0 && (
+          {blocosHoje.total > 0 && (
             <div
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
               role="progressbar"
               aria-valuenow={Math.round(
-                (resumo.tarefasHoje.feitas / resumo.tarefasHoje.total) * 100,
+                (blocosHoje.feitas / blocosHoje.total) * 100,
               )}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -112,7 +139,7 @@ export function DashboardTrilha({
               <div
                 className="h-full rounded-full bg-accent"
                 style={{
-                  width: `${(resumo.tarefasHoje.feitas / resumo.tarefasHoje.total) * 100}%`,
+                  width: `${(blocosHoje.feitas / blocosHoje.total) * 100}%`,
                 }}
               />
             </div>
@@ -124,26 +151,30 @@ export function DashboardTrilha({
             <TrendingUp className="size-3.5" /> Progresso geral
           </p>
           <p className="mt-1 font-display text-2xl font-bold">
-            {resumo.progresso.total === 0
+            {progressoDaSemana.blocosTotal === 0
               ? "—"
-              : `${Math.round(resumo.progresso.taxa * 100)}%`}
+              : `${Math.round((progressoDaSemana.blocosFeitos / progressoDaSemana.blocosTotal) * 100)}%`}
           </p>
           <p className="text-xs text-muted-foreground">
-            {resumo.progresso.total === 0
-              ? "Nenhuma tarefa na trilha"
-              : `${resumo.progresso.feitas} de ${resumo.progresso.total} tarefas`}
+            {progressoDaSemana.blocosTotal === 0
+              ? "Semana sem blocos"
+              : `${progressoDaSemana.blocosFeitos} de ${progressoDaSemana.blocosTotal} blocos na semana`}
           </p>
-          {resumo.progresso.total > 0 && (
+          {progressoDaSemana.blocosTotal > 0 && (
             <div
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-border"
               role="progressbar"
-              aria-valuenow={Math.round(resumo.progresso.taxa * 100)}
+              aria-valuenow={Math.round(
+                (progressoDaSemana.blocosFeitos / progressoDaSemana.blocosTotal) * 100,
+              )}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div
                 className="h-full rounded-full bg-accent"
-                style={{ width: `${resumo.progresso.taxa * 100}%` }}
+                style={{
+                  width: `${(progressoDaSemana.blocosFeitos / progressoDaSemana.blocosTotal) * 100}%`,
+                }}
               />
             </div>
           )}

@@ -6,6 +6,7 @@ import {
   materiaMaisFraca,
   proximaData,
   resumoPorMateria,
+  resumoRespostasDoDia,
   type CardRevisao,
   type HistoricoRevisao,
 } from "./revisao";
@@ -130,5 +131,35 @@ describe("resumo por matéria normalizado", () => {
     ]);
     const resumo = resumoPorMateria(h);
     expect(resumo.map((m) => m.materia)).toEqual(["Fraca", "Forte"]);
+  });
+});
+
+describe("resumoRespostasDoDia — respostas do dia (09/12/2026)", () => {
+  // Datas locais (o aparelho conta o dia à meia-noite local).
+  const dia9 = new Date(2026, 11, 9, 10, 0).getTime();
+  const dia8 = new Date(2026, 11, 8, 18, 30).getTime();
+
+  it("só conta os cartões com última revisão no dia; sequencia > 0 é acerto", () => {
+    const h = historico([
+      card("a", "VUNESP", "M", { ultimaRevisao: dia9, sequencia: 2, acertos: 2, erros: 0 }),
+      card("b", "VUNESP", "M", { ultimaRevisao: dia9, sequencia: 0, acertos: 0, erros: 1 }),
+      card("c", "VUNESP", "M", { ultimaRevisao: dia8, sequencia: 3, acertos: 3, erros: 0 }),
+      card("d", "VUNESP", "M", { ultimaRevisao: 0, sequencia: 0 }),
+    ]);
+    expect(resumoRespostasDoDia(h, "2026-12-09")).toEqual({
+      revisadas: 2,
+      certas: 1,
+      erradas: 1,
+    });
+    expect(resumoRespostasDoDia(h, "2026-12-08")).toEqual({
+      revisadas: 1,
+      certas: 1,
+      erradas: 0,
+    });
+    expect(resumoRespostasDoDia(h, "2026-12-10")).toEqual({
+      revisadas: 0,
+      certas: 0,
+      erradas: 0,
+    });
   });
 });

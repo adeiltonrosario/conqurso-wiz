@@ -242,6 +242,35 @@ export function materiaMaisFraca(historico: HistoricoRevisao, banca?: string | n
   return resumo[0]?.materia ?? null;
 }
 
+/**
+ * Respostas de um dia, a partir do histórico: os cartões cuja última
+ * revisão caiu nesse dia (data local). O histórico não guarda cada
+ * resposta — só o acumulado e a última revisão — então cada cartão
+ * conta uma vez, pelo resultado da última tentativa: `sequencia > 0`
+ * = a última foi acerto; `sequencia === 0` = a última foi erro.
+ * É o que o app realmente sabe sobre o dia; nada é estimado.
+ */
+export function resumoRespostasDoDia(
+  historico: HistoricoRevisao,
+  dataIso: string,
+): { revisadas: number; certas: number; erradas: number } {
+  let revisadas = 0;
+  let certas = 0;
+  let erradas = 0;
+  for (const card of Object.values(historico.cards)) {
+    if (!card.ultimaRevisao) continue;
+    const d = new Date(card.ultimaRevisao);
+    const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+      d.getDate(),
+    ).padStart(2, "0")}`;
+    if (dia !== dataIso) continue;
+    revisadas += 1;
+    if (card.sequencia > 0) certas += 1;
+    else erradas += 1;
+  }
+  return { revisadas, certas, erradas };
+}
+
 export function useRevisao() {
   const [historico, setHistorico] = useState<HistoricoRevisao>(VAZIO);
 
