@@ -450,7 +450,15 @@ export function topicoPermitido(edital: EditalEstado, materia: string, topico: s
   if (!materiaPermitida(edital, materia)) return false;
   const alvo = (topico ?? "").trim().toLowerCase();
   if (!alvo) return true;
-  const topicos = topicosDaMateria(edital, materia);
+  // Há vários registros com o mesmo nome de matéria (um por banca/cargo) e
+  // cada um tem sua própria lista de tópicos. O assunto vale se estiver em
+  // QUALQUER um deles: o Detalhamento mostra cada registro separado, mas o
+  // filtro não sabe de qual registro veio o link — olhar só o primeiro
+  // escondia questões cujo assunto só existe no outro registro (ex.:
+  // "Interpretação de Textos" só no Escrevente).
+  const topicos = materiasAtivas(edital)
+    .filter((m) => m.nome.trim().toLowerCase() === materia.trim().toLowerCase())
+    .flatMap((m) => m.topicos);
   if (!topicos.length) return true;
   return topicos.some((t) => {
     const v = t.trim().toLowerCase();

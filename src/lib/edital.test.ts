@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   ehLinkReal,
   leiTemTextoSalvo,
+  questaoPermitida,
   repararBloco3Escrevente,
+  topicoPermitido,
   type EditalEstado,
   type LinkLei,
   type MateriaEdital,
@@ -169,5 +171,69 @@ describe("repararBloco3Escrevente", () => {
     expect(depois.materias).toHaveLength(3);
     expect(depois.materias.find((m) => m.nome === "Raciocínio Lógico")).toBeDefined();
     expect(depois.materias.find((m) => m.nome === "Informática")?.topicos).toEqual(["Windows"]);
+  });
+});
+
+describe("topicoPermitido — mesmo nome de matéria em vários registros (banca/cargo)", () => {
+  const materia = (patch: Partial<MateriaEdital>): MateriaEdital => ({
+    id: patch.id ?? "m1",
+    nome: patch.nome ?? "Língua Portuguesa",
+    grupo: patch.grupo ?? "Conhecimento Geral",
+    bloco: patch.bloco ?? "BLOCO I",
+    topicos: patch.topicos ?? ["Crase"],
+    banca: patch.banca ?? "VUNESP",
+    cargo: patch.cargo ?? "ESCREVENTE",
+  });
+
+  // Sem banca/cargo selecionados (como na sessão do senhor): todos os
+  // registros valem, como no aplicativo.
+  const estado = (materias: MateriaEdital[]): EditalEstado => ({
+    texto: "",
+    materias,
+    cargos: ["ESCREVENTE", "OFICIAL DE JUSTIÇA"],
+    bancas: ["VUNESP"],
+    bancaAtiva: "",
+    cargoAtivo: "",
+  });
+
+  const doisRegistros = estado([
+    materia({
+      id: "oficial",
+      nome: "Língua Portuguesa",
+      cargo: "OFICIAL DE JUSTIÇA",
+      topicos: ["Crase", "Regência", "Colocação Pronominal"],
+    }),
+    materia({
+      id: "escrevente",
+      nome: "Língua Portuguesa",
+      cargo: "ESCREVENTE",
+      topicos: ["Interpretação de Textos", "Crase", "Sintaxe"],
+    }),
+  ]);
+
+  it("assunto só no segundo registro → permitido (era o erro do Detalhamento)", () => {
+    expect(topicoPermitido(doisRegistros, "Língua Portuguesa", "Interpretação de Textos")).toBe(
+      true,
+    );
+    expect(topicoPermitido(doisRegistros, "Língua Portuguesa", "Sintaxe")).toBe(true);
+  });
+
+  it("assunto só no primeiro registro → continua permitido", () => {
+    expect(topicoPermitido(doisRegistros, "Língua Portuguesa", "Colocação Pronominal")).toBe(
+      true,
+    );
+  });
+
+  it("assunto em nenhum registro → não permitido", () => {
+    expect(topicoPermitido(doisRegistros, "Língua Portuguesa", "Morfologia")).toBe(false);
+  });
+
+  it("questão de Interpretação de Textos → permitida (o link do Detalhamento abre)", () => {
+    expect(
+      questaoPermitida(doisRegistros, {
+        materia: "Língua Portuguesa",
+        assunto: "Interpretação de Textos",
+      }),
+    ).toBe(true);
   });
 });
