@@ -1,32 +1,37 @@
 /**
- * Guia organizado de um item do Top 7 — mesma ordem da prévia de
- * Sintaxe aprovada pelo senhor Adeilton (09/12/2026):
+ * Guia organizado de um item cobrado — mesma ordem da prévia de
+ * Sintaxe aprovada pelo senhor Adeilton (09/12/2026), aplicada a
+ * TODOS os artigos de TODAS as matérias (organização dos "Artigos
+ * cobrados desta lei", 09/12/2026):
  *
- *   1. Texto curto do que é cobrado (o `resumo` do item)
+ *   1. Texto curto do que é cobrado (o `resumo` do item = definição)
  *   2. Relevância (quantas questões em quantas provas)
  *   3. Definições dos subtemas, cada uma com um exemplo curto
  *   4. "Como cai na prova"
- *   5. Tabela por prova (prova, quantidade, o que mais caiu)
+ *   5. Tabela por prova, uma linha por questão citada no exemplo
+ *      contado (prova, questão, gabarito, artigo/inciso, o que foi
+ *      cobrado) — substitui o texto corrido "Como cobrou: …"
  *   6. Frase para gravar no fim
  *
  * O título com o número e o selo TOP 7 fica por conta de quem chama o
  * componente. Os blocos 3, 4 e 6 só existem quando o item tem guia
- * detalhado aprovado (`GUIAS_DETALHADOS` — hoje só Sintaxe); sem ele,
- * o bloco é omitido em vez de inventado. A tabela é derivada do
- * `exemplo` já contado; quando a soma dela difere do total contado
- * do item, a nota abaixo da tabela mostra a diferença.
+ * detalhado aprovado (`GUIAS_DETALHADOS` — hoje só Sintaxe e
+ * Falsidade documental); sem ele, o bloco é omitido em vez de
+ * inventado. A tabela é derivada do `exemplo` já contado; quando o
+ * exemplo não permite extrair questões, o texto do exemplo aparece
+ * como estava, sem perder nenhuma informação. Quando a soma da
+ * tabela difere do total contado do item, a nota abaixo da tabela
+ * mostra a diferença.
  */
 import type { ItemLeitura } from "@/lib/leis-resumidas";
 import {
   guiaDetalhadoDe,
-  parseTabelaPorProva,
-  somaTabela,
+  parseQuestoesPorProva,
 } from "@/lib/guia-top7";
 
 export function GuiaTop7({ item }: { item: ItemLeitura }) {
   const guia = guiaDetalhadoDe(item.artigo);
-  const linhas = parseTabelaPorProva(item.exemplo);
-  const soma = somaTabela(linhas);
+  const linhas = parseQuestoesPorProva(item.exemplo);
   const media =
     item.questoes != null && item.provas > 0
       ? (item.questoes / item.provas).toFixed(1).replace(".", ",")
@@ -64,30 +69,39 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
         </span>
       )}
 
-      {linhas.length > 0 && (
+      {linhas.length > 0 ? (
         <span className="mt-2 block">
           <span className="block font-semibold">Por prova</span>
-          <table className="mt-1 w-full text-xs">
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th className="py-1 pr-2 font-medium">Prova</th>
-                <th className="py-1 pr-2 text-right font-medium">Questões</th>
-                <th className="py-1 font-medium">O que mais caiu</th>
-              </tr>
-            </thead>
-            <tbody>
-              {linhas.map((l) => (
-                <tr key={l.prova} className="border-b border-border/60 align-top last:border-0">
-                  <td className="py-1 pr-2">{l.prova}</td>
-                  <td className="py-1 pr-2 text-right font-semibold">{l.questoes}</td>
-                  <td className="py-1 text-muted-foreground">{l.foco}</td>
+          <span className="mt-1 block overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="py-1 pr-2 font-medium">Prova</th>
+                  <th className="py-1 pr-2 font-medium">Questão</th>
+                  <th className="py-1 pr-2 font-medium">Gab.</th>
+                  <th className="py-1 pr-2 font-medium">Artigo</th>
+                  <th className="py-1 font-medium">O que foi cobrado</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {item.questoes != null && soma !== item.questoes && (
+              </thead>
+              <tbody>
+                {linhas.map((l) => (
+                  <tr
+                    key={`${l.prova}|${l.questao}`}
+                    className="border-b border-border/60 align-top last:border-0"
+                  >
+                    <td className="py-1 pr-2 whitespace-nowrap">{l.prova}</td>
+                    <td className="py-1 pr-2 whitespace-nowrap font-semibold">{l.questao}</td>
+                    <td className="py-1 pr-2 text-center font-semibold">{l.gabarito ?? "—"}</td>
+                    <td className="py-1 pr-2 whitespace-nowrap">{l.artigo || "—"}</td>
+                    <td className="py-1 text-muted-foreground">{l.cobrou || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </span>
+          {item.questoes != null && linhas.length !== item.questoes && (
             <span className="block text-muted-foreground">
-              A tabela soma {soma} questões citadas por prova; o total contado do item é{" "}
+              A tabela lista {linhas.length} questões citadas por prova; o total contado do item é{" "}
               {item.questoes}.
             </span>
           )}
@@ -95,6 +109,12 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
             <span className="block text-muted-foreground">{guia.notaTabela}</span>
           )}
         </span>
+      ) : (
+        item.exemplo && (
+          <span className="mt-2 block text-muted-foreground">
+            Como cobrou: {item.exemplo}
+          </span>
+        )
       )}
 
       {guia && (

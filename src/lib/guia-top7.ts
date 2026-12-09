@@ -69,6 +69,17 @@ export const GUIAS_DETALHADOS: Record<string, GuiaDetalhado> = {
     notaTabela:
       "Lista soma 49 questões únicas. Falta 1 para os 50 — candidatas: 2023 Q24, 08/09 Q21 ou reaplicação Q19.",
   },
+  /**
+   * Falsidade documental — "como cai" e frase aprovados pelo senhor
+   * Adeilton na prévia dos Artigos cobrados (09/12/2026). Sem
+   * definições de subtemas aprovadas: a definição é o `resumo` do item.
+   */
+  "Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)": {
+    definicoes: [],
+    comoCai:
+      "A banca cobra a diferença entre falsidade material (autenticidade) e ideológica (conteúdo), e o uso do documento falso.",
+    fraseParaGravar: "Falsidade material é o documento; ideológica é o conteúdo.",
+  },
 };
 
 export function guiaDetalhadoDe(artigo: string): GuiaDetalhado | undefined {
@@ -184,4 +195,244 @@ export function parseTabelaPorProva(exemplo: string | undefined): LinhaTabelaPor
 
 export function somaTabela(linhas: LinhaTabelaPorProva[]): number {
   return linhas.reduce((s, l) => s + l.questoes, 0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tabela por questão — Artigos cobrados (ordem fixa aprovada 09/12)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Uma linha da tabela por questão dos Artigos cobrados: cada questão
+ * citada no `exemplo` contado do item, com prova, número, gabarito,
+ * artigo/inciso cobrado e o que a banca cobrou. Nada é inventado:
+ * tudo sai do `exemplo` que já está verificado no app. Quando o
+ * exemplo não permite extrair a linha (sem número de questão, sem
+ * gabarito), a coluna fica vazia — a tela mostra "—".
+ */
+export type LinhaQuestaoPorProva = {
+  prova: string;
+  questao: string;
+  gabarito: string | null;
+  artigo: string;
+  cobrou: string;
+};
+
+/** Rótulos de prova, do mais específico para o mais genérico. */
+const ROTULOS_QUESTAO =
+  /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)/g;
+
+/** Corta reconciliações e notas que não são citação de questão. */
+function cortarNotasFinais(texto: string): string {
+  let cortado = semNaoConta(texto);
+  for (const marcador of ["(Total listado:", "Fora do escopo", "não contada:"]) {
+    const i = cortado.toLowerCase().indexOf(marcador.toLowerCase());
+    if (i >= 0) cortado = cortado.slice(0, i);
+  }
+  return cortado;
+}
+
+function limparCobrou(texto: string): string {
+  let limpo = texto.trim();
+  // "(V1)", "(V2)"… no começo não é o que foi cobrado.
+  limpo = limpo.replace(/^\((?:V\d+)\)\s*/g, "");
+  // Frase inteira entre parênteses: tira os parênteses de fora.
+  if (limpo.startsWith("(") && limpo.endsWith(")")) {
+    limpo = limpo.slice(1, -1).trim();
+  }
+  // Sobra de reconciliação ("= 4 questões...") não é o que foi cobrado.
+  const igual = limpo.indexOf(" = ");
+  if (igual >= 0) limpo = limpo.slice(0, igual).trim();
+  limpo = limpo.replace(/[,;\s]+$/, "").replace(/\.$/, "").trim();
+  return limpo;
+}
+
+/**
+ * Extrai "art. 305", "arts. 297, 298 e 299", "art. 296, §1º, II",
+ * "art. 312, §§2º e 3º" ou "art. 345, parágrafo único" do começo do
+ * texto; o resto é o que foi cobrado. Sem "art." no começo, devolve
+ * artigo vazio e o texto inteiro como resto.
+ */
+function extrairArtigo(texto: string): { artigo: string; resto: string } {
+  if (!/^arts?\.?\s*\d/i.test(texto)) return { artigo: "", resto: texto };
+  const partes = texto.split(/,\s*/);
+  let artigo = partes[0] ?? "";
+  let i = 1;
+  while (i < partes.length) {
+    const p = partes[i] ?? "";
+    if (/^(§+\s*\d|parágrafo único|caput|IV|III|II|I|V|VI|VII|VIII|IX|X|\d+|e\s+\d+)/i.test(p)) {
+      artigo += `, ${p}`;
+      i++;
+    } else {
+      break;
+    }
+  }
+  return { artigo: artigo.trim(), resto: partes.slice(i).join(", ").trim() };
+}
+
+/** Gabarito da citação: "gab. D", "gabarito D" ou "(A — ...)". */
+function gabaritoDe(segmento: string): string | null {
+  const gab = segmento.match(/gab(?:arito)?\.?\s*([A-E])\b/);
+  if (gab?.[1]) return gab[1];
+  const paren = segmento.match(/\(([A-E])\s*—/);
+  if (paren?.[1]) return paren[1];
+  return null;
+}
+
+/**
+ * Artigo e o que foi cobrado de um trecho narrativo depois do número
+ * da questão. Ex.: " — art. 305, supressão de documento (exige
+ * documento verdadeiro)" → art. 305 + "supressão de documento…".
+ * " — ANULADA (gabarito oficial final N; …)" → sem artigo, o texto
+ * inteiro é o que foi cobrado.
+ */
+function artigoECobrouDe(segmento: string): { artigo: string; cobrou: string } {
+  // Forma "(A — substituição, ...)" da Crase: o que foi cobrado está
+  // dentro do parêntese, depois da letra e do travessão.
+  const paren = segmento.match(/\([A-E]\s*—\s*([^)]*)\)/);
+  if (paren?.[1] !== undefined && segmento.indexOf("(") < segmento.indexOf("—")) {
+    return { artigo: "", cobrou: limparCobrou(paren[1]) };
+  }
+  const travessao = segmento.indexOf(" — ");
+  if (travessao >= 0) {
+    const antes = segmento.slice(0, travessao);
+    const depois = segmento.slice(travessao + 3);
+    const dentroParenteses = antes.lastIndexOf("(") > antes.lastIndexOf(")");
+    const partes = depois.split(" — ");
+    const esquerda = partes[0] ?? "";
+    const direita = partes.slice(1).join(" — ");
+    // O artigo pode estar antes do travessão, dentro do parêntese:
+    // "(art. 293, IV — falsificar cautela de penhor)".
+    const artsAntes = [...antes.matchAll(/arts?\.?\s*\d/gi)];
+    const ultimoArt = artsAntes[artsAntes.length - 1];
+    if (ultimoArt?.index !== undefined) {
+      const { artigo } = extrairArtigo(antes.slice(ultimoArt.index));
+      if (artigo) {
+        let cobrou = direita || esquerda;
+        if (dentroParenteses) cobrou = cobrou.replace(/\)\.?$/, "").trim();
+        return { artigo, cobrou: limparCobrou(cobrou) };
+      }
+    }
+    const { artigo, resto } = extrairArtigo(esquerda);
+    if (artigo) {
+      let cobrou = direita || resto;
+      if (dentroParenteses) cobrou = cobrou.replace(/\)\.?$/, "").trim();
+      return { artigo, cobrou: limparCobrou(cobrou) };
+    }
+    // Sem artigo: o texto depois do travessão é o que foi cobrado.
+    return { artigo: "", cobrou: limparCobrou(depois) };
+  }
+  const art = segmento.match(/arts?\.?\s*\d/);
+  if (art?.index !== undefined) {
+    const { artigo, resto } = extrairArtigo(segmento.slice(art.index));
+    return { artigo, cobrou: limparCobrou(resto) };
+  }
+  return { artigo: "", cobrou: limparCobrou(segmento.replace(/^,\s*/, "")) };
+}
+
+/**
+ * Grupos listados "2018: 7 (Q05 C reescrita, Q07 A concordância, …)".
+ * Cada entrada vira uma linha; o que foi cobrado é o descritor da
+ * entrada ("reescrita") ou, quando a lista depois do parêntese tem
+ * um item por questão, o item na mesma posição.
+ */
+function parseGruposListados(texto: string): LinhaQuestaoPorProva[] {
+  const rotuloGrupo =
+    /(Reaplicação 2024|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)\s*:\s*\d+\s*\(/g;
+  const grupos = [...texto.matchAll(rotuloGrupo)];
+  if (grupos.length === 0) return [];
+  const linhas: LinhaQuestaoPorProva[] = [];
+  for (let g = 0; g < grupos.length; g++) {
+    const grupo = grupos[g];
+    if (!grupo?.[1]) continue;
+    const rotuloGrupo = grupo[1];
+    const abre = grupo.index + grupo[0].length - 1;
+    const fecha = texto.indexOf(")", abre);
+    if (fecha < 0) continue;
+    const dentro = texto.slice(abre + 1, fecha);
+    const entradas = [
+      ...dentro.matchAll(/Q(\d{1,3})(?!\d)\s+([A-E])\b\s*([^,)]*)/g),
+    ];
+    const fimFoco = grupos[g + 1]?.index ?? texto.length;
+    const focoTexto = texto
+      .slice(fecha + 1, fimFoco)
+      .replace(/^\s*—\s*/, "")
+      .replace(/^\s*\.\s*/, "")
+      .replace(/\s*\.\s*$/, "")
+      .trim();
+    const foco = focoTexto
+      ? focoTexto.split(/,\s*/).map((f) => f.trim()).filter(Boolean)
+      : [];
+    entradas.forEach(([ , numero, gabarito, descritor ], pos) => {
+      const desc = (descritor ?? "").split(" — ")[0]?.trim() ?? "";
+      const cobrou = foco.length === entradas.length ? (foco[pos] ?? desc) : desc;
+      linhas.push({
+        prova: rotuloProva(rotuloGrupo),
+        questao: `Q${numero}`,
+        gabarito: gabarito ?? null,
+        artigo: "",
+        cobrou: cobrou ?? "",
+      });
+    });
+  }
+  return linhas;
+}
+
+/**
+ * Tabela por questão derivada do `exemplo` contado do item.
+ * - Formato listado "ano: N (Q.. ..) — foco…": uma linha por questão.
+ * - Formato narrativo "2018 Q25, gab. D — art. 305, …; Q26, gab. C…":
+ *   uma linha por citação, herdando a prova da citação anterior.
+ * Citações marcadas como "Não conta" ou "Fora do escopo" não entram;
+ * códigos de questão do Qconcursos (Q + 7 dígitos) não são citação.
+ * Devolve [] quando o exemplo não permite extrair questões — nesse
+ * caso a tela mostra o texto do exemplo como estava, sem perder nada.
+ */
+export function parseQuestoesPorProva(exemplo: string | undefined): LinhaQuestaoPorProva[] {
+  if (!exemplo) return [];
+  const texto = cortarNotasFinais(exemplo);
+  const listadas = parseGruposListados(texto);
+  if (listadas.length > 0) return dedupQuestoes(listadas);
+
+  const citacao =
+    /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)?\s*Q(\d{1,3})(?!\d)/g;
+  const ocorrencias = [...texto.matchAll(citacao)];
+  if (ocorrencias.length === 0) return [];
+  const linhas: LinhaQuestaoPorProva[] = [];
+  let provaAtual = "";
+  let fimCitacaoAnterior = 0;
+  for (let i = 0; i < ocorrencias.length; i++) {
+    const oc = ocorrencias[i];
+    if (!oc?.[2]) continue;
+    const rotuloProprio = oc[1];
+    const inicio = oc.index ?? 0;
+    // Rótulo de prova no trecho entre a citação anterior e esta
+    // ("Escrevente 2025: +1 (Q04)") vale para esta questão.
+    const vao = texto.slice(fimCitacaoAnterior, inicio);
+    const rotulosNoVao = [...vao.matchAll(ROTULOS_QUESTAO)];
+    const ultimoNoVao = rotulosNoVao[rotulosNoVao.length - 1]?.[0];
+    if (rotuloProprio) provaAtual = rotuloProva(rotuloProprio);
+    else if (ultimoNoVao) provaAtual = rotuloProva(ultimoNoVao);
+    const fim = ocorrencias[i + 1]?.index ?? texto.length;
+    const segmento = texto.slice(inicio + oc[0].length, fim);
+    const { artigo, cobrou } = artigoECobrouDe(segmento);
+    linhas.push({
+      prova: provaAtual,
+      questao: `Q${oc[2]}`,
+      gabarito: gabaritoDe(segmento),
+      artigo,
+      cobrou,
+    });
+    fimCitacaoAnterior = inicio + oc[0].length;
+  }
+  return dedupQuestoes(linhas);
+}
+
+function dedupQuestoes(linhas: LinhaQuestaoPorProva[]): LinhaQuestaoPorProva[] {
+  const vistas = new Set<string>();
+  return linhas.filter((l) => {
+    const chave = `${l.prova}|${l.questao}`;
+    if (vistas.has(chave)) return false;
+    vistas.add(chave);
+    return true;
+  });
 }

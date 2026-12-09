@@ -518,22 +518,7 @@ function LinhaMateria({
                         </span>
                       )}
                     </span>
-                    {ehTop7(item) ? (
-                      <GuiaTop7 item={item} />
-                    ) : (
-                      <>
-                        <span className="block text-muted-foreground">{item.resumo}</span>
-                        <span className="block font-semibold">
-                          Relevância:{" "}
-                          {item.questoes != null
-                            ? `${item.questoes} questões em ${item.provas} provas`
-                            : `em ${item.provas} provas`}
-                        </span>
-                        {item.exemplo && (
-                          <span className="block text-muted-foreground">{item.exemplo}</span>
-                        )}
-                      </>
-                    )}
+                    <GuiaTop7 item={item} />
                   </li>
                 ))}
               </ul>

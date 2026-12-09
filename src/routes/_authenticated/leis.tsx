@@ -19,6 +19,7 @@ import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
+import { GuiaTop7 } from "@/components/GuiaTop7";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { LeiIntegralPainel } from "@/components/LeiIntegral";
 import { FavoritosPainel } from "@/components/Favoritos";
@@ -519,12 +520,7 @@ function LeisPage() {
                     ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
                     : `em ${item.provas} prova(s)`}
                 </span>
-                <span className="block text-xs text-muted-foreground">{item.resumo}</span>
-                {item.exemplo && (
-                  <span className="block text-xs text-muted-foreground">
-                    Como cobrou: {item.exemplo}
-                  </span>
-                )}
+                <GuiaTop7 item={item} />
                 {item.separacaoCraseRegencia && (
                   <span className="block text-xs">
                     Separado por comando — Crase pedida: {item.separacaoCraseRegencia.craseDireta} ·

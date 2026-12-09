@@ -656,18 +656,7 @@ export function PainelIncidencia({
                             {" "}— cobrado em {item.provas} prova(s)
                             {item.questoes ? ` · ${item.questoes} questão(ões)` : ""}
                           </span>
-                          {indice < TOP7_LEITURA ? (
-                            <GuiaTop7 item={item} />
-                          ) : (
-                            <>
-                              <span className="block text-muted-foreground">{item.resumo}</span>
-                              {item.exemplo && (
-                                <span className="block text-muted-foreground">
-                                  Como cobrou: {item.exemplo}
-                                </span>
-                              )}
-                            </>
-                          )}
+                          <GuiaTop7 item={item} />
                           {item.separacaoCraseRegencia && (
                             <span className="block">
                               Separado por comando — Crase pedida: {item.separacaoCraseRegencia.craseDireta} · Regência
