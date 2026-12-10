@@ -142,6 +142,76 @@ export function AulaInstrucao({ aula }: { aula: AulaVunesp }) {
             vêm depois.
           </p>
 
+          {aula.leituraTexto && (
+            <div className="rounded-lg border border-border bg-card p-3">
+              <h3 className="font-display text-sm font-bold">Leitura real do texto</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Leia o texto inteiro antes da explicação — é o texto real da questão.
+              </p>
+              {aula.leituraTexto.audio && (
+                <>
+                  <p className="mt-2 text-xs font-semibold">
+                    Ouvir a leitura — {aula.leituraTexto.voz ?? "Aria"} (
+                    {aula.leituraTexto.duracaoAudio})
+                  </p>
+                  <audio
+                    controls
+                    preload="none"
+                    src={aula.leituraTexto.audio}
+                    className="mt-1 w-full"
+                  >
+                    Seu navegador não reproduz áudio.
+                  </audio>
+                </>
+              )}
+              <div className="mt-2 space-y-2">
+                {aula.leituraTexto.texto.split(/\n/).map((paragrafo, i) => (
+                  <p key={i} className={i === 0 ? "font-semibold" : undefined}>
+                    {paragrafo}
+                  </p>
+                ))}
+              </div>
+              <p className="mt-2 text-xs italic text-muted-foreground">
+                {aula.leituraTexto.fonte}
+              </p>
+            </div>
+          )}
+
+          {aula.comoCheguei && (
+            <div className="rounded-lg border border-border bg-card p-3">
+              <h3 className="font-display text-sm font-bold">
+                Como cheguei à resposta — {aula.comoCheguei.questao}
+              </h3>
+              {aula.comoCheguei.audio && (
+                <>
+                  <p className="mt-2 text-xs font-semibold">
+                    Ouvir a explicação — {aula.comoCheguei.voz ?? "Palhaço"} (
+                    {aula.comoCheguei.duracaoAudio})
+                  </p>
+                  <audio
+                    controls
+                    preload="none"
+                    src={aula.comoCheguei.audio}
+                    className="mt-1 w-full"
+                  >
+                    Seu navegador não reproduz áudio.
+                  </audio>
+                </>
+              )}
+              <ol className="mt-2 list-decimal space-y-2 pl-5">
+                {aula.comoCheguei.passos.map((passo) => (
+                  <li key={passo.titulo}>
+                    <span className="font-semibold">{passo.titulo}: </span>
+                    {passo.texto}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 rounded-lg bg-secondary p-2 text-xs font-semibold">
+                {aula.comoCheguei.fechamento}
+              </p>
+            </div>
+          )}
+
           {aula.temas ? (
             aula.temas.map((tema) => (
               <div key={tema.titulo} className="space-y-3 border-t border-border pt-3">

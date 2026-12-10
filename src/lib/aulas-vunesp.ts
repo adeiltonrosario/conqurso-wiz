@@ -15,6 +15,23 @@
  * depois da aprovação dele. Aparece na tela Hoje nos dias de gramática
  * (Semana 2 — Crase, Regência e Sintaxe), no lugar da amostra.
  *
+ * LEITURA REAL + COMO CHEGUEI (09/12/2026, pedido dele: "na aula de
+ * instrução de interpretação de texto seria necessário a leitura real
+ * do texto e a explicação para o usuário entender como chegou a
+ * resposta" — e "apenas adicione, mas não retire o conceito essencial
+ * e os outros modelos que estão"): a aula-amostra ganhou duas seções
+ * novas, ANTES da explicação — "Leitura real do texto" (o editorial
+ * completo, reutilizado da Q1) e "Como cheguei à resposta" (os 3
+ * passos da Q1, gabarito B). Nada do modelo foi retirado.
+ * ÁUDIOS DAS DUAS SEÇÕES (09/12/2026, aprovado por ele: "Aria lê o
+ * texto e o palhaço explicação"): a leitura é lida pela Aria
+ * (`aula-par1-leitura-texto-voz-aria.mp3`, 3min12s) e a explicação é
+ * do palhaço (`aula-par1-explicacao-como-cheguei-voz-palhaco.mp3`,
+ * 50s). Cada seção tem o seu botão de áudio; a leitura não usa a
+ * troca de voz da aula inteira, porque o roteiro é diferente do da
+ * explicação. Os arquivos ficam em `public/aulas/`, no mesmo padrão
+ * dos áudios da amostra.
+ *
  * DUAS VOZES (07/12/2026, pedido dele: "Teria como manter as duas
  * vozes?"): cada aula tem um áudio por voz, mesmo roteiro. O cartão da
  * aula tem um botão para trocar a voz e guarda a escolha no navegador.
@@ -75,6 +92,43 @@ export type TemaAula = {
   pegadinha: string;
 };
 
+export type LeituraTextoAula = {
+  /** "Choque de realidade na Polônia". */
+  titulo: string;
+  /** O texto COMPLETO, como publicado — nunca resumo. */
+  texto: string;
+  /** "(Editorial. https://www.estadao.com.br/opiniao, 12.09.2025. Adaptado)". */
+  fonte: string;
+  /** Áudio da leitura do texto, voz da Aria (`public/aulas/...`). */
+  audio?: string;
+  /** Duração do áudio da leitura, conferida (ex.: "3min12s"). */
+  duracaoAudio?: string;
+  /** Voz que lê o texto: "Aria". */
+  voz?: string;
+};
+
+export type PassoComoCheguei = {
+  /** "Passo 1 — Leia a conclusão primeiro". */
+  titulo: string;
+  /** O passo, com as frases do texto que decidem a questão. */
+  texto: string;
+};
+
+export type ComoChegueiAula = {
+  /** "Q1, gabarito B". */
+  questao: string;
+  /** Os passos, em ordem, do texto até a resposta. */
+  passos: PassoComoCheguei[];
+  /** Frase de fechamento do caminho. */
+  fechamento: string;
+  /** Áudio da explicação dos passos, voz do palhaço (`public/aulas/...`). */
+  audio?: string;
+  /** Duração do áudio da explicação, conferida (ex.: "50s"). */
+  duracaoAudio?: string;
+  /** Voz que explica: "Palhaço". */
+  voz?: string;
+};
+
 export type AulaVunesp = {
   id: string;
   deck: DeckPlano;
@@ -97,6 +151,22 @@ export type AulaVunesp = {
   /** Questões reais que sustentam a aula. */
   base: BaseBancaAula[];
   fraseGravar: string;
+  /**
+   * Leitura real do texto (09/12/2026, pedido dele: a aula de
+   * Interpretação precisa do texto real, lido na íntegra, para o
+   * usuário entender como se chega à resposta). Só ADICIONA — o
+   * Conceito Essencial e os demais modelos continuam intactos.
+   * O texto é o mesmo da questão, reutilizado de `vunesp-fase1.ts`
+   * (Par 1, Q1 original), nunca redigido nem resumido. O áudio da
+   * leitura é da Aria (3min12s) e o da explicação, do palhaço (50s),
+   * aprovados por ele em 09/12/2026.
+   */
+  leituraTexto?: LeituraTextoAula;
+  /**
+   * Como cheguei à resposta (09/12/2026): o caminho passo a passo
+   * da questão indicada, do texto até o gabarito. Só ADICIONA.
+   */
+  comoCheguei?: ComoChegueiAula;
   /**
    * Aula com vários temas (a de gramática): cada tema tem as suas
    * 4 partes. Quando presente, o cartão mostra os temas; as 4 partes
@@ -175,6 +245,44 @@ export const AULA_PAR1_INTERPRETACAO: AulaVunesp = {
     },
   ],
   fraseGravar: "Procure a conclusão para a posição do autor; a ideia predominante refutada não é a tese dele.",
+  leituraTexto: {
+    titulo: "Choque de realidade na Polônia",
+    texto: `Choque de realidade na Polônia
+A madrugada de 10 de setembro passado foi um divisor de águas: 19 drones russos penetraram o espaço aéreo da Polônia, membro da Otan, obrigando caças poloneses e holandeses a abatê-los. Foi a primeira vez desde 1949 que aeronaves da aliança confrontaram armamentos russos em território aliado. O premiê polonês, Donald Tusk, alertou: "Foi o momento mais próximo de um conflito aberto desde a 2a Guerra Mundial". O gesto deixou claro o que está em jogo: a credibilidade da defesa coletiva no coração da ordem euro-atlântica.
+Moscou acusou Varsóvia de disseminar "mitos". Mas a escala, a origem e o momento – às vésperas do exercício Zapad, na Bielorrússia, que tradicionalmente ensaia cenários de guerra contra a Otan – não deixam dúvidas: foi uma operação de sondagem. Vladimir Putin buscou testar tempo de resposta, interoperabilidade e nervos políticos da aliança, a fim de expor velhas fissuras e, sobretudo, abrir novas. A estratégia é antiga, mas eficaz: avançar por meio de provocações ambíguas, negar responsabilidade e colher inteligência e dividendos psicológicos.
+A resposta não pode ser tímida nem só verbal. É preciso combinar três dimensões. Primeiro, defesa ativa: interceptar sistematicamente qualquer incursão, reforçar o policiamento aéreo e deslocar barreiras antiaéreas para o leste. Segundo, apoio ampliado à Ucrânia: negar à Rússia os "santuários" de onde partem ataques implica fornecer a Kiev arsenais de longo alcance, inteligência e meios industriais para atingir fábricas de drones e mísseis no território russo. Terceiro, clareza estratégica: a Otan precisa provar que não tolerará a criação de uma nova "zona cinzenta" em seu firmamento, riscando linhas vermelhas – ao invés de diluí-las.
+A investida na Polônia foi o ensaio de um desafio maior à segurança europeia e ao sistema internacional. O episódio serve de alerta a líderes europeus que continuam a tratar suas obrigações de defesa com tibieza, ao contrário da Polônia, que leva a ameaça russa a sério. A diretora de Relações Exteriores da União Europeia enunciou a verdade da qual muitos se esquivam: "A guerra da Rússia está escalando, não acabando".
+A lição é tão antiga quanto a guerra: fraqueza é um convite à agressão. Reagir com firmeza já não é escalar, é dissuadir. Armar a Ucrânia e fortalecer a integridade da Otan são a única forma de evitar que a Rússia transforme provocações em rotina, e rotinas, em guerra aberta. O teste foi feito. A hora da verdade chegou.`,
+    fonte: "(Editorial. https://www.estadao.com.br/opiniao, 12.09.2025. Adaptado)",
+    audio: "/aulas/aula-par1-leitura-texto-voz-aria.mp3",
+    duracaoAudio: "3min12s",
+    voz: "Aria",
+  },
+  comoCheguei: {
+    questao: "Q1, gabarito B",
+    passos: [
+      {
+        titulo: "Passo 1 — Leia a conclusão primeiro",
+        texto:
+          "O último parágrafo diz: \"fraqueza é um convite à agressão. Reagir com firmeza já não é escalar, é dissuadir.\" A tese é reagir com firmeza.",
+      },
+      {
+        titulo: "Passo 2 — Localize a frase que decide",
+        texto:
+          "\"A guerra da Rússia está escalando, não acabando.\" Quem escala a violência é a Rússia.",
+      },
+      {
+        titulo: "Passo 3 — Elimine a troca da banca",
+        texto:
+          "A alternativa errada diz que são os países-membros da Otan que escalam a violência — ela troca o agente. A certa mantém a Rússia como agente.",
+      },
+    ],
+    fechamento:
+      "Leia o texto, ache a frase da tese, e confira quem faz a ação antes de olhar as alternativas.",
+    audio: "/aulas/aula-par1-explicacao-como-cheguei-voz-palhaco.mp3",
+    duracaoAudio: "50s",
+    voz: "Palhaço",
+  },
 };
 
 /**

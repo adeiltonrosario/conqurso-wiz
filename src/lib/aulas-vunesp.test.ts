@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   AULAS_VUNESP,
   AULA_GRAMATICA_5_TEMAS,
+  AULA_PAR1_INTERPRETACAO,
   aulaDoDia,
   aulaDoPar,
   aulaGramaticaDoDia,
   aulaPrimeiro,
 } from "./aulas-vunesp";
 import { planoDia } from "./plano-vunesp";
+import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
   it("há duas aulas: a amostra do Par 1 e a de gramática (5 temas)", () => {
@@ -94,6 +96,84 @@ describe("aulas-vunesp — amostra", () => {
     // 09/12 (Fase 0, Decisão, dia 1 após o reset) e 15/12 não têm aula: entra a primeira (a amostra).
     expect(aulaPrimeiro(planoDia("2026-12-09")!)?.id).toBe(AULAS_VUNESP[0]!.id);
     expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+  });
+});
+
+describe("aulas-vunesp — leitura real + como cheguei (Par 1, aprovado 09/12/2026)", () => {
+  it("a leitura é o editorial COMPLETO da Q1, reutilizado de vunesp-fase1.ts — nunca redigido nem resumido", () => {
+    const aula = AULA_PAR1_INTERPRETACAO;
+    const q1 = PARES_FASE1[0]!.questoes[0]!;
+    const original = q1.versoes.find((v) => v.tipo === "original")!;
+    const enunciado = original.enunciado;
+    const inicio = enunciado.indexOf("Choque de realidade na Polônia");
+    const fimFonte = enunciado.indexOf("\n(Editorial.");
+    expect(inicio).toBeGreaterThanOrEqual(0);
+    expect(fimFonte).toBeGreaterThan(inicio);
+    // O texto da aula é exatamente o editorial do enunciado, sem a linha da fonte.
+    expect(aula.leituraTexto!.texto).toBe(enunciado.slice(inicio, fimFonte));
+    expect(aula.leituraTexto!.titulo).toBe("Choque de realidade na Polônia");
+    expect(aula.leituraTexto!.fonte).toBe(
+      "(Editorial. https://www.estadao.com.br/opiniao, 12.09.2025. Adaptado)",
+    );
+    // Texto completo: título + 5 parágrafos, com as frases que decidem a Q1.
+    expect(aula.leituraTexto!.texto).toContain("19 drones russos penetraram o espaço aéreo da Polônia");
+    expect(aula.leituraTexto!.texto).toContain("A guerra da Rússia está escalando, não acabando");
+    expect(aula.leituraTexto!.texto).toContain("Reagir com firmeza já não é escalar, é dissuadir");
+  });
+
+  it("como cheguei à resposta: os 3 passos aprovados da Q1, gabarito B, e o fechamento", () => {
+    const como = AULA_PAR1_INTERPRETACAO.comoCheguei!;
+    expect(como.questao).toBe("Q1, gabarito B");
+    expect(como.passos).toHaveLength(3);
+    expect(como.passos[0]!.titulo).toBe("Passo 1 — Leia a conclusão primeiro");
+    expect(como.passos[0]!.texto).toContain("fraqueza é um convite à agressão");
+    expect(como.passos[0]!.texto).toContain("A tese é reagir com firmeza");
+    expect(como.passos[1]!.titulo).toBe("Passo 2 — Localize a frase que decide");
+    expect(como.passos[1]!.texto).toContain("A guerra da Rússia está escalando, não acabando");
+    expect(como.passos[1]!.texto).toContain("Quem escala a violência é a Rússia");
+    expect(como.passos[2]!.titulo).toBe("Passo 3 — Elimine a troca da banca");
+    expect(como.passos[2]!.texto).toContain("países-membros da Otan que escalam a violência");
+    expect(como.passos[2]!.texto).toContain("troca o agente");
+    expect(como.fechamento).toBe(
+      "Leia o texto, ache a frase da tese, e confira quem faz a ação antes de olhar as alternativas.",
+    );
+  });
+
+  it("só ADICIONOU: Conceito Essencial e os demais modelos continuam intactos", () => {
+    const aula = AULA_PAR1_INTERPRETACAO;
+    expect(aula.conceito).toContain("leia a conclusão antes de olhar as alternativas");
+    expect(aula.diaADia).toContain("passageiro");
+    expect(aula.tabela).toHaveLength(3);
+    expect(aula.pegadinha).toContain("Q1, gabarito B");
+    expect(aula.pegadinha).toContain("Q2, gabarito D");
+    expect(aula.verificacao).toContain("ao contrário da ideia predominante");
+    expect(aula.respostaVerificacao).toBe("É a ideia que ele derruba. A tese é a nova.");
+    expect(aula.fraseGravar).toBe(
+      "Procure a conclusão para a posição do autor; a ideia predominante refutada não é a tese dele.",
+    );
+    expect(aula.base).toHaveLength(2);
+    expect(aula.base[0]!.gabarito).toBe("B");
+  });
+
+  it("a aula de gramática não ganha as seções (só o Par 1 tem texto real)", () => {
+    expect(AULA_GRAMATICA_5_TEMAS.leituraTexto).toBeUndefined();
+    expect(AULA_GRAMATICA_5_TEMAS.comoCheguei).toBeUndefined();
+  });
+
+  it("áudios das seções (aprovado 09/12/2026): Aria lê o texto, o palhaço explica — sem misturar as vozes", () => {
+    const aula = AULA_PAR1_INTERPRETACAO;
+    expect(aula.leituraTexto!.audio).toBe("/aulas/aula-par1-leitura-texto-voz-aria.mp3");
+    expect(aula.leituraTexto!.voz).toBe("Aria");
+    expect(aula.leituraTexto!.duracaoAudio).toBe("3min12s");
+    expect(aula.comoCheguei!.audio).toBe(
+      "/aulas/aula-par1-explicacao-como-cheguei-voz-palhaco.mp3",
+    );
+    expect(aula.comoCheguei!.voz).toBe("Palhaço");
+    expect(aula.comoCheguei!.duracaoAudio).toBe("50s");
+    // Os dois áudios da aula inteira (mesmo roteiro, troca de voz) não mudam.
+    expect(aula.vozes).toHaveLength(2);
+    expect(aula.vozes[0]!.id).toBe("palhaco");
+    expect(aula.vozes[1]!.id).toBe("aria");
   });
 });
 
