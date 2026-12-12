@@ -15,6 +15,18 @@
  * depois da aprovação dele. Aparece na tela Hoje nos dias de gramática
  * (Semana 2 — Crase, Regência e Sintaxe), no lugar da amostra.
  *
+ * LOTE DE 11/12/2026 (ordem do dono: "Empurra tudo isso para o
+ * aplicativo"): 8 aulas novas com texto + áudio da Ária, ligadas ao
+ * dia do assunto por regra de data (`aulaEspecificaDoDia`) —
+ * Improbidade arts. 9º e 11 (11/12), Crase (12/12), Significação
+ * Contextual (15–17/12), Noções Gerais (18/12), Concordância nominal
+ * APROFUNDADA (23/12, padrão dele: 3 questões de provas diferentes,
+ * mapa alternativa por alternativa — um tema por questão),
+ * Morfologia (24/12), Sintaxe (25/12) e Concordância (26/12). Nos
+ * dias reivindicados, a aula específica aparece no lugar da de
+ * gramática; a de gramática mantém 21 e 22/12. Os MP3s ficam em
+ * `public/aulas/` (upload web do GitHub, como os da amostra).
+ *
  * LEITURA REAL + COMO CHEGUEI (09/12/2026, pedido dele: "na aula de
  * instrução de interpretação de texto seria necessário a leitura real
  * do texto e a explicação para o usuário entender como chegou a
@@ -507,8 +519,1420 @@ export const AULA_GRAMATICA_5_TEMAS: AulaVunesp = {
   ],
 };
 
-/** Só a amostra, por enquanto — as demais aulas só depois da aprovação. */
-export const AULAS_VUNESP: AulaVunesp[] = [AULA_PAR1_INTERPRETACAO, AULA_GRAMATICA_5_TEMAS];
+/**
+ * Aula de Improbidade Administrativa — arts. 9º e 11 da Lei 8.429/92,
+ * do dia 11/12/2026 do plano (Aquecimento — Improbidade), com o art. 11
+ * descrito primeiro pela conduta e só depois pela classificação.
+ * Áudio da Ária, 5min46s. Base: questões reais da VUNESP, TJ-SP
+ * Escrevente, 2023–2025, do piloto do trabalho de formiguinha
+ * (10 questões conferidas; 6 identificadas abaixo).
+ */
+export const AULA_IMPROBIDADE_ARTS_9_E_11: AulaVunesp = {
+  id: "aula-improbidade-arts-9-e-11",
+  deck: "fase1",
+  parId: 0,
+  materia: "Direito Administrativo",
+  assunto: "Improbidade Administrativa — arts. 9º e 11",
+  audio: "/aulas/aula-improbidade-arts-9-e-11-voz-aria.mp3",
+  duracaoAudio: "5min46s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-improbidade-arts-9-e-11-voz-aria.mp3", duracaoAudio: "5min46s" }],
+  conceito: "Improbidade é o ato desonesto do agente público, ou de quem se beneficia dele, contra a administração pública. A Lei 8.429/92 separa em três tipos, e cada tipo tem o seu artigo: • Art. 9º — enriquecimento ilícito: o agente fica mais rico com uma vantagem indevida por causa do cargo. • Art. 10 — lesão ao erário: prejuízo ao dinheiro público, ao cofre público. • Art. 11 — primeiro a conduta, depois o nome: a ação ou omissão dolosa que viole os deveres de honestidade, de imparcialidade e de legalidade — por exemplo, deixar de prestar contas quando obrigado a fazê-lo, tendo condições para isso, com vistas a ocultar irregularidades (inciso VI). Essa conduta é o ato que atenta contra os princípios da administração pública. Os dois requisitos do art. 11 que a banca cobra: dolo com fim de obter proveito ou benefício indevido (§ 1º) e lesividade relevante ao bem jurídico tutelado (§ 4º). E o art. 11 não exige dano ao erário nem enriquecimento ilícito — quem exige dano ou enriquecimento no art. 11 está errado.",
+  diaADia: "• Enriquecimento ilícito, art. 9º — Tício e Mévio: Tício, prefeito municipal, em colaboração com Mévio, sócio de uma empresa privada, promoveu o enriquecimento ilícito de Mévio, em detrimento do patrimônio do município. A conduta é permitir, facilitar ou concorrer para que um terceiro se enriqueça ilicitamente. Tício enriqueceu Mévio — e Mévio responde, mesmo sendo particular. (Q2176746, VUNESP 2023, gabarito D.) • Lesão ao erário, art. 10 — Construções Rápidas Ltda.: a empresa Construções Rápidas Ltda. superfaturava as obras, com dano ao erário confirmado. O dinheiro público sumia no superfaturamento. O erário, que é o cofre público, foi lesado. (Q3769019, VUNESP 2025.) • Ato contra os princípios, art. 11 — primeiro a conduta: o agente deixou de prestar contas quando era obrigado a prestar, tendo condições para isso, para ocultar irregularidades. Primeiro vem a conduta, depois o nome: ele deixou de prestar contas — isso é o ato contra os princípios. Esse exemplo caiu na reaplicação de 2024, no art. 11, inciso VI (Q3252525, gabarito E).",
+  tabela: [
+    { comando: "Qual é o ato?", procure: "O que aconteceu com o dinheiro", certa: "Tício enriqueceu Mévio com vantagem indevida: art. 9º", elimine: "A que cita art. 10 ou 11 para o mesmo fato" },
+    { comando: "Houve prejuízo ao cofre?", procure: "O dinheiro público sumiu", certa: "A Construções Rápidas superfaturava: art. 10", elimine: "A que chama de enriquecimento (9º)" },
+    { comando: "O agente deixou de prestar contas quando obrigado?", procure: "A conduta: deixar de prestar contas, com dolo, para ocultar irregularidades", certa: "É o ato contra os princípios, art. 11, inciso VI", elimine: "A que exige prejuízo ou enriquecimento para haver improbidade no art. 11" },
+    { comando: "A alternativa diz \"não poderá\"?", procure: "Quem é o sujeito: Maria, Mévio, a pessoa jurídica", certa: "Maria é agente público; Mévio responde; a empresa pode ser responsabilizada", elimine: "A que diz \"não poderá\" para quem pode, ou \"apenas quem ocupa cargo\"" },
+  ],
+  pegadinha: "O comando não inverte neste assunto. Nas 10 questões contadas, o comando pede a alternativa correta em 10 de 10. O senhor não precisa caçar pegadinha no comando — a pegadinha está toda nas alternativas. Troca nº 1 — inversão de uma palavra (8 de 10 questões, 15 de 40 erradas). A banca pega a alternativa certa e troca uma palavrinha, e a frase vira o contrário. A palavra mais trocada é o \"não poderá\": 6 vezes, em 3 questões. A banca pega a pessoa que PODE ser responsabilizada e escreve que ela NÃO PODE. Exemplo real, 2023 (Q2176746): a certa diz que o Mévio praticou ato do art. 9º. A errada diz que o Mévio não poderá ser responsabilizado, porque só os agentes públicos respondem. Errado: o particular que se beneficia, ou que induz o ato, também responde (art. 3º). Outras inversões contadas: \"não praticou\" (Q3252525), \"desconsiderar\" (Q3769019), \"incompatível\" (Q3174070). Troca nº 2 — classificação, o artigo (3 questões, 5 erradas). O fato é o mesmo, só muda o artigo: enriquecimento (9º) vira lesão (10) ou princípios (11). Troca nº 3 — número ou prazo (4 questões, 6 erradas). Sempre um número próximo do certo: a suspensão é de 12 anos e a errada troca 12 por 14 (Q3769021, 2025); a prescrição é de 8 anos e a errada troca 8 por 5 ou por 10; a multa civil pode ser aumentada até o dobro e a errada diz que deve ser 10 vezes a remuneração. Confira o número exato. No art. 11, a banca cobra os requisitos — e as sanções são só duas. Dolo, fim de proveito indevido (§ 1º) e lesividade relevante (§ 4º); não precisa de dano nem de enriquecimento. E as sanções do art. 11 são só multa civil de até 24 vezes a remuneração e proibição de contratar por até 4 anos — sem perda da função pública e sem suspensão dos direitos políticos (diferente dos arts. 9º e 10). Quem é o sujeito — os personagens da banca. Maria, dirigente de OSC que recebe recurso público, é agente público (art. 1º, § 7º — Q3769020, 2025). Mévio, particular que se beneficia, responde (art. 3º — Q2176746, 2023). A pessoa jurídica pode ser responsabilizada (Construções Rápidas Ltda. — Q3769019, 2025). \"Só agente público de cargo\" é troca repetida. E na prescrição (Q3174069, 2024), a banca apaga a distinção entre Narciso (agente) e Cícero (particular) e aplica uma regra só aos dois — não caia: cada um tem o seu ponto inicial de contagem.",
+  verificacao: "Tício, prefeito, promoveu o enriquecimento ilícito de Mévio, sócio de uma empresa privada. O ato é do artigo 9º, do artigo 10 ou do artigo 11?",
+  respostaVerificacao: "artigo 9º, enriquecimento ilícito. Se fosse um prejuízo ao cofre público, seria o 10. Se fosse a recusa em prestar contas, seria o 11.",
+  base: [
+    { questao: "Q3769021 — art. 9º e sanções do art. 12, I", prova: "VUNESP 2025, TJ-SP Escrevente", gabarito: "A", troca: "Decide o art. 9º, com as sanções do art. 12, I. Troca da banca: classificação (art. 9º → 10 e 11) e número (suspensão/proibição de 12 → 14 anos; base da multa \"valor do acréscimo\" → \"valor do dano\")." },
+    { questao: "Q3252525 — art. 11, VI, com o art. 11, § 1º", prova: "VUNESP 2024 (reaplicação), TJ-SP Escrevente", gabarito: "E", troca: "Decide o art. 11, VI, com o art. 11, § 1º. Troca da banca: classificação (art. 11 → 10), \"praticou\" → \"não praticou\" e \"dolosa\" por \"culposa\"." },
+    { questao: "Q2176746 — art. 9º, caput, com o art. 3º, § 2º", prova: "VUNESP 2023, TJ-SP Escrevente", gabarito: "D", troca: "Decide o art. 9º, caput, com o art. 3º, § 2º. Troca da banca: \"poderá\" → \"não poderá ser responsabilizado\" + \"apenas agentes públicos\"; troca o sujeito e a conduta (Tício / \"receber vantagem\" no lugar de Mévio / \"permitir que terceiro se enriqueça\")." },
+    { questao: "Q3769020 — art. 1º, § 7º: Maria, dirigente de OSC, é agente público", prova: "VUNESP 2025, TJ-SP Escrevente", gabarito: "B", troca: "Decide o art. 1º, § 7º: Maria, dirigente de OSC, é agente público. Troca da banca: \"pode\" → \"não poderá ser considerado agente público\" + \"apenas Maria\" / \"restrita a quem ocupa cargo\"." },
+    { questao: "Q3769019 — art. 12, § 3º: sanções à Construções Rápidas Ltda.", prova: "VUNESP 2025, TJ-SP Escrevente", gabarito: "D", troca: "Decide o art. 12, § 3º: na fixação das sanções à Construções Rápidas Ltda., o juiz deve considerar os efeitos econômicos e sociais. Troca da banca: \"considerar\" → \"desconsiderar\" e \"poderá\" → \"não poderá ser responsabilizada\"." },
+    { questao: "Q3174069 — arts. 7º e 8º (prescrição): Narciso e Cícero", prova: "VUNESP 2024, TJ-SP Escrevente", gabarito: "E", troca: "Decide os arts. 7º e 8º (prescrição): Narciso, agente, e Cícero, particular, têm pontos iniciais diferentes. Troca da banca: número (8 → 5 anos e 8 → 10 anos), ponto inicial trocado e a distinção entre Narciso e Cícero apagada." },
+  ],
+  fraseGravar: "\"O nono enriquece, o décimo lesa, o décimo primeiro fere os princípios.\" E o alerta da banca: onde estiver \"não poderá\", \"não praticou\", \"desconsiderar\" ou \"incompatível\", desconfie, porque a banca trocou a palavra, o número e o artigo.",
+};
+
+/**
+ * Aula de Crase — Língua Portuguesa, Top 7, 5º lugar (17 questões em
+ * 15 provas: direta 7, regência mascarada 3, outro assunto 1,
+ * lacunas 6), do dia 12/12/2026 do plano (Aquecimento — Crase).
+ * Áudio da Ária, 3min50s. Base: contagem verificada no app
+ * (`leis-resumidas.ts`); regra com fonte na gramática do Celso Cunha.
+ */
+export const AULA_CRASE: AulaVunesp = {
+  id: "aula-crase",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Crase",
+  audio: "/aulas/aula-crase-voz-aria.mp3",
+  duracaoAudio: "3min50s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-crase-voz-aria.mp3", duracaoAudio: "3min50s" }],
+  conceito: "Crase é a fusão da preposição \"a\" com o artigo \"a\" (ou \"as\"): a + a = à. Só há crase quando duas coisas acontecem juntas: o verbo (ou o nome) pede \"a\" e a palavra seguinte aceita o artigo \"a\". O teste é trocar a palavra por \"este\": se ficar \"a este\", é \"àquele\" — com crase. Se ficar só \"este\", sem o \"a\", não há crase. \"À ele\" e \"à ela\" estão sempre errados. Pronome pessoal (ele, ela) não aceita artigo, então não há crase antes dele.",
+  diaADia: "• \"à procura de emprego... ônus à Nação\" — 2023, Q10, gabarito B. O verbo pede \"a\" (\"à procura\") e \"Nação\" aceita artigo (\"à Nação\"). Crase certa. • \"rendeu-se à atuação impecável\" — Analista 2025, Q10, gabarito E. \"Render-se a\" pede \"a\", e \"atuação\" aceita artigo. Crase certa. • \"pessoa que o esconde\" — 2021, Q04, gabarito A. Questão de substituição: a troca mantém a crase porque a regência não muda. • \"luso-japonesa… à … sino-brasileiro\" — 08/09/2024, Q24, gabarito C. A crase está no meio da comparação: \"similar à\". • \"cioso da atuação\" — reaplicação 2024, Q24, gabarito B. Crase mascarada em regência: o enunciado não fala \"crase\", mas a alternativa traz \"à\" — e o senhor tem que julgar pela regência do verbo. • \"À ele\" — errado sempre. O certo é \"a ele\", sem crase.",
+  tabela: [
+    { comando: "Há crase ou não?", procure: "O verbo pede \"a\"?", certa: "Pede \"a\" e a palavra aceita artigo: \"à\"", elimine: "A que põe crase onde o verbo não pede \"a\"" },
+    { comando: "É \"aquele / aquela / aquilo\"?", procure: "Troque por \"este\": ficou \"a este\"?", certa: "\"àquele / àquela / àquilo\"", elimine: "\"a aquele\" sem crase, quando o verbo pede \"a\"" },
+    { comando: "O \"à\" aparece sem \"crase\" no enunciado?", procure: "É regência mascarada", certa: "Julgue pela regência do verbo", elimine: "A que ignora a regência e chuta pelo som" },
+    { comando: "É lacuna (a / à)?", procure: "Complete com o que a regência pede", certa: "\"a\" ou \"à\", conforme o verbo", elimine: "A que troca \"a\" por \"à\" sem o verbo pedir" },
+  ],
+  pegadinha: "Crase = 17 em 15 provas. A divisão contada: direta 7, regência mascarada 3, outro assunto 1, lacunas 6. A banca mascara a crase em regência. Em 3 questões, o enunciado não fala \"crase\" — o \"à\" aparece só nas alternativas, e o senhor tem que julgar pela regência do verbo (\"cioso da atuação\", reaplicação 2024, Q24). Se o senhor procurar a palavra \"crase\" no enunciado, não vai achar — e perde a questão. As lacunas contam. Em 6 das 17, a questão é preencher a lacuna com \"a\" ou \"à\" (2018 Q19; 2021 Q06 e Q23; 08/09/2024 Q18; reaplicação 2024 Q20; 2025 Q02). Lacuna não é outro assunto: é crase do mesmo jeito. \"À ele\" e \"à ela\" sempre errados. Se a alternativa traz crase antes de pronome pessoal, elimine na hora.",
+  verificacao: "Na frase \"Vou à ele amanhã\", a crase está certa ou errada?",
+  respostaVerificacao: "errada. Nunca há crase antes de pronome pessoal (ele, ela). O certo é \"Vou a ele amanhã\".",
+  base: [
+    { questao: "Q04 — crase direta", prova: "VUNESP 2021 Q04", gabarito: "A", troca: "Direta — substituição, \"pessoa que o esconde\"." },
+    { questao: "Q10 — crase direta", prova: "VUNESP 2023 Q10", gabarito: "B", troca: "Direta — \"à procura de emprego... ônus à Nação\"." },
+    { questao: "Q10 — crase direta", prova: "VUNESP 2025, Analista Q10", gabarito: "E", troca: "Direta — \"rendeu-se à atuação impecável...\"." },
+    { questao: "Q24 — crase direta", prova: "VUNESP 08/09/2024 Q24", gabarito: "C", troca: "Direta — \"luso-japonesa… à … sino-brasileiro\", \"similar à\"." },
+    { questao: "Crase direta — + 3 diretas não identificadas", prova: "Contagem do app (leis-resumidas.ts)", gabarito: "—", troca: "Direta: 3 questões da contagem do app, não identificadas individualmente." },
+    { questao: "Q24 — crase mascarada em regência", prova: "VUNESP 2024 (reaplicação) Q24", gabarito: "B", troca: "Regência mascarada — \"cioso da atuação\"." },
+    { questao: "Q12 — crase mascarada em regência", prova: "VUNESP 2024, Assistente Q12", gabarito: "E", troca: "Regência mascarada." },
+    { questao: "Q12 — crase mascarada em regência", prova: "VUNESP 2024, Psicólogo Q12", gabarito: "E", troca: "Regência mascarada." },
+    { questao: "Q23 — crase em outro assunto", prova: "VUNESP 2023 Q23", gabarito: "B", troca: "Outro assunto — \"às princesas\"." },
+    { questao: "Q19 — lacuna a/à", prova: "VUNESP 2018 Q19", gabarito: "A", troca: "Lacunas a/à." },
+    { questao: "Q06 — lacuna a/à", prova: "VUNESP 2021 Q06", gabarito: "C", troca: "Lacunas a/à." },
+    { questao: "Q23 — lacuna a/à", prova: "VUNESP 2021 Q23", gabarito: "D", troca: "Lacunas a/à." },
+    { questao: "Q18 — lacuna a/à", prova: "VUNESP 08/09/2024 Q18", gabarito: "D", troca: "Lacunas a/à." },
+    { questao: "Q20 — lacuna a/à", prova: "VUNESP 2024 (reaplicação) Q20", gabarito: "A", troca: "Lacunas a/à." },
+    { questao: "Q02 — lacuna a/à", prova: "VUNESP 2025 Q02", gabarito: "B", troca: "Lacunas a/à — \"à qual … a milhões de pessoas … às\"." },
+  ],
+  fraseGravar: "Se o verbo pede 'a', o 'aquele' vira 'àquele'.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+/**
+ * Aula de Significação Contextual de Palavras e Expressões —
+ * Língua Portuguesa, Top 7, 3º lugar: 29 questões em 9 provas
+ * (27 identificadas). Semana 1 do plano (14–20/12/2026), foco
+ * "Interpretação e Significação". Áudio da Ária, 7min25s.
+ */
+export const AULA_SIGNIFICACAO_CONTEXTUAL: AulaVunesp = {
+  id: "aula-significacao-contextual",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Significação Contextual de Palavras e Expressões",
+  audio: "/aulas/aula-significacao-contextual-voz-aria.mp3",
+  duracaoAudio: "7min25s",
+  vozes: [
+    {
+      id: "aria",
+      rotulo: "Aria",
+      audio: "/aulas/aula-significacao-contextual-voz-aria.mp3",
+      duracaoAudio: "7min25s",
+    },
+  ],
+  conceito: "Significação contextual é o sentido da palavra no contexto, isto é, dentro da frase e do texto em que ela aparece. A mesma palavra pode ter mais de um sentido — e a banca pergunta qual é o sentido naquele texto. São quatro pedidos, e só quatro: • Sinônimo: a palavra com o mesmo sentido no contexto. Não é o sinônimo do dicionário — é o que mantém o sentido naquela frase. • Antônimo: a palavra com o sentido contrário no contexto. • Sentido figurado: a palavra usada fora do sentido próprio, em sentido figurado. \"Laços históricos\" não são laços de corda — são vínculos. \"Um cometa\" não é o astro — é a imagem de alguém que aparece e some depressa. • Substituição: trocar a palavra (ou a sequência de palavras) por outra sem mudar o sentido da frase. Se a troca muda o sentido, a alternativa está errada. O teste é sempre o mesmo: leia a palavra dentro da frase, diga o sentido dela naquela frase com as suas palavras e só depois olhe as alternativas. Quem olha as alternativas primeiro cai no parecido.",
+  diaADia: "• \"prolixo\" — antônimo — 08/09/2024, Q01, gabarito B. \"Prolixo\" é quem fala ou escreve demais, com palavras sobrando. O antônimo certo é o sentido contrário: conciso, breve, direto. • \"hodierno\" — antônimo — reaplicação 2024, Q22, gabarito E. \"Hodierno\" quer dizer \"de hoje\", \"atual\". O antônimo certo é o sentido contrário: antigo, do passado. • \"compassiva\" — antônimo — 2025, Q08, gabarito C. \"Compassiva\" é quem tem compaixão, quem se comove com o sofrimento do outro. O antônimo certo é o sentido contrário: insensível, sem compaixão. • \"robustos\" × \"mofinos\" — antonímia — Analista 2025, Q05, gabarito A. \"Robusto\" é forte, corpulento; \"mofino\" é franzino, mirrado. São sentidos contrários — um antônimo do outro. • \"laços históricos\" — sentido figurado — 08/09/2024, Q07, gabarito E. \"Laços\" aqui não são nós de fita: são vínculos, ligações entre povos, entre países. • \"um cometa\" — sentido figurado — 2025, Q12, gabarito A. \"Cometa\" aqui não é o astro: é a imagem de algo — ou de alguém — que passa depressa e some. • \"somente; bem além; limitada\" — substituição em sequência — 2018, Q16, gabarito B. Três palavras substituídas de uma vez, na ordem: cada substituto tem de preservar o sentido no contexto, e um só elemento trocado derruba a sequência inteira. • \"liberto e expandidos\" — antônimos — 2018, Q21, gabarito B. Dois antônimos pedidos de uma vez: o certo é o par de sentidos contrários. • \"devido à\" — substituição — Oficial 2024, Q06, gabarito B. A troca certa é a que mantém o sentido da frase — a que muda o sentido, mesmo que pareça parecida, está errada.",
+  tabela: [
+    {
+      comando: "O sinônimo no contexto",
+      procure: "O sentido da palavra naquela frase",
+      certa: "A que mantém o sentido no contexto",
+      elimine: "A que é sinônima no dicionário, mas muda o sentido na frase",
+    },
+    {
+      comando: "O antônimo",
+      procure: "O sentido contrário no contexto",
+      certa: "O sentido oposto ao da palavra na frase",
+      elimine: "A que é só diferente, sem ser o contrário",
+    },
+    {
+      comando: "O sentido figurado",
+      procure: "A palavra fora do sentido próprio",
+      certa: "A que explica a imagem (vínculo, passagem rápida)",
+      elimine: "A que lê a palavra ao pé da letra",
+    },
+    {
+      comando: "A substituição",
+      procure: "Trocar sem mudar o sentido",
+      certa: "A que preserva o sentido da frase inteira",
+      elimine: "A que troca um elemento e muda o sentido",
+    },
+    {
+      comando: "A substituição em sequência (\"respectivamente\")",
+      procure: "Testar cada termo na ordem",
+      certa: "Todos os substitutos certos, na ordem certa",
+      elimine: "A que acerta dois e erra um — a sequência inteira cai",
+    },
+  ],
+  pegadinha: "Significação = 29 em 9 provas, 3º lugar do Top 7 de Português. A divisão contada das 27 identificadas: sentido figurado 7, sinônimos 5, antônimos 5, significados e sentidos 5, substituição 2, reescrita 1, denotação e conotação 1, figuras de linguagem 1. O sentido figurado é o pedido mais frequente — 7 das 27. A pegadinha é o parecido. O resumo verificado do assunto diz: \"o sinônimo, o antônimo ou o sentido figurado certo — a pegadinha troca por outro parecido\". A alternativa errada não é absurda: é uma palavra parecida, quase certa, que muda o sentido. É por isso que o teste é dizer o sentido com as suas palavras antes de olhar as alternativas. O padrão da banca vale aqui também. Enunciado curto, comando direto, 5 alternativas; os 4 distratores trocam UM elemento (número, ator, conectivo, palavra, prazo). Na substituição em sequência, a troca de UM elemento derruba a sequência inteira — não adianta acertar dois de três. Cuidado com o sentido fora do contexto. O sinônimo do dicionário nem sempre é o sinônimo do contexto. A banca pergunta o sentido naquela frase — e é a frase que decide, não o dicionário. Faltam 2 questões na base. A contagem do app lista 27 questões identificadas e o total é 29. As duas candidatas (reaplicação 2024 Q19 e 08/09/2024 Q14) não estão verificadas e não entram nesta aula.",
+  verificacao: "A palavra \"hodierno\" (reaplicação 2024, Q22, gabarito E) quer dizer \"de hoje\", \"atual\". O antônimo certo dela tem o sentido de \"antigo, do passado\" ou de \"de hoje, atual\"?",
+  respostaVerificacao: "\"antigo, do passado\". Antônimo é o sentido contrário: \"hodierno\" é \"de hoje\", então o antônimo é o que é antigo, do passado.",
+  base: [
+    {
+      questao: "Q16 — substituição",
+      prova: "VUNESP 2018 Q16",
+      gabarito: "B",
+      troca: "Substituição, \"somente; bem além; limitada\".",
+    },
+    {
+      questao: "Q18 — sentido figurado",
+      prova: "VUNESP 2018 Q18",
+      gabarito: "D",
+      troca: "Sentido figurado.",
+    },
+    {
+      questao: "Q21 — antônimos",
+      prova: "VUNESP 2018 Q21",
+      gabarito: "B",
+      troca: "Antônimos, \"liberto e expandidos\".",
+    },
+    {
+      questao: "Q10 — sinônimos",
+      prova: "VUNESP 2021 Q10",
+      gabarito: "B",
+      troca: "Sinônimos.",
+    },
+    {
+      questao: "Q14 — sentido figurado",
+      prova: "VUNESP 2021 Q14",
+      gabarito: "B",
+      troca: "Sentido figurado.",
+    },
+    {
+      questao: "Q06 — sinônimos",
+      prova: "VUNESP 2023 Q06",
+      gabarito: "D",
+      troca: "Sinônimos.",
+    },
+    {
+      questao: "Q21 — sentido figurado",
+      prova: "VUNESP 2023 Q21",
+      gabarito: "E",
+      troca: "Sentido figurado.",
+    },
+    {
+      questao: "Q01 — antônimo",
+      prova: "VUNESP 08/09/2024 Q01",
+      gabarito: "B",
+      troca: "Antônimo, \"prolixo\".",
+    },
+    {
+      questao: "Q07 — sentido figurado",
+      prova: "VUNESP 08/09/2024 Q07",
+      gabarito: "E",
+      troca: "Sentido figurado, \"laços históricos\".",
+    },
+    {
+      questao: "Q09 — significados",
+      prova: "VUNESP 08/09/2024 Q09",
+      gabarito: "B",
+      troca: "Significados.",
+    },
+    {
+      questao: "Q20 — significados",
+      prova: "VUNESP 08/09/2024 Q20",
+      gabarito: "E",
+      troca: "Significados.",
+    },
+    {
+      questao: "Q04 — significados",
+      prova: "VUNESP Reaplicação 2024 Q04",
+      gabarito: "A",
+      troca: "Significados.",
+    },
+    {
+      questao: "Q05 — sentido figurado",
+      prova: "VUNESP Reaplicação 2024 Q05",
+      gabarito: "D",
+      troca: "Sentido figurado.",
+    },
+    {
+      questao: "Q15 — significados",
+      prova: "VUNESP Reaplicação 2024 Q15",
+      gabarito: "E",
+      troca: "Significados.",
+    },
+    {
+      questao: "Q22 — antônimo",
+      prova: "VUNESP Reaplicação 2024 Q22",
+      gabarito: "E",
+      troca: "Antônimo, \"hodierno\".",
+    },
+    {
+      questao: "Q03 — sinônimos",
+      prova: "VUNESP 2025 Q03",
+      gabarito: "A",
+      troca: "Sinônimos.",
+    },
+    {
+      questao: "Q08 — antônimo",
+      prova: "VUNESP 2025 Q08",
+      gabarito: "C",
+      troca: "Antônimo, \"compassiva\".",
+    },
+    {
+      questao: "Q12 — sentido figurado",
+      prova: "VUNESP 2025 Q12",
+      gabarito: "A",
+      troca: "Sentido figurado, \"um cometa\".",
+    },
+    {
+      questao: "Q13 — sinônimos",
+      prova: "VUNESP 2025 Q13",
+      gabarito: "D",
+      troca: "Sinônimos.",
+    },
+    {
+      questao: "Q05 — antonímia",
+      prova: "VUNESP Analista 2025 Q05",
+      gabarito: "A",
+      troca: "Antonímia, \"robustos\" × \"mofinos\".",
+    },
+    {
+      questao: "Q03 — sinônimos",
+      prova: "VUNESP Oficial 2024 Q03",
+      gabarito: "C",
+      troca: "Sinônimos.",
+    },
+    {
+      questao: "Q06 — substituição por \"devido à\"",
+      prova: "VUNESP Oficial 2024 Q06",
+      gabarito: "B",
+      troca: "Substituição por \"devido à\".",
+    },
+    {
+      questao: "Q09 — sentidos",
+      prova: "VUNESP Oficial 2024 Q09",
+      gabarito: "D",
+      troca: "Sentidos.",
+    },
+    {
+      questao: "Q10 — reescrita",
+      prova: "VUNESP Oficial 2024 Q10",
+      gabarito: "D",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q14 — figuras de linguagem",
+      prova: "VUNESP Oficial 2024 Q14",
+      gabarito: "E",
+      troca: "Figuras de linguagem.",
+    },
+    {
+      questao: "Q18 — denotação/conotação",
+      prova: "VUNESP Oficial 2024 Q18",
+      gabarito: "C",
+      troca: "Denotação/conotação.",
+    },
+    {
+      questao: "Q10 — sentido figurado",
+      prova: "VUNESP Psicólogo 2024 Q10",
+      gabarito: "C",
+      troca: "Sentido figurado.",
+    },
+    {
+      questao: "+ 2 questões não identificadas",
+      prova: "VUNESP — contagem do app",
+      gabarito: "—",
+      troca: "Questões da contagem do app (29 em 9 provas) ainda não identificadas — faltam 2 para as 29; as candidatas (reaplicação 2024 Q19 e 08/09/2024 Q14) não estão verificadas e não entram como questões da base.",
+    },
+  ],
+  fraseGravar: "O sentido é o da frase, não o do dicionário — e o parecido é a pegadinha.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+/**
+ * NOÇÕES GERAIS DE COMPREENSÃO E INTERPRETAÇÃO DE TEXTO — Língua
+ * Portuguesa, Top 7, 6º lugar: 12 questões em 6 provas (contagem do
+ * app). Plano VUNESP, Semana 1 — Língua Portuguesa I (14 a 19/12/2026,
+ * foco "Interpretação e Significação"). Áudio da Ária, 6min58s.
+ * Base: 12 questões contadas; 7 identificadas por critério, sem troca
+ * da banca atribuída (limitação registrada na aula).
+ */
+export const AULA_NOCOES_GERAIS_INTERPRETACAO: AulaVunesp = {
+  id: "aula-nocoes-gerais-interpretacao",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Noções Gerais de Compreensão e Interpretação de Texto",
+  audio: "/aulas/aula-nocoes-gerais-interpretacao-voz-aria.mp3",
+  duracaoAudio: "6min58s",
+  vozes: [
+    {
+      id: "aria",
+      rotulo: "Aria",
+      audio: "/aulas/aula-nocoes-gerais-interpretacao-voz-aria.mp3",
+      duracaoAudio: "6min58s",
+    },
+  ],
+  conceito: "A ideia geral é o que o texto afirma como um todo, sem se prender a um detalhe. É o texto inteiro resumido numa frase só. O teste é este: \"Se eu tivesse que contar esse texto em uma frase, o que eu diria?\" A frase que responde isso é a ideia geral. Se a alternativa só repete um exemplo, um dado ou um parágrafo do texto, ela não é a ideia geral — é um detalhe. Ideia geral não é tese. A tese é a posição do autor (o que ele defende — assunto da aula-amostra, Par 1). A ideia geral é mais larga: é o que o texto afirma no conjunto, mesmo quando o texto não está defendendo uma posição — por exemplo, quando ele explica um conceito, como o conceito de cidadania, ou quando conta uma história, como os contos de fadas. Os pedidos aparecem como: \"o editorial enfatiza\", \"o editorial defende\", \"a ideia ratificada\", \"a opinião do autor\" e \"qual o título mais adequado\" — o título é a ideia geral em poucas palavras.",
+  diaADia: "• Conceito de cidadania — 2023, Q03, gabarito E. O texto explica um conceito e a questão pede o que o texto afirma sobre ele como um todo — não um detalhe da explicação, e sim a ideia geral. • Editorial enfatiza — 2023, Q07, gabarito E. O editorial é o texto inteiro: o que ele enfatiza é o que ele afirma como um todo. Leia o editorial inteiro antes de olhar as alternativas. • Contos de fadas — 2023, Q18, gabarito D. O texto fala de contos de fadas: a ideia geral é o que o texto afirma sobre os contos de fadas no conjunto — não um conto só, nem um exemplo só. • Título — 08/09/2024, Q02, gabarito B. O título certo é o que resume o texto inteiro. Se o título só cobre um pedaço do texto, não é o título certo. • Editorial defende — 08/09/2024, Q03, gabarito D. O que o editorial defende é o que ele afirma como um todo. Não confunda com um argumento solto no meio do texto. • Ideia ratificada — 08/09/2024, Q06, gabarito D. A ideia ratificada é a ideia que o texto confirma no conjunto — aquela que aparece no texto inteiro, não numa frase só. • Opinião do autor — reaplicação 2024, Q13, gabarito C. A opinião do autor, pedida como ideia geral, é o que ele afirma no conjunto do texto.",
+  tabela: [
+    {
+      comando: "A ideia geral do texto",
+      procure: "O texto inteiro numa frase",
+      certa: "Cobre o texto todo, sem se prender a um detalhe",
+      elimine: "A que repete só um exemplo, um dado ou um parágrafo",
+    },
+    {
+      comando: "Qual o título mais adequado?",
+      procure: "O título que resume o texto inteiro",
+      certa: "Resume o texto todo em poucas palavras",
+      elimine: "O título que só cobre um pedaço do texto",
+    },
+    {
+      comando: "O que o editorial enfatiza / defende?",
+      procure: "O que o editorial afirma como um todo",
+      certa: "É o que o editorial diz no conjunto",
+      elimine: "A que traz um argumento solto do meio do texto",
+    },
+    {
+      comando: "Qual a ideia ratificada / a opinião do autor?",
+      procure: "A ideia que o texto confirma no conjunto",
+      certa: "Aparece no texto inteiro, não numa frase só",
+      elimine: "A que só aparece num trecho isolado",
+    },
+  ],
+  pegadinha: "Noções Gerais = 12 em 6 provas. A divisão contada: 2023: 3; 08/09/2024: 3; reaplicação 2024: 1; Oficial 2024: 5. A pegadinha é o detalhe vestido de ideia geral. O padrão verificado da VUNESP é: enunciado curto + comando direto + 5 alternativas, e os 4 distratores trocam UM elemento (número, ator, conectivo, palavra, prazo). Na ideia geral, a troca mais perigosa não é um número: é o detalhe que parece a resposta. A alternativa traz uma frase que está no texto — verdadeira, mas de um pedaço só. Se o senhor não leu o texto inteiro, o detalhe parece certo. Leia o texto todo antes de olhar as alternativas. O título é a ideia geral em poucas palavras. Na questão de título (08/09/2024, Q02, gabarito B), o título certo é o que resume o texto inteiro. Teste cada título assim: \"esse título cobre o texto todo ou só um pedaço?\" O que só cobre um pedaço não é o título. Não confunda ideia geral com tese. A tese é a posição do autor (aula-amostra, Par 1). A ideia geral é mais larga: o texto pode explicar um conceito, como o conceito de cidadania (2023, Q03), sem defender uma posição. Se a questão pede a ideia geral, não procure só a conclusão — procure o que o texto afirma no conjunto.",
+  verificacao: "Um texto fala de contos de fadas e usa um exemplo de um conto para ilustrar a ideia. A alternativa que repete só o exemplo desse conto é a ideia geral do texto?",
+  respostaVerificacao: "não. A ideia geral é o que o texto afirma como um todo — o exemplo de um conto só é um detalhe. A certa é a que cobre o texto inteiro numa frase.",
+  base: [
+    {
+      questao: "Q03 — conceito de cidadania",
+      prova: "VUNESP 2023 Q03",
+      gabarito: "E",
+      troca: "conceito de cidadania; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q07 — editorial enfatiza",
+      prova: "VUNESP 2023 Q07",
+      gabarito: "E",
+      troca: "editorial enfatiza; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q18 — contos de fadas",
+      prova: "VUNESP 2023 Q18",
+      gabarito: "D",
+      troca: "contos de fadas; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q02 — título",
+      prova: "VUNESP 08/09/2024 Q02",
+      gabarito: "B",
+      troca: "título; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q03 — editorial defende",
+      prova: "VUNESP 08/09/2024 Q03",
+      gabarito: "D",
+      troca: "editorial defende; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q06 — ideia ratificada",
+      prova: "VUNESP 08/09/2024 Q06",
+      gabarito: "D",
+      troca: "ideia ratificada; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q13 — opinião do autor",
+      prova: "VUNESP reaplicação 2024 Q13",
+      gabarito: "C",
+      troca: "opinião do autor; identificada por critério — ideia geral do texto como um todo, não por enunciado explícito verificado uma a uma; nenhuma \"troca da banca\" específica atribuída, porque não há fonte verificada",
+    },
+    {
+      questao: "Q01",
+      prova: "VUNESP Oficial 2024 Q01",
+      gabarito: "D",
+      troca: "tema e troca não identificados na contagem do app",
+    },
+    {
+      questao: "Q07",
+      prova: "VUNESP Oficial 2024 Q07",
+      gabarito: "E",
+      troca: "tema e troca não identificados na contagem do app",
+    },
+    {
+      questao: "Q08",
+      prova: "VUNESP Oficial 2024 Q08",
+      gabarito: "C",
+      troca: "tema e troca não identificados na contagem do app",
+    },
+    {
+      questao: "Q13",
+      prova: "VUNESP Oficial 2024 Q13",
+      gabarito: "B",
+      troca: "tema e troca não identificados na contagem do app",
+    },
+    {
+      questao: "Q17",
+      prova: "VUNESP Oficial 2024 Q17",
+      gabarito: "A",
+      troca: "tema e troca não identificados na contagem do app",
+    },
+  ],
+  fraseGravar: "Se cabe numa frase e cobre o texto todo, é a ideia geral; se é só um pedaço, é detalhe.",
+};
+
+/**
+ * Aula aprofundada de Concordância nominal no padrão do dono:
+ * 3 questões de provas diferentes (ARSESP 2025, Paulínia 2025 e
+ * Escrevente 2024), mapa alternativa por alternativa. Dia do plano
+ * 23/12/2026 (Pares 13 e 14); áudio da Ária; `temas` traz o mapa
+ * das 3 questões, um tema por questão.
+ */
+export const AULA_CONCORDANCIA_NOMINAL_APROFUNDADA: AulaVunesp = {
+  id: "aula-concordancia-nominal-aprofundada",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Concordância nominal aprofundada: onde está o sujeito, onde está o termo que concorda",
+  audio: "/aulas/aula-concordancia-nominal-aprofundada-voz-aria.mp3",
+  duracaoAudio: "18min38s",
+  vozes: [
+    {
+      id: "aria",
+      rotulo: "Aria",
+      audio: "/aulas/aula-concordancia-nominal-aprofundada-voz-aria.mp3",
+      duracaoAudio: "18min38s",
+    },
+  ],
+  conceito: "Concordância nominal é o adjetivo, ou o particípio, combinando com o substantivo em gênero (masculino ou feminino) e número (singular ou plural). Exemplos certos, um de cada questão desta aula: \"Não está descartada a possibilidade\" (feminino com feminino); \"uma das ideias correntes\" (plural com plural); \"Elas estavam decididas\" (feminino plural com feminino plural). O ponto profundo é outro: o sujeito nem sempre vem primeiro, e o termo que concorda nem sempre vem depois dele. Na ordem direta: \"A possibilidade não está descartada\". Na ordem indireta: \"Não está descartada a possibilidade\" — o senhor lê o termo que concorda antes de ver o sujeito, o ouvido aceita, e quando o sujeito aparece já passou. É aí que a banca esconde o erro, nas 3 provas.",
+  diaADia: "Em cada alternativa, faça sempre duas perguntas, nesta ordem: • 1. Qual é o sujeito e onde ele está? Pergunte ao verbo: \"o que?\" ou \"quem?\". A resposta é o sujeito. Repare onde ele mora na frase: no começo, no meio ou no fim; antes ou depois do verbo. • 2. Qual é o termo que concorda com ele e onde ele está? É o verbo (concordância verbal) ou o adjetivo/particípio (concordância nominal). Repare onde ele mora. Depois compare: gênero e número combinam?",
+  tabela: [
+    {
+      comando: "1 ARSESP — Alt. A",
+      procure: "Sujeito: meios, plural (meio, depois do verbo)",
+      certa: "Termo que concorda: busca-se, singular (começo)",
+      elimine: "Combina? Não — Buscam-se",
+    },
+    {
+      comando: "1 ARSESP — Alt. B",
+      procure: "Sujeito: a vastidão, singular (começo)",
+      certa: "Termo que concorda: é / garante, singular (meio)",
+      elimine: "Combina? Sim — gabarito",
+    },
+    {
+      comando: "1 ARSESP — Alt. C",
+      procure: "Sujeito: a possibilidade, feminino (meio, depois do particípio)",
+      certa: "Termo que concorda: descartado, masculino (antes do sujeito)",
+      elimine: "Combina? Não — descartada",
+    },
+    {
+      comando: "1 ARSESP — Alt. D",
+      procure: "Sujeito: uma legislação, singular (começo)",
+      certa: "Termo que concorda: forçariam, plural (quase no fim)",
+      elimine: "Combina? Não — a forçaria",
+    },
+    {
+      comando: "1 ARSESP — Alt. E",
+      procure: "Sujeito: um autor, singular (começo)",
+      certa: "Termo que concorda: deverão, plural (meio, longe)",
+      elimine: "Combina? Não — deverá",
+    },
+    {
+      comando: "2 Paulínia — Alt. A",
+      procure: "Sujeito: os mais pobres / condições, plural (começo / depois do verbo)",
+      certa: "Termo que concorda: têm / faltam, plural",
+      elimine: "Combina? Sim — gabarito",
+    },
+    {
+      comando: "2 Paulínia — Alt. B",
+      procure: "Sujeito: os brasileiros, plural (meio)",
+      certa: "Termo que concorda: considera, singular (logo depois)",
+      elimine: "Combina? Não — consideram",
+    },
+    {
+      comando: "2 Paulínia — Alt. C",
+      procure: "Sujeito: a educação, feminino (depois de \"necessária\"); haver sem sujeito",
+      certa: "Termo que concorda: necessária, feminino / hajam",
+      elimine: "Combina? Não — haja",
+    },
+    {
+      comando: "2 Paulínia — Alt. D",
+      procure: "Sujeito: graves problemas, plural (depois do verbo)",
+      certa: "Termo que concorda: perpetua-se, singular (começo)",
+      elimine: "Combina? Não — Perpetuam-se",
+    },
+    {
+      comando: "2 Paulínia — Alt. E",
+      procure: "Sujeito: uma das ideias, singular / as desigualdades, plural (depois do verbo)",
+      certa: "Termo que concorda: corrente, singular / ocorre, singular",
+      elimine: "Combina? Não — correntes / ocorrem",
+    },
+    {
+      comando: "3 Escrevente — Alt. A",
+      procure: "Sujeito: a moça / ela, feminino singular (começo / meio)",
+      certa: "Termo que concorda: ansiosa / mesma / ia; meio invariável",
+      elimine: "Combina? Sim — gabarito",
+    },
+    {
+      comando: "3 Escrevente — Alt. B",
+      procure: "Sujeito: famílias, plural (depois do verbo)",
+      certa: "Termo que concorda: existe / sente, singular",
+      elimine: "Combina? Não — Existem / sentem",
+    },
+    {
+      comando: "3 Escrevente — Alt. C",
+      procure: "Sujeito: o convidado / os pratos / os anfitriões",
+      certa: "Termo que concorda: foi servido, singular / chamasse, singular",
+      elimine: "Combina? Não — foram servidos / chamassem",
+    },
+    {
+      comando: "3 Escrevente — Alt. D",
+      procure: "Sujeito: os filhos / eles, plural (começo / meio)",
+      certa: "Termo que concorda: decidiu / prepararia, singular",
+      elimine: "Combina? Não — decidiram / preparariam",
+    },
+    {
+      comando: "3 Escrevente — Alt. E",
+      procure: "Sujeito: elas / seus pais, plural (começo / meio)",
+      certa: "Termo que concorda: decidida / tinha / dono, singular",
+      elimine: "Combina? Não — decididas / tinham / donos",
+    },
+  ],
+  pegadinha: "Nas 3 provas, a banca troca um gênero ou um número — e esconde a troca sempre na posição dos termos: • 1. O termo que concorda vem antes do sujeito (\"descartado a possibilidade\", Questão 1C): o senhor lê o termo sem saber ainda quem é o sujeito. • 2. O sujeito vem depois do verbo (\"busca-se meios\", \"perpetua-se graves problemas\", \"existe famílias\", \"ocorre as desigualdades\"): o verbo singular é lido primeiro e o plural aparece depois. • 3. O verbo vem longe do sujeito (\"uma legislação... forçariam\", \"um autor... deverão\"): no caminho, o senhor esquece o número do sujeito. • 4. O adjetivo singular vem colado no substantivo plural (\"ideias corrente\", \"elas decidida\", \"pratos foi servido\"): o erro nominal fica encostado na palavra certa, e o ouvido passa por cima. • 5. Dois erros na mesma alternativa (Questão 2E; Questão 3C, D e E): um esconde o outro — achou um erro, continue conferindo até o fim da frase. • 6. As iscas nas certas: plural dentro do sujeito singular (\"a vastidão dos conjuntos\"), sujeito depois do verbo combinando (\"faltam condições\") e o \"meio\" advérbio, que não muda (\"meio ansiosa\"). E o contraste que as Questões 2 e 3 cobram juntas: \"haver\" no sentido de existir é impessoal e não vai para o plural (\"haja menos desigualdades\"); \"existir\" concorda com o sujeito (\"existem famílias\"). A defesa é sempre a mesma, e é o método desta aula: ache o sujeito primeiro, diga onde ele está, ache o termo que concorda, diga onde ele está, e só então compare.",
+  verificacao: "Na frase \"Elas estavam decidida a fazer o curso de gastronomia\", qual é o sujeito, onde ele está, e qual é o termo que devia concordar com ele?",
+  respostaVerificacao: "o sujeito é \"elas\", feminino, plural, e está no começo da frase. O termo que devia concordar é o adjetivo \"decidida\", que está depois de \"estavam\", no singular — e devia ser \"decididas\", no plural.",
+  base: [
+    {
+      questao: "Questão 1 — ARSESP Q05",
+      prova: "VUNESP 2025, ARSESP, Q05 (Qconcursos Q3787233; gabarito oficial Versão 1)",
+      gabarito: "B",
+      troca: "um gênero (descartado/descartada) ou um número (busca-se/buscam-se, forçariam/forçaria, deverão/deverá) por alternativa; sujeito depois do verbo na A e na C; verbo longe do sujeito na D e na E; sujeito comprido com plural no meio na B, a certa. No aplicativo, Par 14.",
+    },
+    {
+      questao: "Questão 2 — Paulínia Q09",
+      prova: "VUNESP 2025, Paulínia, Q09 (Qconcursos Q3775134; gabarito oficial VUNESP)",
+      gabarito: "A",
+      troca: "considera/consideram, hajam/haja, perpetua-se/perpetuam-se, corrente/correntes e ocorre/ocorrem; sujeito depois do verbo na A (certa), na D e na E; dois erros na E. No aplicativo, Par 14.",
+    },
+    {
+      questao: "Questão 3 — TJ-SP Escrevente Q23",
+      prova: "VUNESP 2024, TJ-SP Escrevente (08/09/2024), Q23 (Qconcursos Q3785230; gabarito oficial Versão 1: 23-A)",
+      gabarito: "A",
+      troca: "existe/existem e sente/sentem; foi servido/foram servidos e chamasse/chamassem; decidiu/decidiram e prepararia/preparariam; decidida/decididas, tinha/tinham e dono/donos; isca do \"meio\" invariável na A, a certa.",
+    },
+  ],
+  fraseGravar: "Primeiro ache o sujeito, depois confira o termo que concorda com ele — mesmo que ele venha antes.",
+  fonte: FONTE_CELSO_CUNHA,
+  temas: [
+    {
+      titulo: "Questão 1 — VUNESP 2025, ARSESP, Q05 — gabarito B",
+      conceito: "Comando: \"Está em conformidade com o que se afirma no texto e com a norma-padrão de concordância verbal e nominal a frase:\" • a) Busca-se no Brasil meios para se chegar a uma legislação que contemple, além do \"uso justo\", o \"treinamento justo\" dos sistemas de IA. • b) A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas conforme o que se espera deles. • c) Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra, mas isso ocorre numa proporção ínfima. • d) Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar para um país onde as condições fossem mais favoráveis. • e) Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações, a menos que consigam provar o uso.",
+      diaADia: "Alternativa A — o sujeito escondido depois do \"se\". \"Busca-se no Brasil meios para se chegar a uma legislação...\" • Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios. • Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. • Combina? Não: o certo é \"Buscam-se no Brasil meios\". • O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\". Alternativa B — a certa: sujeito comprido, mas singular. \"A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas...\" • Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular. • Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. • Combina? Sim. É o gabarito: B. • A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural. Alternativa C — concordância nominal com o sujeito depois. \"Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra...\" • Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade. • Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. • Combina? Não: o certo é \"Não está descartada a possibilidade\". • O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão. Alternativa D — sujeito no começo, verbo longe, no plural. \"Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar...\" • Sujeito: \"uma legislação\", singular, no começo da frase. • Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. • Combina? Não: o certo é \"a forçaria\". • O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular. Alternativa E — o mesmo desenho da D. \"Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações...\" • Sujeito: \"um autor\", singular, no começo da frase. • Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". • Combina? Não: o certo é \"não deverá receber\". • O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular.",
+      tabela: [
+        {
+          comando: "Alternativa A — o sujeito escondido depois do \"se\"",
+          procure: "Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios.",
+          certa: "Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. Combina? Não: o certo é \"Buscam-se no Brasil meios\".",
+          elimine: "O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\".",
+        },
+        {
+          comando: "Alternativa B — a certa: sujeito comprido, mas singular",
+          procure: "Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular.",
+          certa: "Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. Combina? Sim. É o gabarito: B.",
+          elimine: "A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural.",
+        },
+        {
+          comando: "Alternativa C — concordância nominal com o sujeito depois",
+          procure: "Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade.",
+          certa: "Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. Combina? Não: o certo é \"Não está descartada a possibilidade\".",
+          elimine: "O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão.",
+        },
+        {
+          comando: "Alternativa D — sujeito no começo, verbo longe, no plural",
+          procure: "Sujeito: \"uma legislação\", singular, no começo da frase.",
+          certa: "Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. Combina? Não: o certo é \"a forçaria\".",
+          elimine: "O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular.",
+        },
+        {
+          comando: "Alternativa E — o mesmo desenho da D",
+          procure: "Sujeito: \"um autor\", singular, no começo da frase.",
+          certa: "Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". Combina? Não: o certo é \"não deverá receber\".",
+          elimine: "O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular.",
+        },
+      ],
+      pegadinha: "Truque da Questão 1: a banca troca um gênero ou um número e esconde a troca na posição — termo antes do sujeito (C), verbo longe do sujeito (D e E), sujeito depois do verbo (A) — e põe um plural de isca dentro do sujeito certo (B).",
+    },
+    {
+      titulo: "Questão 2 — VUNESP 2025, Paulínia, Q09 — gabarito A",
+      conceito: "Comando: \"A concordância verbal está em conformidade com a norma-padrão em:\" • a) Os mais pobres têm desvantagens na carreira, pois lhes faltam condições financeiras para recusar emprego ruim. • b) Como são persistentes, os brasileiros considera os dilemas sociais, econômicos e políticos como naturais, embora anormais. • c) É necessária a educação de qualidade para as pessoas, para que hajam menos desigualdades e para que a sociedade avance. • d) Perpetua-se graves problemas na sociedade com a carência de uma educação de qualidade para melhorar a vida das pessoas. • e) Uma das ideias corrente é que ocorre as desigualdades na sociedade por causa de um sistema educacional de baixa qualidade.",
+      diaADia: "Alternativa A — a certa: dois sujeitos, os dois no plural. \"Os mais pobres têm desvantagens na carreira, pois lhes faltam condições financeiras...\" • Primeiro sujeito: \"os mais pobres\", plural, no começo; o verbo \"têm\", plural, logo depois dele. Combina. • Segundo sujeito: \"condições financeiras\", plural, depois do verbo \"faltam\" (a pergunta: \"faltam o quê?\" — condições). O verbo \"faltam\", plural, vem antes do sujeito — e mesmo assim combina, porque os dois estão no plural. O \"lhes\" não é sujeito: é \"para eles\". • Combina? Sim, nos dois. É o gabarito: A. • A isca da banca: o sujeito depois do verbo na segunda parte, para o senhor desconfiar da alternativa certa. Alternativa B — verbo singular colado no sujeito plural. \"Como são persistentes, os brasileiros considera os dilemas sociais...\" • Sujeito: \"os brasileiros\", plural, no meio da frase, depois da abertura \"Como são persistentes\". • Termo que concorda: o verbo \"considera\", singular, logo depois do sujeito. • Combina? Não: o certo é \"os brasileiros consideram\". • O que a banca usou para confundir: a abertura comprida antes do sujeito, para o senhor chegar ao verbo já sem conferir o número. Termo usado: \"considera\", singular, como se o sujeito fosse um brasileiro só. Alternativa C — o \"haver\" que não vai para o plural. \"É necessária a educação de qualidade para as pessoas, para que hajam menos desigualdades...\" • Sujeito da primeira parte: \"a educação\", feminino, singular, depois de \"necessária\"; \"necessária\", feminino, singular, antes do sujeito — combina, é concordância nominal certa. • Na segunda parte não há sujeito: o verbo \"haver\", no sentido de \"existir\", é impessoal e fica sempre no singular. \"Desigualdades\", plural, vem depois dele. • Combina? Não: o certo é \"para que haja menos desigualdades\". • O que a banca usou para confundir: o substantivo plural depois do verbo, puxando o verbo para o plural. Termo usado: \"hajam\". Guarde o contraste com a Questão 3: \"existir\" concorda com o sujeito; \"haver\" (existir), não. Alternativa D — o mesmo desenho da A da Questão 1. \"Perpetua-se graves problemas na sociedade...\" • Sujeito: \"graves problemas\", plural, logo depois do verbo, no começo da frase. A pergunta: \"perpetua-se o quê?\" — graves problemas. • Termo que concorda: o verbo \"perpetua-se\", singular, no começo, antes do sujeito. • Combina? Não: o certo é \"Perpetuam-se graves problemas\". • O que a banca usou para confundir: o \"se\" apassivador com o sujeito plural depois do verbo — igualzinho a \"Busca-se meios\" da Questão 1. Termo usado: \"perpetua-se\", singular. Alternativa E — dois erros: um nominal, um verbal. \"Uma das ideias corrente é que ocorre as desigualdades na sociedade...\" • Sujeito principal: \"uma das ideias\", singular, no começo; o verbo \"é\", singular, no meio — combina. • Termo nominal: o adjetivo \"corrente\", singular, logo depois de \"ideias\", plural. Não combina: o certo é \"ideias correntes\" — o adjetivo concorda com \"ideias\", não com \"uma\". • Segundo sujeito: \"as desigualdades\", plural, depois do verbo \"ocorre\", singular, que vem antes dele. Não combina: o certo é \"ocorrem as desigualdades\". • O que a banca usou para confundir: dois erros na mesma alternativa, para um esconder o outro. Termos usados: \"corrente\", singular colado no substantivo plural (o \"uma das\" puxa o singular), e \"ocorre\", singular antes do sujeito plural.",
+      tabela: [
+        {
+          comando: "Alternativa A — a certa: dois sujeitos, os dois no plural",
+          procure: "Primeiro sujeito: \"os mais pobres\", plural, no começo. Segundo sujeito: \"condições financeiras\", plural, depois do verbo \"faltam\" (a pergunta: \"faltam o quê?\" — condições). O \"lhes\" não é sujeito: é \"para eles\".",
+          certa: "Termos que concordam: o verbo \"têm\", plural, logo depois do primeiro sujeito — combina; e o verbo \"faltam\", plural, antes do segundo sujeito — e mesmo assim combina, porque os dois estão no plural. Combina? Sim, nos dois. É o gabarito: A.",
+          elimine: "A isca da banca: o sujeito depois do verbo na segunda parte, para o senhor desconfiar da alternativa certa.",
+        },
+        {
+          comando: "Alternativa B — verbo singular colado no sujeito plural",
+          procure: "Sujeito: \"os brasileiros\", plural, no meio da frase, depois da abertura \"Como são persistentes\".",
+          certa: "Termo que concorda: o verbo \"considera\", singular, logo depois do sujeito. Combina? Não: o certo é \"os brasileiros consideram\".",
+          elimine: "O que a banca usou para confundir: a abertura comprida antes do sujeito, para o senhor chegar ao verbo já sem conferir o número. Termo usado: \"considera\", singular, como se o sujeito fosse um brasileiro só.",
+        },
+        {
+          comando: "Alternativa C — o \"haver\" que não vai para o plural",
+          procure: "Sujeito da primeira parte: \"a educação\", feminino, singular, depois de \"necessária\". Na segunda parte não há sujeito: o verbo \"haver\", no sentido de \"existir\", é impessoal e fica sempre no singular; \"desigualdades\", plural, vem depois dele.",
+          certa: "Termo que concorda: \"necessária\", feminino, singular, antes do sujeito — combina, é concordância nominal certa. Combina? Não: o certo é \"para que haja menos desigualdades\".",
+          elimine: "O que a banca usou para confundir: o substantivo plural depois do verbo, puxando o verbo para o plural. Termo usado: \"hajam\". Guarde o contraste com a Questão 3: \"existir\" concorda com o sujeito; \"haver\" (existir), não.",
+        },
+        {
+          comando: "Alternativa D — o mesmo desenho da A da Questão 1",
+          procure: "Sujeito: \"graves problemas\", plural, logo depois do verbo, no começo da frase. A pergunta: \"perpetua-se o quê?\" — graves problemas.",
+          certa: "Termo que concorda: o verbo \"perpetua-se\", singular, no começo, antes do sujeito. Combina? Não: o certo é \"Perpetuam-se graves problemas\".",
+          elimine: "O que a banca usou para confundir: o \"se\" apassivador com o sujeito plural depois do verbo — igualzinho a \"Busca-se meios\" da Questão 1. Termo usado: \"perpetua-se\", singular.",
+        },
+        {
+          comando: "Alternativa E — dois erros: um nominal, um verbal",
+          procure: "Sujeito principal: \"uma das ideias\", singular, no começo. Segundo sujeito: \"as desigualdades\", plural, depois do verbo \"ocorre\".",
+          certa: "Termos que concordam: o verbo \"é\", singular, no meio — combina com \"uma das ideias\"; o adjetivo \"corrente\", singular, logo depois de \"ideias\", plural — não combina: o certo é \"ideias correntes\", o adjetivo concorda com \"ideias\", não com \"uma\"; e o verbo \"ocorre\", singular, antes do sujeito plural — não combina: o certo é \"ocorrem as desigualdades\".",
+          elimine: "O que a banca usou para confundir: dois erros na mesma alternativa, para um esconder o outro. Termos usados: \"corrente\", singular colado no substantivo plural (o \"uma das\" puxa o singular), e \"ocorre\", singular antes do sujeito plural.",
+        },
+      ],
+      pegadinha: "Truque da Questão 2: o sujeito depois do verbo aparece três vezes — uma certa (\"faltam condições\") e duas erradas (\"perpetua-se graves problemas\", \"ocorre as desigualdades\") — e o erro nominal se esconde em \"uma das ideias corrente\".",
+    },
+    {
+      titulo: "Questão 3 — VUNESP 2024, TJ-SP Escrevente, Q23 — gabarito A",
+      conceito: "Comando: \"Assinale a alternativa em que a concordância entre as palavras está de acordo com a norma-padrão da língua portuguesa.\" • a) A moça estava meio ansiosa porque ela mesma ia preparar os pratos para receber os convidados de seus pais. • b) Existe famílias que sente muito prazer em cozinhar para os parentes nos finais de semana. • c) O convidado apreciou muito os pratos que foi servido naquela noite e prometeu voltar assim que os anfitriões o chamasse novamente. • d) Os filhos decidiu que, naquele aniversário da mãe, eles é que prepararia o almoço, fazendo o prato preferido dela. • e) Elas estavam decidida a fazer o curso de gastronomia, porque seus pais tinha sido dono de dois restaurantes e havia tido sucesso.",
+      diaADia: "Alternativa A — a certa: o \"meio\" que não muda. \"A moça estava meio ansiosa porque ela mesma ia preparar os pratos...\" • Sujeito: \"a moça\", feminino, singular, no começo da frase. • Termo nominal: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\". E \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\". O verbo \"ia\", singular, combina com \"ela\". • E o \"meio\"? Está antes de \"ansiosa\" e não concorda com nada: aqui \"meio\" é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". • Combina? Sim. É o gabarito: A. • A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa. Alternativa B — \"existir\" concorda com o sujeito. \"Existe famílias que sente muito prazer em cozinhar...\" • Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias. • Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". • Combina? Não: o certo é \"Existem famílias que sentem muito prazer\". • O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Contraste com a Questão 2: \"haver\" (existir) é impessoal (\"haja desigualdades\"); \"existir\" concorda (\"existem famílias\"). Alternativa C — particípio singular com substantivo plural. \"O convidado apreciou muito os pratos que foi servido naquela noite e prometeu voltar assim que os anfitriões o chamasse novamente.\" • Sujeito principal: \"o convidado\", singular, no começo; \"apreciou\", singular — combina. • Termo nominal: \"os pratos\", masculino, plural, no meio da frase; o particípio \"servido\", masculino, singular, depois de \"foi\". Não combina: o certo é \"os pratos que foram servidos\". • Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\", singular. Não combina: o certo é \"o chamassem novamente\". • O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural. Alternativa D — singular colado no plural, duas vezes. \"Os filhos decidiu que, naquele aniversário da mãe, eles é que prepararia o almoço...\" • Sujeito: \"os filhos\", plural, no começo da frase; o verbo \"decidiu\", singular, logo depois dele. Não combina: o certo é \"os filhos decidiram\". • Segundo sujeito: \"eles\", plural, no meio da frase; o verbo \"prepararia\", singular, depois do trecho \"é que\". Não combina: o certo é \"eles é que preparariam\". • O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\". Alternativa E — três termos no singular, sujeitos no plural. \"Elas estavam decidida a fazer o curso de gastronomia, porque seus pais tinha sido dono de dois restaurantes...\" • Sujeito: \"elas\", feminino, plural, no começo da frase. • Termo nominal: \"decidida\", feminino, singular, depois de \"estavam\". Não combina: o certo é \"elas estavam decididas\". • Segundo sujeito: \"seus pais\", plural, no meio da frase; o verbo \"tinha\", singular, logo depois dele — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\". • O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\".",
+      tabela: [
+        {
+          comando: "Alternativa A — a certa: o \"meio\" que não muda",
+          procure: "Sujeito: \"a moça\", feminino, singular, no começo da frase.",
+          certa: "Termos que concordam: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\"; \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\"; o verbo \"ia\", singular, combina com \"ela\". E o \"meio\"? Está antes de \"ansiosa\" e não concorda com nada: aqui \"meio\" é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". Combina? Sim. É o gabarito: A.",
+          elimine: "A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa.",
+        },
+        {
+          comando: "Alternativa B — \"existir\" concorda com o sujeito",
+          procure: "Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias.",
+          certa: "Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". Combina? Não: o certo é \"Existem famílias que sentem muito prazer\".",
+          elimine: "O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Contraste com a Questão 2: \"haver\" (existir) é impessoal (\"haja desigualdades\"); \"existir\" concorda (\"existem famílias\").",
+        },
+        {
+          comando: "Alternativa C — particípio singular com substantivo plural",
+          procure: "Sujeito principal: \"o convidado\", singular, no começo. Termo nominal: \"os pratos\", masculino, plural, no meio da frase. Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\".",
+          certa: "Termos que concordam: \"apreciou\", singular — combina com \"o convidado\"; o particípio \"servido\", masculino, singular, depois de \"foi\" — não combina: o certo é \"os pratos que foram servidos\"; e o verbo \"chamasse\", singular, depois de \"os anfitriões\" — não combina: o certo é \"o chamassem novamente\".",
+          elimine: "O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural.",
+        },
+        {
+          comando: "Alternativa D — singular colado no plural, duas vezes",
+          procure: "Sujeito: \"os filhos\", plural, no começo da frase. Segundo sujeito: \"eles\", plural, no meio da frase.",
+          certa: "Termos que concordam: o verbo \"decidiu\", singular, logo depois de \"os filhos\" — não combina: o certo é \"os filhos decidiram\"; e o verbo \"prepararia\", singular, depois do trecho \"é que\" — não combina: o certo é \"eles é que preparariam\".",
+          elimine: "O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\".",
+        },
+        {
+          comando: "Alternativa E — três termos no singular, sujeitos no plural",
+          procure: "Sujeito: \"elas\", feminino, plural, no começo da frase. Segundo sujeito: \"seus pais\", plural, no meio da frase.",
+          certa: "Termos que concordam: \"decidida\", feminino, singular, depois de \"estavam\" — não combina: o certo é \"elas estavam decididas\"; o verbo \"tinha\", singular, logo depois de \"seus pais\" — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\".",
+          elimine: "O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\".",
+        },
+      ],
+      pegadinha: "Truque da Questão 3: quase toda alternativa errada traz dois erros, sempre o singular onde o sujeito é plural; e a certa se esconde atrás do \"meio\", que parece adjetivo, mas é advérbio e não muda.",
+    },
+  ],
+};
+
+/**
+ * MORFOLOGIA (classes de palavras) — Língua Portuguesa, Top 7, 4º lugar:
+ * 26 questões em 9 provas (contagem do app). Dia do plano: 24/12/2026
+ * (Semana 2 — Par 16, Morfologia: flexão verbal e preposições).
+ * Áudio da Ária, 10min17s. Base: as 29 questões listadas no app
+ * (divergência de 3 acima das 26 contadas, registrada na aula).
+ */
+export const AULA_MORFOLOGIA: AulaVunesp = {
+  id: "aula-morfologia",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Morfologia (classes de palavras)",
+  audio: "/aulas/aula-morfologia-voz-aria.mp3",
+  duracaoAudio: "10min17s",
+  vozes: [
+    {
+      id: "aria",
+      rotulo: "Aria",
+      audio: "/aulas/aula-morfologia-voz-aria.mp3",
+      duracaoAudio: "10min17s",
+    },
+  ],
+  conceito: "Morfologia é o estudo das classes de palavras. São dez classes: substantivo, artigo, adjetivo, numeral, pronome, verbo, advérbio, preposição, conjunção e interjeição. A pergunta que decide tudo é: o que a palavra faz na frase? A classe é o trabalho da palavra — o sentido que ela imprime na frase. É isso que a banca cobra: não o nome decorado da classe, e sim o trabalho que a palavra faz no contexto. • Quem nomeia: o substantivo dá nome às coisas, às pessoas, aos lugares. • Quem qualifica: o adjetivo diz como o substantivo é. • Quem determina: o artigo (o, a, os, as) aponta o substantivo e diz se ele é definido ou indefinido. • Quem conta ou ordena: o numeral indica quantidade ou ordem — \"quingentésima\" é a de número quinhentos. • Quem aponta ou retoma: o pronome substitui o nome ou aponta para ele sem dizer o nome — ver a aula de gramática, que cobre o pronome em profundidade. • Quem faz: o verbo diz a ação, o estado ou o fenômeno — e o tempo do verbo muda o sentido: o futuro do pretérito marca a conjectura, o pretérito imperfeito marca a ação habitual no passado. • Quem marca: o advérbio marca o lugar, o tempo, o modo, a intensidade — \"aqui\" marca o lugar. • Quem liga: a preposição liga palavras dentro da frase; a conjunção liga orações ou termos da mesma função. • Quem sente: a interjeição é a palavra de assombro, de emoção — \"palavras de assombro\", como caiu em 2025. Seis classes variam, flexionam — substantivo, artigo, adjetivo, numeral, pronome e verbo. Quatro não variam — advérbio, preposição, conjunção e interjeição. Se a palavra flexiona, não pode ser advérbio nem preposição nem conjunção.",
+  diaADia: "• \"quingentésima\" — numeral ordinal — 2018, Q22, gabarito D. A palavra indica a ordem: a de número quinhentos. Numeral ordinal, não adjetivo comum. • \"aqui\" — advérbio de lugar — 2023, Q02, gabarito D. \"Aqui\" marca o lugar onde acontece a ação. Advérbio não flexiona: não tem plural nem feminino. • \"onde\" — pronome relativo de lugar — 2023, Q16, gabarito A. O \"onde\" retoma um lugar dito antes e liga a oração. É pronome relativo — e a aula de gramática explica o pronome relativo em profundidade. • Artigo definido — 2023, Q11, gabarito A. O artigo definido (o, a, os, as) acompanha o substantivo e o determina: é aquele substantivo, não um qualquer. • Futuro do pretérito, conjectura — 2023, Q24, gabarito D. O verbo no futuro do pretérito não fala do futuro: fala de uma suposição, de uma conjectura — \"seria\", \"poderia\". O sentido é que decide, não o nome do tempo. • Pretérito imperfeito — reaplicação 2024, Q10, gabarito D. O pretérito imperfeito marca a ação habitual, que se repetia no passado. Não é ação concluída. • Preposições — reaplicação 2024, Q07, gabarito C; Q19, gabarito A (com sinônimo); Oficial 2024, Q15, gabarito B. A preposição liga palavras e marca a relação entre elas. Trocar a preposição troca a relação — e a banca cobra isso com sinônimo junto, na Q19 da reaplicação. • Advérbios — 2018, Q16, gabarito B; 2023, Q09, gabarito B; Oficial 2024, Q12, gabarito C. O advérbio é a classe que a banca mais repete neste assunto, depois do pronome: 5 questões. Ele marca lugar, tempo, modo ou intensidade — e acompanha verbo, adjetivo ou outro advérbio, nunca o substantivo. • Pronomes oblíquos — Oficial 2024, Q20, gabarito B. O oblíquo é objeto, não sujeito — a aula de gramática explica o uso do pronome em profundidade. • Possessivo + advérbio — 08/09/2024, Q17, gabarito A. O possessivo (meu, teu, seu) indica posse e acompanha o substantivo; na mesma questão, o advérbio marca a circunstância. Duas classes, uma questão. • Preposição + conjunção — 08/09/2024, Q14, gabarito B; 2025, Q09, gabarito E. A banca cobra as duas juntas: a preposição liga palavras, a conjunção liga orações. • Palavras de assombro — 2025, Q07, gabarito B. A palavra de assombro é a interjeição: expressa a emoção, o susto, a admiração. • Substantivos — 2021, Q22, gabarito C. O substantivo nomeia: é o nome da coisa, da pessoa, do lugar. • Adjetivos — 2018, Q21, gabarito B. O adjetivo qualifica o substantivo: diz como ele é. Ele acompanha o substantivo — e é isso que o separa do advérbio. • Verbos — 08/09/2024, Q21, gabarito B; Oficial 2024, Q19, gabarito E. O verbo é a ação — e a banca cobra o tempo e o sentido que o tempo imprime. • Flexão verbal, em lacunas — Psicólogo 2024, Q07, gabarito B. A questão é preencher a lacuna com a forma certa do verbo: a flexão tem que concordar com o sujeito e com o tempo do texto. • Pronome + referente — 2021, Q12, gabarito C; pronomes — 2018, Q04, gabarito C; Assistente 2024, Q06, gabarito C; Psicólogo 2024, Q05, gabarito C. O pronome retoma um nome dito antes: para acertar, ache o referente — ver a aula de gramática.",
+  tabela: [
+    {
+      comando: "Qual é a classe da palavra?",
+      procure: "O que a palavra faz na frase",
+      certa: "A que diz o trabalho certo: nomeia, qualifica, liga, marca tempo ou lugar",
+      elimine: "A que troca a classe por outra parecida",
+    },
+    {
+      comando: "É advérbio ou adjetivo?",
+      procure: "O que a palavra acompanha",
+      certa: "Acompanha verbo, adjetivo ou advérbio: advérbio; acompanha substantivo: adjetivo",
+      elimine: "A que chama de adjetivo o que acompanha verbo",
+    },
+    {
+      comando: "É numeral?",
+      procure: "Se indica quantidade ou ordem",
+      certa: "\"quingentésima\": numeral ordinal, a de número quinhentos",
+      elimine: "A que confunde ordinal com adjetivo comum",
+    },
+    {
+      comando: "É artigo definido?",
+      procure: "Se acompanha e determina o substantivo",
+      certa: "\"o, a, os, as\" antes do substantivo: artigo definido",
+      elimine: "A que confunde artigo com pronome",
+    },
+    {
+      comando: "É preposição ou conjunção?",
+      procure: "O que ela liga",
+      certa: "Liga palavras: preposição; liga orações: conjunção",
+      elimine: "A que chama de conjunção a preposição",
+    },
+    {
+      comando: "Qual é o tempo do verbo?",
+      procure: "O sentido no contexto",
+      certa: "Futuro do pretérito: conjectura; pretérito imperfeito: ação habitual no passado",
+      elimine: "A que decora o nome do tempo sem olhar o sentido",
+    },
+    {
+      comando: "É pronome? (resumo)",
+      procure: "Quem o pronome retoma",
+      certa: "O referente certo — ver a aula de gramática",
+      elimine: "A que aponta o referente errado",
+    },
+  ],
+  pegadinha: "Morfologia = 26 questões em 9 provas, 4º lugar do Top 7 de Língua Portuguesa. Nenhuma classe sozinha domina: pronome 6, advérbio 5, verbo 5, preposição 5, conjunção 2, adjetivo 1, numeral 1, substantivo 1, artigo 1, interjeição 1, possessivo 1 e 1 questão de classes em geral — somando as questões listadas no app, que são 29 (ver \"Base da banca\"). O senhor não pode estudar só uma classe: a banca espalha. O padrão geral da VUNESP vale aqui. Enunciado curto, comando direto e 5 alternativas; os 4 distratores trocam UM elemento (número, ator, conectivo, palavra, prazo). Em Morfologia, o elemento trocado é a classe: a banca põe a palavra certa com o nome da classe errada. Não decore o nome — pergunte o que a palavra faz na frase. Preposição e conjunção caem juntas. Em 2 questões a banca cobra as duas na mesma questão (08/09/2024, Q14; 2025, Q09). Se o senhor chutar pelo som, erra: a preposição liga palavras, a conjunção liga orações. Pergunte o que está sendo ligado. No verbo, o valor do tempo decide. O futuro do pretérito não é futuro: é conjectura, suposição (2023, Q24). O pretérito imperfeito não é ação concluída: é ação habitual no passado (reaplicação 2024, Q10). Quem decora só o nome do tempo erra. Advérbio não flexiona. Se a palavra tem plural ou feminino, não é advérbio. E o advérbio nunca acompanha o substantivo: se acompanha o substantivo, é adjetivo (2018, Q21). Pronome: ver a aula de gramática. O pronome é a classe mais cobrada deste assunto (6 questões), e a aula de gramática já explica o pronome em profundidade — função do que, uso do pronome, funções do SE e pronome relativo que. Nesta aula, o pronome entra só como base contada.",
+  verificacao: "\"Quingentésima\" — 2018, Q22, gabarito D — é numeral, adjetivo ou advérbio?",
+  respostaVerificacao: "numeral ordinal. \"Quingentésima\" indica a ordem: a de número quinhentos. Não é adjetivo comum nem advérbio — é numeral.",
+  base: [
+    {
+      questao: "Q04 — pronomes",
+      prova: "VUNESP 2018 Q04",
+      gabarito: "C",
+      troca: "pronomes",
+    },
+    {
+      questao: "Q16 — advérbios",
+      prova: "VUNESP 2018 Q16",
+      gabarito: "B",
+      troca: "advérbios",
+    },
+    {
+      questao: "Q21 — adjetivos",
+      prova: "VUNESP 2018 Q21",
+      gabarito: "B",
+      troca: "adjetivos",
+    },
+    {
+      questao: "Q22 — numeral: \"quingentésima\"",
+      prova: "VUNESP 2018 Q22",
+      gabarito: "D",
+      troca: "numeral — \"quingentésima\"",
+    },
+    {
+      questao: "Q10 — classe não identificada na contagem",
+      prova: "VUNESP 2021 Q10",
+      gabarito: "B",
+      troca: "classe não identificada na contagem",
+    },
+    {
+      questao: "Q12 — pronome + referente",
+      prova: "VUNESP 2021 Q12",
+      gabarito: "C",
+      troca: "pronome + referente",
+    },
+    {
+      questao: "Q22 — substantivos",
+      prova: "VUNESP 2021 Q22",
+      gabarito: "C",
+      troca: "substantivos",
+    },
+    {
+      questao: "Q02 — advérbio: \"aqui\"",
+      prova: "VUNESP 2023 Q02",
+      gabarito: "D",
+      troca: "advérbio — \"aqui\"",
+    },
+    {
+      questao: "Q08 — classes de palavras",
+      prova: "VUNESP 2023 Q08",
+      gabarito: "C",
+      troca: "classes de palavras",
+    },
+    {
+      questao: "Q09 — advérbios",
+      prova: "VUNESP 2023 Q09",
+      gabarito: "B",
+      troca: "advérbios",
+    },
+    {
+      questao: "Q11 — artigo definido",
+      prova: "VUNESP 2023 Q11",
+      gabarito: "A",
+      troca: "artigo definido",
+    },
+    {
+      questao: "Q16 — pronome relativo: \"onde\"",
+      prova: "VUNESP 2023 Q16",
+      gabarito: "A",
+      troca: "pronome relativo — \"onde\"",
+    },
+    {
+      questao: "Q24 — verbo: futuro do pretérito, conjectura",
+      prova: "VUNESP 2023 Q24",
+      gabarito: "D",
+      troca: "verbo — futuro do pretérito, conjectura",
+    },
+    {
+      questao: "Q14 — preposição + conjunção",
+      prova: "VUNESP 08/09/2024 Q14",
+      gabarito: "B",
+      troca: "preposição + conjunção",
+    },
+    {
+      questao: "Q17 — possessivo + advérbio",
+      prova: "VUNESP 08/09/2024 Q17",
+      gabarito: "A",
+      troca: "possessivo + advérbio",
+    },
+    {
+      questao: "Q21 — verbos",
+      prova: "VUNESP 08/09/2024 Q21",
+      gabarito: "B",
+      troca: "verbos",
+    },
+    {
+      questao: "Q07 — preposições",
+      prova: "VUNESP reaplicação 2024 Q07",
+      gabarito: "C",
+      troca: "preposições",
+    },
+    {
+      questao: "Q10 — verbos: pretérito imperfeito",
+      prova: "VUNESP reaplicação 2024 Q10",
+      gabarito: "D",
+      troca: "verbos — pretérito imperfeito",
+    },
+    {
+      questao: "Q19 — preposições + sinônimo",
+      prova: "VUNESP reaplicação 2024 Q19",
+      gabarito: "A",
+      troca: "preposições + sinônimo",
+    },
+    {
+      questao: "Q07 — palavras de assombro",
+      prova: "VUNESP 2025 Q07",
+      gabarito: "B",
+      troca: "palavras de assombro",
+    },
+    {
+      questao: "Q09 — preposições/conjunções",
+      prova: "VUNESP 2025 Q09",
+      gabarito: "E",
+      troca: "preposições/conjunções",
+    },
+    {
+      questao: "Q12 — advérbios",
+      prova: "VUNESP Oficial 2024 Q12",
+      gabarito: "C",
+      troca: "advérbios",
+    },
+    {
+      questao: "Q15 — preposições",
+      prova: "VUNESP Oficial 2024 Q15",
+      gabarito: "B",
+      troca: "preposições",
+    },
+    {
+      questao: "Q19 — verbos",
+      prova: "VUNESP Oficial 2024 Q19",
+      gabarito: "E",
+      troca: "verbos",
+    },
+    {
+      questao: "Q20 — pronomes oblíquos",
+      prova: "VUNESP Oficial 2024 Q20",
+      gabarito: "B",
+      troca: "pronomes oblíquos",
+    },
+    {
+      questao: "Q06 — pronomes",
+      prova: "VUNESP Assistente 2024 Q06",
+      gabarito: "C",
+      troca: "pronomes",
+    },
+    {
+      questao: "Q11 — classe não identificada na contagem",
+      prova: "VUNESP Assistente 2024 Q11",
+      gabarito: "C",
+      troca: "classe não identificada na contagem",
+    },
+    {
+      questao: "Q05 — pronomes",
+      prova: "VUNESP Psicólogo 2024 Q05",
+      gabarito: "C",
+      troca: "pronomes",
+    },
+    {
+      questao: "Q07 — lacunas: flexão verbal",
+      prova: "VUNESP Psicólogo 2024 Q07",
+      gabarito: "B",
+      troca: "lacunas — flexão verbal",
+    },
+  ],
+  fraseGravar: "A classe é o trabalho da palavra na frase: quem nomeia, quem qualifica, quem liga e quem marca o tempo.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+/**
+ * Aula de Sintaxe (concordância, regência e colocação) — Língua
+ * Portuguesa, Top 7, 2º lugar: 50 questões em 10 provas (49
+ * identificadas). Semana 2 do plano (21–26/12/2026), "Crase,
+ * Regência e Sintaxe". Áudio da Ária, 10min16s.
+ */
+export const AULA_SINTAXE: AulaVunesp = {
+  id: "aula-sintaxe",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Sintaxe (concordância, regência e colocação)",
+  audio: "/aulas/aula-sintaxe-voz-aria.mp3",
+  duracaoAudio: "10min16s",
+  vozes: [
+    {
+      id: "aria",
+      rotulo: "Aria",
+      audio: "/aulas/aula-sintaxe-voz-aria.mp3",
+      duracaoAudio: "10min16s",
+    },
+  ],
+  conceito: "Sintaxe é a parte da gramática que estuda como as palavras se combinam na frase. Neste assunto, a banca cobra três coisas juntas: • Concordância: o verbo concorda com o sujeito, em número e pessoa; o nome concorda com as palavras que o acompanham, em gênero e número. • Regência: o verbo ou o nome pede uma preposição — ou não pede nenhuma. Verbo sem preposição pede objeto direto; com preposição, objeto indireto. O nome também pede preposição: isso é a regência nominal. • Colocação: o lugar do pronome oblíquo na frase — antes do verbo (próclise), depois do verbo (ênclise) ou no meio do verbo (mesóclise). O resumo contado da banca: \"Concordância, regência e colocação cobradas juntas, quase sempre dentro de reescrita: julgar a frase certa pela norma-padrão.\" Ou seja: a questão mostra as frases e o senhor julga qual está certa pela norma-padrão.",
+  diaADia: "• Reescrita (7) — o formato que mais cai: 2018 Q05 (C), Q15 (A) e Q17 (E); 2021 Q09 (E); 2023 Q17 (A — finalidade); 08/09/2024 Q08 (C — reescrita e coesão); reaplicação 2024 Q23 (D). A banca reescreve o trecho e o senhor julga se a reescrita manteve o sentido e a norma-padrão. • Concordância (10): 2018 Q07 (A) e Q24 (E — concordância verbal); 2021 Q03 (D); 2023 Q14 (C); 08/09/2024 Q10 (C) e Q23 (A — concordância nominal); reaplicação 2024 Q18 (D); 2025 Q14 (E); Analista 2025 Q09 (B); Oficial 2024 Q05 (A). • Colocação (11): 2018 Q08 (D); 2021 Q15 (E) e Q24 (E); 2023 Q22 (A); 08/09/2024 Q16 (A); reaplicação 2024 Q06 (C) e Q08 (B — colocação desabonada); Oficial 2024 Q11 (A) e Q20 (B); Assistente 2024 Q06 (C); Psicólogo 2024 Q05 (C). • Regência (6): 2023 Q23 (B); 08/09/2024 Q15 (C); reaplicação 2024 Q09 (B) e Q24 (B — regência nominal); Oficial 2024 Q16 (D — regência nominal); Assistente 2024 Q12 (E — crase e regência). • As três juntas, numa só questão: 2025 Q04 (C — concordância + regência + colocação) e Analista 2025 Q04 (E — regência + colocação). A questão só está certa se os três estiverem certos. • Conectivos (5): 2018 Q14 (C — conformidade e comparação); 2021 Q21 (A — explicação, finalidade e causa); 2023 Q05 (A — conclusão e causa) e Q13 (D — adição); reaplicação 2024 Q02 (B — oposição). O conectivo diz a relação entre as ideias: trocar o conectivo é trocar a relação. • Coesão (2): 08/09/2024 Q22 (D); reaplicação 2024 Q17 (C). A coesão é a ligação entre as partes do texto — e a Q08 de 08/09/2024 (C) cobra reescrita e coesão juntas. • Voz passiva (2): Assistente 2024 Q07 (A); Psicólogo 2024 Q06 (E). A frase na voz passiva tem que manter o sentido da ativa. • Substituição (2): Oficial 2024 Q06 (B); Assistente 2024 Q05 (E). Trocar uma palavra ou expressão por outra sem mudar o sentido. • Lacunas (1): 2025 Q16 (B). Completar a lacuna com a forma certa pela norma-padrão. • Sintaxe (1): Psicólogo 2024 Q08 (A).",
+  tabela: [
+    {
+      comando: "Reescrever o trecho",
+      procure: "Se o sentido ficou igual e a norma está certa",
+      certa: "Mantém o sentido, com concordância, regência e colocação certas",
+      elimine: "A que muda o sentido ou fere a norma-padrão",
+    },
+    {
+      comando: "Concordância verbal",
+      procure: "Quem é o sujeito",
+      certa: "O verbo concorda com o sujeito em número e pessoa",
+      elimine: "A que deixa o verbo no singular com sujeito no plural (ou o contrário)",
+    },
+    {
+      comando: "Concordância nominal",
+      procure: "O nome que as palavras acompanham",
+      certa: "Artigo e adjetivo concordam com o nome em gênero e número",
+      elimine: "A que deixa o adjetivo sem concordar com o nome",
+    },
+    {
+      comando: "Regência verbal",
+      procure: "Se o verbo pede preposição",
+      certa: "Sem preposição: objeto direto; com preposição: objeto indireto",
+      elimine: "A que põe ou tira a preposição que o verbo pede",
+    },
+    {
+      comando: "Regência nominal",
+      procure: "Se o nome pede preposição",
+      certa: "O nome com a preposição que ele pede",
+      elimine: "A que trata a regência do nome como se fosse do verbo",
+    },
+    {
+      comando: "Colocação pronominal",
+      procure: "O lugar do pronome",
+      certa: "Próclise com palavra atrativa; ênclise no início da frase; mesóclise no futuro",
+      elimine: "A que começa a frase com pronome, ou a que põe o pronome onde a norma não aceita (colocação desabonada)",
+    },
+    {
+      comando: "Conectivo",
+      procure: "A relação entre as ideias",
+      certa: "Conformidade, comparação, explicação, finalidade, causa, conclusão, adição ou oposição — conforme o sentido",
+      elimine: "A que troca a relação (por exemplo, causa por oposição)",
+    },
+    {
+      comando: "Voz passiva",
+      procure: "Se o sentido da ativa foi mantido",
+      certa: "A passiva diz o mesmo que a ativa",
+      elimine: "A que muda quem faz a ação",
+    },
+  ],
+  pegadinha: "Sintaxe = 50 em 10 provas, 2º lugar do Top 7 de Língua Portuguesa. Só perde para Interpretação. São 49 questões identificadas — falta 1 para os 50, e as 3 candidatas (2023 Q24, 08/09 Q21, reaplicação Q19) não estão verificadas. As três caem juntas. Em 2025 Q04 (gabarito C), a questão cobra concordância, regência e colocação ao mesmo tempo; em Analista 2025 Q04 (gabarito E), regência e colocação juntas. Uma só alternativa errada em um dos três derruba a questão: confira os três antes de marcar. Reescrita é o formato que mais cai (7). A banca reescreve o trecho e muda um elemento — a concordância, a regência ou a colocação. O padrão geral da VUNESP vale aqui: enunciado curto, comando direto, 5 alternativas, e os 4 distratores trocam UM elemento (número, ator, conectivo, palavra, prazo). Leia a reescrita inteira: o erro pode estar no fim da frase. Conectivo é relação, não palavra. As relações contadas: conformidade e comparação (2018 Q14), explicação, finalidade e causa (2021 Q21), conclusão e causa (2023 Q05), adição (2023 Q13), oposição (reaplicação Q02). Não decore a palavra: pergunte o que a segunda ideia faz com a primeira. Colocação desabonada. Reaplicação 2024 Q08 (gabarito B) cobra a colocação que a norma NÃO aceita. E lembre: pronome oblíquo não começa frase na norma-padrão — se a alternativa começa com \"me\", \"te\", \"se\" ou \"lhe\", desconfie na hora. Regência nominal existe. Reaplicação 2024 Q24 (gabarito B) e Oficial 2024 Q16 (gabarito D) cobram a regência do NOME, não do verbo. Não é só o verbo que pede preposição: o nome também pede.",
+  verificacao: "Na frase \"Me empresta o livro?\", a colocação do pronome \"me\" está certa ou errada pela norma-padrão?",
+  respostaVerificacao: "errada. Pronome oblíquo não começa frase na norma-padrão. O certo é \"Empresta-me o livro?\".",
+  base: [
+    {
+      questao: "Q05 — reescrita",
+      prova: "VUNESP 2018 Q05",
+      gabarito: "C",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q07 — concordância",
+      prova: "VUNESP 2018 Q07",
+      gabarito: "A",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q08 — colocação",
+      prova: "VUNESP 2018 Q08",
+      gabarito: "D",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q14 — conectivos",
+      prova: "VUNESP 2018 Q14",
+      gabarito: "C",
+      troca: "Conectivos, conformidade e comparação.",
+    },
+    {
+      questao: "Q15 — reescrita",
+      prova: "VUNESP 2018 Q15",
+      gabarito: "A",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q17 — reescrita",
+      prova: "VUNESP 2018 Q17",
+      gabarito: "E",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q24 — concordância verbal",
+      prova: "VUNESP 2018 Q24",
+      gabarito: "E",
+      troca: "Concordância verbal.",
+    },
+    {
+      questao: "Q03 — concordância",
+      prova: "VUNESP 2021 Q03",
+      gabarito: "D",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q09 — reescrita",
+      prova: "VUNESP 2021 Q09",
+      gabarito: "E",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q15 — colocação",
+      prova: "VUNESP 2021 Q15",
+      gabarito: "E",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q21 — conectivos",
+      prova: "VUNESP 2021 Q21",
+      gabarito: "A",
+      troca: "Conectivos, explicação, finalidade e causa.",
+    },
+    {
+      questao: "Q24 — colocação",
+      prova: "VUNESP 2021 Q24",
+      gabarito: "E",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q05 — conectivos",
+      prova: "VUNESP 2023 Q05",
+      gabarito: "A",
+      troca: "Conectivos, conclusão e causa.",
+    },
+    {
+      questao: "Q13 — adição",
+      prova: "VUNESP 2023 Q13",
+      gabarito: "D",
+      troca: "Adição.",
+    },
+    {
+      questao: "Q14 — concordância",
+      prova: "VUNESP 2023 Q14",
+      gabarito: "C",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q17 — reescrita",
+      prova: "VUNESP 2023 Q17",
+      gabarito: "A",
+      troca: "Reescrita, finalidade.",
+    },
+    {
+      questao: "Q22 — colocação",
+      prova: "VUNESP 2023 Q22",
+      gabarito: "A",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q23 — regência",
+      prova: "VUNESP 2023 Q23",
+      gabarito: "B",
+      troca: "Regência.",
+    },
+    {
+      questao: "Q08 — reescrita e coesão",
+      prova: "VUNESP 08/09/2024 Q08",
+      gabarito: "C",
+      troca: "Reescrita e coesão.",
+    },
+    {
+      questao: "Q10 — concordância",
+      prova: "VUNESP 08/09/2024 Q10",
+      gabarito: "C",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q15 — regência",
+      prova: "VUNESP 08/09/2024 Q15",
+      gabarito: "C",
+      troca: "Regência.",
+    },
+    {
+      questao: "Q16 — colocação",
+      prova: "VUNESP 08/09/2024 Q16",
+      gabarito: "A",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q22 — coesão",
+      prova: "VUNESP 08/09/2024 Q22",
+      gabarito: "D",
+      troca: "Coesão.",
+    },
+    {
+      questao: "Q23 — concordância nominal",
+      prova: "VUNESP 08/09/2024 Q23",
+      gabarito: "A",
+      troca: "Concordância nominal.",
+    },
+    {
+      questao: "Q02 — oposição",
+      prova: "VUNESP Reaplicação 2024 Q02",
+      gabarito: "B",
+      troca: "Oposição.",
+    },
+    {
+      questao: "Q06 — colocação",
+      prova: "VUNESP Reaplicação 2024 Q06",
+      gabarito: "C",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q08 — colocação desabonada",
+      prova: "VUNESP Reaplicação 2024 Q08",
+      gabarito: "B",
+      troca: "Colocação desabonada.",
+    },
+    {
+      questao: "Q09 — regência",
+      prova: "VUNESP Reaplicação 2024 Q09",
+      gabarito: "B",
+      troca: "Regência.",
+    },
+    {
+      questao: "Q17 — coesão",
+      prova: "VUNESP Reaplicação 2024 Q17",
+      gabarito: "C",
+      troca: "Coesão.",
+    },
+    {
+      questao: "Q18 — concordância",
+      prova: "VUNESP Reaplicação 2024 Q18",
+      gabarito: "D",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q23 — reescrita",
+      prova: "VUNESP Reaplicação 2024 Q23",
+      gabarito: "D",
+      troca: "Reescrita.",
+    },
+    {
+      questao: "Q24 — regência nominal",
+      prova: "VUNESP Reaplicação 2024 Q24",
+      gabarito: "B",
+      troca: "Regência nominal.",
+    },
+    {
+      questao: "Q04 — concordância + regência + colocação",
+      prova: "VUNESP 2025 Q04",
+      gabarito: "C",
+      troca: "Concordância + regência + colocação.",
+    },
+    {
+      questao: "Q14 — concordância",
+      prova: "VUNESP 2025 Q14",
+      gabarito: "E",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q16 — lacunas",
+      prova: "VUNESP 2025 Q16",
+      gabarito: "B",
+      troca: "Lacunas.",
+    },
+    {
+      questao: "Q04 — regência + colocação",
+      prova: "VUNESP Analista 2025 Q04",
+      gabarito: "E",
+      troca: "Regência + colocação.",
+    },
+    {
+      questao: "Q09 — concordância",
+      prova: "VUNESP Analista 2025 Q09",
+      gabarito: "B",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q05 — concordância",
+      prova: "VUNESP Oficial 2024 Q05",
+      gabarito: "A",
+      troca: "Concordância.",
+    },
+    {
+      questao: "Q06 — substituição",
+      prova: "VUNESP Oficial 2024 Q06",
+      gabarito: "B",
+      troca: "Substituição.",
+    },
+    {
+      questao: "Q11 — colocação",
+      prova: "VUNESP Oficial 2024 Q11",
+      gabarito: "A",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q16 — regência nominal",
+      prova: "VUNESP Oficial 2024 Q16",
+      gabarito: "D",
+      troca: "Regência nominal.",
+    },
+    {
+      questao: "Q20 — colocação",
+      prova: "VUNESP Oficial 2024 Q20",
+      gabarito: "B",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q05 — substituição",
+      prova: "VUNESP Assistente 2024 Q05",
+      gabarito: "E",
+      troca: "Substituição.",
+    },
+    {
+      questao: "Q06 — colocação",
+      prova: "VUNESP Assistente 2024 Q06",
+      gabarito: "C",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q07 — voz passiva",
+      prova: "VUNESP Assistente 2024 Q07",
+      gabarito: "A",
+      troca: "Voz passiva.",
+    },
+    {
+      questao: "Q12 — crase e regência",
+      prova: "VUNESP Assistente 2024 Q12",
+      gabarito: "E",
+      troca: "Crase e regência.",
+    },
+    {
+      questao: "Q05 — colocação",
+      prova: "VUNESP Psicólogo 2024 Q05",
+      gabarito: "C",
+      troca: "Colocação.",
+    },
+    {
+      questao: "Q06 — voz passiva",
+      prova: "VUNESP Psicólogo 2024 Q06",
+      gabarito: "E",
+      troca: "Voz passiva.",
+    },
+    {
+      questao: "Q08 — sintaxe",
+      prova: "VUNESP Psicólogo 2024 Q08",
+      gabarito: "A",
+      troca: "Sintaxe.",
+    },
+    {
+      questao: "+ 1 questão não identificada",
+      prova: "VUNESP — contagem do app",
+      gabarito: "—",
+      troca: "Questão da contagem do app (50 em 10 provas) ainda não identificada — falta 1 para os 50; as 3 candidatas (2023 Q24, 08/09/2024 Q21, reaplicação 2024 Q19) não estão verificadas e não entram como questões da base.",
+    },
+  ],
+  fraseGravar: "Concordância segue o sujeito, regência pede a preposição, colocação tem lugar certo.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+/**
+ * Aula de Concordância verbal e nominal — Língua Portuguesa, 7º lugar
+ * do Top 7 (12 questões em 6 provas de Escrevente, mais 4 de outros
+ * cargos da mesma banca). Sem dia exato no plano: a Semana 2, de 21 a
+ * 26/12/2026, é "Crase, Regência e Sintaxe". Áudio da Ária, 4min43s.
+ * Base: as 12 questões contadas no app, só com ano, número e gabarito;
+ * os exemplos são da regra, sem frase atribuída a questão sem fonte.
+ */
+export const AULA_CONCORDANCIA: AulaVunesp = {
+  id: "aula-concordancia",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Concordância verbal e nominal",
+  audio: "/aulas/aula-concordancia-voz-aria.mp3",
+  duracaoAudio: "4min43s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-concordancia-voz-aria.mp3", duracaoAudio: "4min43s" }],
+  conceito: "Concordância verbal: o verbo concorda com o sujeito em número e pessoa. Sujeito no singular, verbo no singular. Sujeito no plural, verbo no plural. Concordância nominal: o nome — adjetivo, artigo, pronome, numeral — concorda em gênero e número com o termo a que se refere. \"A candidata aprovada\": \"aprovada\" é feminino e singular porque \"candidata\" é feminino e singular. O resumo verificado do assunto é este: o verbo concorda com o sujeito e o nome concorda com o termo a que se refere — a pegadinha muda o sujeito de lugar. A banca tira o sujeito do lugar de sempre, põe o verbo antes dele, e o senhor tem que achar quem manda no verbo antes de julgar o número.",
+  diaADia: "Os exemplos abaixo são exemplos da regra, para treinar o olho. Não são frases das questões contadas — as frases das questões não constam nos dados contados. • \"Chegaram os candidatos.\" — o sujeito é \"os candidatos\", no plural, mas vem depois do verbo. O verbo obedece ao sujeito, não à posição: \"chegaram\", no plural. • \"Chegou o candidato.\" — o mesmo verbo, agora no singular, porque o sujeito é \"o candidato\", no singular. O que decide é o sujeito, não o verbo. • \"Os documentos foram assinados.\" — voz passiva: quem sofre a ação é o sujeito. O verbo concorda com \"os documentos\", no plural. A voz passiva aparece em 2 das 12 questões contadas (Assistente 2024, Q07; Psicólogo 2024, Q06). • \"A candidata aprovada assinou o termo.\" — concordância nominal: \"aprovada\" concorda com \"candidata\" — feminino, singular. • \"Os candidatos aprovados aguardavam o resultado.\" — \"aprovados\" concorda com \"candidatos\" — masculino, plural. O nome segue o termo a que se refere.",
+  tabela: [
+    { comando: "O verbo está certo?", procure: "Quem é o sujeito", certa: "O verbo no mesmo número e pessoa do sujeito", elimine: "A que põe o verbo no singular com sujeito no plural (ou o contrário)" },
+    { comando: "O sujeito vem depois do verbo?", procure: "Ache o sujeito primeiro, onde ele estiver", certa: "\"Chegaram os candidatos\" — verbo no plural, sujeito no plural", elimine: "A que concorda o verbo com a palavra mais próxima, e não com o sujeito" },
+    { comando: "É voz passiva?", procure: "Quem sofre a ação é o sujeito", certa: "O verbo concorda com o sujeito paciente: \"os documentos foram assinados\"", elimine: "A que concorda o verbo com quem pratica a ação" },
+    { comando: "O nome (adjetivo, artigo) está certo?", procure: "O termo a que ele se refere", certa: "O nome no mesmo gênero e número do termo: \"a candidata aprovada\"", elimine: "A que deixa o nome no masculino com termo feminino, ou no singular com termo no plural" },
+  ],
+  pegadinha: "Concordância = 12 em 6 provas de Escrevente (2018, 2021, 2023, 08/09/2024, reaplicação 2024 e 2025), mais 4 questões de outros cargos da mesma banca — 12 no total. É o 7º lugar do Top 7 de Língua Portuguesa. A pegadinha muda o sujeito de lugar. É o resumo verificado do assunto: o sujeito não está onde o senhor espera — vem depois do verbo, ou longe dele — e a alternativa errada concorda o verbo com a palavra mais próxima, e não com o sujeito. Primeiro ache o sujeito; depois julgue o verbo. O padrão da VUNESP vale aqui também. Enunciado curto, comando direto, 5 alternativas; os 4 distratores trocam UM elemento (número, ator, conectivo, palavra, prazo). Em concordância, o elemento trocado costuma ser o número do verbo — singular no lugar do plural, ou o contrário. Não foi atribuída nenhuma troca específica a nenhuma questão, porque os dados contados não trazem as alternativas. A voz passiva aparece. Em 2 das 12 questões contadas, a concordância é cobrada na voz passiva (Assistente 2024, Q07, gabarito A; Psicólogo 2024, Q06, gabarito E). Na voz passiva, quem sofre a ação é o sujeito — e o verbo concorda com ele.",
+  verificacao: "Na frase \"Chegou os candidatos\", o verbo está certo ou errado?",
+  respostaVerificacao: "errado. O sujeito é \"os candidatos\", no plural — o certo é \"Chegaram os candidatos\". O verbo obedece ao sujeito, mesmo quando o sujeito vem depois dele.",
+  base: [
+    { questao: "Q07 — concordância verbal e nominal", prova: "VUNESP 2018, Escrevente Q07", gabarito: "A", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q24 — concordância verbal e nominal", prova: "VUNESP 2018, Escrevente Q24", gabarito: "E", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q03 — concordância verbal e nominal", prova: "VUNESP 2021, Escrevente Q03", gabarito: "D", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q14 — concordância verbal e nominal", prova: "VUNESP 2023, Escrevente Q14", gabarito: "C", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q10 — concordância verbal e nominal", prova: "VUNESP 08/09/2024, Escrevente Q10", gabarito: "C", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q23 — concordância nominal", prova: "VUNESP 08/09/2024, Escrevente Q23", gabarito: "A", troca: "Concordância nominal, conforme a contagem; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q18 — concordância verbal e nominal", prova: "VUNESP reaplicação 2024, Escrevente Q18", gabarito: "D", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q14 — concordância verbal e nominal", prova: "VUNESP 2025, Escrevente Q14", gabarito: "E", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q09 — concordância verbal e nominal", prova: "VUNESP 2025, Analista Q09", gabarito: "B", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q05 — concordância verbal e nominal", prova: "VUNESP 2024, Oficial Q05", gabarito: "A", troca: "Questão de concordância contada no app; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q07 — concordância na voz passiva", prova: "VUNESP 2024, Assistente Q07", gabarito: "A", troca: "A concordância é cobrada na voz passiva; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+    { questao: "Q06 — concordância na voz passiva", prova: "VUNESP 2024, Psicólogo Q06", gabarito: "E", troca: "A concordância é cobrada na voz passiva; os dados contados trazem apenas ano, número da questão e gabarito, sem as frases nem as alternativas — nenhuma troca específica atribuída." },
+  ],
+  fraseGravar: "Ache o sujeito primeiro; o verbo obedece a ele.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+/**
+ * Todas as aulas: a amostra do Par 1, a de gramática e o lote aprovado
+ * pelo dono em 11/12/2026 ("Empurra tudo isso para o aplicativo"):
+ * Improbidade (11/12), Crase (12/12), Significação (15–17/12), Noções
+ * Gerais (18/12), Concordância nominal aprofundada (23/12, dia dos
+ * Pares 13 e 14), Morfologia (24/12), Sintaxe (25/12) e Concordância
+ * (26/12) — texto + áudio da Ária em cada uma. A amostra continua
+ * sendo a primeira (quebra-galho dos dias sem aula própria).
+ */
+export const AULAS_VUNESP: AulaVunesp[] = [
+  AULA_PAR1_INTERPRETACAO,
+  AULA_GRAMATICA_5_TEMAS,
+  AULA_IMPROBIDADE_ARTS_9_E_11,
+  AULA_CRASE,
+  AULA_SIGNIFICACAO_CONTEXTUAL,
+  AULA_NOCOES_GERAIS_INTERPRETACAO,
+  AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
+  AULA_MORFOLOGIA,
+  AULA_SINTAXE,
+  AULA_CONCORDANCIA,
+];
 
 export function aulaDoPar(deck: DeckPlano, parId: number): AulaVunesp | undefined {
   return AULAS_VUNESP.find((a) => a.deck === deck && a.parId === parId);
@@ -536,12 +1960,51 @@ export function aulaGramaticaDoDia(dia: DiaPlano): AulaVunesp | undefined {
 }
 
 /**
- * A aula que aparece primeiro na tela Hoje, antes dos blocos: a do dia,
- * quando o dia tem uma; a de gramática, nos dias de gramática; senão,
- * a primeira aula (a amostra). Decisão do dono, 07/12/2026 ("Coloca a
- * aula primeiro"). Enquanto só houver a amostra, ela abre todos os dias
- * de estudo — a aula explica o assunto e as questões vêm depois.
+ * Aulas ligadas a um dia certo do plano (lote aprovado em 11/12/2026),
+ * no mesmo padrão da aula de gramática: regra por data, conferindo a
+ * matéria do dia quando o dia tem matéria (o dia da Crase, 12/12, não
+ * tem matéria no plano). Cada aula aparece no dia do seu assunto:
+ * Improbidade 11/12, Crase 12/12, Significação 15–17/12 (Pares 3 a 7),
+ * Noções Gerais 18/12 (revisão da Semana 1), Concordância nominal
+ * aprofundada 23/12 (Pares 13 e 14 — o Par 14 é Concordância),
+ * Morfologia 24/12 (Par 16), Sintaxe 25/12 (revisão "Crase e
+ * regência") e Concordância 26/12 (revisão da Semana 2).
+ */
+const AULA_POR_DATA: Record<string, AulaVunesp> = {
+  "2026-12-11": AULA_IMPROBIDADE_ARTS_9_E_11,
+  "2026-12-12": AULA_CRASE,
+  "2026-12-15": AULA_SIGNIFICACAO_CONTEXTUAL,
+  "2026-12-16": AULA_SIGNIFICACAO_CONTEXTUAL,
+  "2026-12-17": AULA_SIGNIFICACAO_CONTEXTUAL,
+  "2026-12-18": AULA_NOCOES_GERAIS_INTERPRETACAO,
+  "2026-12-23": AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
+  "2026-12-24": AULA_MORFOLOGIA,
+  "2026-12-25": AULA_SINTAXE,
+  "2026-12-26": AULA_CONCORDANCIA,
+};
+
+/** A aula específica do dia, quando o dia tem uma ligada por data. */
+export function aulaEspecificaDoDia(dia: DiaPlano): AulaVunesp | undefined {
+  if (dia.tipo === "descanso") return undefined;
+  const aula = AULA_POR_DATA[dia.data];
+  if (!aula) return undefined;
+  if (dia.materia && dia.materia !== aula.materia) return undefined;
+  return aula;
+}
+
+/**
+ * A aula que aparece primeiro na tela Hoje, antes dos blocos: a
+ * específica do dia, quando o dia tem uma ligada por data (lote de
+ * 11/12/2026); a de gramática, nos dias de gramática da Semana 2 que
+ * nenhuma aula específica reivindica (21 e 22/12); a do Par do dia,
+ * quando o dia tem um par com aula; senão, a primeira aula (a
+ * amostra). Decisão do dono, 07/12/2026 ("Coloca a aula primeiro").
  */
 export function aulaPrimeiro(dia: DiaPlano): AulaVunesp | undefined {
-  return aulaGramaticaDoDia(dia) ?? aulaDoDia(dia) ?? AULAS_VUNESP[0];
+  return (
+    aulaEspecificaDoDia(dia) ??
+    aulaGramaticaDoDia(dia) ??
+    aulaDoDia(dia) ??
+    AULAS_VUNESP[0]
+  );
 }

@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { EditalEstado } from "./edital";
 import {
   MARCADOR_ASSUNTO,
+  MARCADOR_MATERIA,
+  PROMPT_AULA_APROFUNDADA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
   substituirAssunto,
+  substituirMateria,
 } from "./prompt-mentor";
 
 const EDITAL: EditalEstado = {
@@ -43,6 +46,39 @@ describe("PROMPT_MENTOR (texto exato do arquivo)", () => {
     expect(PROMPT_MENTOR).toContain("Tabela de Decisão / Resumo Visual");
     expect(PROMPT_MENTOR).toContain("Alerta de Pegadinha / Erro Comum");
     expect(PROMPT_MENTOR).toContain("1 pergunta rápida de verificação");
+  });
+});
+
+describe("PROMPT_AULA_APROFUNDADA (padrão do dono, 11/12/2026)", () => {
+  it("tem [MATERIA] e [ASSUNTO] e as regras do padrão aprofundado", () => {
+    expect(PROMPT_AULA_APROFUNDADA.split(MARCADOR_MATERIA).length - 1).toBe(1);
+    expect(PROMPT_AULA_APROFUNDADA.split(MARCADOR_ASSUNTO).length - 1).toBe(1);
+    expect(PROMPT_AULA_APROFUNDADA).toContain("Monte uma AULA APROFUNDADA");
+    expect(PROMPT_AULA_APROFUNDADA).toContain(
+      "Use exatamente 3 questões reais da banca, de 3 provas diferentes",
+    );
+    expect(PROMPT_AULA_APROFUNDADA).toContain("Mapa das 3 questões");
+    expect(PROMPT_AULA_APROFUNDADA).toContain(
+      "o que a banca usou para confundir e qual foi o termo usado para isso",
+    );
+    expect(PROMPT_AULA_APROFUNDADA).toContain("Um áudio por aula, nunca emendado");
+    expect(PROMPT_AULA_APROFUNDADA).toContain("Nada vai para o aplicativo sem a minha aprovação");
+  });
+
+  it("substituirMateria troca [MATERIA]; vazia ou 'Todas' mantém o marcador", () => {
+    expect(substituirMateria(PROMPT_AULA_APROFUNDADA, "Língua Portuguesa")).toContain(
+      "MATÉRIA: Língua Portuguesa",
+    );
+    expect(substituirMateria(PROMPT_AULA_APROFUNDADA, "")).toBe(PROMPT_AULA_APROFUNDADA);
+    expect(substituirMateria(PROMPT_AULA_APROFUNDADA, "Todas")).toBe(PROMPT_AULA_APROFUNDADA);
+    // Matéria + assunto juntos, como na tela de Padrões.
+    const pronto = substituirAssunto(
+      substituirMateria(PROMPT_AULA_APROFUNDADA, "Língua Portuguesa"),
+      "Concordância nominal",
+    );
+    expect(pronto).toContain("ASSUNTO: Concordância nominal");
+    expect(pronto).not.toContain(MARCADOR_MATERIA);
+    expect(pronto).not.toContain(MARCADOR_ASSUNTO);
   });
 });
 

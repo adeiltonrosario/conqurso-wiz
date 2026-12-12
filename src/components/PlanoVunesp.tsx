@@ -2,6 +2,7 @@ import { BookOpenCheck, Check, Clock } from "lucide-react";
 import { useEdital } from "@/lib/edital";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { AulaInstrucao } from "@/components/AulaInstrucao";
+import { BotaoAulasVolante } from "@/components/BotaoAulasVolante";
 import { BotaoAbrirRecurso } from "@/components/BotaoAbrirRecurso";
 import { FluxoDoDia } from "@/components/FluxoDoDia";
 import { ResumoDoDia } from "@/components/ResumoDoDia";
@@ -163,6 +164,8 @@ export function PlanoVunesp({
         </div>
       ) : (
         <>
+          {aula && <BotaoAulasVolante aula={aula} />}
+
           {aula && (
             <div id="aula-do-dia" className="scroll-mt-4">
               <AulaInstrucao aula={aula} />

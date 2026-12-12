@@ -28,10 +28,12 @@ import { ehDoEdital, todasAsMaterias, useEdital } from "@/lib/edital";
 import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
+  PROMPT_AULA_APROFUNDADA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
   substituirAssunto,
+  substituirMateria,
 } from "@/lib/prompt-mentor";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
 import { consolidarConteudo, lerArquivoRef, type ArquivoRef } from "@/lib/documentos";
@@ -64,6 +66,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -73,12 +76,20 @@ function AnalisePage() {
   const podeAnalisar = textoTotal.trim().length >= 10;
 
   // Prompt para a IA: só para copiar, nada é enviado para nenhuma IA.
+  // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
+  // 11/12/2026 — 3 questões de provas diferentes, mapa alternativa por
+  // alternativa). Trocar o modelo recarrega o texto do prompt.
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada") {
+    setModeloPrompt(modelo);
+    setPromptModelo(modelo === "aprofundada" ? PROMPT_AULA_APROFUNDADA : PROMPT_MENTOR);
+  }
   const opcoes = opcoesAssunto(edital, materia);
   const assuntoTrim = assuntoPrompt.trim();
-  const promptFinal = substituirAssunto(promptModelo, assuntoPrompt);
+  const promptComMateria = substituirMateria(promptModelo, materia);
+  const promptFinal = substituirAssunto(promptComMateria, assuntoPrompt);
 
   async function copiarPrompt() {
-    const texto = montarTextoParaCopiar(promptModelo, assuntoPrompt, textoTotal);
+    const texto = montarTextoParaCopiar(promptComMateria, assuntoPrompt, textoTotal);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(texto);
@@ -147,6 +158,19 @@ function AnalisePage() {
           <span className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground">
             só para copiar
           </span>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="modelo-prompt-select">Modelo do prompt</Label>
+          <select
+            id="modelo-prompt-select"
+            value={modeloPrompt}
+            onChange={(e) => trocarModeloPrompt(e.target.value as "mentor" | "aprofundada")}
+            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="mentor">Prompt do mentor</option>
+            <option value="aprofundada">Prompt da aula aprofundada (3 questões)</option>
+          </select>
         </div>
 
         <div className="space-y-2">

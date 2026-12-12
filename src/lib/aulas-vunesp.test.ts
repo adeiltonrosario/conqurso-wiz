@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   AULAS_VUNESP,
+  AULA_CONCORDANCIA,
+  AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
+  AULA_CRASE,
   AULA_GRAMATICA_5_TEMAS,
+  AULA_IMPROBIDADE_ARTS_9_E_11,
+  AULA_MORFOLOGIA,
+  AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_PAR1_INTERPRETACAO,
+  AULA_SIGNIFICACAO_CONTEXTUAL,
+  AULA_SINTAXE,
   aulaDoDia,
   aulaDoPar,
+  aulaEspecificaDoDia,
   aulaGramaticaDoDia,
   aulaPrimeiro,
 } from "./aulas-vunesp";
@@ -12,13 +21,15 @@ import { planoDia } from "./plano-vunesp";
 import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
-  it("há duas aulas: a amostra do Par 1 e a de gramática (5 temas)", () => {
-    expect(AULAS_VUNESP).toHaveLength(2);
+  it("há dez aulas: a amostra, a de gramática e as 8 do lote de 11/12/2026", () => {
+    expect(AULAS_VUNESP).toHaveLength(10);
     const aula = AULAS_VUNESP[0]!;
     expect(aula.deck).toBe("fase1");
     expect(aula.parId).toBe(1);
     expect(aula.assunto).toContain("tese do autor");
     expect(AULAS_VUNESP[1]).toBe(AULA_GRAMATICA_5_TEMAS);
+    // IDs únicos, sem repetir aula.
+    expect(new Set(AULAS_VUNESP.map((a) => a.id)).size).toBe(AULAS_VUNESP.length);
   });
 
   it("a aula tem as 4 partes + exatamente 1 pergunta de verificação com resposta", () => {
@@ -91,11 +102,12 @@ describe("aulas-vunesp — amostra", () => {
   });
 
   it("aulaPrimeiro: a do dia quando há; senão, a primeira aula (a amostra) — decisão do dono, 07/12/2026", () => {
-    // 14/12 tem aula: é a do dia.
+    // 14/12 tem aula: é a do dia (Par 1).
     expect(aulaPrimeiro(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
-    // 09/12 (Fase 0, Decisão, dia 1 após o reset) e 15/12 não têm aula: entra a primeira (a amostra).
+    // 09/12 (Fase 0, Decisão, dia 1 após o reset) não tem aula própria: entra a primeira (a amostra).
     expect(aulaPrimeiro(planoDia("2026-12-09")!)?.id).toBe(AULAS_VUNESP[0]!.id);
-    expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    // 15/12 ganhou a aula de Significação no lote de 11/12/2026.
+    expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULA_SIGNIFICACAO_CONTEXTUAL.id);
   });
 });
 
@@ -239,10 +251,122 @@ describe("aulas-vunesp — gramática, 5 temas (aprovada 09/12/2026)", () => {
     expect(aulaGramaticaDoDia(planoDia("2026-12-28")!)).toBeUndefined();
   });
 
-  it("aulaPrimeiro: a de gramática nos dias de gramática; a amostra nos demais", () => {
+  it("aulaPrimeiro: a de gramática nos dias de gramática sem aula específica; a amostra nos demais", () => {
+    // 21/12 continua da gramática; 25/12 ganhou a aula de Sintaxe no lote.
     expect(aulaPrimeiro(planoDia("2026-12-21")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
-    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
+    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
     expect(aulaPrimeiro(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
-    expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULA_SIGNIFICACAO_CONTEXTUAL.id);
+  });
+});
+
+describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", () => {
+  const LOTE = [
+    AULA_IMPROBIDADE_ARTS_9_E_11,
+    AULA_CRASE,
+    AULA_SIGNIFICACAO_CONTEXTUAL,
+    AULA_NOCOES_GERAIS_INTERPRETACAO,
+    AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
+    AULA_MORFOLOGIA,
+    AULA_SINTAXE,
+    AULA_CONCORDANCIA,
+  ];
+
+  it("cada aula do lote tem as 4 partes, verificação com resposta, frase e base", () => {
+    for (const aula of LOTE) {
+      expect(aula.conceito.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.diaADia.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.tabela.length, aula.id).toBeGreaterThanOrEqual(2);
+      for (const linha of aula.tabela) {
+        expect(linha.comando.trim().length, aula.id).toBeGreaterThan(0);
+        expect(linha.procure.trim().length, aula.id).toBeGreaterThan(0);
+        expect(linha.certa.trim().length, aula.id).toBeGreaterThan(0);
+        expect(linha.elimine.trim().length, aula.id).toBeGreaterThan(0);
+      }
+      expect(aula.pegadinha.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.verificacao.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.respostaVerificacao.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.fraseGravar.trim().length, aula.id).toBeGreaterThan(0);
+      expect(aula.base.length, aula.id).toBeGreaterThan(0);
+      for (const item of aula.base) {
+        expect(item.questao.trim().length, aula.id).toBeGreaterThan(0);
+        expect(item.prova.trim().length, aula.id).toBeGreaterThan(0);
+        expect(item.gabarito.trim().length, aula.id).toBeGreaterThan(0);
+        expect(item.troca.trim().length, aula.id).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("cada aula do lote tem um áudio só, voz da Ária, em public/aulas", () => {
+    for (const aula of LOTE) {
+      expect(aula.vozes, aula.id).toHaveLength(1);
+      expect(aula.vozes[0]!.id, aula.id).toBe("aria");
+      expect(aula.vozes[0]!.rotulo, aula.id).toBe("Aria");
+      expect(aula.audio, aula.id).toBe(aula.vozes[0]!.audio);
+      expect(aula.audio.startsWith("/aulas/"), aula.id).toBe(true);
+      expect(aula.audio.endsWith("-voz-aria.mp3"), aula.id).toBe(true);
+      expect(aula.duracaoAudio, aula.id).toBe(aula.vozes[0]!.duracaoAudio);
+      expect(aula.duracaoAudio, aula.id).toMatch(/^\d+min\d{2}s$/);
+    }
+  });
+
+  it("a aprofundada tem 3 temas, um por questão de prova diferente", () => {
+    const aula = AULA_CONCORDANCIA_NOMINAL_APROFUNDADA;
+    expect(aula.temas).toHaveLength(3);
+    expect(aula.temas![0]!.titulo).toContain("ARSESP");
+    expect(aula.temas![1]!.titulo).toContain("Paulínia");
+    expect(aula.temas![2]!.titulo).toContain("Escrevente");
+    for (const tema of aula.temas!) {
+      expect(tema.conceito.trim().length).toBeGreaterThan(0);
+      expect(tema.diaADia.trim().length).toBeGreaterThan(0);
+      // Uma linha da tabela por alternativa (a–e).
+      expect(tema.tabela).toHaveLength(5);
+      expect(tema.pegadinha.trim().length).toBeGreaterThan(0);
+    }
+    expect(aula.base).toHaveLength(3);
+    expect(aula.base.map((b) => b.gabarito)).toEqual(["B", "A", "A"]);
+  });
+
+  it("aulaEspecificaDoDia: cada aula no dia do seu assunto", () => {
+    expect(aulaEspecificaDoDia(planoDia("2026-12-11")!)?.id).toBe(AULA_IMPROBIDADE_ARTS_9_E_11.id);
+    expect(aulaEspecificaDoDia(planoDia("2026-12-12")!)?.id).toBe(AULA_CRASE.id);
+    for (const data of ["2026-12-15", "2026-12-16", "2026-12-17"]) {
+      expect(aulaEspecificaDoDia(planoDia(data)!)?.id).toBe(AULA_SIGNIFICACAO_CONTEXTUAL.id);
+    }
+    expect(aulaEspecificaDoDia(planoDia("2026-12-18")!)?.id).toBe(
+      AULA_NOCOES_GERAIS_INTERPRETACAO.id,
+    );
+    expect(aulaEspecificaDoDia(planoDia("2026-12-23")!)?.id).toBe(
+      AULA_CONCORDANCIA_NOMINAL_APROFUNDADA.id,
+    );
+    expect(aulaEspecificaDoDia(planoDia("2026-12-24")!)?.id).toBe(AULA_MORFOLOGIA.id);
+    expect(aulaEspecificaDoDia(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
+    expect(aulaEspecificaDoDia(planoDia("2026-12-26")!)?.id).toBe(AULA_CONCORDANCIA.id);
+    // Dias sem aula específica: nada.
+    for (const data of ["2026-12-09", "2026-12-10", "2026-12-14", "2026-12-19", "2026-12-21"]) {
+      expect(aulaEspecificaDoDia(planoDia(data)!)).toBeUndefined();
+    }
+    // Domingo de descanso não tem aula.
+    expect(aulaEspecificaDoDia(planoDia("2026-12-13")!)).toBeUndefined();
+    expect(aulaEspecificaDoDia(planoDia("2026-12-27")!)).toBeUndefined();
+  });
+
+  it("aulaPrimeiro: específica vence gramática e Par; gramática mantém 21 e 22/12", () => {
+    // Semana 2: 21 e 22/12 gramática; 23 aprofundada; 24 Morfologia; 25 Sintaxe; 26 Concordância.
+    expect(aulaPrimeiro(planoDia("2026-12-21")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
+    expect(aulaPrimeiro(planoDia("2026-12-22")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
+    expect(aulaPrimeiro(planoDia("2026-12-23")!)?.id).toBe(
+      AULA_CONCORDANCIA_NOMINAL_APROFUNDADA.id,
+    );
+    expect(aulaPrimeiro(planoDia("2026-12-24")!)?.id).toBe(AULA_MORFOLOGIA.id);
+    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
+    expect(aulaPrimeiro(planoDia("2026-12-26")!)?.id).toBe(AULA_CONCORDANCIA.id);
+    // Semana 0 e 1: Improbidade, Crase, Significação, Noções Gerais.
+    expect(aulaPrimeiro(planoDia("2026-12-11")!)?.id).toBe(AULA_IMPROBIDADE_ARTS_9_E_11.id);
+    expect(aulaPrimeiro(planoDia("2026-12-12")!)?.id).toBe(AULA_CRASE.id);
+    expect(aulaPrimeiro(planoDia("2026-12-18")!)?.id).toBe(AULA_NOCOES_GERAIS_INTERPRETACAO.id);
+    // Dia sem aula própria continua com a amostra (quebra-galho).
+    expect(aulaPrimeiro(planoDia("2026-12-10")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+    expect(aulaPrimeiro(planoDia("2026-12-19")!)?.id).toBe(AULAS_VUNESP[0]!.id);
   });
 });
