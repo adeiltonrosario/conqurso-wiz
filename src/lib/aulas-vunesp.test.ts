@@ -310,12 +310,12 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
     }
   });
 
-  it("a aprofundada tem 3 temas, um por questão de prova diferente", () => {
+  it("a aprofundada tem 2 temas, um por questão de prova diferente", () => {
     const aula = AULA_CONCORDANCIA_NOMINAL_APROFUNDADA;
-    expect(aula.temas).toHaveLength(3);
-    expect(aula.temas![0]!.titulo).toContain("ARSESP");
-    expect(aula.temas![1]!.titulo).toContain("Paulínia");
-    expect(aula.temas![2]!.titulo).toContain("Escrevente");
+    expect(aula.temas).toHaveLength(2);
+    const titulos = aula.temas!.map((t) => t.titulo).join(" | ");
+    expect(titulos).toContain("Escrevente");
+    expect(titulos).toContain("ARSESP");
     for (const tema of aula.temas!) {
       expect(tema.conceito.trim().length).toBeGreaterThan(0);
       expect(tema.diaADia.trim().length).toBeGreaterThan(0);
@@ -323,8 +323,9 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
       expect(tema.tabela).toHaveLength(5);
       expect(tema.pegadinha.trim().length).toBeGreaterThan(0);
     }
-    expect(aula.base).toHaveLength(3);
-    expect(aula.base.map((b) => b.gabarito)).toEqual(["B", "A", "A"]);
+    expect(aula.base).toHaveLength(2);
+    expect(aula.base.map((b) => b.gabarito).sort()).toEqual(["A", "B"]);
+    expect(aula.duracaoAudio).toBe("13min52s");
   });
 
   it("aulaEspecificaDoDia: cada aula no dia do seu assunto", () => {

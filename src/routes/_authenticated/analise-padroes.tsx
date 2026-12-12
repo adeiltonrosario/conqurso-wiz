@@ -77,7 +77,7 @@ function AnalisePage() {
 
   // Prompt para a IA: só para copiar, nada é enviado para nenhuma IA.
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
-  // 11/12/2026 — 3 questões de provas diferentes, mapa alternativa por
+  // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
   function trocarModeloPrompt(modelo: "mentor" | "aprofundada") {
     setModeloPrompt(modelo);
@@ -169,7 +169,7 @@ function AnalisePage() {
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="mentor">Prompt do mentor</option>
-            <option value="aprofundada">Prompt da aula aprofundada (3 questões)</option>
+            <option value="aprofundada">Prompt da aula aprofundada (2 questões)</option>
           </select>
         </div>
 

@@ -20,9 +20,10 @@
  * dia do assunto por regra de data (`aulaEspecificaDoDia`) —
  * Improbidade arts. 9º e 11 (11/12), Crase (12/12), Significação
  * Contextual (15–17/12), Noções Gerais (18/12), Concordância nominal
- * APROFUNDADA (23/12, padrão dele: 3 questões de provas diferentes,
- * mapa alternativa por alternativa — um tema por questão),
- * Morfologia (24/12), Sintaxe (25/12) e Concordância (26/12). Nos
+ * APROFUNDADA (23/12, padrão dele: 2 questões de provas diferentes —
+ * eram 3, ele reduziu na mesma noite porque o áudio ficou longo
+ * demais para o volante; mapa alternativa por alternativa — um tema
+ * por questão), Morfologia (24/12), Sintaxe (25/12) e Concordância (26/12). Nos
  * dias reivindicados, a aula específica aparece no lugar da de
  * gramática; a de gramática mantém 21 e 22/12. Os MP3s ficam em
  * `public/aulas/` (upload web do GitHub, como os da amostra).
@@ -973,10 +974,10 @@ export const AULA_NOCOES_GERAIS_INTERPRETACAO: AulaVunesp = {
 
 /**
  * Aula aprofundada de Concordância nominal no padrão do dono:
- * 3 questões de provas diferentes (ARSESP 2025, Paulínia 2025 e
- * Escrevente 2024), mapa alternativa por alternativa. Dia do plano
- * 23/12/2026 (Pares 13 e 14); áudio da Ária; `temas` traz o mapa
- * das 3 questões, um tema por questão.
+ * 2 questões de provas diferentes (Escrevente 2024 Q23 e ARSESP
+ * 2025 Q05), mapa alternativa por alternativa. Dia do plano
+ * 23/12/2026 (Pares 13 e 14); áudio da Ária, 13min52s; temas
+ * traz o mapa das 2 questões, um tema por questão.
  */
 export const AULA_CONCORDANCIA_NOMINAL_APROFUNDADA: AulaVunesp = {
   id: "aula-concordancia-nominal-aprofundada",
@@ -985,248 +986,57 @@ export const AULA_CONCORDANCIA_NOMINAL_APROFUNDADA: AulaVunesp = {
   materia: "Língua Portuguesa",
   assunto: "Concordância nominal aprofundada: onde está o sujeito, onde está o termo que concorda",
   audio: "/aulas/aula-concordancia-nominal-aprofundada-voz-aria.mp3",
-  duracaoAudio: "18min38s",
-  vozes: [
-    {
-      id: "aria",
-      rotulo: "Aria",
-      audio: "/aulas/aula-concordancia-nominal-aprofundada-voz-aria.mp3",
-      duracaoAudio: "18min38s",
-    },
-  ],
-  conceito: "Concordância nominal é o adjetivo, ou o particípio, combinando com o substantivo em gênero (masculino ou feminino) e número (singular ou plural). Exemplos certos, um de cada questão desta aula: \"Não está descartada a possibilidade\" (feminino com feminino); \"uma das ideias correntes\" (plural com plural); \"Elas estavam decididas\" (feminino plural com feminino plural). O ponto profundo é outro: o sujeito nem sempre vem primeiro, e o termo que concorda nem sempre vem depois dele. Na ordem direta: \"A possibilidade não está descartada\". Na ordem indireta: \"Não está descartada a possibilidade\" — o senhor lê o termo que concorda antes de ver o sujeito, o ouvido aceita, e quando o sujeito aparece já passou. É aí que a banca esconde o erro, nas 3 provas.",
+  duracaoAudio: "13min52s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-concordancia-nominal-aprofundada-voz-aria.mp3", duracaoAudio: "13min52s" }],
+  conceito: "Concordância nominal é o adjetivo, ou o particípio, combinando com o substantivo em gênero (masculino ou feminino) e número (singular ou plural). Exemplos certos, um de cada questão desta aula: \"Elas estavam decididas\" (feminino plural com feminino plural); \"Não está descartada a possibilidade\" (feminino com feminino). O ponto profundo é outro: o sujeito nem sempre vem primeiro, e o termo que concorda nem sempre vem depois dele. Na ordem direta: \"A possibilidade não está descartada\". Na ordem indireta: \"Não está descartada a possibilidade\" — o senhor lê o termo que concorda antes de ver o sujeito, o ouvido aceita, e quando o sujeito aparece já passou. É aí que a banca esconde o erro, nas 2 provas.",
   diaADia: "Em cada alternativa, faça sempre duas perguntas, nesta ordem: • 1. Qual é o sujeito e onde ele está? Pergunte ao verbo: \"o que?\" ou \"quem?\". A resposta é o sujeito. Repare onde ele mora na frase: no começo, no meio ou no fim; antes ou depois do verbo. • 2. Qual é o termo que concorda com ele e onde ele está? É o verbo (concordância verbal) ou o adjetivo/particípio (concordância nominal). Repare onde ele mora. Depois compare: gênero e número combinam?",
   tabela: [
-    {
-      comando: "1 ARSESP — Alt. A",
-      procure: "Sujeito: meios, plural (meio, depois do verbo)",
-      certa: "Termo que concorda: busca-se, singular (começo)",
-      elimine: "Combina? Não — Buscam-se",
-    },
-    {
-      comando: "1 ARSESP — Alt. B",
-      procure: "Sujeito: a vastidão, singular (começo)",
-      certa: "Termo que concorda: é / garante, singular (meio)",
-      elimine: "Combina? Sim — gabarito",
-    },
-    {
-      comando: "1 ARSESP — Alt. C",
-      procure: "Sujeito: a possibilidade, feminino (meio, depois do particípio)",
-      certa: "Termo que concorda: descartado, masculino (antes do sujeito)",
-      elimine: "Combina? Não — descartada",
-    },
-    {
-      comando: "1 ARSESP — Alt. D",
-      procure: "Sujeito: uma legislação, singular (começo)",
-      certa: "Termo que concorda: forçariam, plural (quase no fim)",
-      elimine: "Combina? Não — a forçaria",
-    },
-    {
-      comando: "1 ARSESP — Alt. E",
-      procure: "Sujeito: um autor, singular (começo)",
-      certa: "Termo que concorda: deverão, plural (meio, longe)",
-      elimine: "Combina? Não — deverá",
-    },
-    {
-      comando: "2 Paulínia — Alt. A",
-      procure: "Sujeito: os mais pobres / condições, plural (começo / depois do verbo)",
-      certa: "Termo que concorda: têm / faltam, plural",
-      elimine: "Combina? Sim — gabarito",
-    },
-    {
-      comando: "2 Paulínia — Alt. B",
-      procure: "Sujeito: os brasileiros, plural (meio)",
-      certa: "Termo que concorda: considera, singular (logo depois)",
-      elimine: "Combina? Não — consideram",
-    },
-    {
-      comando: "2 Paulínia — Alt. C",
-      procure: "Sujeito: a educação, feminino (depois de \"necessária\"); haver sem sujeito",
-      certa: "Termo que concorda: necessária, feminino / hajam",
-      elimine: "Combina? Não — haja",
-    },
-    {
-      comando: "2 Paulínia — Alt. D",
-      procure: "Sujeito: graves problemas, plural (depois do verbo)",
-      certa: "Termo que concorda: perpetua-se, singular (começo)",
-      elimine: "Combina? Não — Perpetuam-se",
-    },
-    {
-      comando: "2 Paulínia — Alt. E",
-      procure: "Sujeito: uma das ideias, singular / as desigualdades, plural (depois do verbo)",
-      certa: "Termo que concorda: corrente, singular / ocorre, singular",
-      elimine: "Combina? Não — correntes / ocorrem",
-    },
-    {
-      comando: "3 Escrevente — Alt. A",
-      procure: "Sujeito: a moça / ela, feminino singular (começo / meio)",
-      certa: "Termo que concorda: ansiosa / mesma / ia; meio invariável",
-      elimine: "Combina? Sim — gabarito",
-    },
-    {
-      comando: "3 Escrevente — Alt. B",
-      procure: "Sujeito: famílias, plural (depois do verbo)",
-      certa: "Termo que concorda: existe / sente, singular",
-      elimine: "Combina? Não — Existem / sentem",
-    },
-    {
-      comando: "3 Escrevente — Alt. C",
-      procure: "Sujeito: o convidado / os pratos / os anfitriões",
-      certa: "Termo que concorda: foi servido, singular / chamasse, singular",
-      elimine: "Combina? Não — foram servidos / chamassem",
-    },
-    {
-      comando: "3 Escrevente — Alt. D",
-      procure: "Sujeito: os filhos / eles, plural (começo / meio)",
-      certa: "Termo que concorda: decidiu / prepararia, singular",
-      elimine: "Combina? Não — decidiram / preparariam",
-    },
-    {
-      comando: "3 Escrevente — Alt. E",
-      procure: "Sujeito: elas / seus pais, plural (começo / meio)",
-      certa: "Termo que concorda: decidida / tinha / dono, singular",
-      elimine: "Combina? Não — decididas / tinham / donos",
-    },
+    { comando: "1 Escrevente — Alt. A", procure: "Sujeito: a moça / ela, feminino singular (começo / meio)", certa: "Termo que concorda: ansiosa / mesma / ia; meio invariável", elimine: "Combina? Sim — gabarito" },
+    { comando: "1 Escrevente — Alt. B", procure: "Sujeito: famílias, plural (depois do verbo)", certa: "Termo que concorda: existe / sente, singular", elimine: "Combina? Não — Existem / sentem" },
+    { comando: "1 Escrevente — Alt. C", procure: "Sujeito: o convidado / os pratos / os anfitriões", certa: "Termo que concorda: foi servido, singular / chamasse, singular", elimine: "Combina? Não — foram servidos / chamassem" },
+    { comando: "1 Escrevente — Alt. D", procure: "Sujeito: os filhos / eles, plural (começo / meio)", certa: "Termo que concorda: decidiu / prepararia, singular", elimine: "Combina? Não — decidiram / preparariam" },
+    { comando: "1 Escrevente — Alt. E", procure: "Sujeito: elas / seus pais, plural (começo / meio)", certa: "Termo que concorda: decidida / tinha / dono, singular", elimine: "Combina? Não — decididas / tinham / donos" },
+    { comando: "2 ARSESP — Alt. A", procure: "Sujeito: meios, plural (meio, depois do verbo)", certa: "Termo que concorda: busca-se, singular (começo)", elimine: "Combina? Não — Buscam-se" },
+    { comando: "2 ARSESP — Alt. B", procure: "Sujeito: a vastidão, singular (começo)", certa: "Termo que concorda: é / garante, singular (meio)", elimine: "Combina? Sim — gabarito" },
+    { comando: "2 ARSESP — Alt. C", procure: "Sujeito: a possibilidade, feminino (meio, depois do particípio)", certa: "Termo que concorda: descartado, masculino (antes do sujeito)", elimine: "Combina? Não — descartada" },
+    { comando: "2 ARSESP — Alt. D", procure: "Sujeito: uma legislação, singular (começo)", certa: "Termo que concorda: forçariam, plural (quase no fim)", elimine: "Combina? Não — a forçaria" },
+    { comando: "2 ARSESP — Alt. E", procure: "Sujeito: um autor, singular (começo)", certa: "Termo que concorda: deverão, plural (meio, longe)", elimine: "Combina? Não — deverá" },
   ],
-  pegadinha: "Nas 3 provas, a banca troca um gênero ou um número — e esconde a troca sempre na posição dos termos: • 1. O termo que concorda vem antes do sujeito (\"descartado a possibilidade\", Questão 1C): o senhor lê o termo sem saber ainda quem é o sujeito. • 2. O sujeito vem depois do verbo (\"busca-se meios\", \"perpetua-se graves problemas\", \"existe famílias\", \"ocorre as desigualdades\"): o verbo singular é lido primeiro e o plural aparece depois. • 3. O verbo vem longe do sujeito (\"uma legislação... forçariam\", \"um autor... deverão\"): no caminho, o senhor esquece o número do sujeito. • 4. O adjetivo singular vem colado no substantivo plural (\"ideias corrente\", \"elas decidida\", \"pratos foi servido\"): o erro nominal fica encostado na palavra certa, e o ouvido passa por cima. • 5. Dois erros na mesma alternativa (Questão 2E; Questão 3C, D e E): um esconde o outro — achou um erro, continue conferindo até o fim da frase. • 6. As iscas nas certas: plural dentro do sujeito singular (\"a vastidão dos conjuntos\"), sujeito depois do verbo combinando (\"faltam condições\") e o \"meio\" advérbio, que não muda (\"meio ansiosa\"). E o contraste que as Questões 2 e 3 cobram juntas: \"haver\" no sentido de existir é impessoal e não vai para o plural (\"haja menos desigualdades\"); \"existir\" concorda com o sujeito (\"existem famílias\"). A defesa é sempre a mesma, e é o método desta aula: ache o sujeito primeiro, diga onde ele está, ache o termo que concorda, diga onde ele está, e só então compare.",
+  pegadinha: "Nas 2 provas, a banca troca um gênero ou um número — e esconde a troca sempre na posição dos termos: • 1. O termo que concorda vem antes do sujeito (\"descartado a possibilidade\", Questão 2C): o senhor lê o termo sem saber ainda quem é o sujeito. • 2. O sujeito vem depois do verbo (\"existe famílias\", Questão 1B; \"busca-se meios\", Questão 2A): o verbo singular é lido primeiro e o plural aparece depois. • 3. O verbo vem longe do sujeito (\"uma legislação... forçariam\", \"um autor... deverão\", Questão 2D e 2E): no caminho, o senhor esquece o número do sujeito. • 4. O adjetivo singular vem colado no substantivo plural (\"elas decidida\", \"pratos foi servido\", Questão 1C e 1E): o erro nominal fica encostado na palavra certa, e o ouvido passa por cima. • 5. Dois erros na mesma alternativa (Questão 1C, 1D e 1E): um esconde o outro — achou um erro, continue conferindo até o fim da frase. • 6. As iscas nas certas: o \"meio\" advérbio, que não muda (\"meio ansiosa\", Questão 1A), e o plural dentro do sujeito singular (\"a vastidão dos conjuntos\", Questão 2B). E a diferença de regra que a Questão 1 cobra: \"existir\" concorda com o sujeito (\"existem famílias\"); o \"haver\" no sentido de existir é impessoal e fica sempre no singular. A segunda parte é regra da gramática — não caiu nestas 2 questões, mas a banca cobra o contraste. A defesa é sempre a mesma, e é o método desta aula: ache o sujeito primeiro, diga onde ele está, ache o termo que concorda, diga onde ele está, e só então compare.",
   verificacao: "Na frase \"Elas estavam decidida a fazer o curso de gastronomia\", qual é o sujeito, onde ele está, e qual é o termo que devia concordar com ele?",
   respostaVerificacao: "o sujeito é \"elas\", feminino, plural, e está no começo da frase. O termo que devia concordar é o adjetivo \"decidida\", que está depois de \"estavam\", no singular — e devia ser \"decididas\", no plural.",
   base: [
-    {
-      questao: "Questão 1 — ARSESP Q05",
-      prova: "VUNESP 2025, ARSESP, Q05 (Qconcursos Q3787233; gabarito oficial Versão 1)",
-      gabarito: "B",
-      troca: "um gênero (descartado/descartada) ou um número (busca-se/buscam-se, forçariam/forçaria, deverão/deverá) por alternativa; sujeito depois do verbo na A e na C; verbo longe do sujeito na D e na E; sujeito comprido com plural no meio na B, a certa. No aplicativo, Par 14.",
-    },
-    {
-      questao: "Questão 2 — Paulínia Q09",
-      prova: "VUNESP 2025, Paulínia, Q09 (Qconcursos Q3775134; gabarito oficial VUNESP)",
-      gabarito: "A",
-      troca: "considera/consideram, hajam/haja, perpetua-se/perpetuam-se, corrente/correntes e ocorre/ocorrem; sujeito depois do verbo na A (certa), na D e na E; dois erros na E. No aplicativo, Par 14.",
-    },
-    {
-      questao: "Questão 3 — TJ-SP Escrevente Q23",
-      prova: "VUNESP 2024, TJ-SP Escrevente (08/09/2024), Q23 (Qconcursos Q3785230; gabarito oficial Versão 1: 23-A)",
-      gabarito: "A",
-      troca: "existe/existem e sente/sentem; foi servido/foram servidos e chamasse/chamassem; decidiu/decidiram e prepararia/preparariam; decidida/decididas, tinha/tinham e dono/donos; isca do \"meio\" invariável na A, a certa.",
-    },
+    { questao: "Questão 1 — TJ-SP Escrevente Q23", prova: "VUNESP 2024, TJ-SP Escrevente (08/09/2024), Q23 (Qconcursos Q3785230; gabarito oficial Versão 1: 23-A)", gabarito: "A", troca: "existe/existem e sente/sentem; foi servido/foram servidos e chamasse/chamassem; decidiu/decidiram e prepararia/preparariam; decidida/decididas, tinha/tinham e dono/donos; isca do \"meio\" invariável na A, a certa." },
+    { questao: "Questão 2 — ARSESP Q05", prova: "VUNESP 2025, ARSESP, Q05 (Qconcursos Q3787233; gabarito oficial Versão 1)", gabarito: "B", troca: "um gênero (descartado/descartada) ou um número (busca-se/buscam-se, forçariam/forçaria, deverão/deverá) por alternativa; sujeito depois do verbo na A e na C; verbo longe do sujeito na D e na E; sujeito comprido com plural no meio na B, a certa. No aplicativo, Par 14." },
   ],
   fraseGravar: "Primeiro ache o sujeito, depois confira o termo que concorda com ele — mesmo que ele venha antes.",
   fonte: FONTE_CELSO_CUNHA,
   temas: [
     {
-      titulo: "Questão 1 — VUNESP 2025, ARSESP, Q05 — gabarito B",
-      conceito: "Comando: \"Está em conformidade com o que se afirma no texto e com a norma-padrão de concordância verbal e nominal a frase:\" • a) Busca-se no Brasil meios para se chegar a uma legislação que contemple, além do \"uso justo\", o \"treinamento justo\" dos sistemas de IA. • b) A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas conforme o que se espera deles. • c) Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra, mas isso ocorre numa proporção ínfima. • d) Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar para um país onde as condições fossem mais favoráveis. • e) Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações, a menos que consigam provar o uso.",
-      diaADia: "Alternativa A — o sujeito escondido depois do \"se\". \"Busca-se no Brasil meios para se chegar a uma legislação...\" • Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios. • Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. • Combina? Não: o certo é \"Buscam-se no Brasil meios\". • O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\". Alternativa B — a certa: sujeito comprido, mas singular. \"A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas...\" • Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular. • Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. • Combina? Sim. É o gabarito: B. • A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural. Alternativa C — concordância nominal com o sujeito depois. \"Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra...\" • Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade. • Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. • Combina? Não: o certo é \"Não está descartada a possibilidade\". • O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão. Alternativa D — sujeito no começo, verbo longe, no plural. \"Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar...\" • Sujeito: \"uma legislação\", singular, no começo da frase. • Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. • Combina? Não: o certo é \"a forçaria\". • O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular. Alternativa E — o mesmo desenho da D. \"Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações...\" • Sujeito: \"um autor\", singular, no começo da frase. • Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". • Combina? Não: o certo é \"não deverá receber\". • O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular.",
-      tabela: [
-        {
-          comando: "Alternativa A — o sujeito escondido depois do \"se\"",
-          procure: "Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios.",
-          certa: "Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. Combina? Não: o certo é \"Buscam-se no Brasil meios\".",
-          elimine: "O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\".",
-        },
-        {
-          comando: "Alternativa B — a certa: sujeito comprido, mas singular",
-          procure: "Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular.",
-          certa: "Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. Combina? Sim. É o gabarito: B.",
-          elimine: "A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural.",
-        },
-        {
-          comando: "Alternativa C — concordância nominal com o sujeito depois",
-          procure: "Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade.",
-          certa: "Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. Combina? Não: o certo é \"Não está descartada a possibilidade\".",
-          elimine: "O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão.",
-        },
-        {
-          comando: "Alternativa D — sujeito no começo, verbo longe, no plural",
-          procure: "Sujeito: \"uma legislação\", singular, no começo da frase.",
-          certa: "Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. Combina? Não: o certo é \"a forçaria\".",
-          elimine: "O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular.",
-        },
-        {
-          comando: "Alternativa E — o mesmo desenho da D",
-          procure: "Sujeito: \"um autor\", singular, no começo da frase.",
-          certa: "Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". Combina? Não: o certo é \"não deverá receber\".",
-          elimine: "O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular.",
-        },
-      ],
-      pegadinha: "Truque da Questão 1: a banca troca um gênero ou um número e esconde a troca na posição — termo antes do sujeito (C), verbo longe do sujeito (D e E), sujeito depois do verbo (A) — e põe um plural de isca dentro do sujeito certo (B).",
-    },
-    {
-      titulo: "Questão 2 — VUNESP 2025, Paulínia, Q09 — gabarito A",
-      conceito: "Comando: \"A concordância verbal está em conformidade com a norma-padrão em:\" • a) Os mais pobres têm desvantagens na carreira, pois lhes faltam condições financeiras para recusar emprego ruim. • b) Como são persistentes, os brasileiros considera os dilemas sociais, econômicos e políticos como naturais, embora anormais. • c) É necessária a educação de qualidade para as pessoas, para que hajam menos desigualdades e para que a sociedade avance. • d) Perpetua-se graves problemas na sociedade com a carência de uma educação de qualidade para melhorar a vida das pessoas. • e) Uma das ideias corrente é que ocorre as desigualdades na sociedade por causa de um sistema educacional de baixa qualidade.",
-      diaADia: "Alternativa A — a certa: dois sujeitos, os dois no plural. \"Os mais pobres têm desvantagens na carreira, pois lhes faltam condições financeiras...\" • Primeiro sujeito: \"os mais pobres\", plural, no começo; o verbo \"têm\", plural, logo depois dele. Combina. • Segundo sujeito: \"condições financeiras\", plural, depois do verbo \"faltam\" (a pergunta: \"faltam o quê?\" — condições). O verbo \"faltam\", plural, vem antes do sujeito — e mesmo assim combina, porque os dois estão no plural. O \"lhes\" não é sujeito: é \"para eles\". • Combina? Sim, nos dois. É o gabarito: A. • A isca da banca: o sujeito depois do verbo na segunda parte, para o senhor desconfiar da alternativa certa. Alternativa B — verbo singular colado no sujeito plural. \"Como são persistentes, os brasileiros considera os dilemas sociais...\" • Sujeito: \"os brasileiros\", plural, no meio da frase, depois da abertura \"Como são persistentes\". • Termo que concorda: o verbo \"considera\", singular, logo depois do sujeito. • Combina? Não: o certo é \"os brasileiros consideram\". • O que a banca usou para confundir: a abertura comprida antes do sujeito, para o senhor chegar ao verbo já sem conferir o número. Termo usado: \"considera\", singular, como se o sujeito fosse um brasileiro só. Alternativa C — o \"haver\" que não vai para o plural. \"É necessária a educação de qualidade para as pessoas, para que hajam menos desigualdades...\" • Sujeito da primeira parte: \"a educação\", feminino, singular, depois de \"necessária\"; \"necessária\", feminino, singular, antes do sujeito — combina, é concordância nominal certa. • Na segunda parte não há sujeito: o verbo \"haver\", no sentido de \"existir\", é impessoal e fica sempre no singular. \"Desigualdades\", plural, vem depois dele. • Combina? Não: o certo é \"para que haja menos desigualdades\". • O que a banca usou para confundir: o substantivo plural depois do verbo, puxando o verbo para o plural. Termo usado: \"hajam\". Guarde o contraste com a Questão 3: \"existir\" concorda com o sujeito; \"haver\" (existir), não. Alternativa D — o mesmo desenho da A da Questão 1. \"Perpetua-se graves problemas na sociedade...\" • Sujeito: \"graves problemas\", plural, logo depois do verbo, no começo da frase. A pergunta: \"perpetua-se o quê?\" — graves problemas. • Termo que concorda: o verbo \"perpetua-se\", singular, no começo, antes do sujeito. • Combina? Não: o certo é \"Perpetuam-se graves problemas\". • O que a banca usou para confundir: o \"se\" apassivador com o sujeito plural depois do verbo — igualzinho a \"Busca-se meios\" da Questão 1. Termo usado: \"perpetua-se\", singular. Alternativa E — dois erros: um nominal, um verbal. \"Uma das ideias corrente é que ocorre as desigualdades na sociedade...\" • Sujeito principal: \"uma das ideias\", singular, no começo; o verbo \"é\", singular, no meio — combina. • Termo nominal: o adjetivo \"corrente\", singular, logo depois de \"ideias\", plural. Não combina: o certo é \"ideias correntes\" — o adjetivo concorda com \"ideias\", não com \"uma\". • Segundo sujeito: \"as desigualdades\", plural, depois do verbo \"ocorre\", singular, que vem antes dele. Não combina: o certo é \"ocorrem as desigualdades\". • O que a banca usou para confundir: dois erros na mesma alternativa, para um esconder o outro. Termos usados: \"corrente\", singular colado no substantivo plural (o \"uma das\" puxa o singular), e \"ocorre\", singular antes do sujeito plural.",
-      tabela: [
-        {
-          comando: "Alternativa A — a certa: dois sujeitos, os dois no plural",
-          procure: "Primeiro sujeito: \"os mais pobres\", plural, no começo. Segundo sujeito: \"condições financeiras\", plural, depois do verbo \"faltam\" (a pergunta: \"faltam o quê?\" — condições). O \"lhes\" não é sujeito: é \"para eles\".",
-          certa: "Termos que concordam: o verbo \"têm\", plural, logo depois do primeiro sujeito — combina; e o verbo \"faltam\", plural, antes do segundo sujeito — e mesmo assim combina, porque os dois estão no plural. Combina? Sim, nos dois. É o gabarito: A.",
-          elimine: "A isca da banca: o sujeito depois do verbo na segunda parte, para o senhor desconfiar da alternativa certa.",
-        },
-        {
-          comando: "Alternativa B — verbo singular colado no sujeito plural",
-          procure: "Sujeito: \"os brasileiros\", plural, no meio da frase, depois da abertura \"Como são persistentes\".",
-          certa: "Termo que concorda: o verbo \"considera\", singular, logo depois do sujeito. Combina? Não: o certo é \"os brasileiros consideram\".",
-          elimine: "O que a banca usou para confundir: a abertura comprida antes do sujeito, para o senhor chegar ao verbo já sem conferir o número. Termo usado: \"considera\", singular, como se o sujeito fosse um brasileiro só.",
-        },
-        {
-          comando: "Alternativa C — o \"haver\" que não vai para o plural",
-          procure: "Sujeito da primeira parte: \"a educação\", feminino, singular, depois de \"necessária\". Na segunda parte não há sujeito: o verbo \"haver\", no sentido de \"existir\", é impessoal e fica sempre no singular; \"desigualdades\", plural, vem depois dele.",
-          certa: "Termo que concorda: \"necessária\", feminino, singular, antes do sujeito — combina, é concordância nominal certa. Combina? Não: o certo é \"para que haja menos desigualdades\".",
-          elimine: "O que a banca usou para confundir: o substantivo plural depois do verbo, puxando o verbo para o plural. Termo usado: \"hajam\". Guarde o contraste com a Questão 3: \"existir\" concorda com o sujeito; \"haver\" (existir), não.",
-        },
-        {
-          comando: "Alternativa D — o mesmo desenho da A da Questão 1",
-          procure: "Sujeito: \"graves problemas\", plural, logo depois do verbo, no começo da frase. A pergunta: \"perpetua-se o quê?\" — graves problemas.",
-          certa: "Termo que concorda: o verbo \"perpetua-se\", singular, no começo, antes do sujeito. Combina? Não: o certo é \"Perpetuam-se graves problemas\".",
-          elimine: "O que a banca usou para confundir: o \"se\" apassivador com o sujeito plural depois do verbo — igualzinho a \"Busca-se meios\" da Questão 1. Termo usado: \"perpetua-se\", singular.",
-        },
-        {
-          comando: "Alternativa E — dois erros: um nominal, um verbal",
-          procure: "Sujeito principal: \"uma das ideias\", singular, no começo. Segundo sujeito: \"as desigualdades\", plural, depois do verbo \"ocorre\".",
-          certa: "Termos que concordam: o verbo \"é\", singular, no meio — combina com \"uma das ideias\"; o adjetivo \"corrente\", singular, logo depois de \"ideias\", plural — não combina: o certo é \"ideias correntes\", o adjetivo concorda com \"ideias\", não com \"uma\"; e o verbo \"ocorre\", singular, antes do sujeito plural — não combina: o certo é \"ocorrem as desigualdades\".",
-          elimine: "O que a banca usou para confundir: dois erros na mesma alternativa, para um esconder o outro. Termos usados: \"corrente\", singular colado no substantivo plural (o \"uma das\" puxa o singular), e \"ocorre\", singular antes do sujeito plural.",
-        },
-      ],
-      pegadinha: "Truque da Questão 2: o sujeito depois do verbo aparece três vezes — uma certa (\"faltam condições\") e duas erradas (\"perpetua-se graves problemas\", \"ocorre as desigualdades\") — e o erro nominal se esconde em \"uma das ideias corrente\".",
-    },
-    {
-      titulo: "Questão 3 — VUNESP 2024, TJ-SP Escrevente, Q23 — gabarito A",
+      titulo: "Questão 1 — VUNESP 2024, TJ-SP Escrevente, Q23 — gabarito A",
       conceito: "Comando: \"Assinale a alternativa em que a concordância entre as palavras está de acordo com a norma-padrão da língua portuguesa.\" • a) A moça estava meio ansiosa porque ela mesma ia preparar os pratos para receber os convidados de seus pais. • b) Existe famílias que sente muito prazer em cozinhar para os parentes nos finais de semana. • c) O convidado apreciou muito os pratos que foi servido naquela noite e prometeu voltar assim que os anfitriões o chamasse novamente. • d) Os filhos decidiu que, naquele aniversário da mãe, eles é que prepararia o almoço, fazendo o prato preferido dela. • e) Elas estavam decidida a fazer o curso de gastronomia, porque seus pais tinha sido dono de dois restaurantes e havia tido sucesso.",
-      diaADia: "Alternativa A — a certa: o \"meio\" que não muda. \"A moça estava meio ansiosa porque ela mesma ia preparar os pratos...\" • Sujeito: \"a moça\", feminino, singular, no começo da frase. • Termo nominal: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\". E \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\". O verbo \"ia\", singular, combina com \"ela\". • E o \"meio\"? Está antes de \"ansiosa\" e não concorda com nada: aqui \"meio\" é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". • Combina? Sim. É o gabarito: A. • A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa. Alternativa B — \"existir\" concorda com o sujeito. \"Existe famílias que sente muito prazer em cozinhar...\" • Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias. • Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". • Combina? Não: o certo é \"Existem famílias que sentem muito prazer\". • O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Contraste com a Questão 2: \"haver\" (existir) é impessoal (\"haja desigualdades\"); \"existir\" concorda (\"existem famílias\"). Alternativa C — particípio singular com substantivo plural. \"O convidado apreciou muito os pratos que foi servido naquela noite e prometeu voltar assim que os anfitriões o chamasse novamente.\" • Sujeito principal: \"o convidado\", singular, no começo; \"apreciou\", singular — combina. • Termo nominal: \"os pratos\", masculino, plural, no meio da frase; o particípio \"servido\", masculino, singular, depois de \"foi\". Não combina: o certo é \"os pratos que foram servidos\". • Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\", singular. Não combina: o certo é \"o chamassem novamente\". • O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural. Alternativa D — singular colado no plural, duas vezes. \"Os filhos decidiu que, naquele aniversário da mãe, eles é que prepararia o almoço...\" • Sujeito: \"os filhos\", plural, no começo da frase; o verbo \"decidiu\", singular, logo depois dele. Não combina: o certo é \"os filhos decidiram\". • Segundo sujeito: \"eles\", plural, no meio da frase; o verbo \"prepararia\", singular, depois do trecho \"é que\". Não combina: o certo é \"eles é que preparariam\". • O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\". Alternativa E — três termos no singular, sujeitos no plural. \"Elas estavam decidida a fazer o curso de gastronomia, porque seus pais tinha sido dono de dois restaurantes...\" • Sujeito: \"elas\", feminino, plural, no começo da frase. • Termo nominal: \"decidida\", feminino, singular, depois de \"estavam\". Não combina: o certo é \"elas estavam decididas\". • Segundo sujeito: \"seus pais\", plural, no meio da frase; o verbo \"tinha\", singular, logo depois dele — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\". • O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\".",
+      diaADia: "Alternativa A — a certa: o \"meio\" que não muda. \"A moça estava meio ansiosa porque ela mesma ia preparar os pratos...\" • Sujeito: \"a moça\", feminino, singular, no começo da frase. • Termo nominal: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\". E \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\". O verbo \"ia\", singular, combina com \"ela\". • E o \"meio\"? Está antes de \"ansiosa\" e não concorda com nada: aqui \"meio\" é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". • Combina? Sim. É o gabarito: A. • A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa. • Alternativa B — \"existir\" concorda com o sujeito. \"Existe famílias que sente muito prazer em cozinhar...\" • Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias. • Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". • Combina? Não: o certo é \"Existem famílias que sentem muito prazer\". • O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Guarde a diferença da regra: \"existir\" concorda com o sujeito (\"existem famílias\"); o \"haver\" no sentido de existir é impessoal e fica sempre no singular — essa segunda parte é regra da gramática e não caiu nestas 2 questões. • Alternativa C — particípio singular com substantivo plural. \"O convidado apreciou muito os pratos que foi servido naquela noite e prometeu voltar assim que os anfitriões o chamasse novamente.\" • Sujeito principal: \"o convidado\", singular, no começo; \"apreciou\", singular — combina. • Termo nominal: \"os pratos\", masculino, plural, no meio da frase; o particípio \"servido\", masculino, singular, depois de \"foi\". Não combina: o certo é \"os pratos que foram servidos\". • Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\", singular. Não combina: o certo é \"o chamassem novamente\". • O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural. • Alternativa D — singular colado no plural, duas vezes. \"Os filhos decidiu que, naquele aniversário da mãe, eles é que prepararia o almoço...\" • Sujeito: \"os filhos\", plural, no começo da frase; o verbo \"decidiu\", singular, logo depois dele. Não combina: o certo é \"os filhos decidiram\". • Segundo sujeito: \"eles\", plural, no meio da frase; o verbo \"prepararia\", singular, depois do trecho \"é que\". Não combina: o certo é \"eles é que preparariam\". • O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\". • Alternativa E — três termos no singular, sujeitos no plural. \"Elas estavam decidida a fazer o curso de gastronomia, porque seus pais tinha sido dono de dois restaurantes...\" • Sujeito: \"elas\", feminino, plural, no começo da frase. • Termo nominal: \"decidida\", feminino, singular, depois de \"estavam\". Não combina: o certo é \"elas estavam decididas\". • Segundo sujeito: \"seus pais\", plural, no meio da frase; o verbo \"tinha\", singular, logo depois dele — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\". • O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\".",
       tabela: [
-        {
-          comando: "Alternativa A — a certa: o \"meio\" que não muda",
-          procure: "Sujeito: \"a moça\", feminino, singular, no começo da frase.",
-          certa: "Termos que concordam: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\"; \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\"; o verbo \"ia\", singular, combina com \"ela\". E o \"meio\"? Está antes de \"ansiosa\" e não concorda com nada: aqui \"meio\" é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". Combina? Sim. É o gabarito: A.",
-          elimine: "A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa.",
-        },
-        {
-          comando: "Alternativa B — \"existir\" concorda com o sujeito",
-          procure: "Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias.",
-          certa: "Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". Combina? Não: o certo é \"Existem famílias que sentem muito prazer\".",
-          elimine: "O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Contraste com a Questão 2: \"haver\" (existir) é impessoal (\"haja desigualdades\"); \"existir\" concorda (\"existem famílias\").",
-        },
-        {
-          comando: "Alternativa C — particípio singular com substantivo plural",
-          procure: "Sujeito principal: \"o convidado\", singular, no começo. Termo nominal: \"os pratos\", masculino, plural, no meio da frase. Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\".",
-          certa: "Termos que concordam: \"apreciou\", singular — combina com \"o convidado\"; o particípio \"servido\", masculino, singular, depois de \"foi\" — não combina: o certo é \"os pratos que foram servidos\"; e o verbo \"chamasse\", singular, depois de \"os anfitriões\" — não combina: o certo é \"o chamassem novamente\".",
-          elimine: "O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural.",
-        },
-        {
-          comando: "Alternativa D — singular colado no plural, duas vezes",
-          procure: "Sujeito: \"os filhos\", plural, no começo da frase. Segundo sujeito: \"eles\", plural, no meio da frase.",
-          certa: "Termos que concordam: o verbo \"decidiu\", singular, logo depois de \"os filhos\" — não combina: o certo é \"os filhos decidiram\"; e o verbo \"prepararia\", singular, depois do trecho \"é que\" — não combina: o certo é \"eles é que preparariam\".",
-          elimine: "O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\".",
-        },
-        {
-          comando: "Alternativa E — três termos no singular, sujeitos no plural",
-          procure: "Sujeito: \"elas\", feminino, plural, no começo da frase. Segundo sujeito: \"seus pais\", plural, no meio da frase.",
-          certa: "Termos que concordam: \"decidida\", feminino, singular, depois de \"estavam\" — não combina: o certo é \"elas estavam decididas\"; o verbo \"tinha\", singular, logo depois de \"seus pais\" — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\".",
-          elimine: "O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\".",
-        },
+        { comando: "Alternativa A — a certa: o \"meio\" que não muda", procure: "Sujeito: \"a moça\", feminino, singular, no começo da frase.", certa: "Termos que concordam: \"ansiosa\", feminino, singular, depois de \"estava\" — combina com \"a moça\"; \"mesma\", feminino, singular, logo depois de \"ela\", no meio da frase — combina com \"ela/a moça\"; o verbo \"ia\", singular, combina com \"ela\"; e o \"meio\", antes de \"ansiosa\", não concorda com nada: é advérbio (quer dizer \"um pouco\"), e advérbio é invariável — não vira \"meia\". Combina? Sim. É o gabarito: A.", elimine: "A isca da banca: o \"meio\" parecendo adjetivo feminino, para o senhor achar que devia ser \"meia ansiosa\" e eliminar a certa." },
+        { comando: "Alternativa B — \"existir\" concorda com o sujeito", procure: "Sujeito: \"famílias\", plural, logo depois do verbo, no começo da frase. A pergunta: \"existe o quê?\" — famílias.", certa: "Termos que concordam: o verbo \"existe\", singular, antes do sujeito; e o verbo \"sente\", singular, depois do \"que\", que retoma \"famílias\". Combina? Não: o certo é \"Existem famílias que sentem muito prazer\".", elimine: "O que a banca usou para confundir: o verbo singular antes do sujeito plural, e repetiu o singular no verbo seguinte. Termos usados: \"existe\" e \"sente\". Guarde a diferença da regra: \"existir\" concorda com o sujeito (\"existem famílias\"); o \"haver\" no sentido de existir é impessoal e fica sempre no singular — essa segunda parte é regra da gramática e não caiu nestas 2 questões." },
+        { comando: "Alternativa C — particípio singular com substantivo plural", procure: "Sujeito principal: \"o convidado\", singular, no começo. Termo nominal: \"os pratos\", masculino, plural, no meio da frase. Segundo sujeito: \"os anfitriões\", plural, perto do fim, antes do verbo \"chamasse\", singular.", certa: "Termos que concordam: \"apreciou\", singular — combina com \"o convidado\"; o particípio \"servido\", masculino, singular, depois de \"foi\" — não combina: o certo é \"os pratos que foram servidos\"; e o verbo \"chamasse\", singular, depois de \"os anfitriões\" — não combina: o certo é \"o chamassem novamente\".", elimine: "O que a banca usou para confundir: dois erros, um nominal e um verbal. Termos usados: \"foi servido\", singular depois do substantivo plural, e \"chamasse\", singular colado no sujeito plural." },
+        { comando: "Alternativa D — singular colado no plural, duas vezes", procure: "Sujeito: \"os filhos\", plural, no começo da frase. Segundo sujeito: \"eles\", plural, no meio da frase.", certa: "Termos que concordam: o verbo \"decidiu\", singular, logo depois de \"os filhos\" — não combina: o certo é \"os filhos decidiram\"; e o verbo \"prepararia\", singular, depois do trecho \"é que\" — não combina: o certo é \"eles é que preparariam\".", elimine: "O que a banca usou para confundir: o verbo singular colado no sujeito plural, repetido na segunda parte da frase. Termos usados: \"decidiu\" e \"prepararia\"." },
+        { comando: "Alternativa E — três termos no singular, sujeitos no plural", procure: "Sujeito: \"elas\", feminino, plural, no começo da frase. Segundo sujeito: \"seus pais\", plural, no meio da frase.", certa: "Termos que concordam: \"decidida\", feminino, singular, depois de \"estavam\" — não combina: o certo é \"elas estavam decididas\"; o verbo \"tinha\", singular, logo depois de \"seus pais\" — o certo é \"tinham sido\"; e o termo nominal \"dono\", singular, depois de \"tinha sido\" — o certo é \"donos\", plural, concordando com \"pais\".", elimine: "O que a banca usou para confundir: três termos no singular para sujeitos no plural, com erro nominal nas duas pontas da frase. Termos usados: \"decidida\", \"tinha\" e \"dono\"." },
       ],
-      pegadinha: "Truque da Questão 3: quase toda alternativa errada traz dois erros, sempre o singular onde o sujeito é plural; e a certa se esconde atrás do \"meio\", que parece adjetivo, mas é advérbio e não muda.",
+      pegadinha: "Truque da Questão 1: quase toda alternativa errada traz dois erros, sempre o singular onde o sujeito é plural; e a certa se esconde atrás do \"meio\", que parece adjetivo, mas é advérbio e não muda.",
+    },
+    {
+      titulo: "Questão 2 — VUNESP 2025, ARSESP, Q05 — gabarito B",
+      conceito: "Comando: \"Está em conformidade com o que se afirma no texto e com a norma-padrão de concordância verbal e nominal a frase:\" • a) Busca-se no Brasil meios para se chegar a uma legislação que contemple, além do \"uso justo\", o \"treinamento justo\" dos sistemas de IA. • b) A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas conforme o que se espera deles. • c) Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra, mas isso ocorre numa proporção ínfima. • d) Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar para um país onde as condições fossem mais favoráveis. • e) Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações, a menos que consigam provar o uso.",
+      diaADia: "Alternativa A — o sujeito escondido depois do \"se\". \"Busca-se no Brasil meios para se chegar a uma legislação...\" • Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios. • Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. • Combina? Não: o certo é \"Buscam-se no Brasil meios\". • O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\". • Alternativa B — a certa: sujeito comprido, mas singular. \"A vastidão dos conjuntos de informações que alimentam a IA é o que garante o funcionamento desses sistemas...\" • Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular. • Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. • Combina? Sim. É o gabarito: B. • A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural. • Alternativa C — concordância nominal com o sujeito depois. \"Não está descartado a possibilidade de que uma IA guarde excertos particulares de uma obra...\" • Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade. • Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. • Combina? Não: o certo é \"Não está descartada a possibilidade\". • O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão. • Alternativa D — sujeito no começo, verbo longe, no plural. \"Uma legislação mais rigorosa aplicada sobre empresas desenvolvedoras de IA as forçariam a mudar...\" • Sujeito: \"uma legislação\", singular, no começo da frase. • Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. • Combina? Não: o certo é \"a forçaria\". • O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular. • Alternativa E — o mesmo desenho da D. \"Um autor cujas obras foram utilizadas para treinar sistemas de IA não deverão receber compensações...\" • Sujeito: \"um autor\", singular, no começo da frase. • Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". • Combina? Não: o certo é \"não deverá receber\". • O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular.",
+      tabela: [
+        { comando: "Alternativa A — o sujeito escondido depois do \"se\"", procure: "Sujeito: \"meios\", plural, no meio da frase, depois do verbo. A pergunta que acha o sujeito: \"busca-se o quê?\" — meios.", certa: "Termo que concorda: o verbo \"busca-se\", singular, no começo, antes do sujeito. Combina? Não: o certo é \"Buscam-se no Brasil meios\".", elimine: "O que a banca usou para confundir: o \"se\" apassivador com o sujeito depois do verbo. Termo usado: \"busca-se\", singular, lido antes de o senhor ver o plural \"meios\"." },
+        { comando: "Alternativa B — a certa: sujeito comprido, mas singular", procure: "Sujeito: \"a vastidão\", singular, no começo, antes do verbo. Depois vêm palavras no plural (\"dos conjuntos de informações\"), mas quem manda é a primeira palavra do sujeito: vastidão, singular.", certa: "Termos que concordam: os verbos \"é\" e \"garante\", singular, no meio da frase, depois do sujeito inteiro. Combina? Sim. É o gabarito: B.", elimine: "A isca da banca: o plural \"conjuntos\" dentro do sujeito, para o senhor achar que o verbo devia ir para o plural." },
+        { comando: "Alternativa C — concordância nominal com o sujeito depois", procure: "Sujeito: \"a possibilidade\", feminino, singular, no meio da frase, depois do verbo \"está\" e depois do particípio. A pergunta: \"o que não está descartado?\" — a possibilidade.", certa: "Termo que concorda: o particípio \"descartado\", masculino, logo depois de \"está\", antes do sujeito. Combina? Não: o certo é \"Não está descartada a possibilidade\".", elimine: "O que a banca usou para confundir: a ordem indireta — o termo que concorda vem antes do sujeito. Termo usado: \"descartado\", masculino, lido antes de o senhor saber que o sujeito é feminino. É o erro nominal mais escondido da questão." },
+        { comando: "Alternativa D — sujeito no começo, verbo longe, no plural", procure: "Sujeito: \"uma legislação\", singular, no começo da frase.", certa: "Termo que concorda: o verbo \"forçariam\", plural, longe, quase no fim, depois de um trecho comprido. Combina? Não: o certo é \"a forçaria\".", elimine: "O que a banca usou para confundir: a distância entre sujeito e verbo. Termo usado: \"forçariam\", plural, no fim do trecho comprido — no caminho, o senhor esquece que o sujeito era singular." },
+        { comando: "Alternativa E — o mesmo desenho da D", procure: "Sujeito: \"um autor\", singular, no começo da frase.", certa: "Termo que concorda: o verbo \"deverão\", plural, no meio da frase, depois do trecho \"cujas obras foram utilizadas para treinar sistemas de IA\". Combina? Não: o certo é \"não deverá receber\".", elimine: "O que a banca usou para confundir: de novo a distância. Termo usado: \"deverão\", plural, longe do sujeito singular." },
+      ],
+      pegadinha: "Truque da Questão 2: a banca troca um gênero ou um número e esconde a troca na posição — termo antes do sujeito (C), verbo longe do sujeito (D e E), sujeito depois do verbo (A) — e põe um plural de isca dentro do sujeito certo (B).",
     },
   ],
 };

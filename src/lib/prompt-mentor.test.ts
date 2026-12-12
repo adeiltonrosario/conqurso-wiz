@@ -55,9 +55,9 @@ describe("PROMPT_AULA_APROFUNDADA (padrão do dono, 11/12/2026)", () => {
     expect(PROMPT_AULA_APROFUNDADA.split(MARCADOR_ASSUNTO).length - 1).toBe(1);
     expect(PROMPT_AULA_APROFUNDADA).toContain("Monte uma AULA APROFUNDADA");
     expect(PROMPT_AULA_APROFUNDADA).toContain(
-      "Use exatamente 3 questões reais da banca, de 3 provas diferentes",
+      "Use exatamente 2 questões reais da banca, de 2 provas diferentes",
     );
-    expect(PROMPT_AULA_APROFUNDADA).toContain("Mapa das 3 questões");
+    expect(PROMPT_AULA_APROFUNDADA).toContain("Mapa das 2 questões");
     expect(PROMPT_AULA_APROFUNDADA).toContain(
       "o que a banca usou para confundir e qual foi o termo usado para isso",
     );
