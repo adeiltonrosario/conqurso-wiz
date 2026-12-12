@@ -9,6 +9,7 @@ import {
   AULA_MORFOLOGIA,
   AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_PAR1_INTERPRETACAO,
+  AULA_SEQUENCIA_LOGICA_APROFUNDADA,
   AULA_SIGNIFICACAO_CONTEXTUAL,
   AULA_SINTAXE,
   aulaDoDia,
@@ -21,8 +22,8 @@ import { planoDia } from "./plano-vunesp";
 import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
-  it("há dez aulas: a amostra, a de gramática e as 8 do lote de 11/12/2026", () => {
-    expect(AULAS_VUNESP).toHaveLength(10);
+  it("há onze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026 e a de Sequência Lógica", () => {
+    expect(AULAS_VUNESP).toHaveLength(11);
     const aula = AULAS_VUNESP[0]!;
     expect(aula.deck).toBe("fase1");
     expect(aula.parId).toBe(1);
@@ -343,6 +344,10 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
     expect(aulaEspecificaDoDia(planoDia("2026-12-24")!)?.id).toBe(AULA_MORFOLOGIA.id);
     expect(aulaEspecificaDoDia(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
     expect(aulaEspecificaDoDia(planoDia("2026-12-26")!)?.id).toBe(AULA_CONCORDANCIA.id);
+    // Semana 7 (Raciocínio Lógico): Sequência lógica aprofundada em 25/01/2027.
+    expect(aulaEspecificaDoDia(planoDia("2027-01-25")!)?.id).toBe(
+      AULA_SEQUENCIA_LOGICA_APROFUNDADA.id,
+    );
     // Dias sem aula específica: nada.
     for (const data of ["2026-12-09", "2026-12-10", "2026-12-14", "2026-12-19", "2026-12-21"]) {
       expect(aulaEspecificaDoDia(planoDia(data)!)).toBeUndefined();
@@ -369,5 +374,43 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
     // Dia sem aula própria continua com a amostra (quebra-galho).
     expect(aulaPrimeiro(planoDia("2026-12-10")!)?.id).toBe(AULAS_VUNESP[0]!.id);
     expect(aulaPrimeiro(planoDia("2026-12-19")!)?.id).toBe(AULAS_VUNESP[0]!.id);
+  });
+});
+
+describe("aulas-vunesp — Sequência Lógica aprofundada (aprovada 11/12/2026)", () => {
+  it("tem 2 temas, um por questão de prova diferente, com tabela de 5 linhas", () => {
+    const aula = AULA_SEQUENCIA_LOGICA_APROFUNDADA;
+    expect(aula.materia).toBe("Raciocínio Lógico");
+    expect(aula.deck).toBe("fase2");
+    expect(aula.temas).toHaveLength(2);
+    const titulos = aula.temas!.map((t) => t.titulo).join(" | ");
+    expect(titulos).toContain("2024");
+    expect(titulos).toContain("2025");
+    for (const tema of aula.temas!) {
+      expect(tema.conceito.trim().length).toBeGreaterThan(0);
+      expect(tema.diaADia.trim().length).toBeGreaterThan(0);
+      // Uma linha da tabela por alternativa (a–e).
+      expect(tema.tabela).toHaveLength(5);
+      expect(tema.pegadinha.trim().length).toBeGreaterThan(0);
+    }
+    expect(aula.tabela).toHaveLength(10);
+    expect(aula.base).toHaveLength(2);
+    expect(aula.base[0]!.gabarito).toContain("31");
+    expect(aula.base[1]!.gabarito).toContain("301");
+    expect(aula.fraseGravar).toContain("Ache o bloco, ache o primeiro");
+  });
+
+  it("um áudio só, voz da Ária, 14min38s, em public/aulas", () => {
+    const aula = AULA_SEQUENCIA_LOGICA_APROFUNDADA;
+    expect(aula.vozes).toHaveLength(1);
+    expect(aula.vozes[0]!.id).toBe("aria");
+    expect(aula.audio).toBe("/aulas/aula-sequencia-logica-aprofundada-voz-aria.mp3");
+    expect(aula.duracaoAudio).toBe("14min38s");
+  });
+
+  it("aulaPrimeiro em 25/01/2027 é a de Sequência Lógica (Semana 7 — Raciocínio Lógico)", () => {
+    expect(aulaPrimeiro(planoDia("2027-01-25")!)?.id).toBe(
+      AULA_SEQUENCIA_LOGICA_APROFUNDADA.id,
+    );
   });
 });

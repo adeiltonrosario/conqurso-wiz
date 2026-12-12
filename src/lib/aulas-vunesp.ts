@@ -1731,6 +1731,78 @@ export const AULA_CONCORDANCIA: AulaVunesp = {
  * (26/12) — texto + áudio da Ária em cada uma. A amostra continua
  * sendo a primeira (quebra-galho dos dias sem aula própria).
  */
+/**
+ * SEQUÊNCIA LÓGICA APROFUNDADA — Raciocínio Lógico, padrão aprofundado
+ * do dono (11/12/2026): 2 questões reais da VUNESP, de 2 provas
+ * diferentes (Escrevente 2024 Q99 e Escrevente 2025 Q69), mapa
+ * completo de cada uma — elemento central (o bloco, o primeiro da
+ * corrente) e onde ele está, termo pedido e onde ele está, conta
+ * passo a passo e o que a banca usou nas erradas. Base contada do
+ * app: Sequências numéricas e figurais, 18 questões em 10 provas.
+ * Dia do plano: 25/01/2027 (Semana 7 — Raciocínio Lógico, Fase 2).
+ * Áudio da Ária, 14min38s. Aprovada pelo dono em 11/12/2026.
+ */
+export const AULA_SEQUENCIA_LOGICA_APROFUNDADA: AulaVunesp = {
+  id: "aula-sequencia-logica-aprofundada",
+  deck: "fase2",
+  parId: 0,
+  materia: "Raciocínio Lógico",
+  assunto: "Sequência lógica aprofundada: ache o bloco, ache o primeiro",
+  audio: "/aulas/aula-sequencia-logica-aprofundada-voz-aria.mp3",
+  duracaoAudio: "14min38s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-sequencia-logica-aprofundada-voz-aria.mp3", duracaoAudio: "14min38s" }],
+  conceito: "Sequência lógica é uma fila de números com um padrão que se repete. A banca não pede para o senhor escrever a fila inteira: pede um termo longe, ou a posição de um valor longe. Quem tenta contar termo a termo, um por um, se perde no meio do caminho. Na contagem do aplicativo, Sequências numéricas e figurais somam 18 questões em 10 provas, e o resumo é este: procure o padrão em blocos — a VUNESP repete blocos de 3 (e, como a Questão 1 mostra, também blocos de 2, os pares). O elemento central é o primeiro de cada bloco. Ele é quem não depende de ninguém dentro do bloco: os outros termos do bloco nascem dele, somando ou multiplicando. E os primeiros de todos os blocos formam a sua própria sequência, simples, em linha reta. É a regra do senhor: tudo é quantidade — conte blocos, não termos. O método, em 3 passos: • 1. Ache o bloco: de quantos em quantos o padrão se repete? (pares de 2, blocos de 3...) • 2. Ache o primeiro: como o primeiro de cada bloco anda? (desce de 1 em 1, de 2 em 2...) • 3. Conte blocos, não termos: o termo pedido está em qual bloco? A posição sai da conta de blocos, sem escrever a sequência inteira.",
+  diaADia: "Questão 1, os pares: imagine terrenos um do lado do outro. O primeiro terreno é um quadrado de 20 por 20: área 400. O vizinho é um retângulo de 20 por 21: área 420. O próximo par é menor: quadrado de 19 por 19, área 361, e retângulo de 19 por 20, área 380. Cada par encolhe um passo, até o quadrado de 1 por 1 e, no fim, zero e zero. Quem manda em cada par é o lado do quadrado: 20, 19, 18, 17... descendo de 1 em 1. Questão 2, os blocos de 3: imagine o saldo de uma conta em blocos de 3 dias. No primeiro dia do bloco, o saldo é 200. No segundo dia, sobem 7: 207. No terceiro, sobem 2: 209. Aí vem a conta grande: descem 11, e o bloco seguinte começa com 198. Cada bloco de 3 dias termina 2 abaixo de onde começou. O saldo anda para frente e para trás dentro do bloco, mas o primeiro dia de cada bloco desce em linha reta: 200, 198, 196, 194... É essa linha reta que resolve a questão.",
+  tabela: [
+    { comando: "1 Escrevente 2024 — Alt. A (37)", procure: "Termos pedidos: 19º = 121, 24º = 90", certa: "121 − 90 = 31", elimine: "Vizinho de fora: contagem de posição/par errada" },
+    { comando: "1 Escrevente 2024 — Alt. B (25)", procure: "Termos pedidos: 19º = 121, 24º = 90", certa: "121 − 90 = 31", elimine: "Vizinho de fora: contagem de posição/par errada" },
+    { comando: "1 Escrevente 2024 — Alt. C (34)", procure: "Número que manda um a mais nos dois termos", certa: "144 − 110 = 34", elimine: "Par errado: um a mais" },
+    { comando: "1 Escrevente 2024 — Alt. D (28)", procure: "Número que manda um a menos nos dois termos", certa: "100 − 72 = 28", elimine: "Par errado: um a menos" },
+    { comando: "1 Escrevente 2024 — Alt. E (31)", procure: "19º = primeiro do 10º par (11²); 24º = segundo do 12º par (9×10)", certa: "121 − 90 = 31 — gabarito (letra B na Versão 1 oficial)", elimine: "Combina? Sim" },
+    { comando: "2 Escrevente 2025 — Alt. A (301)", procure: "Zero é par: só pode ser primeiro de bloco; 100 descidas de 200 a 0", certa: "1 + 3×100 = 301 — gabarito (letra D na Versão 1 oficial)", elimine: "Combina? Sim" },
+    { comando: "2 Escrevente 2025 — Alt. B (323)", procure: "Posição 323: a sequência já passou do zero", certa: "Valor na posição 323: −7", elimine: "Blocos a mais" },
+    { comando: "2 Escrevente 2025 — Alt. C (312)", procure: "Posição 312: a sequência já passou do zero", certa: "Valor na posição 312: 3", elimine: "Blocos a mais" },
+    { comando: "2 Escrevente 2025 — Alt. D (292)", procure: "Posição 292: 3 blocos antes do zero", certa: "Valor na posição 292: ainda é 6", elimine: "Parou 3 blocos antes" },
+    { comando: "2 Escrevente 2025 — Alt. E (295)", procure: "Posição 295: 2 blocos antes do zero", certa: "Valor na posição 295: ainda é 4", elimine: "Parou 2 blocos antes" },
+  ],
+  pegadinha: "Nas 2 provas, a banca esconde o meio e cerca a certa com vizinhos: • 1. Reticências escondem o meio. A banca mostra o começo e o fim e pede o meio. Não tente completar a sequência inteira: ache o bloco e pule para o termo pedido. • 2. Alternativas vizinhas. Valores de 3 em 3 (25, 28, 31, 34, 37) e posições vizinhas (292, 295, 301, 312, 323) cercam a certa. Elas nascem de um erro só: um par a mais, um par a menos, um bloco a mais, um bloco a menos. • 3. Contar termo a termo. É o caminho para se perder. Conte blocos: posição ímpar/par no bloco de 2; posição de 3 em 3 no bloco de 3. • 4. Esquecer o 1 do começo. A primeira posição é 1, não 0. Na Questão 2, é o \"+1\" que separa 300 de 301. • 5. A letra muda de versão. Confira o valor da resposta, nunca a letra: o 31 já foi letra B e o 301 já foi letra D, em outras versões das mesmas provas.",
+  verificacao: "Na sequência da Questão 2, depois do bloco que começa com 194, qual é o primeiro número do bloco seguinte, e em que posição ele está?",
+  respostaVerificacao: "192, na posição 13. O primeiro de cada bloco desce de 2 em 2 (194 menos 2 é 192) e mora de 3 em 3 posições (10 mais 3 é 13).",
+  base: [
+    { questao: "Questão 1 — TJ-SP Escrevente Q99", prova: "VUNESP 2024, TJ-SP Escrevente (08/09/2024), Q99 (Qconcursos Q3174111; gabarito oficial Versão 1: 99-B)", gabarito: "31 (E nesta ordem; B na Versão 1)", troca: "valores vizinhos de 3 em 3 (25, 28, 34, 37) para quem pega o par errado; reticências escondem o meio e os termos pedidos ficam longe um do outro." },
+    { questao: "Questão 2 — TJ-SP Escrevente Q69", prova: "VUNESP 2025, TJ-SP Escrevente, Q69 (Qconcursos Q3769049; gabarito oficial Versão 1: 69-D)", gabarito: "301 (A nesta ordem; D na Versão 1)", troca: "posições vizinhas (292, 295, 312, 323) para quem erra o número de blocos; a sequência anda para frente e para trás dentro do bloco para parecer bagunçada." },
+  ],
+  fraseGravar: "Ache o bloco, ache o primeiro: quem manda na sequência é o primeiro de cada bloco.",
+  temas: [
+    {
+      titulo: "Questão 1 — VUNESP 2024, TJ-SP Escrevente, Q99 — resposta 31",
+      conceito: "Comando: \"Considere a sequência de números a seguir: 400, 420, 361, 380, 324, 342, 289, …, 9, 12, 4, 6, 1, 2, 0, 0. Seguindo o mesmo padrão lógico de formação, o décimo nono termo menos o vigésimo quarto termo é igual a\" • a) 37. • b) 25. • c) 34. • d) 28. • e) 31. (Resposta: 31, letra E nesta ordem; na Versão 1 oficial, letra B.)",
+      diaADia: "O elemento central e onde ele está: o bloco aqui é o par — 2 termos por vez. O primeiro do par é um quadrado perfeito: 400 é 20 vezes 20; 361 é 19 vezes 19; 324 é 18 vezes 18; 289 é 17 vezes 17. O segundo do par é o primeiro número vezes o seguinte: 20 vezes 21 é 420; 19 vezes 20 é 380. O número que manda, o lado do quadrado, desce de 1 em 1: 20, 19, 18, 17... até 0. No alto da folha, escreva os pares um embaixo do outro, com o número que manda do lado: 20 → 400, 420; 19 → 361, 380; 18 → 324, 342; 17 → 289... Não escreva todos os pares. Escreva o começo para enxergar o padrão e pule direto para os pares pedidos. Os termos pedidos e onde eles estão: a banca pede dois termos longe um do outro, escondidos atrás das reticências. • Décimo nono termo: posição ímpar é sempre o primeiro do par. O termo 19 é o primeiro do décimo par (pares ocupam as posições 1–2, 3–4, 5–6... o décimo par ocupa 19–20). O número que manda no décimo par: o primeiro par é o 20, então o décimo é 20 menos 9, ou seja, 11. Primeiro do par é o quadrado: 11 vezes 11 é 121. No meio da folha, escreva: \"19º = 121\". • Vigésimo quarto termo: posição par é sempre o segundo do par. O termo 24 é o segundo do décimo segundo par (posições 23–24). O número que manda: 20 menos 11, ou seja, 9. Segundo do par é o número vezes o seguinte: 9 vezes 10 é 90. Embaixo, escreva: \"24º = 90\". • A conta: 121 menos 90 é 31. Confira pelo chute do número redondo: 120 menos 90 é 30, e a alternativa mais perto de 30 é 31. Bate. Nas erradas, o que a banca usou para confundir: as alternativas são 25, 28, 31, 34 e 37 — valores vizinhos, de 3 em 3, cercando a resposta certa. O termo usado para confundir é o valor próximo de quem conta o par errado: • 28 é a conta de quem pega o número que manda um a menos nos dois termos: 10 vezes 10 é 100, 8 vezes 9 é 72, 100 menos 72 é 28. É o erro de quem começa a contar os pares do 19 em vez do 20, ou pula um par no caminho. • 34 é a conta de quem pega o número que manda um a mais nos dois termos: 12 vezes 12 é 144, 10 vezes 11 é 110, 144 menos 110 é 34. • 37 e 25 são os vizinhos de fora da cerca: valores próximos para quem erra a contagem da posição ou do par e depois chuta perto do que achou.",
+      tabela: [
+        { comando: "Alternativa A — 37", procure: "Termos pedidos: 19º = 121 (11²), 24º = 90 (9×10)", certa: "121 − 90 = 31", elimine: "O que a banca usou: vizinho de fora da cerca, para quem erra a contagem da posição ou do par." },
+        { comando: "Alternativa B — 25", procure: "Termos pedidos: 19º = 121 (11²), 24º = 90 (9×10)", certa: "121 − 90 = 31", elimine: "O que a banca usou: vizinho de fora da cerca, para quem erra a contagem da posição ou do par." },
+        { comando: "Alternativa C — 34", procure: "Número que manda um a mais nos dois termos: 12 e 10", certa: "144 − 110 = 34", elimine: "O que a banca usou: o par errado, um a mais — termo usado: 34." },
+        { comando: "Alternativa D — 28", procure: "Número que manda um a menos nos dois termos: 10 e 8", certa: "100 − 72 = 28", elimine: "O que a banca usou: o par errado, um a menos (começar do 19 em vez do 20, ou pular um par) — termo usado: 28." },
+        { comando: "Alternativa E — 31, a certa", procure: "19º = primeiro do 10º par (11² = 121); 24º = segundo do 12º par (9×10 = 90)", certa: "121 − 90 = 31. É o gabarito: E nesta ordem (letra B na Versão 1 oficial).", elimine: "Confira pelo chute do número redondo: 120 − 90 = 30; a alternativa mais perto de 30 é 31." },
+      ],
+      pegadinha: "Truque da Questão 1: a banca esconde o meio da sequência com reticências e pede dois termos longe um do outro, cercados por valores vizinhos; quem conta par a par, achando o número que manda, chega sem escrever a sequência inteira.",
+    },
+    {
+      titulo: "Questão 2 — VUNESP 2025, TJ-SP Escrevente, Q69 — resposta 301",
+      conceito: "Comando: \"Considere a sequência 200, 207, 209, 198, 205, 207, 196, 203, 205, 194, … Essa sequência tem alguns elementos que se repetem, como, por exemplo, o 205, que está nas posições 5 e 9, e alguns elementos que ocorrem apenas uma vez, como o 0 (zero), que se encontra na posição\" • a) 301. • b) 323. • c) 312. • d) 292. • e) 295. (Resposta: 301, letra A nesta ordem; na Versão 1 oficial, letra D.)",
+      diaADia: "O elemento central e onde ele está: o bloco aqui é de 3 termos. Dentro do bloco: sobe 7, sobe 2; para abrir o bloco seguinte, desce 11. Confira: 200, mais 7 é 207, mais 2 é 209, menos 11 é 198 — e começa de novo: 198, 205, 207, menos 11 é 196. O primeiro de cada bloco desce de 2 em 2: 200, 198, 196, 194... e mora nas posições 1, 4, 7, 10 — de 3 em 3. No alto da folha, escreva os blocos um embaixo do outro, alinhando os primeiros numa coluna só, e circule essa coluna: 200 | 207 209; 198 | 205 207; 196 | 203 205; 194 | ... A coluna circulada é a sequência que importa: 200, 198, 196, 194, descendo de 2 em 2. O termo pedido e onde ele está: a banca pede a posição do zero. Primeiro, onde o zero pode morar: os primeiros de bloco são pares (200, 198, 196...); os segundos são ímpares (par mais 7) e os terceiros também (par mais 9). O zero é par, então ele só pode ser primeiro de bloco — e aparece uma vez só, como o comando avisa. Agora a conta, no meio da folha: de 200 até 0, tirando 2 de cada vez, são 100 descidas. Cada descida é um bloco inteiro, 3 posições. A posição do zero é a posição do primeiro bloco, que é 1, mais 3 vezes 100: 1 mais 300 é 301. Escreva embaixo: \"posição do 0 = 1 + 3×100 = 301\". Confira pelo chute do número redondo: 100 blocos vezes 3 é 300, mais o 1 do começo, 301 — é a alternativa que mora colada no 300. Nas erradas, o que a banca usou para confundir: o termo usado é a posição próxima, de quem erra o número de blocos: • 295 é parar 2 blocos antes: a posição 295 é primeiro de bloco, mas o valor lá ainda é 4, não é o zero. • 292 é parar 3 blocos antes: na posição 292 o valor ainda é 6. • 312 e 323 são contar blocos a mais: nessas posições a sequência já passou do zero faz tempo — na posição 312 o valor é 3, e na 323 já é negativo, menos 7.",
+      tabela: [
+        { comando: "Alternativa A — 301, a certa", procure: "Zero é par: só pode ser primeiro de bloco; de 200 a 0 são 100 descidas de 2", certa: "Posição = 1 + 3×100 = 301. É o gabarito: A nesta ordem (letra D na Versão 1 oficial).", elimine: "Confira pelo chute do número redondo: 100 blocos × 3 = 300, mais o 1 do começo, 301." },
+        { comando: "Alternativa B — 323", procure: "Posição 323: blocos a mais", certa: "Valor na posição 323: −7 — já passou do zero", elimine: "O que a banca usou: contar blocos a mais — termo usado: 323." },
+        { comando: "Alternativa C — 312", procure: "Posição 312: blocos a mais", certa: "Valor na posição 312: 3 — já passou do zero", elimine: "O que a banca usou: contar blocos a mais — termo usado: 312." },
+        { comando: "Alternativa D — 292", procure: "Posição 292: 3 blocos antes do zero", certa: "Valor na posição 292: ainda é 6", elimine: "O que a banca usou: parar 3 blocos antes — termo usado: 292." },
+        { comando: "Alternativa E — 295", procure: "Posição 295: 2 blocos antes do zero", certa: "Valor na posição 295: ainda é 4", elimine: "O que a banca usou: parar 2 blocos antes — termo usado: 295." },
+      ],
+      pegadinha: "Truque da Questão 2: a sequência anda para frente e para trás dentro do bloco para parecer bagunçada, mas o primeiro de cada bloco desce de 2 em 2 em linha reta — e é só essa linha que o senhor precisa contar.",
+    },
+  ],
+};
+
 export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_PAR1_INTERPRETACAO,
   AULA_GRAMATICA_5_TEMAS,
@@ -1742,6 +1814,7 @@ export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_MORFOLOGIA,
   AULA_SINTAXE,
   AULA_CONCORDANCIA,
+  AULA_SEQUENCIA_LOGICA_APROFUNDADA,
 ];
 
 export function aulaDoPar(deck: DeckPlano, parId: number): AulaVunesp | undefined {
@@ -1778,7 +1851,9 @@ export function aulaGramaticaDoDia(dia: DiaPlano): AulaVunesp | undefined {
  * Noções Gerais 18/12 (revisão da Semana 1), Concordância nominal
  * aprofundada 23/12 (Pares 13 e 14 — o Par 14 é Concordância),
  * Morfologia 24/12 (Par 16), Sintaxe 25/12 (revisão "Crase e
- * regência") e Concordância 26/12 (revisão da Semana 2).
+ * regência"), Concordância 26/12 (revisão da Semana 2) e Sequência
+ * lógica aprofundada 25/01/2027 (Semana 7 — Raciocínio Lógico,
+ * aprovada em 11/12/2026).
  */
 const AULA_POR_DATA: Record<string, AulaVunesp> = {
   "2026-12-11": AULA_IMPROBIDADE_ARTS_9_E_11,
@@ -1791,6 +1866,7 @@ const AULA_POR_DATA: Record<string, AulaVunesp> = {
   "2026-12-24": AULA_MORFOLOGIA,
   "2026-12-25": AULA_SINTAXE,
   "2026-12-26": AULA_CONCORDANCIA,
+  "2027-01-25": AULA_SEQUENCIA_LOGICA_APROFUNDADA,
 };
 
 /** A aula específica do dia, quando o dia tem uma ligada por data. */
