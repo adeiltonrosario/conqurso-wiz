@@ -12,6 +12,7 @@ import {
 } from "./caderno-muse-2";
 import { questoesTreinaveis3 } from "./caderno-muse-3";
 import { questoesTreinaveis4 } from "./caderno-muse-4";
+import { questoesTreinaveis5 } from "./caderno-muse-5";
 import { EDITAIS_MATERIAS } from "./incidencia-provas";
 import {
   artigosCobradosDaMateria,
@@ -308,6 +309,55 @@ export function daCadernoMuse4(edital: EditalEstado, q: QuestaoCadernoMuse): Que
 export function questoesDoCaderno4(edital: EditalEstado): Questao[] {
   return questoesTreinaveis4()
     .map((q) => daCadernoMuse4(edital, q))
+    .filter((q) => q.enunciado.trim().length > 10);
+}
+
+/** Prefixo das questões do Caderno Muse 5 no banco (não colide com os anteriores). */
+export const PREFIXO_CADERNO_5 = "caderno5:";
+
+/** Uma questão do banco é do Caderno Muse 5 (verificada, só leitura no Treinar). */
+export function ehDoCaderno5(q: Questao) {
+  return q.id.startsWith(PREFIXO_CADERNO_5);
+}
+
+/**
+ * Converte uma questão treinável do Caderno Muse 5 para o formato padrão.
+ * Mesmo molde do Muse 4: banca VUNESP, sem cargo, insight vira explicação.
+ */
+export function daCadernoMuse5(edital: EditalEstado, q: QuestaoCadernoMuse): Questao {
+  const assunto = q.assunto ?? q.artigo ?? undefined;
+  return {
+    id: `${PREFIXO_CADERNO_5}${q.id}`,
+    banca: "VUNESP",
+    grupo: grupoDaMateria(edital, q.materia),
+    materia: q.materia,
+    ...(assunto ? { assunto } : {}),
+    titulo: tituloDaQuestao({
+      materia: q.materia,
+      ...(assunto ? { assunto } : {}),
+      banca: "VUNESP",
+      ...(q.ano ? { ano: q.ano } : {}),
+    }),
+    ...(q.ano ? { ano: q.ano } : {}),
+    origem: "Caderno Muse 5",
+    ...(q.prova ? { prova: q.prova } : {}),
+    ...(typeof q.numero === "number" ? { numero: q.numero } : {}),
+    ...(q.artigo ? { artigo: q.artigo } : {}),
+    enunciado: q.enunciado,
+    alternativas: q.alternativas.map((a, i) => ({
+      letra: LETRAS[i] ?? "?",
+      texto: a.texto,
+      correta: a.correta,
+      explicacao: a.porQue ?? "",
+    })),
+    explicacao: q.insight,
+  };
+}
+
+/** Questões treináveis do Caderno Muse 5, já no formato padrão (20). */
+export function questoesDoCaderno5(edital: EditalEstado): Questao[] {
+  return questoesTreinaveis5()
+    .map((q) => daCadernoMuse5(edital, q))
     .filter((q) => q.enunciado.trim().length > 10);
 }
 

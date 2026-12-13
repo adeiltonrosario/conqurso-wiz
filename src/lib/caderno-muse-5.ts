@@ -1,0 +1,473 @@
+/**
+ * Treino Caderno Muse 5 — as 20 questões novas de Matemática da
+ * extração de 13/12/2026 (Qconcursos, Chrome do dono; provas oficiais
+ * VUNESP 2021–2025): 10 de divisão proporcional e 10 de regra de três
+ * (8 simples + 2 compostas). Espelho de `caderno-muse-4.ts`: mesmo
+ * tipo base (`QuestaoCadernoMuse`), sem cargo, assunto com o nome
+ * exato do Top 7 de Matemática ("Razão e proporção" e "Regra de três
+ * simples e composta").
+ *
+ * Nenhuma repetida: os 20 códigos foram conferidos contra o acervo
+ * (Cadernos Muse 1–4, pares e simulado) e nenhum já existia.
+ * Gabaritos oficiais confirmados no Qconcursos, sem divergência.
+ * Três questões tiveram os valores corrigidos na confirmação
+ * (Q2114352, Q4189611 e Q1743558). `porQue` é null em todas;
+ * `insight` reafirma a regra da alternativa correta; `artigo` é null.
+ * Lista da extração: `workspace/goals/pc-ba-and-tj-sp-exam-study/files/extracao-divisao-proporcional-regra-de-tres-2026-12-13.md`.
+ *
+ * Fonte de semente: o Treinar lê da nuvem depois da importação
+ * (`questoes_extraidas`, origem "Caderno Muse 5"); este arquivo recria
+ * as linhas se a nuvem se perder.
+ */
+
+import type { QuestaoCadernoMuse } from "./caderno-muse";
+
+/** Total de questões do Caderno Muse 5 (todas treináveis). */
+export const TOTAL_CADERNO_MUSE_5 = 20;
+
+export const QUESTOES_CADERNO_MUSE_5: QuestaoCadernoMuse[] = [
+  {
+    id: "Q4457247",
+    prova: "VUNESP — 2023 — Câmara de Sertãozinho-SP — Analista de Licitações e Contratos",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Uma empresa designou uma verba de R$ 180.000,00, que será dividida entre os departamentos A, B e C, de forma diretamente proporcional ao número de projetos que cada departamento desenvolveu no ano anterior. O departamento C desenvolveu 1 projeto a mais que o departamento A, e o número de projetos desenvolvidos pelo departamento C foi igual à soma dos números de projetos desenvolvidos pelos departamentos A e B. Sabendo que, ao todo, os três departamentos desenvolveram 6 projetos, a quantia que caberá ao departamento A será de",
+    alternativas: [
+      { texto: "R$ 105.000,00.", correta: false, porQue: null },
+      { texto: "R$ 90.000,00.", correta: false, porQue: null },
+      { texto: "R$ 75.000,00.", correta: false, porQue: null },
+      { texto: "R$ 60.000,00.", correta: true, porQue: null },
+      { texto: "R$ 45.000,00.", correta: false, porQue: null },
+    ],
+    insight: "C = A + 1 e C = A + B, com total 6: C = 3, A = 2, B = 1. A recebe 2/6 de R$ 180.000,00 = R$ 60.000,00.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4457247; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q4196192",
+    prova: "VUNESP — 2023 — CIJUN-SP — Analista Administrativo Junior (Financeiro)",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Uma loja mandou fabricar 4500 calendários que serão distribuídos entre suas 3 filiais A, B e C, de maneira diretamente proporcional ao número de cartões fidelidade emitidos por cada filial. Sabe-se que a filial B emitiu 20 cartões a mais que a filial A, que o número de cartões emitidos pela filial C correspondeu a 7/8 do número de cartões emitidos pela filial B, e que o número de calendários recebidos pela filial C foi 200 a menos que o número de calendários recebidos pela filial B. Sabendo que ao todo foram emitidos 900 cartões fidelidade, o número de calendários recebidos pela filial C foi",
+    alternativas: [
+      { texto: "1800.", correta: false, porQue: null },
+      { texto: "1600.", correta: false, porQue: null },
+      { texto: "1500.", correta: false, porQue: null },
+      { texto: "1400.", correta: true, porQue: null },
+      { texto: "1200.", correta: false, porQue: null },
+    ],
+    insight: "São 4500/900 = 5 calendários por cartão. A diferença de 200 calendários entre B e C vale 40 cartões, que é 1/8 de B: B = 320 e C = 280 cartões, logo C recebe 1.400 calendários.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4196192; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q3223266",
+    prova: "VUNESP — 2024 — Spcine-SP — Gestor Jurídico I",
+    ano: 2024,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Uma herança foi distribuída entre dois herdeiros, de maneira que cada um deles recebeu, do total distribuído, uma quantia diretamente proporcional à sua idade. O herdeiro mais novo tem 36 anos e o mais velho, 42 anos, e o mais velho recebeu R$ 140.000,00. Se outra herança, no valor de R$ 78.000,00, for distribuída entre os mesmos herdeiros, com o mesmo critério, o mais novo receberá, em milhares de reais,",
+    alternativas: [
+      { texto: "36.", correta: true, porQue: null },
+      { texto: "35.", correta: false, porQue: null },
+      { texto: "34.", correta: false, porQue: null },
+      { texto: "33.", correta: false, porQue: null },
+      { texto: "32.", correta: false, porQue: null },
+    ],
+    insight: "As idades somam 78 anos; o mais novo tem 36/78 do total. De R$ 78.000,00, ele recebe 36 mil reais.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q3223266; gabarito oficial VUNESP 2024 confirmado",
+  },
+  {
+    id: "Q3209206",
+    prova: "VUNESP — 2025 — Prefeitura de Sertãozinho-SP — Farmacêutico",
+    ano: 2025,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Uma herança de R$ 120.000,00 deve ser dividida entre três herdeiros (Arnaldo, Bernardo, Cléber), de forma diretamente proporcional às suas idades. Sabe-se que a idade de Arnaldo corresponde a sete décimos da idade de Cléber e que Bernardo é 3 anos mais velho que Arnaldo. Sabendo-se que a soma das idades dos três é igual a 75 anos, a parte da herança que caberá ao mais velho dos três herdeiros será igual a",
+    alternativas: [
+      { texto: "R$ 42.000,00.", correta: false, porQue: null },
+      { texto: "R$ 45.000,00.", correta: false, porQue: null },
+      { texto: "R$ 48.000,00.", correta: true, porQue: null },
+      { texto: "R$ 51.000,00.", correta: false, porQue: null },
+      { texto: "R$ 52.000,00.", correta: false, porQue: null },
+    ],
+    insight: "Arnaldo = 0,7 de Cléber e Bernardo = Arnaldo + 3, somando 75: Cléber 30, Arnaldo 21, Bernardo 24. O mais velho recebe 30/75 de R$ 120.000,00 = R$ 48.000,00.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q3209206; gabarito oficial VUNESP 2025 confirmado",
+  },
+  {
+    id: "Q2521816",
+    prova: "VUNESP — 2024 — APS-SP — Especialista Portuário – Técnico em Comunicação Social (Publicidade e Propaganda)",
+    ano: 2024,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "A verba de R$ 475.000,00 deve ser distribuída para projetos em 3 bairros de um município. A distribuição será feita de forma diretamente proporcional à população de crianças de cada bairro. O bairro A tem uma vez e meia a população de crianças do bairro B, e o bairro C tem duas terças partes da população de crianças do bairro B. A diferença entre as quantias recebidas pelos bairros A e C será de",
+    alternativas: [
+      { texto: "R$ 195.000,00.", correta: false, porQue: null },
+      { texto: "R$ 175.000,00.", correta: false, porQue: null },
+      { texto: "R$ 150.000,00.", correta: false, porQue: null },
+      { texto: "R$ 125.000,00.", correta: true, porQue: null },
+      { texto: "R$ 100.000,00.", correta: false, porQue: null },
+    ],
+    insight: "A : B : C = 9 : 6 : 4, soma 19 partes; cada parte vale R$ 25.000,00. A − C = 5 partes = R$ 125.000,00.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2521816; gabarito oficial VUNESP 2024 confirmado",
+  },
+  {
+    id: "Q2114352",
+    prova: "VUNESP — 2022 — Prefeitura de São José dos Campos-SP — Analista Previdenciário – Administrador",
+    ano: 2022,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Três amigos, Carlos, Jonas e Matias fizeram juntos uma aplicação financeira, que após um ano teve um rendimento de R$ 850,00. Esse rendimento foi dividido de maneira diretamente proporcional ao valor que cada um deles colocou na aplicação. Sabendo que Carlos, Jonas e Matias colocaram, respectivamente, R$ 800,00, R$ 1.200,00 e R$ 1.400,00, o valor recebido por Matias superou o valor recebido por Jonas em",
+    alternativas: [
+      { texto: "R$ 150,00.", correta: false, porQue: null },
+      { texto: "R$ 125,00.", correta: false, porQue: null },
+      { texto: "R$ 100,00.", correta: false, porQue: null },
+      { texto: "R$ 75,00.", correta: false, porQue: null },
+      { texto: "R$ 50,00.", correta: true, porQue: null },
+    ],
+    insight: "O total aplicado é R$ 3.400,00 e o rendimento, R$ 850,00: cada real aplicado rende R$ 0,25. Matias aplicou R$ 200,00 a mais que Jonas, logo recebeu R$ 50,00 a mais.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2114352; gabarito oficial VUNESP 2022 confirmado",
+  },
+  {
+    id: "Q2107559",
+    prova: "VUNESP — 2023 — TCM-SP — Auditor de Controle Externo – Administração",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Uma verba de R$ 832 mil reais será distribuída entre as filiais A e B de uma empresa, de forma inversamente proporcional aos valores gastos por essas filiais com advogados no ano anterior. Se a razão entre os valores gastos pelas filiais A e B com os advogados é 3/5, então a filial A receberá",
+    alternativas: [
+      { texto: "R$ 138,7 mil.", correta: false, porQue: null },
+      { texto: "R$ 312,0 mil.", correta: false, porQue: null },
+      { texto: "R$ 499,2 mil.", correta: false, porQue: null },
+      { texto: "R$ 520,0 mil.", correta: true, porQue: null },
+      { texto: "R$ 535,7 mil.", correta: false, porQue: null },
+    ],
+    insight: "Na divisão inversamente proporcional, a razão inverte: A : B = 5 : 3. A recebe 5/8 de R$ 832 mil = R$ 520,0 mil.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2107559; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q1886755",
+    prova: "VUNESP — 2022 — Prefeitura de Presidente Prudente-SP — Engenheiro Civil",
+    ano: 2022,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Paulo, Marcio e Nivaldo receberam R$ 900,00 por um serviço de reforma que fizeram em uma casa. A partilha do valor recebido foi feita de forma diretamente proporcional ao número de horas que cada um trabalhou. Paulo trabalhou 10 horas, Marcio recebeu R$ 300,00 e Nivaldo trabalhou 2 horas a mais que Marcio. A diferença entre os valores recebidos por Nivaldo e Paulo foi de",
+    alternativas: [
+      { texto: "R$ 100,00.", correta: true, porQue: null },
+      { texto: "R$ 125,00.", correta: false, porQue: null },
+      { texto: "R$ 150,00.", correta: false, porQue: null },
+      { texto: "R$ 175,00.", correta: false, porQue: null },
+      { texto: "R$ 200,00.", correta: false, porQue: null },
+    ],
+    insight: "Chamando de r o valor da hora: Paulo 10r, Marcio R$ 300,00, Nivaldo 300 + 2r; a soma é R$ 900,00, logo r = 25. Nivaldo recebeu R$ 350,00 e Paulo, R$ 250,00: diferença de R$ 100,00.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q1886755; gabarito oficial VUNESP 2022 confirmado",
+  },
+  {
+    id: "Q1871485",
+    prova: "VUNESP — 2022 — Prefeitura de Jundiaí-SP — Assistente Administrativo",
+    ano: 2022,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Thamires tem dois cachorros, Rex e Totó, cujas massas corporais são de 30 kg e 22 kg, respectivamente. Ela comprou 26 kg de ração e pretende dividir essa quantidade em duas partes, uma para cada cachorro, de modo que a parte que caberá a cada um seja diretamente proporcional à sua massa corporal. Então, é correto afirmar que a parte que caberá a Rex superará a parte que caberá a Totó em",
+    alternativas: [
+      { texto: "2 kg.", correta: false, porQue: null },
+      { texto: "4 kg.", correta: true, porQue: null },
+      { texto: "6 kg.", correta: false, porQue: null },
+      { texto: "8 kg.", correta: false, porQue: null },
+      { texto: "9 kg.", correta: false, porQue: null },
+    ],
+    insight: "As massas somam 52 kg para 26 kg de ração: cada quilograma de massa vale 0,5 kg de ração. Rex recebe 15 kg e Totó, 11 kg: diferença de 4 kg.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q1871485; gabarito oficial VUNESP 2022 confirmado",
+  },
+  {
+    id: "Q1721378",
+    prova: "VUNESP — 2021 — TJM-SP — Técnico em Comunicação e Processamento de Dados Judiciário (Desenvolvedor)",
+    ano: 2021,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Razão e proporção",
+    artigo: null,
+    enunciado: "Em uma cidade, a escola A possui 2826 alunos e a escola B, 1413 alunos a mais que a escola C. A Secretaria de Educação dessa cidade vai enviar 25 inspetores para essas três escolas, de modo que o número de inspetores enviados para cada escola seja diretamente proporcional ao número de alunos de cada escola. Sabendo que a escola A receberá 6 inspetores, o número de alunos da escola C é",
+    alternativas: [
+      { texto: "2508.", correta: false, porQue: null },
+      { texto: "2856.", correta: false, porQue: null },
+      { texto: "3768.", correta: true, porQue: null },
+      { texto: "3996.", correta: false, porQue: null },
+      { texto: "4332.", correta: false, porQue: null },
+    ],
+    insight: "São 2826/6 = 471 alunos por inspetor; o total é 25 × 471 = 11.775 alunos. B + C = 8.949 e B = C + 1.413, logo C = 3.768 alunos.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q1721378; gabarito oficial VUNESP 2021 confirmado",
+  },
+  {
+    id: "Q4364464",
+    prova: "VUNESP — 2021 — SES-PB — Auxiliar de Cozinha",
+    ano: 2021,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Em uma receita de bolo simples, para servir 50 pessoas, são necessários 2 kg de farinha de trigo. Para servir 100 pessoas, mantendo a mesma proporção, a quantidade de farinha de trigo necessária será de",
+    alternativas: [
+      { texto: "2,5 kg.", correta: false, porQue: null },
+      { texto: "3,5 kg.", correta: false, porQue: null },
+      { texto: "4 kg.", correta: true, porQue: null },
+      { texto: "5 kg.", correta: false, porQue: null },
+      { texto: "5,5 kg.", correta: false, porQue: null },
+    ],
+    insight: "Dobrou o número de pessoas (50 para 100), dobra a farinha: 2 kg viram 4 kg.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4364464; gabarito oficial VUNESP 2021 confirmado",
+  },
+  {
+    id: "Q4197575",
+    prova: "VUNESP — 2023 — Prefeitura de Peruíbe-SP — Auxiliar de Transporte Escolar",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Uma máquina produz 8 peças em 9 minutos. Mantendo o mesmo ritmo, o tempo necessário para essa máquina produzir 200 peças será de",
+    alternativas: [
+      { texto: "2 horas e 45 minutos.", correta: false, porQue: null },
+      { texto: "3 horas.", correta: false, porQue: null },
+      { texto: "3 horas e 15 minutos.", correta: false, porQue: null },
+      { texto: "3 horas e 45 minutos.", correta: true, porQue: null },
+      { texto: "4 horas.", correta: false, porQue: null },
+    ],
+    insight: "200 peças são 25 vezes 8 peças: o tempo também multiplica por 25. 9 × 25 = 225 minutos = 3 horas e 45 minutos.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4197575; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q4201194",
+    prova: "VUNESP — 2023 — CIJUN-SP — Auxiliar de Manutenção Junior",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Para cobrir um piso de 1,5 m² são necessárias 12 peças de cerâmica. Para cobrir um piso de 9 m², com as mesmas peças, serão necessárias",
+    alternativas: [
+      { texto: "60 peças.", correta: false, porQue: null },
+      { texto: "66 peças.", correta: false, porQue: null },
+      { texto: "72 peças.", correta: true, porQue: null },
+      { texto: "78 peças.", correta: false, porQue: null },
+      { texto: "84 peças.", correta: false, porQue: null },
+    ],
+    insight: "9 m² é 6 vezes 1,5 m²: as peças também multiplicam por 6. 12 × 6 = 72 peças.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4201194; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q4189611",
+    prova: "VUNESP — 2024 — Prefeitura de Peruíbe-SP — Agente Comunitário de Saúde",
+    ano: 2024,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "A prefeitura de uma determinada cidade, dando continuidade às estratégias de combate à dengue no município, está disponibilizando para a população um medicamento homeopático, que suaviza e reduz os sintomas da doença. Esse medicamento é envasado em frascos de vidro contendo 15 mL cada um. O preparo para consumo é feito adicionando-se 3 gotas desse medicamento diluídas em 500 mL de água mineral. Considerando-se que cada gota tem 0,05 mL e que 1 L equivale a 1000 mL, a quantidade de frascos, que serão utilizados para ser diluído esse medicamento em 1500 L de água mineral, será de",
+    alternativas: [
+      { texto: "10.", correta: false, porQue: null },
+      { texto: "30.", correta: true, porQue: null },
+      { texto: "50.", correta: false, porQue: null },
+      { texto: "70.", correta: false, porQue: null },
+      { texto: "90.", correta: false, porQue: null },
+    ],
+    insight: "1500 L são 3000 porções de 500 mL; cada uma leva 3 gotas de 0,05 mL = 0,15 mL. Total: 450 mL, que em frascos de 15 mL dá 30 frascos.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q4189611; gabarito oficial VUNESP 2024 confirmado",
+  },
+  {
+    id: "Q2253430",
+    prova: "VUNESP — 2023 — Prefeitura de Guararapes-SP — Técnico em Informática",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Em uma cidade com 10.880.500 habitantes, há 463.350 pessoas com determinada doença. Mantida a mesma proporção, em outra cidade com população 10.417.150 habitantes menor, o número aproximado de pessoas com essa doença a menos será de",
+    alternativas: [
+      { texto: "5.240.", correta: false, porQue: null },
+      { texto: "5.230.", correta: false, porQue: null },
+      { texto: "5.220.", correta: false, porQue: null },
+      { texto: "5.210.", correta: true, porQue: null },
+      { texto: "5.200.", correta: false, porQue: null },
+    ],
+    insight: "A proporção da questão é de cerca de 50 casos por 100.000 habitantes. Para 10.417.150 habitantes a menos, são aproximadamente 5.210 pessoas a menos com a doença.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2253430; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q2099886",
+    prova: "VUNESP — 2023 — Prefeitura de Guarulhos-SP — Almoxarife",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Em uma empresa, 6 funcionários igualmente eficientes, trabalhando em um mesmo ritmo, levam 3 horas e 30 minutos para arquivar todos os documentos de um lote. Se, ao invés de 6, fossem 4 funcionários, o tempo que levariam para arquivar os mesmos documentos, trabalhando no mesmo ritmo, seria de",
+    alternativas: [
+      { texto: "4 horas e 45 minutos.", correta: false, porQue: null },
+      { texto: "5 horas.", correta: false, porQue: null },
+      { texto: "5 horas e 10 minutos.", correta: false, porQue: null },
+      { texto: "5 horas e 15 minutos.", correta: true, porQue: null },
+      { texto: "5 horas e 30 minutos.", correta: false, porQue: null },
+    ],
+    insight: "É regra de três inversa: 6 funcionários × 3,5 horas = 21 horas de trabalho. Com 4 funcionários, 21/4 = 5,25 horas = 5 horas e 15 minutos.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2099886; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q2102791",
+    prova: "VUNESP — 2023 — Prefeitura de Marília-SP — Assistente de Farmacêutico",
+    ano: 2023,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Uma máquina produz 30 peças em 27 minutos. Mantendo o mesmo ritmo, o tempo necessário para produzir 480 peças será de",
+    alternativas: [
+      { texto: "6 horas e 48 minutos.", correta: false, porQue: null },
+      { texto: "7 horas.", correta: false, porQue: null },
+      { texto: "7 horas e 6 minutos.", correta: false, porQue: null },
+      { texto: "7 horas e 12 minutos.", correta: true, porQue: null },
+      { texto: "7 horas e 30 minutos.", correta: false, porQue: null },
+    ],
+    insight: "480 peças são 16 vezes 30 peças: o tempo também multiplica por 16. 27 × 16 = 432 minutos = 7 horas e 12 minutos.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q2102791; gabarito oficial VUNESP 2023 confirmado",
+  },
+  {
+    id: "Q1743558",
+    prova: "VUNESP — 2021 — CODEN-SP — Motorista de Veículos Pesados",
+    ano: 2021,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Para fazer uma massa de concreto, a proporção utilizada é de 5 partes de areia para 2 partes de cimento. Se forem utilizadas 8 partes de cimento, o número de partes de areia necessárias para manter a mesma proporção será",
+    alternativas: [
+      { texto: "12.", correta: false, porQue: null },
+      { texto: "16.", correta: false, porQue: null },
+      { texto: "20.", correta: true, porQue: null },
+      { texto: "24.", correta: false, porQue: null },
+      { texto: "28.", correta: false, porQue: null },
+    ],
+    insight: "50 km é 10 vezes 5 km: o combustível também multiplica por 10. 2 × 10 = 20 litros.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q1743558; gabarito oficial VUNESP 2021 confirmado",
+  },
+  {
+    id: "Q3264262",
+    prova: "VUNESP — 2024 — UNICAMP — Eletricista",
+    ano: 2024,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Três pintores, trabalhando 5 horas por dia durante 4 dias, pintam 240 m² de parede. Oito pintores, trabalhando 10 horas por dia, para pintar 2.000 m², levarão",
+    alternativas: [
+      { texto: "5 dias.", correta: false, porQue: null },
+      { texto: "5,75 dias.", correta: false, porQue: null },
+      { texto: "6,25 dias.", correta: true, porQue: null },
+      { texto: "6,5 dias.", correta: false, porQue: null },
+      { texto: "7 dias.", correta: false, porQue: null },
+    ],
+    insight: "O rendimento é 240/(3 × 5 × 4) = 4 m² por hora de cada pintor. Para 2.000 m² com 8 pintores a 10 horas por dia: 2000/(8 × 10 × 4) = 6,25 dias.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q3264262; gabarito oficial VUNESP 2024 confirmado",
+  },
+  {
+    id: "Q3244915",
+    prova: "VUNESP — 2024 — SAAE de Aparecida-SP — Assistente Administrativo",
+    ano: 2024,
+    numero: null,
+    materia: "Matemática",
+    assunto: "Regra de três simples e composta",
+    artigo: null,
+    enunciado: "Quatro máquinas, trabalhando 8 horas, produzem 300 peças. Seis máquinas, para produzir 900 peças, trabalhando no mesmo ritmo, levarão",
+    alternativas: [
+      { texto: "14,5 horas.", correta: false, porQue: null },
+      { texto: "15 horas.", correta: false, porQue: null },
+      { texto: "15,5 horas.", correta: false, porQue: null },
+      { texto: "16 horas.", correta: true, porQue: null },
+      { texto: "16,5 horas.", correta: false, porQue: null },
+    ],
+    insight: "Cada máquina produz 300/(4 × 8) = 9,375 peças por hora. Para 900 peças com 6 máquinas: 900/(6 × 9,375) = 16 horas.",
+    status: "treinavel",
+    motivoPendente: null,
+    gabaritoFonte: "Qconcursos — questão Q3244915; gabarito oficial VUNESP 2024 confirmado",
+  },
+];
+
+/** Questões treináveis do catálogo (todas as 20). */
+export function questoesTreinaveis5(): QuestaoCadernoMuse[] {
+  return QUESTOES_CADERNO_MUSE_5.filter((q) => q.status === "treinavel");
+}
+
+/** Questões do catálogo que ainda não podem treinar, com o motivo. */
+export function questoesPendentes5(): QuestaoCadernoMuse[] {
+  return QUESTOES_CADERNO_MUSE_5.filter((q) => q.status === "pendente");
+}
+
+/** Treináveis de uma matéria (nome exato, como em `materia`). */
+export function questoesPorMateria5(materia: string): QuestaoCadernoMuse[] {
+  return questoesTreinaveis5().filter((q) => q.materia === materia);
+}
+
+/** Matérias com ao menos uma questão treinável, na ordem em que aparecem. */
+export function materiasComTreino5(): string[] {
+  const vistas = new Set<string>();
+  for (const q of questoesTreinaveis5()) {
+    if (!vistas.has(q.materia)) vistas.add(q.materia);
+  }
+  return [...vistas];
+}
