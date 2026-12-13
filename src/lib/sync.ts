@@ -17,6 +17,7 @@ const MAPA: Record<ChaveEstado, { storage: string; evento: string }> = {
   edital: { storage: "concurseiro:edital", evento: "edital:mudou" },
   incidencia: { storage: "concurseiro:incidencia", evento: "incidencia:mudou" },
   anotacoes: { storage: "concurseiro:anotacoes", evento: "anotacoes:mudou" },
+  "respostas-ia": { storage: "concurseiro:respostas-ia", evento: "respostas-ia:mudou" },
 };
 
 function vazio(json: string | null) {

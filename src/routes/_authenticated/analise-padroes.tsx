@@ -36,6 +36,7 @@ import {
   substituirMateria,
 } from "@/lib/prompt-mentor";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
+import { RespostasIA } from "@/components/RespostasIA";
 import { consolidarConteudo, lerArquivoRef, type ArquivoRef } from "@/lib/documentos";
 
 export const Route = createFileRoute("/_authenticated/analise-padroes")({
@@ -356,6 +357,8 @@ function AnalisePage() {
         )}
         <LegendaCores />
       </section>
+
+      <RespostasIA />
 
       <PainelIncidencia
         analise={analise}
