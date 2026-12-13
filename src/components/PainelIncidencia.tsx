@@ -23,7 +23,7 @@ import {
 } from "@/lib/incidencia";
 import { adicionarNaRevisao } from "@/lib/revisao";
 import { EDITAIS_MATERIAS, escopoDoConcurso, escoposPeso, filtrarPesosPorEdital, pesoDentroDaMateria, pesoPorBanca, rankingCompleto } from "@/lib/incidencia-provas";
-import { LEITURA_RESUMIDA, MATERIAS_POR_BLOCO, TOP7_LEITURA, itensDaMateria, nuncaCobradosDaMateria } from "@/lib/leis-resumidas";
+import { COR_ESTRELA, LEITURA_RESUMIDA, MATERIAS_POR_BLOCO, TOP7_LEITURA, itensDaMateria, nivelTop7PorPosicao, nuncaCobradosDaMateria, top7DaMateria } from "@/lib/leis-resumidas";
 import { QUESTOES_CRASE_TREINO, embaralharAlternativas } from "@/lib/treino-crase";
 import {
   QUESTOES_CADERNO_MUSE,
@@ -48,6 +48,53 @@ export function EstrelasIcone({ n }: { n: Estrelas }) {
         />
       ))}
     </span>
+  );
+}
+
+/**
+ * Assuntos do Top 7 de uma matéria, com o nível de estrelas pela posição
+ * (1º–2º = 5★, 3º–4º = 4★, 5º–7º = 3★). Reutiliza os dados contados de
+ * LEITURA_RESUMIDA (top7DaMateria já ordena por questões e casa o nome da
+ * matéria via chaveMateria). Matéria sem itens contados devolve lista vazia.
+ */
+export function assuntosTop7DaMateria(materia: string) {
+  return top7DaMateria(materia).map((item, indice) => ({
+    item,
+    nivel: nivelTop7PorPosicao(indice) ?? 3,
+  }));
+}
+
+/**
+ * Expansor "Assuntos cobrados (Top 7)" dentro do cartão de matéria da
+ * seção "Mesma banca, outros cargos": fechado por padrão; aberto, lista os
+ * assuntos específicos da matéria com estrelas de relevância, artigo/faixa
+ * de artigos cobrados, lei, resumo e contagem. Sem itens, não renderiza.
+ */
+export function AssuntosTop7Expansor({ materia }: { materia: string }) {
+  const assuntos = assuntosTop7DaMateria(materia);
+  if (assuntos.length === 0) return null;
+  return (
+    <details className="mt-1.5 rounded-lg border border-border p-2">
+      <summary className="cursor-pointer font-semibold">Assuntos cobrados (Top 7)</summary>
+      <ol className="mt-2 space-y-1">
+        {assuntos.map(({ item, nivel }, indice) => (
+          <li key={`${item.materia}|${item.artigo}`} className="rounded border border-border px-2 py-1">
+            <span className="font-medium">
+              <span className="mr-1 inline-flex items-center gap-0.5" aria-label={`${nivel} estrelas`}>
+                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} aria-hidden />
+                {nivel}★
+              </span>
+              {indice + 1}. {item.artigo}
+            </span>
+            <span className="block text-muted-foreground">{item.lei}</span>
+            <span className="block">{item.resumo}</span>
+            <span className="block text-muted-foreground">
+              {item.questoes ? `${item.questoes} questões em ${item.provas} provas` : `Cobrado em ${item.provas} prova(s)`}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -701,14 +748,17 @@ export function PainelIncidencia({
             </p>
             <ul className="mt-2 space-y-1">
               {bancaNoEdital.dentro.slice(0, 10).map((p) => (
-                <li key={p.materia} className="flex items-center justify-between gap-2 rounded-lg border border-border px-2 py-1.5">
-                  <span className="min-w-0">
-                    <span className="font-medium">{p.materia}</span>
-                    <span className="block text-muted-foreground">
-                      {p.questoes} questão(ões) em {p.provas} prova(s) · {p.totalContado} questões contadas
+                <li key={p.materia} className="rounded-lg border border-border px-2 py-1.5">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="font-medium">{p.materia}</span>
+                      <span className="block text-muted-foreground">
+                        {p.questoes} questão(ões) em {p.provas} prova(s) · {p.totalContado} questões contadas
+                      </span>
                     </span>
+                    <b className="shrink-0">{p.peso.toLocaleString("pt-BR")}%</b>
                   </span>
-                  <b className="shrink-0">{p.peso.toLocaleString("pt-BR")}%</b>
+                  <AssuntosTop7Expansor materia={p.materia} />
                 </li>
               ))}
             </ul>
