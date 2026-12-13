@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Shuffle } from "lucide-react";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
+import { BotaoProximaParte } from "@/components/BotaoProximaParte";
 import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { Marcado } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
@@ -310,7 +311,10 @@ function CartaoPar({
       </button>
       {aberto && (
         <div className="space-y-4 border-t border-border p-4">
-          <details className="rounded-lg border border-border p-3">
+          <details
+            id={`par-leitura-${deck.id}-${par.id}`}
+            className="scroll-mt-4 rounded-lg border border-border p-3"
+          >
             <summary className="cursor-pointer text-sm font-semibold">
               Ler — os artigos deste par
             </summary>
@@ -335,11 +339,25 @@ function CartaoPar({
             </div>
           </details>
 
-          <p className="rounded-lg bg-mark-yellow-soft/60 p-3 text-sm leading-relaxed">
+          <BotaoProximaParte
+            rotulo={`Terminei esta parte, ir para: Inside das questões do Par ${par.id} →`}
+            destino={{ tipo: "rolar", id: `par-insight-${deck.id}-${par.id}` }}
+          />
+
+          <p
+            id={`par-insight-${deck.id}-${par.id}`}
+            className="scroll-mt-4 rounded-lg bg-mark-yellow-soft/60 p-3 text-sm leading-relaxed"
+          >
             <span className="font-semibold">INSIGHT — como descobrir: </span>
             <Marcado texto={par.insight} />
           </p>
 
+          <BotaoProximaParte
+            rotulo={`Terminei esta parte, ir para: Resolver as questões do Par ${par.id} →`}
+            destino={{ tipo: "rolar", id: `par-questoes-${deck.id}-${par.id}` }}
+          />
+
+          <div id={`par-questoes-${deck.id}-${par.id}`} className="scroll-mt-4 space-y-4">
           {par.questoes.map((questao) => {
             const versoes = embaralharComSemente(questao.versoes, semente);
             return (
@@ -368,6 +386,8 @@ function CartaoPar({
             );
           })}
 
+          </div>
+
           {parConcluido(par, respostas, deck.prefixo) && (
             <CaixaParaLerEGravar
               par={par}
@@ -379,6 +399,15 @@ function CartaoPar({
           <Button variant="outline" onClick={onRepetir}>
             <Shuffle className="mr-2 size-4" /> Repetir embaralhando
           </Button>
+
+          <BotaoProximaParte
+            rotulo="Terminei esta parte, ir para: Questões soltas →"
+            destino={{
+              tipo: "recurso",
+              recurso: { tipo: "caderno", materia: par.materia, rota: "/questoes" },
+              secao: "soltas",
+            }}
+          />
         </div>
       )}
     </article>

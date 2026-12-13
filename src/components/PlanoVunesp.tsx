@@ -1,9 +1,12 @@
+import { useEffect } from "react";
 import { BookOpenCheck, Check, Clock } from "lucide-react";
 import { useEdital } from "@/lib/edital";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { AulaInstrucao } from "@/components/AulaInstrucao";
 import { BotaoAulasVolante } from "@/components/BotaoAulasVolante";
 import { BotaoAbrirRecurso } from "@/components/BotaoAbrirRecurso";
+import { BotaoProximaParte } from "@/components/BotaoProximaParte";
+import { passosDoFluxo, rotuloAtualPlano, rotuloProximaParte } from "@/lib/fluxo-do-dia";
 import { FluxoDoDia } from "@/components/FluxoDoDia";
 import { ResumoDoDia } from "@/components/ResumoDoDia";
 import {
@@ -78,6 +81,16 @@ export function PlanoVunesp({
   const { edital } = useEdital();
   const cargo = cargoPlanoDoCargoAtivo(edital.cargoAtivo);
   const { concluidos, alternar } = usePlanoVunesp();
+
+  // Vindo de outra tela pelo botão de próxima parte (#resumo-do-dia):
+  // rola até o Feedback do fluxo.
+  useEffect(() => {
+    if (window.location.hash === "#resumo-do-dia") {
+      document
+        .getElementById("resumo-do-dia")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
   const { hoje: tempoHoje } = useTempoEstudo();
   const segundosHoje = totalDia(tempoHoje);
   const metaSegundos = META_MINUTOS_DIA * 60;
@@ -108,8 +121,8 @@ export function PlanoVunesp({
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
       <h2 className="flex items-center gap-2 font-display text-base font-bold">
-        <BookOpenCheck className="size-4 text-accent" />{" "}
-        {ehHoje ? "Plano VUNESP — hoje" : `Plano VUNESP — ${formatarData(dataExibida)}`}
+        <BookOpenCheck className="size-4 text-accent" /> {rotuloAtualPlano(dataExibida)}
+        {!ehHoje && ` — dia ${formatarData(dataExibida)}`}
       </h2>
       <p className="text-sm text-muted-foreground">
         {fase?.titulo}
@@ -169,6 +182,18 @@ export function PlanoVunesp({
           {aula && (
             <div id="aula-do-dia" className="scroll-mt-4">
               <AulaInstrucao aula={aula} />
+              {(() => {
+                const passos = passosDoFluxo(dia, blocos, aula);
+                const rotulo = rotuloProximaParte(passos, 1);
+                const proximo = passos.find((p) => p.numero === 2);
+                return rotulo && proximo ? (
+                  <BotaoProximaParte
+                    rotulo={rotulo}
+                    destino={proximo.destino}
+                    onAbrirDetalhamento={onAbrirDetalhamento}
+                  />
+                ) : null;
+              })()}
             </div>
           )}
 

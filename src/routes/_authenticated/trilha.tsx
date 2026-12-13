@@ -76,7 +76,11 @@ function Pagina() {
   const [selecionado, setSelecionado] = useState(() => {
     try {
       const salvo = localStorage.getItem("concurseiro:dia-selecionado");
-      return salvo && /^\d{4}-\d{2}-\d{2}$/.test(salvo) ? salvo : hojeIso();
+      // Dia salvo no passado não prende o plano numa data vencida
+      // (ex.: 09/12/2026, o reset) — volta para hoje (13/12/2026).
+      return salvo && /^\d{4}-\d{2}-\d{2}$/.test(salvo) && salvo >= hojeIso()
+        ? salvo
+        : hojeIso();
     } catch {
       return hojeIso();
     }
@@ -506,7 +510,9 @@ function Pagina() {
           </a>
         </div>
       </section>
-      <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
+      <div id="finalizar-estudo" className="scroll-mt-4">
+        <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
+      </div>
     </AppShell>
   );
 }

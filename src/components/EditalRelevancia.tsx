@@ -93,7 +93,7 @@ function IrParaQuestoes({ materia, assunto }: { materia: string; assunto?: strin
   return (
     <Link
       to="/questoes"
-      search={{ materia, assunto, par: undefined, rodada: undefined }}
+      search={{ materia, assunto, par: undefined, rodada: undefined, secao: undefined }}
       className="flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
     >
       <LineChart className="size-3.5" /> Ir para questões

@@ -26,18 +26,25 @@ function rolarParaDetalhamento() {
  */
 export function BotaoAbrirRecurso({
   recurso,
+  secao,
   onAbrirDetalhamento,
   className,
   children,
 }: {
   recurso: RecursoPlano;
   /**
+   * Seção ancorada dentro do destino (fluxo do dia, 13/12/2026):
+   * "leitura" | "insight" | "questoes" do Par, ou "soltas". Vai no
+   * endereço e a tela de questões rola até ela.
+   */
+  secao?: string | undefined;
+  /**
    * Quando a tela Hoje passa, o botão dos blocos da Fase 0 usa ele em
    * vez de só rolar: abre o Detalhamento (que nasce fechado) e rola
    * até ele. Sem ele, vale a rolagem direta de antes.
    */
   onAbrirDetalhamento?: (() => void) | undefined;
-  className?: string;
+  className?: string | undefined;
   children?: ReactNode;
 }) {
   const rotulo = rotuloRecurso(recurso);
@@ -80,7 +87,7 @@ export function BotaoAbrirRecurso({
   }
   if (recurso.tipo === "pares" || recurso.tipo === "existe" || recurso.tipo === "caderno") {
     return (
-      <Link to="/questoes" search={buscaDoRecurso(recurso)} className={classe}>
+      <Link to="/questoes" search={{ ...buscaDoRecurso(recurso), secao }} className={classe}>
         {conteudo}
       </Link>
     );

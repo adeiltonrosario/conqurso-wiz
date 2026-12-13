@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
+import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { GuiaTop7 } from "@/components/GuiaTop7";
@@ -818,6 +819,8 @@ function LeisPage() {
           </Button>
         </article>
       )}
+      {/* Fim da leitura de lei (passo 7 do fluxo): aponta o Feedback. */}
+      <ProximaParteDoFluxoHoje passoAtual={7} />
       <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>
   );

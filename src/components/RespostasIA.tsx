@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -62,6 +63,15 @@ export function CartaoRespostaIA({ resposta }: { resposta: RespostaIA }) {
  */
 export function RespostasIA() {
   const respostas = useRespostasIA();
+
+  // Vindo do passo 3 do fluxo do dia (#respostas-ia): rola até aqui.
+  useEffect(() => {
+    if (window.location.hash === "#respostas-ia") {
+      document
+        .getElementById("respostas-ia")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
   const [formAberto, setFormAberto] = useState(false);
   const [titulo, setTitulo] = useState("");
   const [materia, setMateria] = useState(MATERIAS_RESPOSTAS_IA[0] ?? "");
@@ -82,7 +92,10 @@ export function RespostasIA() {
   }
 
   return (
-    <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+    <section
+      id="respostas-ia"
+      className="no-print scroll-mt-4 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
+    >
       <div className="flex items-center gap-2">
         <BookOpen className="size-5 text-primary" />
         <h2 className="font-display text-base font-bold">Respostas da IA para estudar</h2>
@@ -172,6 +185,9 @@ export function RespostasIA() {
           ))}
         </div>
       )}
+
+      {/* Fim das explicações da IA (passo 3 do fluxo): aponta a próxima parte. */}
+      <ProximaParteDoFluxoHoje passoAtual={3} />
     </section>
   );
 }

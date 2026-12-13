@@ -1214,15 +1214,15 @@ export function rotuloRecurso(recurso: RecursoPlano): string {
  */
 export function buscaDoRecurso(
   recurso: RecursoPlano,
-): { materia: string | undefined; assunto: string | undefined; par: string | undefined; rodada: string | undefined } {
-  const vazio = { materia: undefined, assunto: undefined, par: undefined, rodada: undefined };
+): { materia: string | undefined; assunto: string | undefined; par: string | undefined; rodada: string | undefined; secao: string | undefined } {
+  const vazio = { materia: undefined, assunto: undefined, par: undefined, rodada: undefined, secao: undefined };
   switch (recurso.tipo) {
     case "pares":
       return { ...vazio, par: `${recurso.deck}:${recurso.parId}` };
     case "existe": {
       const rodada = RODADAS_EXISTE_OU_INVENTADO.find((r) => r.id === recurso.rodadaId);
       return rodada
-        ? { materia: rodada.materia, assunto: rodada.assunto, rodada: rodada.id, par: undefined }
+        ? { materia: rodada.materia, assunto: rodada.assunto, rodada: rodada.id, par: undefined, secao: undefined }
         : vazio;
     }
     case "caderno":

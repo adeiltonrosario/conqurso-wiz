@@ -61,6 +61,7 @@ import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import { QuestoesPorLink } from "@/components/QuestoesPorLink";
+import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { QuestoesQuestApi } from "@/components/QuestoesQuestApi";
 
 
@@ -70,6 +71,7 @@ export const Route = createFileRoute("/_authenticated/questoes")({
     assunto: typeof search['assunto'] === "string" ? search['assunto'] : undefined,
     par: typeof search['par'] === "string" ? search['par'] : undefined,
     rodada: typeof search['rodada'] === "string" ? search['rodada'] : undefined,
+    secao: typeof search['secao'] === "string" ? search['secao'] : undefined,
   }),
 
   head: () => ({
@@ -495,6 +497,24 @@ function QuestoesPage() {
    */
   const roladoParaLink = useRef<string | undefined>(undefined);
   useEffect(() => {
+    // Fluxo do dia (13/12/2026): o botão ancora na seção certa do Par
+    // (leitura, insight ou questões) ou na lista de questões soltas.
+    const chaveSecao = busca.secao ? `${busca.par ?? ""}:${busca.secao}` : undefined;
+    if (chaveSecao && roladoParaLink.current !== chaveSecao) {
+      const [deck, parId] = (busca.par ?? "").split(":");
+      const alvo =
+        busca.secao === "soltas"
+          ? "questoes-soltas"
+          : deck && parId
+            ? `par-${busca.secao}-${deck}-${parId}`
+            : null;
+      const secaoEl = alvo ? document.getElementById(alvo) : null;
+      if (secaoEl) {
+        roladoParaLink.current = chaveSecao;
+        secaoEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
     const chave = busca.par ?? busca.rodada;
     const alvo = busca.par ? "prova-em-pares" : busca.rodada ? "existe-ou-inventado" : null;
     if (!alvo || !chave || roladoParaLink.current === chave) return;
@@ -502,7 +522,7 @@ function QuestoesPage() {
     if (!secao) return;
     roladoParaLink.current = chave;
     secao.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [busca.par, busca.rodada, materiaAtiva]);
+  }, [busca.par, busca.rodada, busca.secao, materiaAtiva]);
 
   // Banco: questões dos PDFs + questões cadastradas à mão no acervo +
   // questões treináveis do Caderno Muse, todas classificadas por
@@ -998,6 +1018,7 @@ function QuestoesPage() {
 
       <ResumoRelevancia itens={assuntos} />
 
+      <div id="questoes-soltas" className="scroll-mt-4 space-y-3">
       {lista.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           {`Nenhuma questão das suas provas em ${materiaAtiva || "esta matéria"}${
@@ -1020,6 +1041,10 @@ function QuestoesPage() {
           ),
         )
       )}
+      </div>
+
+      {/* Fim das questões soltas (passo 6 do fluxo): aponta a próxima parte. */}
+      <ProximaParteDoFluxoHoje passoAtual={6} />
 
       {/* Existe ou é inventado? — logo abaixo das questões do assunto,
           no mesmo lugar, sem trocar de tela. Só aparece quando há rodada

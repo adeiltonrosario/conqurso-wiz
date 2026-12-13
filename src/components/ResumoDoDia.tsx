@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { BotaoProximaParte } from "@/components/BotaoProximaParte";
 import { Marcado } from "@/components/Marcado";
 import type { AulaVunesp } from "@/lib/aulas-vunesp";
 import {
@@ -172,6 +173,11 @@ export function ResumoDoDia({
         )}
         {amanha && <p className="mt-1 text-sm text-muted-foreground">Amanhã: {amanha.titulo}.</p>}
       </div>
+
+      <BotaoProximaParte
+        rotulo="Terminei esta parte, ir para: Finalizar estudo de hoje →"
+        destino={{ tipo: "rolar", id: "finalizar-estudo" }}
+      />
     </div>
   );
 }
