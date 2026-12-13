@@ -54,10 +54,11 @@ import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { paresDoFluxo } from "@/lib/direcao-plano";
-import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3 } from "@/lib/prova-local";
+import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, daCadernoMuse4, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3, questoesDoCaderno4 } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
+import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
 import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
@@ -547,6 +548,10 @@ function QuestoesPage() {
       const convertida = daCadernoMuse3(edital, q);
       if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
     }
+    for (const q of questoesTreinaveis4()) {
+      const convertida = daCadernoMuse4(edital, q);
+      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+    }
     return Array.from(mapa.values());
   }, [acervo.extraidas, acervo.questoes, edital]);
 
@@ -623,7 +628,7 @@ function QuestoesPage() {
       .catch(() => toast.error("Não deu para salvar na nuvem agora; ficaram salvas no aparelho."));
   };
 
-  // Cadernos na nuvem: contadores e o que falta importar dos Cadernos Muse, Muse 2 e Muse 3.
+  // Cadernos na nuvem: contadores e o que falta importar dos Cadernos Muse, Muse 2, Muse 3 e Muse 4.
   // Cada botão só aparece enquanto faltarem linhas `caderno:` / `caderno2:` / `caderno3:` na nuvem;
   // a importação usa o edital do Escrevente (não o edital ativo na hora — o grupo da
   // matéria depende do edital) e só envia as que ainda não estão lá (upsert por id).
@@ -637,6 +642,9 @@ function QuestoesPage() {
     : null;
   const caderno3NaNuvem = banco.data
     ? banco.data.filter((q) => q.id.startsWith("caderno3:")).length
+    : null;
+  const caderno4NaNuvem = banco.data
+    ? banco.data.filter((q) => q.id.startsWith("caderno4:")).length
     : null;
   const cadernoParaImportar =
     banco.data === undefined
@@ -713,6 +721,31 @@ function QuestoesPage() {
     }
   };
 
+
+  const caderno4ParaImportar =
+    banco.data === undefined
+      ? []
+      : questoesDoCaderno4(editalDoCargo("Escrevente Técnico Judiciário")).filter(
+          (q) => !(banco.data ?? []).some((n) => n.id === q.id),
+        );
+  const [importandoCaderno4, setImportandoCaderno4] = useState(false);
+  const [resultadoImportacao4, setResultadoImportacao4] = useState<string | null>(null);
+
+  const importarCadernoMuse4 = async () => {
+    const faltando = caderno4ParaImportar;
+    if (!faltando.length) return;
+    setImportandoCaderno4(true);
+    try {
+      await salvar({ data: { questoes: faltando } });
+      await queryClient.invalidateQueries({ queryKey: ["questoes-extraidas"] });
+      setResultadoImportacao4(`Caderno Muse 4 importado: ${faltando.length} questões na nuvem.`);
+      toast.success("Caderno Muse 4 importado para a nuvem.");
+    } catch {
+      toast.error("Não deu para importar agora; tente de novo.");
+    } finally {
+      setImportandoCaderno4(false);
+    }
+  };
 
   // Filtro estrito: só as questões da matéria selecionada e permitidas pelo edital/banca/cargo.
   const permitidasBanco = extraidas.filter((q) => questaoPermitida(edital, q));
@@ -810,7 +843,7 @@ function QuestoesPage() {
         </p>
         {banco.data && (
           <p className="text-xs text-muted-foreground">
-            Caderno Muse: {cadernoNaNuvem} questões na nuvem · Caderno Muse 2: {caderno2NaNuvem} questões na nuvem · Caderno Muse 3: {caderno3NaNuvem} questões na nuvem.
+            Caderno Muse: {cadernoNaNuvem} questões na nuvem · Caderno Muse 2: {caderno2NaNuvem} questões na nuvem · Caderno Muse 3: {caderno3NaNuvem} questões na nuvem · Caderno Muse 4: {caderno4NaNuvem} questões na nuvem.
           </p>
         )}
         {resultadoImportacao && (
@@ -822,7 +855,10 @@ function QuestoesPage() {
         {resultadoImportacao3 && (
           <p className="text-xs text-muted-foreground">{resultadoImportacao3}</p>
         )}
-        {(cadernoParaImportar.length > 0 || caderno2ParaImportar.length > 0 || caderno3ParaImportar.length > 0) && (
+        {resultadoImportacao4 && (
+          <p className="text-xs text-muted-foreground">{resultadoImportacao4}</p>
+        )}
+        {(cadernoParaImportar.length > 0 || caderno2ParaImportar.length > 0 || caderno3ParaImportar.length > 0 || caderno4ParaImportar.length > 0) && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-2">
             {cadernoParaImportar.length > 0 && (
               <Button
@@ -861,6 +897,19 @@ function QuestoesPage() {
                 {importandoCaderno3
                   ? "Importando…"
                   : `Importar Caderno Muse 3 para a nuvem (${caderno3ParaImportar.length} questões)`}
+              </Button>
+            )}
+            {caderno4ParaImportar.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 text-xs"
+                disabled={importandoCaderno4}
+                onClick={() => void importarCadernoMuse4()}
+              >
+                {importandoCaderno4
+                  ? "Importando…"
+                  : `Importar Caderno Muse 4 para a nuvem (${caderno4ParaImportar.length} questões)`}
               </Button>
             )}
           </div>
