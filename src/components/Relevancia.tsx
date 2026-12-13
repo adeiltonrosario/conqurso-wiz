@@ -1,5 +1,7 @@
 import { Flame, Target } from "lucide-react";
 
+import { assuntoCanonico } from "@/lib/assunto-canonico";
+
 function faixa(valor: number) {
   if (valor >= 10) return "border-mark-red/50 bg-mark-red-soft/40 text-mark-red";
   if (valor >= 5) return "border-mark-yellow/50 bg-mark-yellow-soft/40 text-foreground";
@@ -89,7 +91,8 @@ export function agruparAssuntos(
 ) {
   const mapa = new Map<string, { assunto: string; relevancia: number; total: number }>();
   for (const q of questoes) {
-    const assunto = q.assunto || q.materia;
+    // Sinônimos do mesmo assunto agrupam com o nome do Top 7.
+    const assunto = assuntoCanonico(q.materia, q.assunto) || q.materia;
     if (!assunto || q.relevancia_assunto == null) continue;
     const atual = mapa.get(assunto);
     if (atual) {

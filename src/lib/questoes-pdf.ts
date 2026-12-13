@@ -3,6 +3,7 @@
  * Roda no navegador, reaproveitando o parser local da análise de padrões.
  */
 import type { Questao } from "./ai.functions";
+import { assuntoCanonico } from "./assunto-canonico";
 import { extrairGabarito, separarQuestoes } from "./padroes-local";
 import { grupoDaMateria, materiasAtivas, type EditalEstado } from "./edital";
 
@@ -287,12 +288,15 @@ export function questoesPendentes(questoes: Questao[]) {
   return questoes.filter((q) => !q.materia || q.materia === NAO_CLASSIFICADA);
 }
 
-/** Assuntos do edital com questões dentro da lista, com contagem. */
+/** Assuntos do edital com questões dentro da lista, com contagem.
+ * Rótulos sinônimos do mesmo assunto contam juntos, com o nome do Top 7
+ * (ver assunto-canonico.ts) — um botão só no filtro. */
 export function assuntosComQuestoes(questoes: Questao[]) {
   const mapa = new Map<string, number>();
   for (const q of questoes) {
-    if (!q.assunto) continue;
-    mapa.set(q.assunto, (mapa.get(q.assunto) ?? 0) + 1);
+    const assunto = assuntoCanonico(q.materia, q.assunto);
+    if (!assunto) continue;
+    mapa.set(assunto, (mapa.get(assunto) ?? 0) + 1);
   }
   return Array.from(mapa, ([assunto, total]) => ({ assunto, total })).sort(
     (a, b) => b.total - a.total,

@@ -562,7 +562,7 @@ export const QUESTOES_CADERNO_MUSE: QuestaoCadernoMuse[] = [
     "ano": 2025,
     "numero": 13,
     "materia": "Raciocínio Lógico",
-    "assunto": "Sequências",
+    "assunto": "Sequências numéricas e figurais",
     "artigo": null,
     "enunciado": "A sequência: 0, 1, 3, 8, 8, 27, 15, 64, 24, 125, …, é formada com um padrão lógico aritmético, e que, desde o início, cada par de termos sucessivos é gerado a partir de um mesmo valor. Sendo assim, a diferença entre o 20o e o 19o termo é igual a",
     "alternativas": [
@@ -1874,7 +1874,7 @@ export const QUESTOES_CADERNO_MUSE: QuestaoCadernoMuse[] = [
     "ano": 2025,
     "numero": 13,
     "materia": "Raciocínio Lógico",
-    "assunto": "Sequências Lógico-Matemáticas",
+    "assunto": "Sequências numéricas e figurais",
     "artigo": null,
     "enunciado": "A sequência a seguir foi criada com um padrão lógico-matemático: 1, 2, 3, 4, 5, 6, 7, 2, 4, 6, 8, 10, 12, 14, 3, 6, 9, 12, 15, 18, 21, 4, 8, 12, 16, 20, 24, 28, 5, …\n\nConsiderando esse padrão, é possível determinar os elementos em qualquer posição da sequência. Sejam F o 125º e G o 165º elementos dessa sequência, a razão F/G em seu formato irredutível é:",
     "alternativas": [
@@ -2448,7 +2448,7 @@ export const QUESTOES_CADERNO_MUSE: QuestaoCadernoMuse[] = [
     "ano": 2025,
     "numero": 65,
     "materia": "Raciocínio Lógico",
-    "assunto": "Sequências numéricas",
+    "assunto": "Sequências numéricas e figurais",
     "artigo": null,
     "enunciado": "Considere a seguinte sequência numérica α:\n\nα: 8, 18, 32, 50, 72, 98, 128, 162, …\nTomados os algarismos que compõem os elementos da sequência α, na ordem em que aparecem, forma-se a sequência numérica β, identificada a seguir, em que as três primeiras posições múltiplas de cinco têm seus elementos sublinhados:\n\nβ: 8, 1, 8, 3, 2, 5, 0, 7, 2, 9, 8, 1, 2, 8, 1, 6, 2, …\nEsses elementos sublinhados, na ordem em que aparecem em β, formam o número 291.\nMantidas essas regularidades, o número formado pelos algarismos dos elementos que ocupam as posições 25a, 30a e 35a da sequência β é",
     "alternativas": [

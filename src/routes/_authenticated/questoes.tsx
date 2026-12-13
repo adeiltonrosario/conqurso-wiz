@@ -47,6 +47,7 @@ import {
   useEdital,
 } from "@/lib/edital";
 import { type Questao } from "@/lib/ai.functions";
+import { assuntoCanonico } from "@/lib/assunto-canonico";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
@@ -718,10 +719,15 @@ function QuestoesPage() {
   const pendentes = questoesPendentes(extraidas);
   const doBancoNaMateria = questoesDaMateria(permitidasBanco, materiaAtiva);
   const assuntosDisponiveis = assuntosComQuestoes(doBancoNaMateria);
+  // A seleção pode vir com um rótulo antigo (link salvo): canonicaliza
+  // para casar com o botão único do assunto unificado.
+  const assuntoSelCanonico = assuntoCanonico(materiaAtiva, assuntoSel ?? undefined);
   const assuntoAtivo =
-    assuntoSel && assuntosDisponiveis.some((a) => a.assunto === assuntoSel) ? assuntoSel : null;
+    assuntoSelCanonico && assuntosDisponiveis.some((a) => a.assunto === assuntoSelCanonico)
+      ? assuntoSelCanonico
+      : null;
   const doBanco = assuntoAtivo
-    ? doBancoNaMateria.filter((q) => q.assunto === assuntoAtivo)
+    ? doBancoNaMateria.filter((q) => assuntoCanonico(q.materia, q.assunto) === assuntoAtivo)
     : doBancoNaMateria;
 
   const totalFavoritas = doBancoNaMateria.filter((q) => q.favorita).length;
