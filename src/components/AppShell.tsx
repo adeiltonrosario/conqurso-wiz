@@ -10,13 +10,20 @@ import { AvisoVersaoNova } from "@/components/AvisoVersaoNova";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
 
-/** Menu de cima: só 4 telas — Hoje, Leis, Treinar, Revisar. */
-const NAV: readonly { tela: Tela; label: string; icon: typeof CalendarDays }[] = [
+/** Botões do cabeçalho: só 4 telas — Hoje, Leis, Treinar, Revisar (ícone + nome). */
+export const NAV: readonly { tela: Tela; label: string; icon: typeof CalendarDays }[] = [
   { tela: "hoje", label: "Hoje", icon: CalendarDays },
   { tela: "leis", label: "Leis", icon: BookOpen },
   { tela: "treinar", label: "Treinar", icon: ListChecks },
   { tela: "revisar", label: "Revisar", icon: Brain },
 ] as const;
+
+/** Tela atual em verde do coach (letra escura); demais neutros com borda. */
+export function classeBotaoMenu(ativo: boolean): string {
+  return ativo
+    ? "flex items-center justify-center gap-1.5 rounded-[10px] border border-[#14532d] bg-[#dcfce7] px-1 py-2.5 text-sm font-bold text-[#14532d] transition-colors"
+    : "flex items-center justify-center gap-1.5 rounded-[10px] border border-border bg-muted/40 px-1 py-2.5 text-sm text-foreground transition-colors";
+}
 
 
 export function AppShell({
@@ -79,19 +86,16 @@ export function AppShell({
             </Link>
           )}
         </div>
-        <nav aria-label="Menu" className="mx-auto max-w-3xl px-4">
-          <div className="flex border-t border-border/70">
+        <nav aria-label="Menu" className="mx-auto max-w-3xl px-4 pb-2">
+          <div className="grid grid-cols-4 gap-1.5">
             {NAV.map(({ tela, label, icon: Icon }) => (
               <Link
                 key={tela}
                 to={ROTA_DA_TELA[tela]}
-                className={
-                  telaAtiva === tela
-                    ? "flex flex-1 items-center justify-center gap-1.5 border-b-2 border-primary py-2.5 text-xs font-semibold text-primary transition-colors"
-                    : "flex flex-1 items-center justify-center gap-1.5 border-b-2 border-transparent py-2.5 text-xs text-muted-foreground transition-colors"
-                }
+                aria-current={telaAtiva === tela ? "page" : undefined}
+                className={classeBotaoMenu(telaAtiva === tela)}
               >
-                <Icon className="size-4" strokeWidth={1.9} />
+                <Icon className="size-4 shrink-0" strokeWidth={1.9} />
                 {label}
               </Link>
             ))}
