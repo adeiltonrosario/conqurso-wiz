@@ -4,6 +4,7 @@ import {
   MARCADOR_ASSUNTO,
   MARCADOR_MATERIA,
   PROMPT_AULA_APROFUNDADA,
+  PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
@@ -149,5 +150,26 @@ describe("opcoesAssunto", () => {
   it("matéria desconhecida ou edital sem matérias → vazio", () => {
     expect(opcoesAssunto(EDITAL, "Matemática")).toEqual([]);
     expect(opcoesAssunto({ ...EDITAL, materias: [] }, "Todas")).toEqual([]);
+  });
+});
+
+describe("PROMPT_LEGISLACAO_INTERNA", () => {
+  it("é o prompt de Legislação Interna / Normas da Corregedoria, com elenco e punições", () => {
+    expect(PROMPT_LEGISLACAO_INTERNA).toContain("Legislação Interna");
+    expect(PROMPT_LEGISLACAO_INTERNA).toContain("Normas da Corregedoria");
+    expect(PROMPT_LEGISLACAO_INTERNA).toContain("Transportadora Carga de AUTOS & Lida");
+    for (const nome of [
+      "Dr. Leonardo Neves",
+      "Antônio Marcos",
+      "Tiagão",
+      "Adeilton",
+      "Ana GG",
+      "Rafa boleiro",
+      "Comunicação STI Gerencial",
+    ]) {
+      expect(PROMPT_LEGISLACAO_INTERNA).toContain(nome);
+    }
+    expect(PROMPT_LEGISLACAO_INTERNA).toContain("PUNIÇÃO");
+    expect(PROMPT_LEGISLACAO_INTERNA).toContain("repreensão, suspensão, demissão");
   });
 });

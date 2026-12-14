@@ -29,6 +29,7 @@ import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
   PROMPT_AULA_APROFUNDADA,
+  PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
@@ -67,7 +68,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -80,9 +81,15 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna") {
     setModeloPrompt(modelo);
-    setPromptModelo(modelo === "aprofundada" ? PROMPT_AULA_APROFUNDADA : PROMPT_MENTOR);
+    setPromptModelo(
+      modelo === "aprofundada"
+        ? PROMPT_AULA_APROFUNDADA
+        : modelo === "legislacao-interna"
+          ? PROMPT_LEGISLACAO_INTERNA
+          : PROMPT_MENTOR,
+    );
   }
   const opcoes = opcoesAssunto(edital, materia);
   const assuntoTrim = assuntoPrompt.trim();
@@ -166,11 +173,16 @@ function AnalisePage() {
           <select
             id="modelo-prompt-select"
             value={modeloPrompt}
-            onChange={(e) => trocarModeloPrompt(e.target.value as "mentor" | "aprofundada")}
+            onChange={(e) =>
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna")
+            }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="mentor">Prompt do mentor</option>
             <option value="aprofundada">Prompt da aula aprofundada (2 questões)</option>
+            <option value="legislacao-interna">
+              Prompt de Legislação Interna — Normas da Corregedoria (Carga de AUTOS &amp; Lida)
+            </option>
           </select>
         </div>
 
