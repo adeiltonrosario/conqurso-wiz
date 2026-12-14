@@ -30,6 +30,7 @@ import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
   PROMPT_AULA_APROFUNDADA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
@@ -68,7 +69,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -81,14 +82,16 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela") {
     setModeloPrompt(modelo);
     setPromptModelo(
       modelo === "aprofundada"
         ? PROMPT_AULA_APROFUNDADA
         : modelo === "legislacao-interna"
           ? PROMPT_LEGISLACAO_INTERNA
-          : PROMPT_MENTOR,
+          : modelo === "matematica-tecela"
+            ? PROMPT_MATEMATICA_TECELA
+            : PROMPT_MENTOR,
     );
   }
   const opcoes = opcoesAssunto(edital, materia);
@@ -174,7 +177,7 @@ function AnalisePage() {
             id="modelo-prompt-select"
             value={modeloPrompt}
             onChange={(e) =>
-              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna")
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela")
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
@@ -182,6 +185,9 @@ function AnalisePage() {
             <option value="aprofundada">Prompt da aula aprofundada (2 questões)</option>
             <option value="legislacao-interna">
               Prompt de Legislação Interna — Normas da Corregedoria (Carga de AUTOS &amp; Lida)
+            </option>
+            <option value="matematica-tecela">
+              Prompt de Matemática — a tecelã ensina (regra de três e frações)
             </option>
           </select>
         </div>

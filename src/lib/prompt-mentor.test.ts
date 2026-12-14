@@ -5,6 +5,7 @@ import {
   MARCADOR_MATERIA,
   PROMPT_AULA_APROFUNDADA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
   opcoesAssunto,
@@ -171,5 +172,16 @@ describe("PROMPT_LEGISLACAO_INTERNA", () => {
     }
     expect(PROMPT_LEGISLACAO_INTERNA).toContain("PUNIÇÃO");
     expect(PROMPT_LEGISLACAO_INTERNA).toContain("repreensão, suspensão, demissão");
+  });
+});
+
+describe("PROMPT_MATEMATICA_TECELA", () => {
+  it("é o prompt de Matemática da tecelã: linha por linha, frações e comparação", () => {
+    expect(PROMPT_MATEMATICA_TECELA).toContain("Matemática");
+    expect(PROMPT_MATEMATICA_TECELA).toContain("tecelã ensina a filha a tecer uma roupa");
+    expect(PROMPT_MATEMATICA_TECELA).toContain("[COLE AQUI A QUESTÃO COMPLETA, COM AS ALTERNATIVAS]");
+    expect(PROMPT_MATEMATICA_TECELA).toContain("receita conhecida");
+    expect(PROMPT_MATEMATICA_TECELA).toContain("Fração é novelo cortado");
+    expect(PROMPT_MATEMATICA_TECELA).toContain("quem gastou mais ou menos");
   });
 });

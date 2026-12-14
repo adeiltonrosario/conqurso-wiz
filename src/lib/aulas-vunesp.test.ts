@@ -6,6 +6,7 @@ import {
   AULA_CRASE,
   AULA_GRAMATICA_5_TEMAS,
   AULA_IMPROBIDADE_ARTS_9_E_11,
+  AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
   AULA_MORFOLOGIA,
   AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_PAR1_INTERPRETACAO,
@@ -22,8 +23,8 @@ import { planoDia } from "./plano-vunesp";
 import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
-  it("há onze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026 e a de Sequência Lógica", () => {
-    expect(AULAS_VUNESP).toHaveLength(11);
+  it("há doze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026, a de Sequência Lógica e a da tecelã", () => {
+    expect(AULAS_VUNESP).toHaveLength(12);
     const aula = AULAS_VUNESP[0]!;
     expect(aula.deck).toBe("fase1");
     expect(aula.parId).toBe(1);
@@ -268,7 +269,8 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
     AULA_SIGNIFICACAO_CONTEXTUAL,
     AULA_NOCOES_GERAIS_INTERPRETACAO,
     AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
-    AULA_MORFOLOGIA,
+    AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
+  AULA_MORFOLOGIA,
     AULA_SINTAXE,
     AULA_CONCORDANCIA,
   ];
@@ -412,5 +414,20 @@ describe("aulas-vunesp — Sequência Lógica aprofundada (aprovada 11/12/2026)"
     expect(aulaPrimeiro(planoDia("2027-01-25")!)?.id).toBe(
       AULA_SEQUENCIA_LOGICA_APROFUNDADA.id,
     );
+  });
+});
+
+describe("aula da tecelã — Matemática, regra de três", () => {
+  it("está na biblioteca, com áudio da Aria e ligada a 03/02/2027 (Semana 8, Par 23)", () => {
+    expect(AULAS_VUNESP).toContain(AULA_MATEMATICA_TECELA_REGRA_DE_TRES);
+    expect(AULA_MATEMATICA_TECELA_REGRA_DE_TRES.materia).toBe("Matemática");
+    expect(AULA_MATEMATICA_TECELA_REGRA_DE_TRES.audio).toBe(
+      "/aulas/matematica-tecela-regra-de-tres-voz-aria.mp3",
+    );
+    expect(AULA_MATEMATICA_TECELA_REGRA_DE_TRES.duracaoAudio).toBe("5min42s");
+    expect(aulaEspecificaDoDia(planoDia("2027-02-03")!)?.id).toBe(
+      AULA_MATEMATICA_TECELA_REGRA_DE_TRES.id,
+    );
+    expect(AULA_MATEMATICA_TECELA_REGRA_DE_TRES.fraseGravar).toContain("receita, ritmo e pergunta");
   });
 });

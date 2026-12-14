@@ -1803,6 +1803,44 @@ export const AULA_SEQUENCIA_LOGICA_APROFUNDADA: AulaVunesp = {
   ],
 };
 
+/**
+ * Aula de Matemática — regra de três simples pelo método da tecelã
+ * (pedido do dono, 14/12/2026): a Dona Maria ensina a filha Lúcia
+ * discorrendo cada linha da questão e dizendo o que pegar de cada
+ * uma (receita, ritmo, comando), fração como novelo cortado e a
+ * comparação de quem gastou mais/menos no fim. Questão real da base:
+ * VUNESP 2023, Peruíbe, Auxiliar de Transporte Escolar (Q4197575,
+ * gabarito oficial D confirmado), a mesma do Caderno Muse 5.
+ * Dia do plano: 03/02/2027 (Semana 8 — Matemática, Pares 23 e 24;
+ * o Par 23 é Regra de três composta). Áudio da Aria, 5min42s.
+ */
+export const AULA_MATEMATICA_TECELA_REGRA_DE_TRES: AulaVunesp = {
+  id: "aula-matematica-tecela-regra-de-tres",
+  deck: "fase2",
+  parId: 23,
+  materia: "Matemática",
+  assunto: "Regra de três simples e composta: a tecelã ensina",
+  audio: "/aulas/matematica-tecela-regra-de-tres-voz-aria.mp3",
+  duracaoAudio: "5min42s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/matematica-tecela-regra-de-tres-voz-aria.mp3", duracaoAudio: "5min42s" }],
+  conceito: "Regra de três simples é a receita da tecelã: um par conhecido, um par com pergunta, proporção mantida. A Dona Maria, tecelã há quarenta anos, ensina a filha Lúcia: para tecer 1 blusa, gasto 2 novelos de lã; a encomenda é de 5 blusas iguais — quantos novelos separar? Lúcia conta: 1 blusa, 2 novelos; 2 blusas, 4; 3, 6; 4, 8; 5 blusas, 10 novelos. O que aumenta de um lado, aumenta igual do outro: dobrou a blusa, dobrou o novelo. O método é discorrer cada linha da questão dizendo o que pegar de cada uma: a receita conhecida (o par de valores dado), o ritmo que não muda (a proporção mantida) e o comando (a encomenda e o que a questão pede no final). Pegou os três, multiplica cruzado, divide pelo que sobrou e a resposta aparece.",
+  diaADia: "Questão real, linha por linha: 'Uma máquina produz 8 peças em 9 minutos. Mantendo-se o mesmo ritmo de produção, o tempo necessário para essa máquina produzir 200 peças é de' — A) 2 horas e 15 minutos. B) 2 horas e 45 minutos. C) 3 horas e 15 minutos. D) 3 horas e 45 minutos. E) 4 horas e 15 minutos. Linha 1, a receita: 8 peças levam 9 minutos — guarda esse par. Linha 2, o ritmo: a receita não muda, igual à blusa que gasta sempre o mesmo novelo. Linha 3, o comando: a encomenda é 200 peças e a pergunta pede o tempo — quem não lê o comando responde outra coisa. Junta: 8 peças → 9 minutos; 200 peças → ? minutos. Pega isso com isso: 200 × 9 = 1.800. Faz isso: 1.800 ÷ 8 = 225 minutos. As alternativas estão em horas e minutos, então converte: 225 ÷ 60 = 3 horas, sobram 45 minutos. Resposta: 3 horas e 45 minutos, letra D. Fração é novelo cortado: para 1 blusa, 3/4 de meada; para 2 blusas, 2 × 3/4 = 6/4 = 1 meada e meia — o número de cima é quantos pedaços se pega, o de baixo é em quantos pedaços cortaram o novelo. E se o comando pedir quem gastou mais ou menos, calcule o total de cada uma primeiro: Marta fez 4 blusas a 2 novelos = 8; Rosa fez 3 blusas a 3 novelos = 9; Rosa gastou mais, 1 novelo a mais — quem gastou mais só aparece no fim.",
+  tabela: [
+    { comando: "Linha da receita", procure: "O par conhecido: 8 peças em 9 minutos", certa: "Guarda o par: 8 → 9", elimine: "Não comece a conta sem a receita" },
+    { comando: "Linha do ritmo", procure: "'Mantendo-se o mesmo ritmo': a proporção não muda", certa: "Cada peça gasta o mesmo tempo", elimine: "Ritmo trocado no meio é outra questão" },
+    { comando: "Linha do comando", procure: "A encomenda (200 peças) e o que pede (o tempo)", certa: "200 → ? minutos", elimine: "Responder peça ou ritmo em vez de tempo" },
+    { comando: "A conta", procure: "Multiplica cruzado e divide pelo que sobrou", certa: "200 × 9 = 1.800; 1.800 ÷ 8 = 225 minutos", elimine: "Dividir pelo número errado do par" },
+    { comando: "A unidade", procure: "Alternativas em horas e minutos", certa: "225 ÷ 60 = 3h45 — letra D", elimine: "Marcar 225 sem converter" },
+  ],
+  pegadinha: "Onde a banca troca um elemento para confundir: • 1. Unidade trocada: a conta sai em minutos e as alternativas estão em horas e minutos — converta antes de marcar. • 2. Gasto × sobra: 'gastou 3/4' é diferente de 'sobrou 3/4' — leia se o comando pede o gasto ou a sobra. • 3. Número grande para apressar: na comparação, quem fez mais blusas nem sempre gastou mais — calcule o total de cada uma e só depois compare. • 4. Comando trocado: 'quem gastou mais', 'quantos a mais' e 'quantos a menos' são três respostas diferentes com a mesma conta.",
+  verificacao: "Uma máquina produz 8 peças em 9 minutos. Mantendo o mesmo ritmo, quanto tempo ela leva para produzir 40 peças?",
+  respostaVerificacao: "45 minutos. Receita 8 → 9, encomenda 40 → ?: 40 × 9 = 360; 360 ÷ 8 = 45 minutos.",
+  base: [
+    { questao: "Questão da aula — máquina e peças", prova: "VUNESP 2023, Prefeitura de Peruíbe-SP, Auxiliar de Transporte Escolar (Qconcursos Q4197575; gabarito oficial confirmado em 13/12/2026)", gabarito: "D (3 horas e 45 minutos)", troca: "a conta sai em minutos (225) e as alternativas estão em horas e minutos; vizinhas de 30 em 30 minutos cercam a certa para quem converte errado ou tem pressa." },
+  ],
+  fraseGravar: "Cada linha entrega uma coisa: receita, ritmo e pergunta. Pegou os três, a resposta aparece.",
+};
+
 export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_PAR1_INTERPRETACAO,
   AULA_GRAMATICA_5_TEMAS,
@@ -1815,6 +1853,7 @@ export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_SINTAXE,
   AULA_CONCORDANCIA,
   AULA_SEQUENCIA_LOGICA_APROFUNDADA,
+  AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
 ];
 
 export function aulaDoPar(deck: DeckPlano, parId: number): AulaVunesp | undefined {
@@ -1867,6 +1906,7 @@ const AULA_POR_DATA: Record<string, AulaVunesp> = {
   "2026-12-25": AULA_SINTAXE,
   "2026-12-26": AULA_CONCORDANCIA,
   "2027-01-25": AULA_SEQUENCIA_LOGICA_APROFUNDADA,
+  "2027-02-03": AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
 };
 
 /** A aula específica do dia, quando o dia tem uma ligada por data. */
