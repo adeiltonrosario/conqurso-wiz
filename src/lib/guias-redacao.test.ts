@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  AUDIO_MODELO_UNIVERSAL,
+  AUDIO_ROUPA_DE_TRIBUNAL,
   CHECKLIST_ENTREGA,
   CONTEXTO_PROVAS,
   ESQUELETO_UNIVERSAL,
@@ -272,5 +274,29 @@ describe("roupa de tribunal", () => {
     expect(formas).toContain("quer por");
     expect(formas).toContain("tanto por");
     expect(formas).toContain("em decorrência de");
+  });
+});
+
+describe("áudios das aulas de redação", () => {
+  it("são dois áudios separados, um por aula, em public/aulas no padrão das outras aulas", () => {
+    expect(AUDIO_MODELO_UNIVERSAL.audio).toBe("/aulas/redacao-modelo-universal-voz-aria.mp3");
+    expect(AUDIO_ROUPA_DE_TRIBUNAL.audio).toBe("/aulas/redacao-roupa-de-tribunal-voz-aria.mp3");
+    expect(AUDIO_MODELO_UNIVERSAL.audio).not.toBe(AUDIO_ROUPA_DE_TRIBUNAL.audio);
+  });
+
+  it("rótulos dizem qual aula é e a descrição diz o que será ouvido", () => {
+    expect(AUDIO_MODELO_UNIVERSAL.titulo).toBe("Modelo universal");
+    expect(AUDIO_MODELO_UNIVERSAL.duracao).toBe("7min09s");
+    expect(AUDIO_MODELO_UNIVERSAL.frase).toContain("Manchete, Brasil, dois seja");
+    expect(AUDIO_ROUPA_DE_TRIBUNAL.titulo).toBe("Roupa de tribunal");
+    expect(AUDIO_ROUPA_DE_TRIBUNAL.duracao).toBe("7min39s");
+    expect(AUDIO_ROUPA_DE_TRIBUNAL.frase).toBe("Mesmo esqueleto, roupa de tribunal.");
+    expect(AUDIO_MODELO_UNIVERSAL.rotulo).toContain("Áudio — Modelo universal");
+    expect(AUDIO_ROUPA_DE_TRIBUNAL.rotulo).toContain("Áudio — Roupa de tribunal");
+    for (const aula of [AUDIO_MODELO_UNIVERSAL, AUDIO_ROUPA_DE_TRIBUNAL]) {
+      expect(aula.descricao).toContain("comandos um por vez");
+      expect(aula.descricao).toContain("onde cada comando entra");
+      expect(aula.descricao).toContain("redação montada lida inteira");
+    }
   });
 });

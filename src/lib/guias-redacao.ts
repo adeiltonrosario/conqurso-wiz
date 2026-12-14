@@ -244,6 +244,49 @@ export const ESQUELETO_UNIVERSAL: { titulo: string; frase: string; passos: Passo
   ],
 };
 
+/**
+ * Áudios das aulas de redação (voz da Ária, um áudio por aula, nunca
+ * emendados). Os arquivos ficam em `public/aulas/` e sobem pelo upload
+ * web do GitHub (o conector rejeita binário), no mesmo padrão das
+ * outras aulas — ex.: `matematica-tecela-regra-de-tres-voz-aria.mp3`.
+ * O código só referencia o caminho; o MP3 entra depois da aprovação
+ * do dono, com exatamente este nome, senão o player fica invisível.
+ */
+export type AudioAulaRedacao = {
+  /** Nome da aula no cartão do player, no topo da parte Redação. */
+  titulo: string;
+  /** Duração do áudio aprovado. */
+  duracao: string;
+  /** Frase para gravar daquela aula. */
+  frase: string;
+  /** Rótulo do player: diz qual aula é e a duração. */
+  rotulo: string;
+  /** O que o senhor vai ouvir, em uma frase. */
+  descricao: string;
+  /** Caminho do áudio no app (`public/aulas/...`). */
+  audio: string;
+};
+
+export const AUDIO_MODELO_UNIVERSAL: AudioAulaRedacao = {
+  titulo: "Modelo universal",
+  duracao: "7min09s",
+  frase: "Manchete, Brasil, dois seja — desenvolve cada seja, conclui propondo.",
+  rotulo: "Áudio — Modelo universal (voz da Ária, 7min09s)",
+  descricao:
+    "Ouça os comandos um por vez, onde cada comando entra na redação e, no fim, a redação montada lida inteira.",
+  audio: "/aulas/redacao-modelo-universal-voz-aria.mp3",
+};
+
+export const AUDIO_ROUPA_DE_TRIBUNAL: AudioAulaRedacao = {
+  titulo: "Roupa de tribunal",
+  duracao: "7min39s",
+  frase: "Mesmo esqueleto, roupa de tribunal.",
+  rotulo: "Áudio — Roupa de tribunal (voz da Ária, 7min39s)",
+  descricao:
+    "Ouça os comandos um por vez, onde cada comando entra nos 3 modelos (tema-problema, tema-valor e tema-jurídico) e, no fim, a redação montada lida inteira.",
+  audio: "/aulas/redacao-roupa-de-tribunal-voz-aria.mp3",
+};
+
 /** Os dois exemplos completos do arquivo do dono, no esqueleto universal. */
 export const EXEMPLOS_ESQUELETO_UNIVERSAL: ExemploRedacao[] = [
   {
