@@ -5,6 +5,7 @@ import {
   artigoParaExibicao,
   assuntoCurto,
   comandoDaQuestao,
+  comoAcertarQuestao,
   guiaDetalhadoDe,
   nomeProvaComCargo,
   parseQuestoesPorProva,
@@ -266,6 +267,69 @@ describe("guia-top7 — colunas da tabela Por prova (desenho aprovado 14/12/2026
         expect(nome).not.toMatch(/^\d{4}$/);
         const comando = comandoDaQuestao(itemLeitura, linha);
         if (comando !== null) expect(comando).toMatch(/^Pediu[ ,]/);
+      }
+    }
+  });
+});
+
+describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono, 14/12/2026)", () => {
+  it("tese do autor: Escrevente TJ SP 2018 Q06 procura a alternativa que repete a tese", () => {
+    const interp = item("Interpretação de Textos");
+    const q06 = parseQuestoesPorProva(interp.exemplo).find(
+      (l) => l.prova === "2018" && l.questao === "Q06",
+    )!;
+    expect(q06.gabarito).toBe("B");
+    expect(comandoDaQuestao(interp, q06)).toBe("Pediu, do texto, tese do autor");
+    expect(comoAcertarQuestao(interp, q06)).toBe(
+      "Procurar a alternativa que repete a tese do autor (a posição da conclusão)",
+    );
+  });
+
+  it("Leis: Penal procura o crime/pena do artigo, preservando o detalhe da conduta", () => {
+    const penal = item("Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)");
+    const linhas = parseQuestoesPorProva(penal.exemplo);
+    expect(comoAcertarQuestao(penal, linhas[1]!)).toBe(
+      "Procurar o crime/pena do art. 299: falsidade ideológica (indicar outra pessoa como condutora)",
+    );
+    expect(comoAcertarQuestao(penal, linhas[0]!)).toMatch(
+      /^Procurar o crime\/pena do art\. 305: supressão de documento/,
+    );
+  });
+
+  it("Áreas básicas: Sintaxe/reescrita procura a reescrita que mantém o sentido", () => {
+    const sintaxe = item("Sintaxe (concordância, regência e colocação)");
+    const linhas = parseQuestoesPorProva(sintaxe.exemplo);
+    expect(comoAcertarQuestao(sintaxe, linhas[0]!)).toBe(
+      "Procurar a reescrita que mantém o sentido e a norma-padrão",
+    );
+    expect(comoAcertarQuestao(sintaxe, linhas[1]!)).toBe(
+      "Procurar a frase com a concordância correta",
+    );
+  });
+
+  it("sem dado suficiente, como acertar é null — lacuna honesta, sem inventar", () => {
+    const deducao = item("Dedução e estruturas lógicas");
+    const linhas = parseQuestoesPorProva(deducao.exemplo);
+    expect(comoAcertarQuestao(deducao, linhas[0]!)).toBeNull();
+    const windows = item("Windows e Explorador de Arquivos");
+    const linhasWindows = parseQuestoesPorProva(windows.exemplo);
+    expect(comoAcertarQuestao(windows, linhasWindows[0]!)).toBeNull();
+    expect(comoAcertarQuestao(windows, linhasWindows[1]!)).toMatch(
+      /^Procurar a função\/comando certo de Windows/,
+    );
+  });
+
+  it("todas as linhas: como acertar começa com 'Procurar' ou é lacuna honesta, sem duplicar o comando", () => {
+    for (const itemLeitura of LEITURA_RESUMIDA) {
+      for (const linha of parseQuestoesPorProva(itemLeitura.exemplo)) {
+        const como = comoAcertarQuestao(itemLeitura, linha);
+        const comando = comandoDaQuestao(itemLeitura, linha);
+        if (como !== null) {
+          expect(como).toMatch(/^Procurar /);
+          expect(como).not.toBe(comando);
+        } else {
+          expect(comando).toBeNull();
+        }
       }
     }
   });

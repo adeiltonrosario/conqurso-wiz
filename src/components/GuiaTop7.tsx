@@ -12,7 +12,8 @@
  *      contado (prova com cargo + ano, questão, gabarito,
  *      artigo + inciso ★ em Leis / assunto nas Áreas básicas,
  *      comando da questão em resumo simples sobre o assunto, o que
- *      foi cobrado — desenho aprovado em 14/12/2026) — substitui o
+ *      foi cobrado mostrando como acertar esse tipo de questão —
+ *      desenho aprovado em 14/12/2026) — substitui o
  *      texto corrido "Como cobrou: …"
  *   6. Frase para gravar no fim
  *
@@ -35,6 +36,7 @@ import {
   artigoParaExibicao,
   assuntoCurto,
   comandoDaQuestao,
+  comoAcertarQuestao,
   guiaDetalhadoDe,
   nomeProvaComCargo,
   parseQuestoesPorProva,
@@ -144,7 +146,9 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                         )}
                       </td>
                       <td className="py-1 pr-2">{comandoDaQuestao(item, l) ?? "—"}</td>
-                      <td className="py-1 text-muted-foreground">{l.cobrou || "—"}</td>
+                      <td className="py-1 text-muted-foreground">
+                        {comoAcertarQuestao(item, l) ?? "—"}
+                      </td>
                     </tr>
                   );
                 })}

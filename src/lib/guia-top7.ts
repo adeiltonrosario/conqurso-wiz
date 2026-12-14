@@ -678,3 +678,144 @@ export function comandoDaQuestao(
   // Raciocínio Lógico e demais básicas.
   return truncar(`Pediu, de ${assunto}, ${minuscula(cobrou)}`);
 }
+
+/** Descritores de Português → como acertar esse tipo de questão. */
+const COMO_ACERTAR_PORTUGUES: Record<string, string> = {
+  reescrita: "Procurar a reescrita que mantém o sentido e a norma-padrão",
+  concordância: "Procurar a frase com a concordância correta",
+  "concordância verbal": "Procurar a frase com a concordância verbal correta",
+  "concordância nominal": "Procurar a frase com a concordância nominal correta",
+  colocação: "Procurar a colocação correta do pronome na frase",
+  "colocação desabonada": "Procurar a colocação do pronome que a norma-padrão desabona",
+  regência: "Procurar a regência correta (a preposição que o verbo ou o nome pede)",
+  "regência nominal": "Procurar a regência nominal correta (a preposição que o nome pede)",
+  conectivos: "Procurar o conectivo correto para ligar as orações",
+  coesão: "Procurar a coesão correta do texto",
+  "reescrita/coesão": "Procurar a reescrita com a coesão correta",
+  "voz passiva": "Procurar a frase na voz passiva, mantendo o sentido",
+  substituição: "Procurar a palavra que substitui a destacada mantendo o sentido",
+  sinônimos: "Procurar o sinônimo da palavra destacada no contexto",
+  antônimos: "Procurar o antônimo da palavra destacada no contexto",
+  "sentido figurado": "Procurar o sentido figurado da expressão no texto",
+  lacunas: "Procurar o preenchimento correto das lacunas da frase",
+  oposição: "Procurar a relação de oposição entre as orações",
+  adição: "Procurar a relação de adição entre as orações",
+  sintaxe: "Procurar a frase correta pela sintaxe (concordância, regência e colocação)",
+};
+
+/**
+ * "O que foi cobrado" como ferramenta de estudo (pedido do dono,
+ * 14/12/2026): em vez de só repetir o assunto ("tese do autor"), a
+ * coluna mostra COMO ACERTAR esse tipo de questão — "Procurar a
+ * alternativa que repete a tese do autor (a posição da conclusão)".
+ * Derivado só do que já existe na linha (assunto, artigo, comando,
+ * o que foi cobrado); o detalhe específico da questão é preservado
+ * junto do como acertar, sem duplicar o comando. Sem dado
+ * suficiente, devolve null e a tela mostra "—" (lacuna para
+ * extração das provas reais depois).
+ */
+export function comoAcertarQuestao(
+  item: { materia: string; artigo: string },
+  linha: LinhaQuestaoPorProva,
+): string | null {
+  if (comandoDaQuestao(item, linha) === null) return null;
+  const cobrou = cobrouParaComando(linha.cobrou);
+  const chave = chaveSimples(item.materia);
+  const assunto = assuntoCurto(item.artigo);
+  const artigo = /^arts?\./.test(linha.artigo.trim())
+    ? artigoParaExibicao(linha.artigo).texto
+    : null;
+
+  if (!CHAVES_BASICAS.has(chave)) {
+    // Leis: procurar no artigo o ponto cobrado. Em Penal, o crime e
+    // a pena que o artigo define, com a conduta do caso preservada.
+    if (!cobrou) return `Procurar a alternativa igual ao que diz o ${artigo}`;
+    if (chave === "penal") {
+      const paren = cobrou.match(/\(([^)]+)\)\s*$/);
+      const antes = cobrou.replace(/\s*\([^)]+\)\s*$/, "").trim();
+      const detalhe =
+        paren?.[1] && antes ? `${antes} (${paren[1].trim()})` : cobrou;
+      return truncar(
+        artigo
+          ? `Procurar o crime/pena do ${artigo}: ${minuscula(detalhe)}`
+          : `Procurar o crime/pena que a lei define: ${minuscula(detalhe)}`,
+      );
+    }
+    return truncar(
+      artigo
+        ? `Procurar no ${artigo} o que a lei diz sobre ${minuscula(cobrou)}`
+        : `Procurar o que a lei diz sobre ${minuscula(cobrou)}`,
+    );
+  }
+
+  if (chave === "portugues") {
+    const descritor = cobrou.split(" — ")[0]?.trim().toLowerCase() ?? "";
+    const pronto = COMO_ACERTAR_PORTUGUES[descritor];
+    if (pronto) return pronto;
+    if (/tese do autor|ponto de vista do autor|objetivo do autor|opinião do autor|posiciona/i.test(cobrou)) {
+      return "Procurar a alternativa que repete a tese do autor (a posição da conclusão)";
+    }
+    if (/ideia geral|título|enfatiza|defende|ratificada/i.test(cobrou) || /noções gerais/i.test(item.artigo)) {
+      return cobrou
+        ? truncar(`Procurar a que cobre o texto todo numa frase: ${minuscula(cobrou)}`)
+        : "Procurar a que cobre o texto todo numa frase";
+    }
+    if (!cobrou) {
+      if (/pontuação/i.test(item.artigo)) return "Procurar a pontuação correta da frase";
+      if (/concordância/i.test(item.artigo)) return "Procurar a frase com a concordância correta";
+      if (/colocação/i.test(item.artigo)) return "Procurar a colocação correta do pronome na frase";
+      if (/regência/i.test(item.artigo))
+        return "Procurar a regência correta (a preposição que o verbo ou o nome pede)";
+      if (/crase/i.test(item.artigo)) return "Procurar onde o “a” + artigo vira “à”";
+      return null;
+    }
+    if (/crase/i.test(item.artigo)) {
+      return truncar(`Procurar onde o “a” + artigo vira “à”: ${cobrou}`);
+    }
+    if (/significação/i.test(item.artigo)) {
+      return truncar(`Procurar o sentido que a palavra tem no contexto: ${minuscula(cobrou)}`);
+    }
+    if (/morfologia/i.test(item.artigo)) {
+      return truncar(`Procurar a forma correta na frase: ${minuscula(cobrou)}`);
+    }
+    if (/interpreta|compreensão/i.test(item.artigo)) {
+      return truncar(`Procurar a alternativa que o texto afirma sobre ${minuscula(cobrou)}`);
+    }
+    if (/sintaxe/i.test(item.artigo)) {
+      return truncar(`Procurar a frase correta pela sintaxe: ${minuscula(cobrou)}`);
+    }
+    return truncar(`Procurar em ${minuscula(assunto)}: ${minuscula(cobrou)}`);
+  }
+
+  if (chave === "matematica") {
+    return truncar(
+      cobrou
+        ? `Procurar o resultado do cálculo de ${minuscula(assunto)}: ${minuscula(cobrou)}`
+        : `Procurar o resultado do cálculo de ${minuscula(assunto)}`,
+    );
+  }
+
+  if (chave === "informatica") {
+    return truncar(`Procurar a função/comando certo de ${assunto}: ${minuscula(cobrou)}`);
+  }
+
+  if (chave === "atualidades") {
+    return truncar(`Procurar o fato como aconteceu: ${cobrou}`);
+  }
+
+  // Raciocínio Lógico e demais básicas: o caminho certo do assunto,
+  // com o detalhe da questão preservado.
+  if (/sequência/i.test(item.artigo)) {
+    return truncar(`Procurar o padrão da sequência e o próximo termo: ${minuscula(cobrou)}`);
+  }
+  if (/negação/i.test(item.artigo)) {
+    return truncar(`Procurar a negação correta da frase: ${minuscula(cobrou)}`);
+  }
+  if (/diagrama/i.test(item.artigo)) {
+    return truncar(`Procurar o que o diagrama garante: ${minuscula(cobrou)}`);
+  }
+  if (/orientação/i.test(item.artigo)) {
+    return truncar(`Procurar a posição/direção certa: ${minuscula(cobrou)}`);
+  }
+  return truncar(`Procurar a conclusão que segue das premissas: ${minuscula(cobrou)}`);
+}
