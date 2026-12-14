@@ -1,4 +1,5 @@
 import { MODELOS_REDACAO } from "./acervo";
+import { METODO_ESTUDO_DE_CASO } from "./guias-redacao";
 
 export type ModeloRedacao = (typeof MODELOS_REDACAO)[number];
 
@@ -28,7 +29,11 @@ export function gerarTitulo(tema: string): string {
   return `${base} ${primeiraMaiuscula(limpo)}`;
 }
 
-function marcarConectivo(texto: string, palavra: string, cor: "azul" | "vermelho" | "amarelo"): string {
+function marcarConectivo(
+  texto: string,
+  palavra: string,
+  cor: "azul" | "vermelho" | "amarelo",
+): string {
   const regex = new RegExp(`\\b(${palavra})\\b`, "gi");
   return texto.replace(regex, `{{${cor}|$1}}`);
 }
@@ -38,9 +43,40 @@ function marcarConectivo(texto: string, palavra: string, cor: "azul" | "vermelho
  * Azul: adição/conclusão. Vermelho: oposição/ressalva. Amarelo: ênfase/termos-chave.
  */
 export function marcarConectivos(texto: string): string {
-  const azul = ["além disso", "ademais", "portanto", "assim", "logo", "desse modo", "por conseguinte", "dessa forma", "também", "e", "enfim"];
-  const vermelho = ["porém", "contudo", "todavia", "entretanto", "apesar de", "embora", "ainda que", "mesmo que", "no entanto"];
-  const amarelo = ["fundamental", "essencial", "importante", "necessário", "urgente", "imprescindível", "relevante", "preocupante"];
+  const azul = [
+    "além disso",
+    "ademais",
+    "portanto",
+    "assim",
+    "logo",
+    "desse modo",
+    "por conseguinte",
+    "dessa forma",
+    "também",
+    "e",
+    "enfim",
+  ];
+  const vermelho = [
+    "porém",
+    "contudo",
+    "todavia",
+    "entretanto",
+    "apesar de",
+    "embora",
+    "ainda que",
+    "mesmo que",
+    "no entanto",
+  ];
+  const amarelo = [
+    "fundamental",
+    "essencial",
+    "importante",
+    "necessário",
+    "urgente",
+    "imprescindível",
+    "relevante",
+    "preocupante",
+  ];
 
   // Não mexe no que já está marcado (ex.: comando em {{negrito|…}} fica inteiro).
   return texto
@@ -170,32 +206,54 @@ export function gerarDesenvolvimento(tema: string, modelo: string): string[] {
 
   if (modelo.includes("comparativa")) {
     return [
-      marcarConectivos(`Em primeiro lugar, é preciso observar as causas que levam ${limpo} a configurar-se como problema social relevante. Fatores históricos, econômicos e culturais contribuem para essa realidade, exigindo uma análise cuidadosa.`),
-      marcarConectivos(`Por outro lado, as consequências de ${limpo} são igualmente preocupantes. A inação ou a adoção de medidas insuficientes pode agravar desigualdades, comprometer direitos e afetar a qualidade de vida da população.`),
-      marcarConectivos(`Assim, a comparação entre causas e consequências demonstra que a questão não admite soluções simplistas, mas sim ações coordenadas entre os diversos setores da sociedade.`),
+      marcarConectivos(
+        `Em primeiro lugar, é preciso observar as causas que levam ${limpo} a configurar-se como problema social relevante. Fatores históricos, econômicos e culturais contribuem para essa realidade, exigindo uma análise cuidadosa.`,
+      ),
+      marcarConectivos(
+        `Por outro lado, as consequências de ${limpo} são igualmente preocupantes. A inação ou a adoção de medidas insuficientes pode agravar desigualdades, comprometer direitos e afetar a qualidade de vida da população.`,
+      ),
+      marcarConectivos(
+        `Assim, a comparação entre causas e consequências demonstra que a questão não admite soluções simplistas, mas sim ações coordenadas entre os diversos setores da sociedade.`,
+      ),
     ];
   }
 
   if (modelo.includes("jurídico")) {
     return [
-      marcarConectivos(`Primeiramente, a análise de ${limpo} deve considerar a legislação vigente e os princípios que norteiam o ordenamento jurídico brasileiro. A Constituição Federal de 1988 estabelece diretrizes fundamentais que se aplicam ao tema.`),
-      marcarConectivos(`Ademais, a jurisprudência dos tribunais superiores tem reconhecido a relevância do assunto, consolidando entendimentos que devem ser observados na aplicação concreta da norma.`),
-      marcarConectivos(`Portanto, a fundamentação legal oferece subsídios robustos para a compreensão do problema e para a proposição de soluções compatíveis com o sistema de direito nacional.`),
+      marcarConectivos(
+        `Primeiramente, a análise de ${limpo} deve considerar a legislação vigente e os princípios que norteiam o ordenamento jurídico brasileiro. A Constituição Federal de 1988 estabelece diretrizes fundamentais que se aplicam ao tema.`,
+      ),
+      marcarConectivos(
+        `Ademais, a jurisprudência dos tribunais superiores tem reconhecido a relevância do assunto, consolidando entendimentos que devem ser observados na aplicação concreta da norma.`,
+      ),
+      marcarConectivos(
+        `Portanto, a fundamentação legal oferece subsídios robustos para a compreensão do problema e para a proposição de soluções compatíveis com o sistema de direito nacional.`,
+      ),
     ];
   }
 
   if (modelo.includes("dados")) {
     return [
-      marcarConectivos(`Inicialmente, dados recentes indicam que ${limpo} afeta parcela significativa da população, configurando-se como desafio prioritário para as políticas públicas.`),
-      marcarConectivos(`Além disso, especialistas da área têm alertado para os riscos da manutenção do status quo, destacando a necessidade de intervenção coordenada entre Estado e sociedade.`),
-      marcarConectivos(`Dessa forma, a convergência entre evidências empíricas e análises técnicas reforça a urgência de medidas estruturantes.`),
+      marcarConectivos(
+        `Inicialmente, dados recentes indicam que ${limpo} afeta parcela significativa da população, configurando-se como desafio prioritário para as políticas públicas.`,
+      ),
+      marcarConectivos(
+        `Além disso, especialistas da área têm alertado para os riscos da manutenção do status quo, destacando a necessidade de intervenção coordenada entre Estado e sociedade.`,
+      ),
+      marcarConectivos(
+        `Dessa forma, a convergência entre evidências empíricas e análises técnicas reforça a urgência de medidas estruturantes.`,
+      ),
     ];
   }
 
   // Padrão: tese + 2 argumentos
   return [
-    marcarConectivos(`Em primeiro plano, ${limpo} representa um desafio que demanda atenção imediata, uma vez que seus efeitos se estendem por diferentes camadas da sociedade. A omissão do Estado e a desinformação da população agravam ainda mais o cenário.`),
-    marcarConectivos(`Por conseguinte, é necessário investir em ações preventivas e corretivas que promovam a conscientização e garantam o acesso a direitos fundamentais. A educação e a fiscalização aparecem como instrumentos centrais nesse processo.`),
+    marcarConectivos(
+      `Em primeiro plano, ${limpo} representa um desafio que demanda atenção imediata, uma vez que seus efeitos se estendem por diferentes camadas da sociedade. A omissão do Estado e a desinformação da população agravam ainda mais o cenário.`,
+    ),
+    marcarConectivos(
+      `Por conseguinte, é necessário investir em ações preventivas e corretivas que promovam a conscientização e garantam o acesso a direitos fundamentais. A educação e a fiscalização aparecem como instrumentos centrais nesse processo.`,
+    ),
   ];
 }
 
@@ -203,7 +261,9 @@ export function gerarConclusao(tema: string, modelo: string): string {
   const limpo = limparTema(tema);
   if (ehEsqueletoUniversal(modelo)) return conclusaoEsqueletoUniversal(limpo);
   if (ehRoupaDeTribunal(modelo)) return conclusaoTribunal(limpo, modelo);
-  return marcarConectivos(`Diante do exposto, fica evidente que ${limpo} constitui questão de relevante importância para o desenvolvimento social. Assim, torna-se urgente a adoção de políticas públicas integradas, além do engajamento da sociedade civil, a fim de superar os obstáculos identificados e construir uma realidade mais justa e efetiva.`);
+  return marcarConectivos(
+    `Diante do exposto, fica evidente que ${limpo} constitui questão de relevante importância para o desenvolvimento social. Assim, torna-se urgente a adoção de políticas públicas integradas, além do engajamento da sociedade civil, a fim de superar os obstáculos identificados e construir uma realidade mais justa e efetiva.`,
+  );
 }
 
 export function gerarRedacaoLocal(tema: string, modelo: string): RedacaoLocal {
@@ -212,5 +272,45 @@ export function gerarRedacaoLocal(tema: string, modelo: string): RedacaoLocal {
     introducao: gerarIntroducao(tema, modelo),
     desenvolvimento: gerarDesenvolvimento(tema, modelo),
     conclusao: gerarConclusao(tema, modelo),
+  };
+}
+
+/** Troca de tipo da tela: redação dissertativa ou estudo de caso. Sem IA. */
+export type TipoTexto = "redacao" | "estudo-de-caso";
+
+export function ehEstudoDeCaso(modelo: string): boolean {
+  return modelo.includes("Estudo de caso");
+}
+
+/** Modelos de cada tipo: o jurídico/caso só aparece no estudo de caso. */
+export function modelosDoTipo(tipo: TipoTexto): string[] {
+  return MODELOS_REDACAO.filter((m) =>
+    tipo === "estudo-de-caso" ? ehEstudoDeCaso(m) : !ehEstudoDeCaso(m),
+  );
+}
+
+/**
+ * Esboço local do estudo de caso, seguindo o método de 4 passos já
+ * existente: fatos, questão jurídica/artigo, aplicação e resposta direta.
+ */
+export function gerarEstudoDeCasoLocal(caso: string): RedacaoLocal {
+  const limpo = limparTema(caso);
+  const [passo1, passo2, passo3, passo4] = METODO_ESTUDO_DE_CASO;
+  return {
+    titulo: "Estudo de caso",
+    introducao: marcarConectivos(
+      `{{negrito|${passo1!.passo}:}} [fatos do caso: ${limpo} — o que aconteceu, quem fez o quê, quando e onde]. {{negrito|${passo2!.passo}:}} [lei, artigo e inciso que resolvem o caso].`,
+    ),
+    desenvolvimento: [
+      marcarConectivos(
+        `{{negrito|${passo3!.passo}:}} [pegue cada fato e veja se ele se encaixa no artigo; fato que não se encaixa, não entra na resposta].`,
+      ),
+      marcarConectivos(
+        `{{negrito|Fundamentação:}} [artigo escrito por extenso e inciso que decide, aplicado aos fatos do caso].`,
+      ),
+    ],
+    conclusao: marcarConectivos(
+      `{{negrito|${passo4!.passo}:}} [conclusão direta — sim ou não, é falta ou não é falta — citando o artigo que prova].`,
+    ),
   };
 }

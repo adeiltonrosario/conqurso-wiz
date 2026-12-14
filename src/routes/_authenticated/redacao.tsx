@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Check, ChevronDown, Loader2, Sparkles, Pencil, Bot } from "lucide-react";
+import { Check, ChevronDown, Loader2, Pencil, Scale } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { Marcado, LegendaCores } from "@/components/Marcado";
@@ -11,9 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CampoFormatado } from "@/components/CampoFormatado";
 import { Label } from "@/components/ui/label";
-import { MODELOS_REDACAO } from "@/lib/acervo";
-import { gerarRedacao, type Redacao } from "@/lib/ai.functions";
-import { gerarRedacaoLocal, marcarConectivos } from "@/lib/redacao-local";
+import {
+  gerarEstudoDeCasoLocal,
+  gerarRedacaoLocal,
+  marcarConectivos,
+  modelosDoTipo,
+  type RedacaoLocal,
+  type TipoTexto,
+} from "@/lib/redacao-local";
 import {
   CHECKLIST_ENTREGA,
   CONTEXTO_PROVAS,
@@ -41,7 +45,8 @@ export const Route = createFileRoute("/_authenticated/redacao")({
       { property: "og:title", content: "Criação de redação" },
       {
         property: "og:description",
-        content: "Introdução, desenvolvimento e conclusão com conectivos grifados e contador de linhas.",
+        content:
+          "Introdução, desenvolvimento e conclusão com conectivos grifados e contador de linhas.",
       },
     ],
   }),
@@ -145,9 +150,7 @@ function ChecklistEntrega() {
           >
             <span
               className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
-                marcados[i]
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border"
+                marcados[i] ? "border-primary bg-primary text-primary-foreground" : "border-border"
               }`}
             >
               {marcados[i] && <Check className="size-3" />}
@@ -243,38 +246,33 @@ function EstudoDeCasoConteudo() {
 }
 
 function RedacaoPage() {
+  const [tipo, setTipo] = useState<TipoTexto>("redacao");
   const [tema, setTema] = useState("");
-  const [modelo, setModelo] = useState(MODELOS_REDACAO[0]!);
-  const [modo, setModo] = useState<"local" | "ia">("local");
-  const [redacao, setRedacao] = useState<Redacao | null>(null);
-  const gerar = useServerFn(gerarRedacao);
+  const [modelo, setModelo] = useState(modelosDoTipo("redacao")[0]!);
+  const [redacao, setRedacao] = useState<(RedacaoLocal & { linhas: number }) | null>(null);
+  const ehCaso = tipo === "estudo-de-caso";
+  const modelos = modelosDoTipo(tipo);
 
-  const localMutation = useMutation({
-    mutationFn: async () => gerarRedacaoLocal(tema, modelo),
+  function trocarTipo(novoTipo: TipoTexto) {
+    setTipo(novoTipo);
+    setModelo(modelosDoTipo(novoTipo)[0]!);
+    setRedacao(null);
+  }
+
+  const mutation = useMutation({
+    mutationFn: async () =>
+      ehCaso ? gerarEstudoDeCasoLocal(tema) : gerarRedacaoLocal(tema, modelo),
     onSuccess: (r) => {
       setRedacao({ ...r, linhas: estimarLinhas(r) });
-      toast.success("Estrutura de redação montada. Edite os parágrafos como quiser.");
+      toast.success(
+        ehCaso
+          ? "Estrutura do estudo de caso montada. Edite os parágrafos como quiser."
+          : "Estrutura de redação montada. Edite os parágrafos como quiser.",
+      );
     },
   });
 
-  const iaMutation = useMutation({
-    mutationFn: () => gerar({ data: { tema, modelo } }),
-    onSuccess: (r) => setRedacao(r),
-    onError: (e: Error) => {
-      const msg = e.message || "";
-      if (msg.includes("402") || msg.toLowerCase().includes("payment required") || msg.toLowerCase().includes("crédito")) {
-        toast.error("Créditos de IA esgotados. Use o modo local ou adicione créditos.");
-      } else if (msg.includes("429")) {
-        toast.error("Muitas solicitações à IA. Tente novamente em instantes.");
-      } else {
-        toast.error(e.message || "Não foi possível gerar a redação.");
-      }
-    },
-  });
-
-  const mutation = modo === "local" ? localMutation : iaMutation;
-
-  function atualizarBloco(campo: keyof Redacao, valor: string | string[]) {
+  function atualizarBloco(campo: keyof RedacaoLocal, valor: string | string[]) {
     setRedacao((atual) => {
       if (!atual) return atual;
       const proximo = { ...atual, [campo]: valor };
@@ -285,26 +283,55 @@ function RedacaoPage() {
   return (
     <AppShell
       titulo="Criação de redação"
-      descricao="Tema ou estudo de caso, modelo de estrutura, guia de como fazer e até 35 linhas com conectivos grifados."
+      descricao="Troque entre redação e estudo de caso: modelo de estrutura, guia de como fazer e até 35 linhas com conectivos grifados."
     >
-      <AulaEsqueletoUniversal />
+      {!ehCaso && <AulaEsqueletoUniversal />}
 
       <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="flex gap-2 rounded-lg border border-border p-1">
+          <button
+            type="button"
+            onClick={() => trocarTipo("redacao")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              !ehCaso
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-secondary"
+            }`}
+          >
+            <Pencil className="size-4" /> Redação
+          </button>
+          <button
+            type="button"
+            onClick={() => trocarTipo("estudo-de-caso")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              ehCaso
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-secondary"
+            }`}
+          >
+            <Scale className="size-4" /> Estudo de caso
+          </button>
+        </div>
+
         <div className="space-y-2">
-          <Label htmlFor="tema">Tema ou estudo de caso</Label>
+          <Label htmlFor="tema">{ehCaso ? "Estudo de caso" : "Tema da redação"}</Label>
           <Textarea
             id="tema"
             value={tema}
             onChange={(e) => setTema(e.target.value.slice(0, 2000))}
             rows={4}
-            placeholder="Ex.: Os limites da atuação policial na apreensão de bens sem mandado judicial."
+            placeholder={
+              ehCaso
+                ? "Ex.: Servidor que se ausentou do serviço sem autorização prévia. Constitui falta disciplinar?"
+                : "Ex.: O aumento do uso de drogas entre jovens."
+            }
           />
         </div>
 
         <div className="space-y-2">
-          <Label>Modelo de redação</Label>
+          <Label>{ehCaso ? "Modelo do estudo de caso" : "Modelo de redação"}</Label>
           <div className="grid gap-2">
-            {MODELOS_REDACAO.map((m) => (
+            {modelos.map((m) => (
               <button
                 key={m}
                 type="button"
@@ -321,31 +348,15 @@ function RedacaoPage() {
           </div>
         </div>
 
-        <div className="flex gap-2 rounded-lg border border-border p-1">
-          <button
-            type="button"
-            onClick={() => setModo("local")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              modo === "local" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
-            }`}
-          >
-            <Pencil className="size-4" /> Modo local
-          </button>
-          <button
-            type="button"
-            onClick={() => setModo("ia")}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              modo === "ia" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
-            }`}
-          >
-            <Bot className="size-4" /> Com IA
-          </button>
-        </div>
-
-        {modo === "ia" && (
-          <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
-            O modo IA gasta créditos do workspace. Se eles acabarem, use o modo local.
-          </p>
+        {ehCaso && (
+          <ol className="space-y-2">
+            {METODO_ESTUDO_DE_CASO.map((passo) => (
+              <li key={passo.passo} className="rounded-lg border border-border px-3 py-2">
+                <p className="text-sm font-bold">{passo.passo}</p>
+                <p className="text-sm text-muted-foreground">{passo.texto}</p>
+              </li>
+            ))}
+          </ol>
         )}
 
         <Button
@@ -355,48 +366,57 @@ function RedacaoPage() {
         >
           {mutation.isPending ? (
             <>
-              <Loader2 className="mr-2 size-4 animate-spin" /> {modo === "local" ? "Montando…" : "Escrevendo…"}
-            </>
-          ) : modo === "local" ? (
-            <>
-              <Pencil className="mr-2 size-4" /> Montar redação local
+              <Loader2 className="mr-2 size-4 animate-spin" /> Montando…
             </>
           ) : (
             <>
-              <Sparkles className="mr-2 size-4" /> Gerar redação com IA
+              <Pencil className="mr-2 size-4" />{" "}
+              {ehCaso ? "Montar estudo de caso" : "Montar redação"}
             </>
           )}
         </Button>
         <LegendaCores />
       </section>
 
-      <SecaoDobravel titulo="Esqueleto universal — os dois exemplos completos">
-        <div className="space-y-3">
-          {EXEMPLOS_ESQUELETO_UNIVERSAL.map((exemplo) => (
-            <div key={exemplo.tema} className="rounded-lg border border-border bg-secondary/40 p-3">
-              <ExemploRedacaoConteudo exemplo={exemplo} />
-            </div>
-          ))}
-        </div>
-      </SecaoDobravel>
+      {!ehCaso && (
+        <SecaoDobravel titulo="Esqueleto universal — os dois exemplos completos">
+          <div className="space-y-3">
+            {EXEMPLOS_ESQUELETO_UNIVERSAL.map((exemplo) => (
+              <div
+                key={exemplo.tema}
+                className="rounded-lg border border-border bg-secondary/40 p-3"
+              >
+                <ExemploRedacaoConteudo exemplo={exemplo} />
+              </div>
+            ))}
+          </div>
+        </SecaoDobravel>
+      )}
 
-      <SecaoDobravel titulo="Roupa de tribunal — os 3 exemplos completos">
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Mesmo esqueleto, roupa de tribunal: os comandos em negrito ficam nos mesmos lugares.
-          </p>
-          {MODELOS_ROUPA_DE_TRIBUNAL.map((modelo) => (
-            <div key={modelo.titulo} className="rounded-lg border border-border bg-secondary/40 p-3">
-              <p className="mb-2 text-sm font-bold">{modelo.titulo}</p>
-              <ExemploRedacaoConteudo exemplo={modelo.exemplo} />
-            </div>
-          ))}
-        </div>
-      </SecaoDobravel>
+      {!ehCaso && (
+        <SecaoDobravel titulo="Roupa de tribunal — os 3 exemplos completos">
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Mesmo esqueleto, roupa de tribunal: os comandos em negrito ficam nos mesmos lugares.
+            </p>
+            {MODELOS_ROUPA_DE_TRIBUNAL.map((modelo) => (
+              <div
+                key={modelo.titulo}
+                className="rounded-lg border border-border bg-secondary/40 p-3"
+              >
+                <p className="mb-2 text-sm font-bold">{modelo.titulo}</p>
+                <ExemploRedacaoConteudo exemplo={modelo.exemplo} />
+              </div>
+            ))}
+          </div>
+        </SecaoDobravel>
+      )}
 
-      <SecaoDobravel titulo="Exemplo resolvido de redação">
-        <ExemploRedacaoConteudo />
-      </SecaoDobravel>
+      {!ehCaso && (
+        <SecaoDobravel titulo="Exemplo resolvido de redação">
+          <ExemploRedacaoConteudo />
+        </SecaoDobravel>
+      )}
 
       {redacao && (
         <>
@@ -405,44 +425,46 @@ function RedacaoPage() {
             <span className="text-xs font-semibold text-primary">{redacao.linhas}/35 linhas</span>
           </div>
 
-          <GuiaBloco titulo={GUIA_INTRODUCAO.titulo} itens={GUIA_INTRODUCAO.itens} />
+          {!ehCaso && <GuiaBloco titulo={GUIA_INTRODUCAO.titulo} itens={GUIA_INTRODUCAO.itens} />}
 
           <BlocoEditavel
-            titulo="Introdução"
+            titulo={ehCaso ? "Fatos e questão jurídica" : "Introdução"}
             paragrafos={[redacao.introducao]}
             onChange={(v) => atualizarBloco("introducao", v[0] ?? "")}
           />
 
-          <GuiaBloco titulo={GUIA_DESENVOLVIMENTO.titulo} itens={GUIA_DESENVOLVIMENTO.itens} />
+          {!ehCaso && (
+            <GuiaBloco titulo={GUIA_DESENVOLVIMENTO.titulo} itens={GUIA_DESENVOLVIMENTO.itens} />
+          )}
 
           <BlocoEditavel
-            titulo="Desenvolvimento"
+            titulo={ehCaso ? "Aplicação do artigo aos fatos" : "Desenvolvimento"}
             paragrafos={redacao.desenvolvimento}
             onChange={(v) => atualizarBloco("desenvolvimento", v)}
           />
 
-          <GuiaBloco titulo={GUIA_CONCLUSAO.titulo} itens={GUIA_CONCLUSAO.itens} />
+          {!ehCaso && <GuiaBloco titulo={GUIA_CONCLUSAO.titulo} itens={GUIA_CONCLUSAO.itens} />}
 
           <BlocoEditavel
-            titulo="Conclusão"
+            titulo={ehCaso ? "Resposta direta" : "Conclusão"}
             paragrafos={[redacao.conclusao]}
             onChange={(v) => atualizarBloco("conclusao", v[0] ?? "")}
           />
 
-          {modo === "local" && (
-            <p className="text-xs text-muted-foreground">
-              Texto gerado localmente. Os parágrafos acima são editáveis: selecione um trecho e use os
-              botões de negrito e realce (amarelo, vermelho, azul).
-            </p>
-          )}
+          <p className="text-xs text-muted-foreground">
+            Estrutura montada no aplicativo, sem IA. Os parágrafos acima são editáveis: selecione um
+            trecho e use os botões de negrito e realce (amarelo, vermelho, azul).
+          </p>
 
           <ChecklistEntrega />
         </>
       )}
 
-      <SecaoDobravel titulo="Como fazer um estudo de caso">
-        <EstudoDeCasoConteudo />
-      </SecaoDobravel>
+      {ehCaso && (
+        <SecaoDobravel titulo="Como fazer um estudo de caso">
+          <EstudoDeCasoConteudo />
+        </SecaoDobravel>
+      )}
     </AppShell>
   );
 }
