@@ -16,7 +16,10 @@
  *      comando da questão em resumo simples sobre o assunto, o que
  *      foi cobrado mostrando como acertar esse tipo de questão e a
  *      alternativa correta transcrita do acervo (matéria por matéria,
- *      começando por Língua Portuguesa — pedido do dono, 14/12/2026)
+ *      começando por Língua Portuguesa — pedido do dono, 14/12/2026),
+ *      com botão para o dono colar a alternativa e salvar na nuvem
+ *      da conta (pedido do dono, 14/12/2026; o texto colado tem
+ *      prioridade sobre a transcrição)
  *      — desenho aprovado em 14/12/2026; com filtro por ano e ordem
  *      decrescente/crescente, pedido do dono em 14/12/2026) —
  *      substitui o
@@ -34,6 +37,17 @@
  * mostra a diferença.
  */
 import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  apagarAlternativaColada,
+  alternativaExibida,
+  chaveAlternativaColada,
+  salvarAlternativaColada,
+  useAlternativasColadas,
+  type AlternativaColada,
+} from "@/lib/alternativas-coladas";
 import {
   ehMateriaJuridica,
   rotulosSecaoLeitura,
@@ -60,6 +74,105 @@ function classeBotaoAno(ativo: boolean): string {
     : "rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors";
 }
 
+/**
+ * Célula "Alternativa correta": mostra o texto colado pelo dono (tem
+ * prioridade) ou a transcrição automática do acervo, e o botão para
+ * colar/editar — salvo na nuvem da conta (pedido do dono, 14/12/2026:
+ * "colar, salvar na nuvem"). Apagar pede confirmação e volta a
+ * transcrição automática.
+ */
+function CelulaAlternativaCorreta({
+  item,
+  linha,
+  colada,
+}: {
+  item: ItemLeitura;
+  linha: ReturnType<typeof parseQuestoesPorProva>[number];
+  colada: AlternativaColada | undefined;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState("");
+  const chave = chaveAlternativaColada(item, linha);
+  const exibida = alternativaExibida(colada, alternativaCorretaDaQuestao(item, linha));
+
+  function abrir() {
+    setTexto(colada?.texto ?? "");
+    setEditando(true);
+  }
+
+  function salvar() {
+    const problema = salvarAlternativaColada(chave, texto);
+    if (problema) {
+      toast.error(problema);
+      return;
+    }
+    setEditando(false);
+    toast.success("Alternativa salva na nuvem — fica na sua conta, em qualquer aparelho.");
+  }
+
+  function apagar() {
+    if (!window.confirm("Apagar a alternativa colada desta questão?")) return;
+    apagarAlternativaColada(chave);
+    setEditando(false);
+    toast.success("Alternativa colada apagada.");
+  }
+
+  if (editando) {
+    return (
+      <span className="block space-y-1.5">
+        <Textarea
+          rows={4}
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Cole aqui o texto da alternativa correta…"
+          aria-label="Texto da alternativa correta"
+          className="text-xs"
+        />
+        <span className="flex flex-wrap gap-1.5">
+          <Button size="sm" className="h-7 px-2 text-xs" onClick={salvar}>
+            Salvar
+          </Button>
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setEditando(false)}>
+            Cancelar
+          </Button>
+          {colada && (
+            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={apagar}>
+              Apagar
+            </Button>
+          )}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="block">
+      {exibida ? (
+        <>
+          <span className="block whitespace-pre-wrap">{exibida.texto}</span>
+          {exibida.colada ? (
+            <span className="block text-[11px] text-muted-foreground">(colado pelo senhor)</span>
+          ) : (
+            exibida.origem && (
+              <span className="block text-[11px] text-muted-foreground">({exibida.origem})</span>
+            )
+          )}
+        </>
+      ) : (
+        "—"
+      )}
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-1 h-7 px-2 text-xs"
+        onClick={abrir}
+      >
+        {colada ? "Editar" : "Colar alternativa"}
+      </Button>
+    </span>
+  );
+}
+
 export function GuiaTop7({ item }: { item: ItemLeitura }) {
   const guia = guiaDetalhadoDe(item.artigo);
   const linhas = parseQuestoesPorProva(item.exemplo);
@@ -67,6 +180,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
   // tabela exibida — cada GuiaTop7 filtra/ordena só a sua lista.
   const [anoFiltro, setAnoFiltro] = useState<number | null>(null);
   const [ordem, setOrdem] = useState<OrdemTabelaPorProva>("decrescente");
+  const alternativasColadas = useAlternativasColadas();
   const anos = anosDasLinhas(linhas);
   const linhasExibidas = filtrarOrdenarLinhas(linhas, anoFiltro, ordem);
   const media =
@@ -204,20 +318,11 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                         {comoAcertarQuestao(item, l) ?? "—"}
                       </td>
                       <td className="break-words py-1">
-                        {(() => {
-                          const alt = alternativaCorretaDaQuestao(item, l);
-                          if (!alt) return "—";
-                          return (
-                            <>
-                              <span className="block">{alt.texto}</span>
-                              {alt.origem && (
-                                <span className="block text-[11px] text-muted-foreground">
-                                  ({alt.origem})
-                                </span>
-                              )}
-                            </>
-                          );
-                        })()}
+                        <CelulaAlternativaCorreta
+                          item={item}
+                          linha={l}
+                          colada={alternativasColadas[chaveAlternativaColada(item, l)]}
+                        />
                       </td>
                     </tr>
                   );
