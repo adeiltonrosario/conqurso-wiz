@@ -14,6 +14,7 @@ import {
   parseQuestoesPorProva,
   parseTabelaPorProva,
   somaTabela,
+  subassuntoDaQuestao,
   type LinhaQuestaoPorProva,
 } from "./guia-top7";
 
@@ -261,7 +262,7 @@ describe("guia-top7 — colunas da tabela Por prova (desenho aprovado 14/12/2026
     const windows = item("Windows e Explorador de Arquivos");
     const linhasWindows = parseQuestoesPorProva(windows.exemplo);
     expect(comandoDaQuestao(windows, linhasWindows[0]!)).toBeNull();
-    expect(comandoDaQuestao(windows, linhasWindows[1]!)).toMatch(/Pediu sobre Windows/);
+    expect(comandoDaQuestao(windows, linhasWindows[1]!)).toMatch(/Pediu sobre ocultar extensões/);
   });
 
   it("todas as linhas de todas as matérias têm prova com cargo e comando ou lacuna honesta", () => {
@@ -285,7 +286,7 @@ describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono,
     expect(q06.gabarito).toBe("B");
     expect(comandoDaQuestao(interp, q06)).toBe("Pediu, do texto, tese do autor");
     expect(comoAcertarQuestao(interp, q06)).toBe(
-      "Procurar a alternativa que repete a tese do autor (a posição da conclusão)",
+      "Ler a conclusão, achar a tese e marcar a alternativa que a repete",
     );
   });
 
@@ -293,10 +294,10 @@ describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono,
     const penal = item("Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)");
     const linhas = parseQuestoesPorProva(penal.exemplo);
     expect(comoAcertarQuestao(penal, linhas[1]!)).toBe(
-      "Procurar o crime/pena do art. 299: falsidade ideológica (indicar outra pessoa como condutora)",
+      "Conferir no art. 299 o crime e a pena e marcar a alternativa igual à lei: falsidade ideológica (indicar outra pessoa como condutora)",
     );
     expect(comoAcertarQuestao(penal, linhas[0]!)).toMatch(
-      /^Procurar o crime\/pena do art\. 305: supressão de documento/,
+      /^Conferir no art\. 305 o crime e a pena e marcar a alternativa igual à lei: supressão de documento/,
     );
   });
 
@@ -304,10 +305,10 @@ describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono,
     const sintaxe = item("Sintaxe (concordância, regência e colocação)");
     const linhas = parseQuestoesPorProva(sintaxe.exemplo);
     expect(comoAcertarQuestao(sintaxe, linhas[0]!)).toBe(
-      "Procurar a reescrita que mantém o sentido e a norma-padrão",
+      "Comparar com a frase original e marcar a reescrita que mantém o sentido e a norma-padrão",
     );
     expect(comoAcertarQuestao(sintaxe, linhas[1]!)).toBe(
-      "Procurar a frase com a concordância correta",
+      "Achar o sujeito, conferir a forma do verbo e marcar a frase com a concordância certa",
     );
   });
 
@@ -319,17 +320,19 @@ describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono,
     const linhasWindows = parseQuestoesPorProva(windows.exemplo);
     expect(comoAcertarQuestao(windows, linhasWindows[0]!)).toBeNull();
     expect(comoAcertarQuestao(windows, linhasWindows[1]!)).toMatch(
-      /^Procurar a função\/comando certo de Windows/,
+      /^Marcar a função\/comando certo de ocultar extensões/,
     );
   });
 
-  it("todas as linhas: como acertar começa com 'Procurar' ou é lacuna honesta, sem duplicar o comando", () => {
+  it("todas as linhas: como acertar é ação (conferir/marcar/eliminar) ou lacuna honesta, sem duplicar o comando", () => {
     for (const itemLeitura of LEITURA_RESUMIDA) {
       for (const linha of parseQuestoesPorProva(itemLeitura.exemplo)) {
         const como = comoAcertarQuestao(itemLeitura, linha);
         const comando = comandoDaQuestao(itemLeitura, linha);
         if (como !== null) {
-          expect(como).toMatch(/^Procurar /);
+          expect(como).toMatch(
+            /^(Conferir|Comparar|Achar|Ler|Eliminar|Testar|Trocar|Preencher|Passar|Resumir|Voltar|Montar|Marcar|Negar|Desenhar)/,
+          );
           expect(como).not.toBe(comando);
         } else {
           expect(comando).toBeNull();
@@ -450,5 +453,56 @@ describe("Oficial de Justiça 2024 — informações incluídas (pedido do dono,
       (l) => l.prova === "Oficial 2024",
     );
     expect(reg.map((l) => [l.questao, l.gabarito])).toEqual([["Q16", "D"]]);
+  });
+});
+
+describe("guia-top7 — subassunto dentro do título + o que fazer (pedido do dono, 14/12/2026)", () => {
+  it("Sintaxe Q04/2025: Assunto é o subassunto da questão, nunca repete o título", () => {
+    const sintaxe = item("Sintaxe (concordância, regência e colocação)");
+    const linhas = parseQuestoesPorProva(sintaxe.exemplo);
+    const q04 = linhas.find((l) => l.prova === "2025" && l.questao === "Q04")!;
+    expect(q04.gabarito).toBe("C");
+    expect(subassuntoDaQuestao(sintaxe, q04)).toBe("Concordância + regência + colocação");
+    expect(comandoDaQuestao(sintaxe, q04)).toBe(
+      "Pediu a frase correta conferindo concordância, regência e colocação",
+    );
+    expect(comoAcertarQuestao(sintaxe, q04)).toBe(
+      "Conferir sujeito e verbo, a preposição pedida e a posição do pronome; marcar a frase que acerta os três",
+    );
+    // Linha só de regência dentro de Sintaxe → Assunto "Regência".
+    const regencia = linhas.find((l) => l.cobrou === "regência")!;
+    expect(subassuntoDaQuestao(sintaxe, regencia)).toBe("Regência");
+    expect(comoAcertarQuestao(sintaxe, regencia)).toBe(
+      "Conferir a preposição que o verbo ou o nome pede e marcar a frase com a regência certa",
+    );
+    // Descritor genérico igual ao título não vira subassunto inventado.
+    const generica = linhas.find((l) => l.cobrou === "sintaxe")!;
+    expect(subassuntoDaQuestao(sintaxe, generica)).toBeNull();
+  });
+
+  it("Leis: como acertar diz o que fazer no artigo, sem repetir só o assunto", () => {
+    const penal = item("Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)");
+    const linhas = parseQuestoesPorProva(penal.exemplo);
+    expect(subassuntoDaQuestao(penal, linhas[1]!)).toBeNull();
+    expect(comoAcertarQuestao(penal, linhas[1]!)).toMatch(
+      /^Conferir no art\. 299 o crime e a pena e marcar/,
+    );
+  });
+
+  it("lacuna honesta: sem descritor, subassunto é null — Raciocínio Lógico vazio não inventa", () => {
+    const deducao = item("Dedução e estruturas lógicas");
+    const linhas = parseQuestoesPorProva(deducao.exemplo);
+    expect(subassuntoDaQuestao(deducao, linhas[0]!)).toBeNull();
+    expect(comoAcertarQuestao(deducao, linhas[0]!)).toBeNull();
+  });
+
+  it("todas as linhas das básicas: subassunto nunca repete o título do cartão", () => {
+    for (const itemLeitura of LEITURA_RESUMIDA) {
+      const titulo = assuntoCurto(itemLeitura.artigo).toLowerCase();
+      for (const linha of parseQuestoesPorProva(itemLeitura.exemplo)) {
+        const sub = subassuntoDaQuestao(itemLeitura, linha);
+        if (sub !== null) expect(sub.toLowerCase()).not.toBe(titulo);
+      }
+    }
   });
 });

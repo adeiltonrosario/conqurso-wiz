@@ -10,7 +10,9 @@
  *   4. "Como cai na prova"
  *   5. Tabela por prova, uma linha por questão citada no exemplo
  *      contado (prova com cargo + ano, questão, gabarito,
- *      artigo + inciso ★ em Leis / assunto nas Áreas básicas,
+ *      artigo + inciso ★ em Leis / subassunto dentro do título nas
+ *      Áreas básicas (nunca repetir o título — pedido do dono,
+ *      14/12/2026),
  *      comando da questão em resumo simples sobre o assunto, o que
  *      foi cobrado mostrando como acertar esse tipo de questão —
  *      desenho aprovado em 14/12/2026; com filtro por ano e ordem
@@ -38,7 +40,7 @@ import {
 import {
   anosDasLinhas,
   artigoParaExibicao,
-  assuntoCurto,
+  subassuntoDaQuestao,
   comandoDaQuestao,
   comoAcertarQuestao,
   filtrarOrdenarLinhas,
@@ -191,7 +193,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                             )}
                           </>
                         ) : (
-                          assuntoCurto(item.artigo)
+                          subassuntoDaQuestao(item, l) ?? "—"
                         )}
                       </td>
                       <td className="py-1 pr-2">{comandoDaQuestao(item, l) ?? "—"}</td>
