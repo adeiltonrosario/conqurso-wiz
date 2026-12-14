@@ -222,6 +222,7 @@ export const MATERIAS_ESPECIFICO = [
 ];
 
 export const MODELOS_REDACAO = [
+  "Esqueleto universal — manchete, Brasil, dois seja (qualquer tema)",
   "Padrão banca — tese + 2 argumentos + intervenção",
   "Estudo de caso jurídico com fundamentação legal",
   "Dissertação com dados e citação de autoridade",

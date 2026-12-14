@@ -70,13 +70,46 @@ function encaminhamento(): string {
   return `Nesse sentido, o presente texto analisará as principais questões envolvidas, apresentando argumentos que justifiquem essa posição.`;
 }
 
-export function gerarIntroducao(tema: string, _modelo: string): string {
+/** Esqueleto universal do dono: vale para qualquer tema de dissertação argumentativa. */
+export function ehEsqueletoUniversal(modelo: string): boolean {
+  return modelo.includes("Esqueleto universal");
+}
+
+function introducaoEsqueletoUniversal(tema: string): string {
+  return marcarConectivos(
+    `[Manchete negativa, se o assunto é ruim: “O crescente ${tema} tem se tornado uma manchete preocupante em diversos países.” Manchete positiva, se o assunto é bom: “${primeiraMaiuscula(tema)} é amplamente reconhecido(a) como uma das práticas mais enriquecedoras para o desenvolvimento humano.”] Igualmente, essa realidade se mostra também no Brasil, onde [índice ou dado do tema no Brasil]. Seja pela [causa 1], seja pela [causa 2], o problema continua a avançar. Diante da importância do tema, cabe uma análise mais aprofundada.`,
+  );
+}
+
+function desenvolvimentoEsqueletoUniversal(tema: string): string[] {
+  return [
+    marcarConectivos(
+      `[Causa 1] é um dos elementos centrais para compreender ${tema} no Brasil. [Explique a causa 1 com um exemplo concreto da vida real.] Além disso, [segundo efeito da causa 1]. Como consequência, [consequências: o que piora por causa disso].`,
+    ),
+    marcarConectivos(
+      `Outro fator determinante é [causa 2]. Embora existam [o que já existe para enfrentar o problema], [por que isso ainda não basta]. Pesquisas têm mostrado que [dado ou comprovação], o que demonstra a urgência de ações contínuas e estruturadas.`,
+    ),
+  ];
+}
+
+function conclusaoEsqueletoUniversal(tema: string): string {
+  return marcarConectivos(
+    `Diante do exposto, é imprescindível que o Estado [proposta 1: quem faz, o quê e como]. Além disso, [proposta 2]. Assim, somente com iniciativas integradas entre governo, escola e família será possível [retomada do tema: enfrentar ${tema} e o resultado esperado].`,
+  );
+}
+
+export function gerarIntroducao(tema: string, modelo: string): string {
   const limpo = limparTema(tema);
+  if (ehEsqueletoUniversal(modelo)) return introducaoEsqueletoUniversal(limpo);
   return marcarConectivos(`${contextualizacao(limpo)} ${tese(limpo)} ${encaminhamento()}`);
 }
 
 export function gerarDesenvolvimento(tema: string, modelo: string): string[] {
   const limpo = limparTema(tema);
+
+  if (ehEsqueletoUniversal(modelo)) {
+    return desenvolvimentoEsqueletoUniversal(limpo);
+  }
 
   if (modelo.includes("comparativa")) {
     return [
@@ -109,8 +142,9 @@ export function gerarDesenvolvimento(tema: string, modelo: string): string[] {
   ];
 }
 
-export function gerarConclusao(tema: string, _modelo: string): string {
+export function gerarConclusao(tema: string, modelo: string): string {
   const limpo = limparTema(tema);
+  if (ehEsqueletoUniversal(modelo)) return conclusaoEsqueletoUniversal(limpo);
   return marcarConectivos(`Diante do exposto, fica evidente que ${limpo} constitui questão de relevante importância para o desenvolvimento social. Assim, torna-se urgente a adoção de políticas públicas integradas, além do engajamento da sociedade civil, a fim de superar os obstáculos identificados e construir uma realidade mais justa e efetiva.`);
 }
 

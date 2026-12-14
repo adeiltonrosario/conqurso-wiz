@@ -22,6 +22,8 @@ export type GuiaBloco = {
 export type PassoCaso = {
   passo: string;
   texto: string;
+  /** Exemplo pronto logo abaixo do comando (aula do esqueleto universal). */
+  exemplo?: string;
 };
 
 export type ComentarioParte = {
@@ -181,3 +183,123 @@ export const EXEMPLO_CASO: ExemploCaso = {
     "Resposta direta: sim, é falta — art. 90, I, a. Não precisa contar a história toda de novo.",
   ],
 };
+
+/**
+ * Esqueleto universal do dono (arquivo "TIPO REDAÇÃO PARA TODAS AS PROVAS"):
+ * o mesmo esqueleto monta qualquer tema de dissertação argumentativa.
+ * Só muda o tema e o tom da manchete; os comandos de abertura são os mesmos.
+ */
+export const ESQUELETO_UNIVERSAL: { titulo: string; frase: string; passos: PassoCaso[] } = {
+  titulo: "Esqueleto universal — para qualquer tema",
+  frase: "Manchete, Brasil, dois seja — desenvolve cada seja, conclui propondo.",
+  passos: [
+    {
+      passo: "Introdução 1 — Manchete",
+      texto:
+        "Assunto ruim, manchete negativa: “O crescente [tema] tem se tornado uma manchete preocupante em diversos países.” Assunto bom, manchete positiva: “[Tema] é amplamente reconhecido(a) como uma das práticas mais enriquecedoras para o desenvolvimento humano.”",
+      exemplo:
+        "Exemplo (assunto ruim): “O crescente uso de drogas entre jovens tem se tornado uma manchete preocupante em diversos países.” Exemplo (assunto bom): “A leitura é amplamente reconhecida como uma das práticas mais enriquecedoras para o desenvolvimento humano.”",
+    },
+    {
+      passo: "Introdução 2 — Transição para o Brasil",
+      texto:
+        "Sempre uma frase remetendo ao Brasil: “Igualmente, essa realidade se mostra também no Brasil, onde índices alarmantes revelam...” ou “Entretanto, no Brasil, essa realidade não se consolida plenamente, pois...”.",
+      exemplo:
+        "Exemplo: “Igualmente, essa realidade se mostra também no Brasil, onde índices alarmantes revelam a expansão do consumo precoce.” Ou: “Entretanto, no Brasil, essa realidade não se consolida plenamente, pois os índices de hábitos de leitura ainda são inferiores ao esperado.”",
+    },
+    {
+      passo: "Introdução 3 — Duas causas claras, com os dois seja",
+      texto:
+        "“Seja pela [causa 1], seja pela [causa 2], o problema continua a avançar” (ou “o problema se perpetua no país”). As duas causas serão retomadas nos dois desenvolvimentos.",
+      exemplo:
+        "Exemplo: “Seja pela vulnerabilidade social que expõe adolescentes a ambientes de risco, seja pela ausência de políticas públicas eficazes de prevenção, o problema continua a avançar.”",
+    },
+    {
+      passo: "Introdução 4 — Fechamento",
+      texto: "Sempre a mesma frase: “Diante da importância do tema, cabe uma análise mais aprofundada.”",
+      exemplo:
+        "Exemplo: “Diante da importância do tema, cabe uma análise mais aprofundada.” É a mesma frase em qualquer tema — só copiar.",
+    },
+    {
+      passo: "Desenvolvimento 1 — Explique o 1º seja",
+      texto:
+        "“[Causa 1] é um dos elementos centrais para compreender...” + exemplo concreto + “Além disso,...” + “Como consequência,...”.",
+      exemplo:
+        "Exemplo: “A vulnerabilidade social é um dos elementos centrais para compreender o avanço do consumo de drogas entre jovens brasileiros... Além disso, a ausência de espaços de lazer... Como consequência, aumentam os índices de evasão escolar, violência urbana e internações hospitalares.”",
+    },
+    {
+      passo: "Desenvolvimento 2 — Explique o 2º seja",
+      texto:
+        "“Outro fator determinante é [causa 2].” + “Embora existam...” + “Pesquisas têm mostrado que..., o que demonstra...”.",
+      exemplo:
+        "Exemplo: “Outro fator determinante é a insuficiência das políticas públicas voltadas à prevenção. Embora existam programas educacionais, eles são pontuais... Pesquisas nacionais têm mostrado que muitos adolescentes experimentam drogas por curiosidade..., o que demonstra a urgência de ações contínuas e estruturadas.”",
+    },
+    {
+      passo: "Conclusão — Proposta + retomada do tema",
+      texto:
+        "“Diante do exposto, é imprescindível que o Estado...” + “Além disso,...” + “Assim, somente com iniciativas integradas entre governo, escola e família será possível...” e ponto final.",
+      exemplo:
+        "Exemplo: “Diante do exposto, é imprescindível que o Estado fortaleça políticas de prevenção... Além disso, campanhas nacionais permanentes devem ser implementadas... Assim, somente com iniciativas integradas entre governo, escola e família será possível enfrentar de forma efetiva o avanço do consumo de drogas entre adolescentes...”",
+    },
+  ],
+};
+
+/** Os dois exemplos completos do arquivo do dono, no esqueleto universal. */
+export const EXEMPLOS_ESQUELETO_UNIVERSAL: ExemploRedacao[] = [
+  {
+    tema: "O aumento do uso de drogas entre jovens",
+    introducao:
+      "O crescente uso de drogas entre jovens tem se tornado uma manchete preocupante em diversos países. Igualmente, essa realidade se mostra também no Brasil, onde índices alarmantes revelam a expansão do consumo precoce. Seja pela vulnerabilidade social que expõe adolescentes a ambientes de risco, seja pela ausência de políticas públicas eficazes de prevenção, o problema continua a avançar. Diante da importância do tema, cabe uma análise mais aprofundada.",
+    desenvolvimento: [
+      "A vulnerabilidade social é um dos elementos centrais para compreender o avanço do consumo de drogas entre jovens brasileiros. Em comunidades marcadas pela desigualdade, a falta de oportunidades profissionais e educacionais cria um cenário propício para que adolescentes sejam aliciados por traficantes, que enxergam nesses grupos uma mão de obra facilmente manipulável. Além disso, a ausência de espaços de lazer, cultura e esporte faz com que muitos jovens encontrem nas drogas uma falsa sensação de pertencimento e alívio emocional. Como consequência, aumentam os índices de evasão escolar, violência urbana e internações hospitalares.",
+      "Outro fator determinante é a insuficiência das políticas públicas voltadas à prevenção. Embora existam programas educacionais, eles são pontuais, fragmentados e incapazes de acompanhar a velocidade com que o tráfico alcança novos territórios. A falta de profissionais especializados nas escolas e a inexistência de campanhas permanentes de conscientização contribuem para que o jovem permaneça desinformado sobre riscos reais. Pesquisas nacionais têm mostrado que muitos adolescentes experimentam drogas por curiosidade, influenciados pela banalização do tema nas redes sociais, o que demonstra a urgência de ações contínuas e estruturadas.",
+    ],
+    conclusao:
+      "Diante do exposto, é imprescindível que o Estado fortaleça políticas de prevenção, amplie o acesso a atividades educativas e culturais e ofereça apoio psicológico contínuo aos jovens em situação de vulnerabilidade. Além disso, campanhas nacionais permanentes devem ser implementadas para combater a desinformação e reduzir a influência do tráfico. Assim, somente com iniciativas integradas entre governo, escola e família será possível enfrentar de forma efetiva o avanço do consumo de drogas entre adolescentes e promover uma sociedade mais saudável e consciente.",
+    comentarios: [
+      {
+        parte: "Introdução",
+        texto:
+          "Manchete negativa + transição para o Brasil + dois seja (vulnerabilidade social; ausência de políticas públicas) + fechamento fixo.",
+      },
+      {
+        parte: "Desenvolvimento",
+        texto:
+          "Cada parágrafo explica um seja: o 1º com “Além disso” e “Como consequência”; o 2º com “Outro fator determinante”, “Embora existam” e “Pesquisas nacionais têm mostrado”.",
+      },
+      {
+        parte: "Conclusão",
+        texto:
+          "“Diante do exposto” + proposta + “Além disso” + “Assim, somente com... será possível” retomando o tema.",
+      },
+    ],
+  },
+  {
+    tema: "A importância da leitura na formação do indivíduo",
+    introducao:
+      "A leitura é amplamente reconhecida como uma das práticas mais enriquecedoras para o desenvolvimento humano. Entretanto, no Brasil, essa realidade não se consolida plenamente, pois os índices de hábitos de leitura ainda são inferiores ao esperado. Seja pela falta de acesso a livros de qualidade, seja pela ausência de incentivo familiar e escolar contínuo, o problema se perpetua no país. Diante da importância do tema, cabe uma análise mais aprofundada.",
+    desenvolvimento: [
+      "A leitura desempenha papel fundamental na formação crítica, intelectual e emocional do indivíduo. Por meio dela, o leitor amplia vocabulário, exercita a imaginação, melhora a escrita e desenvolve maior capacidade argumentativa. Entretanto, no Brasil, muitas famílias não possuem livros em casa, e o hábito de leitura é frequentemente substituído por conteúdos rápidos e superficiais das redes sociais. Essa realidade compromete o desenvolvimento cognitivo e limita o potencial educacional de milhões de jovens, prejudicando seu desempenho escolar e sua inserção profissional futura.",
+      "Outro aspecto relevante refere-se ao acesso limitado a bibliotecas e materiais de qualidade. Em diversas regiões, bibliotecas públicas são escassas, e escolas carecem de acervos atualizados. Além disso, faltam políticas permanentes que incentivem a leitura desde a infância, como clubes de leitura, projetos interdisciplinares e campanhas de valorização do livro. Pesquisas mostram que crianças estimuladas a ler desde cedo desenvolvem maior capacidade de concentração e compreensão textual, reforçando a importância de estratégias institucionais que aproximem o estudante do universo literário.",
+    ],
+    conclusao:
+      "Portanto, torna-se essencial que o poder público amplie investimentos em bibliotecas, distribua livros a famílias de baixa renda e incentive práticas de leitura nas escolas. Somado a isso, campanhas midiáticas e projetos comunitários podem despertar o interesse da população pelo universo literário. Com iniciativas conjuntas, Brasil poderá fortalecer a cultura da leitura e garantir que mais indivíduos se beneficiem dos inúmeros potenciais da leitura.",
+    comentarios: [
+      {
+        parte: "Introdução",
+        texto:
+          "Manchete positiva + “Entretanto, no Brasil,...” + dois seja (falta de acesso a livros; ausência de incentivo) + fechamento fixo.",
+      },
+      {
+        parte: "Desenvolvimento",
+        texto:
+          "O 1º parágrafo traz os benefícios e o diagnóstico; o 2º explica o acesso e o incentivo, com “Além disso” e “Pesquisas mostram”.",
+      },
+      {
+        parte: "Conclusão",
+        texto:
+          "“Portanto” + proposta do poder público + “Somado a isso” + retomada: fortalecer a cultura da leitura.",
+      },
+    ],
+  },
+];

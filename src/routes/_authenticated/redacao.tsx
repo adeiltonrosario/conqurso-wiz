@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Check, ChevronDown, Loader2, Sparkles, Pencil, Bot } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +19,8 @@ import {
   CONTEXTO_PROVAS,
   EXEMPLO_CASO,
   EXEMPLO_REDACAO,
+  EXEMPLOS_ESQUELETO_UNIVERSAL,
+  type ExemploRedacao,
   GUIA_CONCLUSAO,
   GUIA_DESENVOLVIMENTO,
   GUIA_INTRODUCAO,
@@ -156,20 +159,20 @@ function ChecklistEntrega() {
 }
 
 /** Exemplo resolvido de redação, com o comentário de cada parte. */
-function ExemploRedacaoConteudo() {
+function ExemploRedacaoConteudo({ exemplo = EXEMPLO_REDACAO }: { exemplo?: ExemploRedacao }) {
   const partes: { parte: string; paragrafos: string[] }[] = [
-    { parte: "Introdução", paragrafos: [EXEMPLO_REDACAO.introducao] },
-    { parte: "Desenvolvimento", paragrafos: EXEMPLO_REDACAO.desenvolvimento },
-    { parte: "Conclusão", paragrafos: [EXEMPLO_REDACAO.conclusao] },
+    { parte: "Introdução", paragrafos: [exemplo.introducao] },
+    { parte: "Desenvolvimento", paragrafos: exemplo.desenvolvimento },
+    { parte: "Conclusão", paragrafos: [exemplo.conclusao] },
   ];
   return (
     <div className="space-y-3">
       <p className="text-sm">
         <span className="font-bold">Tema: </span>
-        {EXEMPLO_REDACAO.tema}
+        {exemplo.tema}
       </p>
       {partes.map(({ parte, paragrafos }) => {
-        const comentario = EXEMPLO_REDACAO.comentarios.find((c) => c.parte === parte);
+        const comentario = exemplo.comentarios.find((c) => c.parte === parte);
         return (
           <div key={parte} className="space-y-1">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -281,6 +284,8 @@ function RedacaoPage() {
       titulo="Criação de redação"
       descricao="Tema ou estudo de caso, modelo de estrutura, guia de como fazer e até 35 linhas com conectivos grifados."
     >
+      <AulaEsqueletoUniversal />
+
       <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="space-y-2">
           <Label htmlFor="tema">Tema ou estudo de caso</Label>
@@ -361,6 +366,16 @@ function RedacaoPage() {
         </Button>
         <LegendaCores />
       </section>
+
+      <SecaoDobravel titulo="Esqueleto universal — os dois exemplos completos">
+        <div className="space-y-3">
+          {EXEMPLOS_ESQUELETO_UNIVERSAL.map((exemplo) => (
+            <div key={exemplo.tema} className="rounded-lg border border-border bg-secondary/40 p-3">
+              <ExemploRedacaoConteudo exemplo={exemplo} />
+            </div>
+          ))}
+        </div>
+      </SecaoDobravel>
 
       <SecaoDobravel titulo="Exemplo resolvido de redação">
         <ExemploRedacaoConteudo />

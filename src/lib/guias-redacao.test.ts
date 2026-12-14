@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   CHECKLIST_ENTREGA,
   CONTEXTO_PROVAS,
+  ESQUELETO_UNIVERSAL,
   EXEMPLO_CASO,
   EXEMPLO_REDACAO,
+  EXEMPLOS_ESQUELETO_UNIVERSAL,
   GUIA_CONCLUSAO,
   GUIA_DESENVOLVIMENTO,
   GUIA_INTRODUCAO,
@@ -123,5 +125,53 @@ describe("exemplo resolvido de estudo de caso", () => {
     expect(texto).toContain("Fato 1");
     expect(texto).toContain("Fato 2");
     expect(texto).toContain("sem prévia autorização");
+  });
+});
+
+describe("esqueleto universal", () => {
+  it("tem os comandos na ordem: manchete, Brasil, dois seja, fechamento, desenvolvimentos e conclusão", () => {
+    const passos = ESQUELETO_UNIVERSAL.passos.map((p) => p.passo).join(" | ");
+    expect(passos).toContain("Manchete");
+    expect(passos).toContain("Transição para o Brasil");
+    expect(passos).toContain("dois seja");
+    expect(passos).toContain("Fechamento");
+    expect(passos).toContain("1º seja");
+    expect(passos).toContain("2º seja");
+    expect(passos).toContain("Conclusão");
+    const texto = ESQUELETO_UNIVERSAL.passos.map((p) => p.texto).join(" ");
+    expect(texto).toContain("Diante da importância do tema, cabe uma análise mais aprofundada.");
+    expect(texto).toContain("Assim, somente com");
+    expect(texto).toContain("será possível");
+  });
+
+  it("a aula traz exemplo pronto logo abaixo de cada comando", () => {
+    expect(ESQUELETO_UNIVERSAL.passos).toHaveLength(7);
+    for (const passo of ESQUELETO_UNIVERSAL.passos) {
+      expect(passo.exemplo?.trim().length).toBeGreaterThan(0);
+      expect(passo.exemplo).toContain("Exemplo");
+    }
+  });
+
+  it("traz os dois exemplos completos do arquivo, com as correções de digitação", () => {
+    expect(EXEMPLOS_ESQUELETO_UNIVERSAL).toHaveLength(2);
+    const [drogas, leitura] = EXEMPLOS_ESQUELETO_UNIVERSAL;
+    expect(drogas!.tema).toContain("drogas entre jovens");
+    expect(leitura!.tema).toContain("importância da leitura");
+    for (const exemplo of EXEMPLOS_ESQUELETO_UNIVERSAL) {
+      expect(exemplo.introducao).toContain("Seja pela");
+      expect(exemplo.introducao).toContain(
+        "Diante da importância do tema, cabe uma análise mais aprofundada.",
+      );
+      expect(exemplo.desenvolvimento).toHaveLength(2);
+      semVazio(exemplo.desenvolvimento);
+      expect(exemplo.comentarios).toHaveLength(3);
+    }
+    expect(drogas!.introducao).toContain("manchete preocupante");
+    expect(drogas!.conclusao).toContain("Assim, somente com");
+    expect(drogas!.conclusao).not.toContain("(podem)");
+    expect(drogas!.conclusao).not.toContain("Assim, Somente");
+    expect(leitura!.introducao).toContain("Entretanto, no Brasil,");
+    expect(leitura!.conclusao).toContain("cultura da leitura");
+    expect(leitura!.conclusao).not.toContain("cultura leitura");
   });
 });

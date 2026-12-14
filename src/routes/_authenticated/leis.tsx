@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
@@ -702,6 +703,7 @@ function LeisPage() {
         className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
       >
         {cabecalhoDaParte("redacao")}
+        <AulaEsqueletoUniversal />
         {materiasPorParte.redacao.length > 0 && botoesDeMaterias("redacao")}
         <p className="text-sm">
           {CONTEXTO_PROVAS.find((c) => c.prova.startsWith("TJ SP — Escrevente"))?.texto}{" "}
