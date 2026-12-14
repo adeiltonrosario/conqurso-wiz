@@ -140,21 +140,17 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
             </span>
           )}
           <span className="mt-1 block overflow-x-auto">
-            <table className="w-full min-w-[760px] table-fixed text-xs">
+            <table className="w-full min-w-[680px] table-fixed text-xs">
               <colgroup>
+                <col className="w-[20%]" />
                 <col className="w-[14%]" />
-                <col className="w-[7%]" />
-                <col className="w-[5%]" />
-                <col className="w-[14%]" />
-                <col className="w-[20%]" />
-                <col className="w-[20%]" />
-                <col className="w-[20%]" />
+                <col className="w-[22%]" />
+                <col className="w-[22%]" />
+                <col className="w-[22%]" />
               </colgroup>
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-1 pr-2 font-medium">Prova</th>
-                  <th className="py-1 pr-2 font-medium">Questão</th>
-                  <th className="py-1 pr-2 font-medium">Gab.</th>
+                  <th className="py-1 pr-2 font-medium">Prova · Questão · Gab.</th>
                   <th className="py-1 pr-2 font-medium">{rotulosSecaoLeitura(item.materia).coluna}</th>
                   <th className="py-1 pr-2 font-medium">Comando da questão</th>
                   <th className="py-1 pr-2 font-medium">O que foi cobrado</th>
@@ -176,9 +172,11 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                       key={`${l.prova}|${l.questao}`}
                       className="border-b border-border/60 align-top last:border-0"
                     >
-                      <td className="py-1 pr-2">{nomeProvaComCargo(l.prova)}</td>
-                      <td className="py-1 pr-2 whitespace-nowrap font-semibold">{l.questao}</td>
-                      <td className="py-1 pr-2 text-center font-semibold">{l.gabarito ?? "—"}</td>
+                      <td className="py-1 pr-2">
+                        {nomeProvaComCargo(l.prova)} ·{" "}
+                        <span className="font-semibold">{l.questao}</span> ·{" "}
+                        <span className="font-semibold">{l.gabarito ?? "—"}</span>
+                      </td>
                       <td className="py-1 pr-2">
                         {ehMateriaJuridica(item.materia) ? (
                           <>
@@ -205,7 +203,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                       <td className="py-1 pr-2 text-muted-foreground">
                         {comoAcertarQuestao(item, l) ?? "—"}
                       </td>
-                      <td className="py-1">
+                      <td className="break-words py-1">
                         {(() => {
                           const alt = alternativaCorretaDaQuestao(item, l);
                           if (!alt) return "—";
