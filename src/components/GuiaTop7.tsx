@@ -9,8 +9,11 @@
  *   3. Definições dos subtemas, cada uma com um exemplo curto
  *   4. "Como cai na prova"
  *   5. Tabela por prova, uma linha por questão citada no exemplo
- *      contado (prova, questão, gabarito, artigo/inciso, o que foi
- *      cobrado) — substitui o texto corrido "Como cobrou: …"
+ *      contado (prova com cargo + ano, questão, gabarito,
+ *      artigo + inciso ★ em Leis / assunto nas Áreas básicas,
+ *      comando da questão em resumo simples sobre o assunto, o que
+ *      foi cobrado — desenho aprovado em 14/12/2026) — substitui o
+ *      texto corrido "Como cobrou: …"
  *   6. Frase para gravar no fim
  *
  * O título com o número e o selo TOP 7 fica por conta de quem chama o
@@ -23,9 +26,17 @@
  * tabela difere do total contado do item, a nota abaixo da tabela
  * mostra a diferença.
  */
-import { rotulosSecaoLeitura, type ItemLeitura } from "@/lib/leis-resumidas";
 import {
+  ehMateriaJuridica,
+  rotulosSecaoLeitura,
+  type ItemLeitura,
+} from "@/lib/leis-resumidas";
+import {
+  artigoParaExibicao,
+  assuntoCurto,
+  comandoDaQuestao,
   guiaDetalhadoDe,
+  nomeProvaComCargo,
   parseQuestoesPorProva,
 } from "@/lib/guia-top7";
 
@@ -80,22 +91,41 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                   <th className="py-1 pr-2 font-medium">Questão</th>
                   <th className="py-1 pr-2 font-medium">Gab.</th>
                   <th className="py-1 pr-2 font-medium">{rotulosSecaoLeitura(item.materia).coluna}</th>
+                  <th className="py-1 pr-2 font-medium">Comando da questão</th>
                   <th className="py-1 font-medium">O que foi cobrado</th>
                 </tr>
               </thead>
               <tbody>
-                {linhas.map((l) => (
-                  <tr
-                    key={`${l.prova}|${l.questao}`}
-                    className="border-b border-border/60 align-top last:border-0"
-                  >
-                    <td className="py-1 pr-2 whitespace-nowrap">{l.prova}</td>
-                    <td className="py-1 pr-2 whitespace-nowrap font-semibold">{l.questao}</td>
-                    <td className="py-1 pr-2 text-center font-semibold">{l.gabarito ?? "—"}</td>
-                    <td className="py-1 pr-2 whitespace-nowrap">{l.artigo || "—"}</td>
-                    <td className="py-1 text-muted-foreground">{l.cobrou || "—"}</td>
-                  </tr>
-                ))}
+                {linhas.map((l) => {
+                  const artigo = artigoParaExibicao(l.artigo);
+                  return (
+                    <tr
+                      key={`${l.prova}|${l.questao}`}
+                      className="border-b border-border/60 align-top last:border-0"
+                    >
+                      <td className="py-1 pr-2 whitespace-nowrap">{nomeProvaComCargo(l.prova)}</td>
+                      <td className="py-1 pr-2 whitespace-nowrap font-semibold">{l.questao}</td>
+                      <td className="py-1 pr-2 text-center font-semibold">{l.gabarito ?? "—"}</td>
+                      <td className="py-1 pr-2 whitespace-nowrap">
+                        {ehMateriaJuridica(item.materia) ? (
+                          <>
+                            {artigo.texto}
+                            {artigo.inciso && (
+                              <span className="text-amber-600" title="Inciso que decide">
+                                {" "}
+                                ★
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          assuntoCurto(item.artigo)
+                        )}
+                      </td>
+                      <td className="py-1 pr-2">{comandoDaQuestao(item, l) ?? "—"}</td>
+                      <td className="py-1 text-muted-foreground">{l.cobrou || "—"}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </span>

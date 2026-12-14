@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { LEITURA_RESUMIDA } from "./leis-resumidas";
 import {
   GUIAS_DETALHADOS,
+  artigoParaExibicao,
+  assuntoCurto,
+  comandoDaQuestao,
   guiaDetalhadoDe,
+  nomeProvaComCargo,
   parseQuestoesPorProva,
   parseTabelaPorProva,
   somaTabela,
@@ -189,5 +193,80 @@ describe("guia-top7 — tabela por questão dos Artigos cobrados", () => {
   it("sem exemplo ou sem citação de questão, não há tabela — a tela mostra o texto como estava", () => {
     expect(parseQuestoesPorProva(undefined)).toEqual([]);
     expect(parseQuestoesPorProva("1 por prova nos 5 PDFs, sempre mascarada.")).toEqual([]);
+  });
+});
+
+describe("guia-top7 — colunas da tabela Por prova (desenho aprovado 14/12/2026)", () => {
+  it("Prova com cargo + ano, nunca só o ano", () => {
+    expect(nomeProvaComCargo("2018")).toBe("Escrevente TJ SP 2018");
+    expect(nomeProvaComCargo("2024 (08/09)")).toBe("Escrevente TJ SP 2024 (08/09)");
+    expect(nomeProvaComCargo("Reaplicação 2024")).toBe("Escrevente TJ SP 2024 (reaplicação)");
+    expect(nomeProvaComCargo("Escrevente 2025")).toBe("Escrevente TJ SP 2025");
+    expect(nomeProvaComCargo("Oficial 2024")).toBe("Oficial de Justiça TJ SP 2024");
+    expect(nomeProvaComCargo("Analista 2025")).toBe("Analista de Sistemas TJ SP 2025");
+    expect(nomeProvaComCargo("Assistente 2024")).toBe("Assistente Social TJ SP 2024");
+    expect(nomeProvaComCargo("Psicólogo 2024")).toBe("Psicólogo TJ SP 2024");
+    expect(nomeProvaComCargo("")).toBe("—");
+  });
+
+  it("em Leis, artigo + inciso com estrela; parágrafo/caput sem estrela", () => {
+    expect(artigoParaExibicao("art. 5º, LXVII")).toEqual({ texto: "art. 5º, LXVII", inciso: true });
+    expect(artigoParaExibicao("art. 293, IV").inciso).toBe(true);
+    expect(artigoParaExibicao("art. 296, §1º, II").inciso).toBe(true);
+    expect(artigoParaExibicao("art. 305")).toEqual({ texto: "art. 305", inciso: false });
+    expect(artigoParaExibicao("art. 54, §2º);")).toEqual({ texto: "art. 54, §2º", inciso: false });
+    expect(artigoParaExibicao("art. 311-A, caput").inciso).toBe(false);
+    expect(artigoParaExibicao("art. 345, parágrafo único").inciso).toBe(false);
+    expect(artigoParaExibicao("")).toEqual({ texto: "—", inciso: false });
+  });
+
+  it("comando em resumo simples sobre o assunto — Penal e Português da prévia aprovada", () => {
+    const penal = item("Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)");
+    const linhasPenal = parseQuestoesPorProva(penal.exemplo);
+    expect(comandoDaQuestao(penal, linhasPenal[1]!)).toBe(
+      "Pediu o crime de indicar outra pessoa como condutora",
+    );
+    expect(comandoDaQuestao(penal, linhasPenal[0]!)).toBe(
+      "Pediu o que a lei diz sobre supressão de documento",
+    );
+
+    const sintaxe = item("Sintaxe (concordância, regência e colocação)");
+    const linhasSintaxe = parseQuestoesPorProva(sintaxe.exemplo);
+    expect(comandoDaQuestao(sintaxe, linhasSintaxe[0]!)).toBe(
+      "Pediu a reescrita que mantém o sentido e a norma-padrão",
+    );
+    expect(comandoDaQuestao(sintaxe, linhasSintaxe[1]!)).toBe(
+      "Pediu a frase com a concordância correta",
+    );
+    expect(comandoDaQuestao(sintaxe, linhasSintaxe[2]!)).toBe(
+      "Pediu a colocação correta do pronome na frase",
+    );
+  });
+
+  it("assunto preenchido nas Áreas básicas (coluna Assunto)", () => {
+    expect(assuntoCurto("Sintaxe (concordância, regência e colocação)")).toBe("Sintaxe");
+    expect(assuntoCurto("Dedução e estruturas lógicas")).toBe("Dedução e estruturas lógicas");
+    expect(assuntoCurto("Windows e Explorador de Arquivos")).toBe("Windows e Explorador de Arquivos");
+  });
+
+  it("sem dado suficiente, comando é null — Raciocínio Lógico e Informática vazios não inventam", () => {
+    const deducao = item("Dedução e estruturas lógicas");
+    const linhas = parseQuestoesPorProva(deducao.exemplo);
+    expect(comandoDaQuestao(deducao, linhas[0]!)).toBeNull();
+    const windows = item("Windows e Explorador de Arquivos");
+    const linhasWindows = parseQuestoesPorProva(windows.exemplo);
+    expect(comandoDaQuestao(windows, linhasWindows[0]!)).toBeNull();
+    expect(comandoDaQuestao(windows, linhasWindows[1]!)).toMatch(/Pediu sobre Windows/);
+  });
+
+  it("todas as linhas de todas as matérias têm prova com cargo e comando ou lacuna honesta", () => {
+    for (const itemLeitura of LEITURA_RESUMIDA) {
+      for (const linha of parseQuestoesPorProva(itemLeitura.exemplo)) {
+        const nome = nomeProvaComCargo(linha.prova);
+        expect(nome).not.toMatch(/^\d{4}$/);
+        const comando = comandoDaQuestao(itemLeitura, linha);
+        if (comando !== null) expect(comando).toMatch(/^Pediu[ ,]/);
+      }
+    }
   });
 });

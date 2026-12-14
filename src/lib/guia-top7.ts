@@ -243,6 +243,14 @@ function limparCobrou(texto: string): string {
   const igual = limpo.indexOf(" = ");
   if (igual >= 0) limpo = limpo.slice(0, igual).trim();
   limpo = limpo.replace(/[,;\s]+$/, "").replace(/\.$/, "").trim();
+  // Sobra de pontuação da citação: ") ", "; reaplicação", " e" no fim.
+  limpo = limpo
+    .replace(/;\s*reaplicação$/i, "")
+    .replace(/\s+e$/, "")
+    .trim();
+  if (limpo.endsWith(")") && !limpo.includes("(")) {
+    limpo = limpo.slice(0, -1).trim();
+  }
   return limpo;
 }
 
@@ -259,7 +267,11 @@ function extrairArtigo(texto: string): { artigo: string; resto: string } {
   let i = 1;
   while (i < partes.length) {
     const p = partes[i] ?? "";
-    if (/^(§+\s*\d|parágrafo único|caput|IV|III|II|I|V|VI|VII|VIII|IX|X|\d+|e\s+\d+)/i.test(p)) {
+    if (
+      /^(§+\s*\d|parágrafo único|caput\b|[IVXLCDM]+(\s+e\s+(§.*|[IVXLCDM]+)|\s+a\s+[IVXLCDM]+)?$|\d+|e\s+\d+)/.test(
+        p,
+      )
+    ) {
       artigo += `, ${p}`;
       i++;
     } else {
@@ -435,4 +447,234 @@ function dedupQuestoes(linhas: LinhaQuestaoPorProva[]): LinhaQuestaoPorProva[] {
     vistas.add(chave);
     return true;
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Colunas da tabela "Por prova" — desenho aprovado em 14/12/2026     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Nome da prova com cargo + ano ("Escrevente TJ SP 2018"), nunca só
+ * o ano. Os rótulos nus (2018, 2021, 2023, 2024 (08/09), Reaplicação
+ * 2024, 2025) são as provas de Escrevente TJ SP contadas; os demais
+ * já trazem o cargo abreviado e ganham o nome como aparece no resto
+ * do aplicativo (PROVAS_CONTADAS). Rótulo desconhecido volta como
+ * está — nada é inventado.
+ */
+export function nomeProvaComCargo(prova: string): string {
+  const rotulo = prova.trim();
+  if (!rotulo) return "—";
+  if (/^\d{4}$/.test(rotulo)) return `Escrevente TJ SP ${rotulo}`;
+  if (rotulo === "2024 (08/09)") return "Escrevente TJ SP 2024 (08/09)";
+  if (rotulo === "Reaplicação 2024") return "Escrevente TJ SP 2024 (reaplicação)";
+  if (rotulo === "Escrevente 2025") return "Escrevente TJ SP 2025";
+  if (rotulo === "Oficial 2024") return "Oficial de Justiça TJ SP 2024";
+  if (rotulo === "Analista 2025") return "Analista de Sistemas TJ SP 2025";
+  if (rotulo === "Assistente 2024") return "Assistente Social TJ SP 2024";
+  if (rotulo === "Psicólogo 2024") return "Psicólogo TJ SP 2024";
+  return rotulo;
+}
+
+/**
+ * Artigo para exibição em Leis: artigo + inciso quando houver
+ * (ex.: "art. 5º, LXVII"), com `inciso: true` para a tela marcar a
+ * estrela dourada no inciso que decide. Parágrafo (§), caput e
+ * parágrafo único não são inciso — sem estrela. Limpa sobra de
+ * pontuação da citação ("art. 54, §2º);" → "art. 54, §2º").
+ */
+export function artigoParaExibicao(artigo: string): { texto: string; inciso: boolean } {
+  const texto = artigo
+    .trim()
+    .replace(/[);.\s]+$/, "")
+    .trim();
+  if (!texto) return { texto: "—", inciso: false };
+  const inciso = /,\s*(?:§[^,]*,\s*)?[IVXLCDM]+(\s+(?:e|a)\s+(?:§.*|[IVXLCDM]+))?$/.test(texto);
+  return { texto, inciso };
+}
+
+/** Assunto curto para a coluna Assunto das Áreas básicas. */
+export function assuntoCurto(artigoDoItem: string): string {
+  return (artigoDoItem.split(" (")[0] ?? artigoDoItem).trim();
+}
+
+/** Matérias básicas (assunto, não artigo) — mesmas chaves de leis-resumidas. */
+const CHAVES_BASICAS = new Set([
+  "portugues",
+  "raciocinio logico",
+  "matematica",
+  "informatica",
+  "atualidades",
+  "contabilidade",
+  "estatistica",
+]);
+
+function chaveSimples(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/^direito\s+/, "")
+    .replace(/^nocoes de\s+/, "")
+    .replace(/^lingua portuguesa$/, "portugues")
+    .trim();
+}
+
+/**
+ * "O que foi cobrado" limpo para derivar o comando: sem gabarito
+ * solto, sem nota de reconciliação ("Zero em...", "Ressalva:...",
+ * "primeira cobrança verificada"), sem parêntese externo. Devolve ""
+ * quando o texto não sustenta um comando — a tela mostra "—" e a
+ * linha entra na lista de lacunas para extração posterior.
+ */
+function cobrouParaComando(cobrou: string): string {
+  let limpo = cobrou.trim();
+  limpo = limpo.replace(/^gab(?:arito)?\.?\s*[A-E]\b\s*[-—:,]?\s*/i, "");
+  limpo = limpo.split(/\.\s+(?:Zero|Ressalva|Não conta|Fora)\b/)[0] ?? limpo;
+  limpo = limpo.replace(/\s*\(gabarito oficial[^)]*\)/gi, "");
+  if (limpo.startsWith("(") && limpo.endsWith(")")) limpo = limpo.slice(1, -1).trim();
+  // Artefatos da citação: "); diagramas com figura" → "diagramas com
+  // figura"; "quem é quem (" → "quem é quem"; "— voz passiva" idem.
+  limpo = limpo.replace(/^\);\s*/, "").replace(/^—\s*/, "");
+  const fechaParen = limpo.indexOf("); ");
+  if (fechaParen >= 0 && !limpo.slice(0, fechaParen).includes("(")) {
+    limpo = limpo.slice(fechaParen + 3).trim();
+  }
+  limpo = limpo.replace(/\s*\($/, "").trim();
+  limpo = limpo.replace(/[;.\s]+$/, "").replace(/\s+e$/, "").trim();
+  if (limpo.endsWith(")") && !limpo.includes("(")) limpo = limpo.slice(0, -1).trim();
+  const semSentido =
+    limpo.length < 4 ||
+    /^(idem|anulada|não conta|fora do top 7|primeira cobrança|referência temática|só rótulo|a única questão|não contada|sem artigo único|não identificado|excluída|psicólogo|assistente|oficial|analista|enunciado não verificado|as duas de|na versão \d)/i.test(
+      limpo,
+    ) ||
+    /^[^\p{L}\p{N}]+$/u.test(limpo);
+  return semSentido ? "" : limpo;
+}
+
+function truncar(texto: string, max = 120): string {
+  return texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto;
+}
+
+function minuscula(texto: string): string {
+  // Sigla (HC, HD) fica como está; só baixa a inicial de palavra comum.
+  if (/^[A-ZÀ-Ú]{2}/.test(texto)) return texto;
+  return texto.charAt(0).toLowerCase() + texto.slice(1);
+}
+
+/** Descritores de Português → o que a questão pediu, em resumo simples. */
+const COMANDO_PORTUGUES: Record<string, string> = {
+  reescrita: "Pediu a reescrita que mantém o sentido e a norma-padrão",
+  concordância: "Pediu a frase com a concordância correta",
+  "concordância verbal": "Pediu a frase com a concordância verbal correta",
+  "concordância nominal": "Pediu a frase com a concordância nominal correta",
+  colocação: "Pediu a colocação correta do pronome na frase",
+  "colocação desabonada": "Pediu a colocação do pronome que a norma-padrão desabona",
+  regência: "Pediu a regência correta (a preposição que o verbo ou o nome pede)",
+  "regência nominal": "Pediu a regência nominal correta (a preposição que o nome pede)",
+  conectivos: "Pediu o conectivo correto para ligar as orações",
+  coesão: "Pediu a coesão correta do texto",
+  "reescrita/coesão": "Pediu a reescrita com a coesão correta",
+  "voz passiva": "Pediu a frase na voz passiva, mantendo o sentido",
+  substituição: "Pediu a palavra que substitui a destacada mantendo o sentido",
+  sinônimos: "Pediu o sinônimo da palavra destacada no contexto",
+  antônimos: "Pediu o antônimo da palavra destacada no contexto",
+  "sentido figurado": "Pediu o sentido figurado da expressão no texto",
+  lacunas: "Pediu o preenchimento correto das lacunas da frase",
+  oposição: "Pediu a relação de oposição entre as orações",
+  adição: "Pediu a relação de adição entre as orações",
+  sintaxe: "Pediu a frase correta pela sintaxe (concordância, regência e colocação)",
+};
+
+/**
+ * Comando da questão em resumo simples: o que a questão pediu SOBRE
+ * O ASSUNTO, derivado só do que já existe na linha (o que foi
+ * cobrado, artigo/inciso, assunto do item). Nunca inventa comando:
+ * sem "o que foi cobrado" aproveitável, devolve null e a tela mostra
+ * "—" (lacuna para extração das provas reais depois).
+ */
+export function comandoDaQuestao(
+  item: { materia: string; artigo: string },
+  linha: LinhaQuestaoPorProva,
+): string | null {
+  const cobrou = cobrouParaComando(linha.cobrou);
+  const chave = chaveSimples(item.materia);
+  const assunto = assuntoCurto(item.artigo);
+  if (!cobrou) {
+    // Sem "o que foi cobrado", o comando só sai do que a linha já
+    // sustenta: o artigo cobrado (Leis) ou o assunto gramatical do
+    // item (Português). Raciocínio Lógico e Informática vazios
+    // ficam "—" para extração posterior, sem comando inventado.
+    if (!CHAVES_BASICAS.has(chave) && /^arts?\./.test(linha.artigo.trim())) {
+      return `Pediu o que a lei diz no ${artigoParaExibicao(linha.artigo).texto}`;
+    }
+    if (chave === "portugues") {
+      if (/pontuação/i.test(item.artigo)) return "Pediu a pontuação correta da frase";
+      if (/concordância/i.test(item.artigo)) return "Pediu a frase com a concordância correta";
+      if (/colocação/i.test(item.artigo)) return "Pediu a colocação correta do pronome na frase";
+      if (/regência/i.test(item.artigo))
+        return "Pediu a regência correta (a preposição que o verbo ou o nome pede)";
+      if (/crase/i.test(item.artigo)) return "Pediu o uso correto da crase";
+    }
+    return null;
+  }
+
+  if (!CHAVES_BASICAS.has(chave)) {
+    // Leis: o que a lei diz sobre o ponto cobrado. Em Penal, quando o
+    // parêntese traz a conduta ("indicar outra pessoa como
+    // condutora"), o comando é o crime daquela conduta.
+    const paren = cobrou.match(/\(([^)]+)\)\s*$/);
+    const antes = cobrou.replace(/\s*\([^)]+\)\s*$/, "").trim();
+    if (chave === "penal" && paren?.[1] && /^[a-zà-ú]+(ar|er|ir)\b/.test(paren[1])) {
+      return truncar(`Pediu o crime de ${minuscula(paren[1].trim())}`);
+    }
+    const ponto = antes || cobrou;
+    const nominal = ponto.length <= 55 && !ponto.includes("→") && !ponto.includes(":");
+    return truncar(
+      nominal
+        ? `Pediu o que a lei diz sobre ${minuscula(ponto)}`
+        : `Pediu julgar: ${minuscula(ponto)}`,
+    );
+  }
+
+  if (chave === "portugues") {
+    const descritor = cobrou.split(" — ")[0]?.trim().toLowerCase() ?? "";
+    const pronto = COMANDO_PORTUGUES[descritor];
+    if (pronto) return pronto;
+    if (/crase/i.test(item.artigo)) {
+      return truncar(`Pediu o uso correto da crase: ${cobrou}`);
+    }
+    if (/interpreta|compreensão/i.test(item.artigo)) {
+      return truncar(`Pediu, do texto, ${cobrou}`);
+    }
+    if (/significação/i.test(item.artigo)) {
+      return truncar(`Pediu o sentido da palavra no contexto: ${minuscula(cobrou)}`);
+    }
+    if (/morfologia/i.test(item.artigo)) {
+      return truncar(`Pediu sobre ${minuscula(cobrou)} na frase`);
+    }
+    return truncar(`Pediu, de ${minuscula(assunto)}, ${minuscula(cobrou)}`);
+  }
+
+  if (chave === "matematica") {
+    // "O que foi cobrado" traz o contexto e/ou a resposta; o pedido é
+    // o cálculo do assunto. Só número = só a resposta registrada.
+    const contexto = cobrou.replace(/,\s*R?\$?\s*[\d.,]+\s*$/, "").trim();
+    const temContexto = /[a-zà-ú]/i.test(contexto) && contexto.length >= 4;
+    return truncar(
+      temContexto
+        ? `Pediu o cálculo de ${minuscula(assunto)} (${minuscula(contexto)})`
+        : `Pediu o cálculo de ${minuscula(assunto)}`,
+    );
+  }
+
+  if (chave === "informatica") {
+    return truncar(`Pediu sobre ${assunto}: ${minuscula(cobrou)}`);
+  }
+
+  if (chave === "atualidades") {
+    return truncar(`Pediu sobre o fato: ${cobrou}`);
+  }
+
+  // Raciocínio Lógico e demais básicas.
+  return truncar(`Pediu, de ${assunto}, ${minuscula(cobrou)}`);
 }
