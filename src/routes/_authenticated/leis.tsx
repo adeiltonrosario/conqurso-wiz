@@ -11,6 +11,7 @@ import {
   ChevronRight,
   ExternalLink,
   Loader2,
+  PenLine,
   Plus,
   Scale,
   Trash2,
@@ -44,11 +45,23 @@ import {
   type LinkLei,
 } from "@/lib/edital";
 import {
+  agruparMateriasPorParte,
   ehTop7,
   itensDaMateria,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
+  parteDaMateria,
+  PARTES_LEITURA,
+  rotulosSecaoLeitura,
+  type ParteLeitura,
 } from "@/lib/leis-resumidas";
+import {
+  CHECKLIST_ENTREGA,
+  CONTEXTO_PROVAS,
+  GUIA_CONCLUSAO,
+  GUIA_DESENVOLVIMENTO,
+  GUIA_INTRODUCAO,
+} from "@/lib/guias-redacao";
 import {
   julgamentosDeContraste,
   julgamentosDoArtigo,
@@ -193,10 +206,29 @@ function LeisPage() {
   const materiaAtiva = MATERIAS.includes(materia)
     ? materia
     : (comLeis[0]?.nome ?? MATERIAS[0] ?? "");
+  /**
+   * Matéria efetivamente selecionada (toque na lista ou link do fluxo
+   * do dia, que grava em `materia`). A seção de artigos/assuntos só
+   * aparece para ela — sem seleção, nada de lista da matéria padrão
+   * (pedido do dono em 14/12/2026: "eles têm que aparecer quando a
+   * matéria for selecionada").
+   */
+  const materiaSelecionada = MATERIAS.includes(materia) ? materia : null;
+  /**
+   * Três partes separadas, montadas das matérias do edital ativo
+   * (aprovado em 14/12/2026): Leis, Áreas básicas e Redação. A lista
+   * de artigos/assuntos aparece dentro da parte da matéria
+   * selecionada — semana de Português abre nas Áreas básicas,
+   * semana de lei, nas Leis.
+   */
+  const materiasPorParte = agruparMateriasPorParte(MATERIAS);
+  const parteSelecionada = materiaSelecionada ? parteDaMateria(materiaSelecionada) : null;
   const doEdital = topicosDaMateria(edital, materiaAtiva);
   const sugestoes = doEdital.length ? doEdital : (SUGESTOES[materiaAtiva] ?? []);
-  const artigosCobrados = itensDaMateria(materiaAtiva);
-  const nuncaCobrados = nuncaCobradosDaMateria(materiaAtiva);
+  const artigosCobrados = materiaSelecionada ? itensDaMateria(materiaSelecionada) : [];
+  const nuncaCobrados = materiaSelecionada
+    ? nuncaCobradosDaMateria(materiaSelecionada)
+    : [];
   /** Julgamentos que não interpretam artigo da lei — entram por contraste. */
   const contrastes = [...new Set(artigosCobrados.map((i) => i.lei))].flatMap((lei) =>
     julgamentosDeContraste(lei),
@@ -311,6 +343,116 @@ function LeisPage() {
     setTopicos([cap, ...topicos]);
   };
 
+  /** Botões de matéria de uma parte: tocar seleciona e mostra a lista dela. */
+  const botoesDeMaterias = (parte: ParteLeitura) => (
+    <div className="flex flex-wrap gap-2">
+      {materiasPorParte[parte].map((nome) => {
+        const selecionada = materiaSelecionada === nome;
+        return (
+          <button
+            key={nome}
+            type="button"
+            aria-pressed={selecionada}
+            onClick={() => setMateria(nome)}
+            className={`rounded-full border px-3 py-1 text-xs ${
+              selecionada
+                ? "border-primary bg-primary font-semibold text-primary-foreground"
+                : "border-border text-muted-foreground"
+            }`}
+          >
+            {nome}
+            {selecionada ? " ✓" : ""}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const cabecalhoDaParte = (parte: ParteLeitura) => {
+    const info = PARTES_LEITURA.find((p) => p.parte === parte)!;
+    const Icone = parte === "leis" ? BookOpen : parte === "basicas" ? Brain : PenLine;
+    return (
+      <h2 className="font-display text-base font-bold">
+        <Icone className="mr-1 inline size-4" /> {info.titulo}{" "}
+        <span className="text-xs font-normal text-muted-foreground">— {info.descricao}</span>
+      </h2>
+    );
+  };
+
+  /**
+   * Lista de artigos (Leis) ou assuntos (Áreas básicas) da matéria
+   * selecionada — só aparece dentro da parte dela, quando selecionada.
+   */
+  const listaDaMateriaSelecionada = (parte: ParteLeitura) =>
+    materiaSelecionada && parteSelecionada === parte && artigosCobrados.length > 0 ? (
+      <div className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
+        <h3 className="font-display text-sm font-bold">
+          {rotulosSecaoLeitura(materiaSelecionada).titulo}
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
+        </p>
+        <ol className="space-y-1.5 text-sm">
+          {artigosCobrados.map((item, indice) => (
+            <li
+              key={`${item.materia}|${item.artigo}`}
+              className="rounded-lg border border-border bg-card px-3 py-2"
+            >
+              <span className="font-medium">
+                {indice + 1}. <span className="font-bold">{item.artigo}</span>
+                {ehTop7(item) && (
+                  <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
+                    TOP 7
+                  </span>
+                )}
+                {" — "}
+                {item.questoes
+                  ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
+                  : `em ${item.provas} prova(s)`}
+              </span>
+              <GuiaTop7 item={item} />
+              {item.separacaoCraseRegencia && (
+                <span className="block text-xs">
+                  Separado por comando — Crase pedida: {item.separacaoCraseRegencia.craseDireta} ·
+                  Regência (crase mascarada): {item.separacaoCraseRegencia.regenciaMascarada}
+                  {item.separacaoCraseRegencia.outroAssuntoMascarada
+                    ? ` · Outro assunto (crase como distrator): ${item.separacaoCraseRegencia.outroAssuntoMascarada}`
+                    : ""}
+                  {item.separacaoCraseRegencia.lacunas
+                    ? ` · Lacunas: ${item.separacaoCraseRegencia.lacunas}`
+                    : ""}
+                </span>
+              )}
+              {julgamentosDoArtigo(item.lei, numerosDoArtigo(item.artigo)).map((j) => (
+                <JulgamentoSTFBloco
+                  key={`${item.lei}|${item.artigo}|${j.referencia}`}
+                  julgamento={j}
+                />
+              ))}
+            </li>
+          ))}
+        </ol>
+        {contrastes.length > 0 && (
+          <div className="space-y-1.5 pt-1">
+            <p className="text-sm font-semibold">
+              Para não confundir — por contraste (art. 37, § 5º, CF)
+            </p>
+            {contrastes.map((j) => (
+              <JulgamentoSTFBloco key={`contraste|${j.referencia}`} julgamento={j} />
+            ))}
+          </div>
+        )}
+        {nuncaCobrados.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Estudar do zero — nunca caiu:{" "}
+            <span className="font-semibold text-foreground">
+              {nuncaCobrados.map((n) => n.artigo).join("; ")}.
+            </span>
+          </p>
+        )}
+      </div>
+    ) : null;
+
   return (
     <AppShell
       titulo="Leis do edital, em resumo"
@@ -318,7 +460,12 @@ function LeisPage() {
     >
       <DirecaoPlano tela="leis" dia={diaHoje} />
       <FiltroConcurso compacto />
-      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
+      <section
+        id="parte-leis"
+        className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card"
+      >
+        {cabecalhoDaParte("leis")}
+        {materiasPorParte.leis.length > 0 && botoesDeMaterias("leis")}
         <div className="space-y-2">
           <Label>Matérias com leis no edital</Label>
           {comLeis.length === 0 ? (
@@ -335,7 +482,7 @@ function LeisPage() {
               {comLeis.map((m) => {
                 const leis = leisDaMateria(m);
                 const abertaMateria = abertaId === m.id;
-                const selecionada = materiaAtiva === m.nome;
+                const selecionada = materiaSelecionada === m.nome;
                 return (
                   <li key={m.id} className="border-l-4 border-accent/70">
                     <button
@@ -413,6 +560,8 @@ function LeisPage() {
             </ul>
           )}
         </div>
+
+        {listaDaMateriaSelecionada("leis")}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
@@ -495,74 +644,57 @@ function LeisPage() {
         </Button>
       </section>
 
-      {artigosCobrados.length > 0 && (
-        <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
-          <h2 className="font-display text-base font-bold">
-            Artigos cobrados desta lei — leia só isto
-          </h2>
+      <section
+        id="parte-basicas"
+        className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
+      >
+        {cabecalhoDaParte("basicas")}
+        {materiasPorParte.basicas.length > 0 ? (
+          botoesDeMaterias("basicas")
+        ) : (
           <p className="text-xs text-muted-foreground">
-            Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
+            Nenhuma área básica no edital em estudo.
           </p>
-          <ol className="space-y-1.5 text-sm">
-            {artigosCobrados.map((item, indice) => (
-              <li
-                key={`${item.materia}|${item.artigo}`}
-                className="rounded-lg border border-border px-3 py-2"
-              >
-                <span className="font-medium">
-                  {indice + 1}. <span className="font-bold">{item.artigo}</span>
-                  {ehTop7(item) && (
-                    <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
-                      TOP 7
-                    </span>
-                  )}
-                  {" — "}
-                  {item.questoes
-                    ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
-                    : `em ${item.provas} prova(s)`}
-                </span>
-                <GuiaTop7 item={item} />
-                {item.separacaoCraseRegencia && (
-                  <span className="block text-xs">
-                    Separado por comando — Crase pedida: {item.separacaoCraseRegencia.craseDireta} ·
-                    Regência (crase mascarada): {item.separacaoCraseRegencia.regenciaMascarada}
-                    {item.separacaoCraseRegencia.outroAssuntoMascarada
-                      ? ` · Outro assunto (crase como distrator): ${item.separacaoCraseRegencia.outroAssuntoMascarada}`
-                      : ""}
-                    {item.separacaoCraseRegencia.lacunas
-                      ? ` · Lacunas: ${item.separacaoCraseRegencia.lacunas}`
-                      : ""}
-                  </span>
-                )}
-                {julgamentosDoArtigo(item.lei, numerosDoArtigo(item.artigo)).map((j) => (
-                  <JulgamentoSTFBloco
-                    key={`${item.lei}|${item.artigo}|${j.referencia}`}
-                    julgamento={j}
-                  />
+        )}
+        {listaDaMateriaSelecionada("basicas")}
+      </section>
+
+      <section
+        id="parte-redacao"
+        className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
+      >
+        {cabecalhoDaParte("redacao")}
+        {materiasPorParte.redacao.length > 0 && botoesDeMaterias("redacao")}
+        <p className="text-sm">
+          {CONTEXTO_PROVAS.find((c) => c.prova.startsWith("TJ SP — Escrevente"))?.texto}{" "}
+          Na sua lista, a nota mínima da redação é <strong>19,2</strong> e todas as redações dos
+          habilitados na objetiva são corrigidas.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          No plano de estudo: discursiva 1 vez por semana a partir de 25/01/2027 (Semana 7, fase de
+          Aprofundamento) — o dia de treinar redação aponta para cá e para a tela de Redação.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[GUIA_INTRODUCAO, GUIA_DESENVOLVIMENTO, GUIA_CONCLUSAO].map((guia) => (
+            <div key={guia.titulo} className="rounded-lg border border-border bg-secondary/40 p-3">
+              <p className="text-xs font-bold">{guia.titulo}</p>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+                {guia.itens.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
-              </li>
-            ))}
-          </ol>
-          {contrastes.length > 0 && (
-            <div className="space-y-1.5 pt-1">
-              <p className="text-sm font-semibold">
-                Para não confundir — por contraste (art. 37, § 5º, CF)
-              </p>
-              {contrastes.map((j) => (
-                <JulgamentoSTFBloco key={`contraste|${j.referencia}`} julgamento={j} />
-              ))}
+              </ul>
             </div>
-          )}
-          {nuncaCobrados.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Estudar do zero — nunca caiu:{" "}
-              <span className="font-semibold text-foreground">
-                {nuncaCobrados.map((n) => n.artigo).join("; ")}.
-              </span>
-            </p>
-          )}
-        </section>
-      )}
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {CHECKLIST_ENTREGA.titulo}: {CHECKLIST_ENTREGA.itens.join(" ")}
+        </p>
+        <Button asChild className="w-full">
+          <Link to="/redacao">
+            <PenLine className="mr-2 size-4" /> Treinar redação — esboço, guias e checklist
+          </Link>
+        </Button>
+      </section>
 
       <LeiIntegralPainel
         materia={materiaAtiva}

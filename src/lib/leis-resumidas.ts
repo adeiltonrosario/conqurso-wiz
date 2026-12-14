@@ -1122,6 +1122,78 @@ export function top7DaMateria(materia: string): ItemLeitura[] {
   return itensDaMateria(materia).slice(0, TOP7_LEITURA);
 }
 
+/**
+ * Matérias sem lei: o item cobrado é assunto do edital, não artigo.
+ * Chaves de `chaveMateria` — Língua Portuguesa, Raciocínio Lógico,
+ * Matemática, Informática e Atualidades (correção aprovada pelo dono
+ * em 14/12/2026: assunto do edital, não artigo de lei).
+ */
+const CHAVES_NAO_JURIDICAS = new Set([
+  "portugues",
+  "raciocinio logico",
+  "matematica",
+  "informatica",
+  "atualidades",
+  // Áreas básicas de outros editais (ex.: PC PE) — assunto, não artigo.
+  "contabilidade",
+  "estatistica",
+]);
+
+/** Se a matéria é jurídica (item = artigo de lei) ou não (item = assunto). */
+export function ehMateriaJuridica(materia: string): boolean {
+  return !CHAVES_NAO_JURIDICAS.has(chaveMateria(materia));
+}
+
+/**
+ * Rótulos honestos da seção de leitura conforme o tipo da matéria:
+ * jurídica fala em artigos da lei; não jurídica, em assuntos do edital.
+ */
+export function rotulosSecaoLeitura(materia: string): { titulo: string; coluna: string } {
+  return ehMateriaJuridica(materia)
+    ? { titulo: "Artigos cobrados desta lei — leia só isto", coluna: "Artigo" }
+    : { titulo: "Assuntos mais cobrados do edital — leia só isto", coluna: "Assunto" };
+}
+
+/**
+ * As três partes da tela Leis, montadas a partir das matérias do
+ * edital ativo (desenho aprovado pelo dono em 14/12/2026):
+ * lei lê artigo, básica lê assunto, redação treina escrevendo.
+ * Matéria nova de outro edital é classificada na entrada pelo nome:
+ * "Redação"/"Discursiva" → Redação; área básica conhecida
+ * (Português, RL, Matemática, Informática, Atualidades,
+ * Contabilidade, Estatística) → Áreas básicas; o resto, que tem
+ * lei para ler (ex.: Legislação de Pernambuco) → Leis.
+ */
+export type ParteLeitura = "leis" | "basicas" | "redacao";
+
+export const PARTES_LEITURA: { parte: ParteLeitura; titulo: string; descricao: string }[] = [
+  { parte: "leis", titulo: "Leis", descricao: "matérias de lei do edital" },
+  { parte: "basicas", titulo: "Áreas básicas", descricao: "matérias básicas do edital" },
+  { parte: "redacao", titulo: "Redação", descricao: "treino de escrever, sem artigo nem assunto" },
+];
+
+/** Em qual das três partes da tela Leis a matéria do edital entra. */
+export function parteDaMateria(materia: string): ParteLeitura {
+  const chave = chaveMateria(materia);
+  if (chave.includes("redacao") || chave.includes("discursiva")) return "redacao";
+  return ehMateriaJuridica(materia) ? "leis" : "basicas";
+}
+
+/**
+ * Agrupa as matérias do edital ativo nas três partes, na ordem em
+ * que o edital as traz, sem repetir nem misturar.
+ */
+export function agruparMateriasPorParte(
+  materias: string[],
+): Record<ParteLeitura, string[]> {
+  const grupos: Record<ParteLeitura, string[]> = { leis: [], basicas: [], redacao: [] };
+  for (const materia of materias) {
+    const parte = parteDaMateria(materia);
+    if (!grupos[parte].includes(materia)) grupos[parte].push(materia);
+  }
+  return grupos;
+}
+
 /** Se um item está no Top 7 da sua matéria. */
 export function ehTop7(item: ItemLeitura): boolean {
   return top7DaMateria(item.materia).some((t) => t.artigo === item.artigo);

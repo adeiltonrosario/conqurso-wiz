@@ -23,7 +23,7 @@
  * tabela difere do total contado do item, a nota abaixo da tabela
  * mostra a diferença.
  */
-import type { ItemLeitura } from "@/lib/leis-resumidas";
+import { rotulosSecaoLeitura, type ItemLeitura } from "@/lib/leis-resumidas";
 import {
   guiaDetalhadoDe,
   parseQuestoesPorProva,
@@ -79,7 +79,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                   <th className="py-1 pr-2 font-medium">Prova</th>
                   <th className="py-1 pr-2 font-medium">Questão</th>
                   <th className="py-1 pr-2 font-medium">Gab.</th>
-                  <th className="py-1 pr-2 font-medium">Artigo</th>
+                  <th className="py-1 pr-2 font-medium">{rotulosSecaoLeitura(item.materia).coluna}</th>
                   <th className="py-1 font-medium">O que foi cobrado</th>
                 </tr>
               </thead>

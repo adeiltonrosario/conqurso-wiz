@@ -6,8 +6,10 @@ import {
   MATERIAS_POR_BLOCO,
   NUNCA_COBRADOS,
   TOP7_LEITURA,
+  agruparMateriasPorParte,
   artigosCobradosDaMateria,
   blocoDaMateria,
+  ehMateriaJuridica,
   ehTop7,
   itensDaMateria,
   materiasComNuncaCobrados,
@@ -16,6 +18,8 @@ import {
   nivelTop7PorPosicao,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
+  parteDaMateria,
+  rotulosSecaoLeitura,
   top7DaMateria,
 } from "./leis-resumidas";
 import { numeroArtigo } from "./vademecum";
@@ -725,5 +729,108 @@ describe("mapa de cores por nível e selo TOP 7", () => {
     const itens = itensDaMateria("Direito Penal");
     expect(itens.filter((_, indice) => indice < TOP7_LEITURA)).toHaveLength(7);
     expect(itens.filter((_, indice) => indice < TOP7_LEITURA)).toEqual(top7DaMateria("Direito Penal"));
+  });
+});
+
+describe("rótulo honesto da seção de leitura (14/12/2026)", () => {
+  it("matéria jurídica mantém 'Artigos cobrados desta lei' e coluna 'Artigo'", () => {
+    for (const materia of [
+      "Direito Constitucional",
+      "Direito Administrativo",
+      "Direito Penal",
+      "Direito Processual Penal",
+      "Direito Processual Civil",
+      "Legislação Interna",
+      "Estatuto da Pessoa com Deficiência",
+    ]) {
+      expect(ehMateriaJuridica(materia)).toBe(true);
+      expect(rotulosSecaoLeitura(materia)).toEqual({
+        titulo: "Artigos cobrados desta lei — leia só isto",
+        coluna: "Artigo",
+      });
+    }
+  });
+
+  it("matéria não jurídica mostra 'Assuntos mais cobrados do edital' e coluna 'Assunto'", () => {
+    for (const materia of [
+      "Língua Portuguesa",
+      "Raciocínio Lógico",
+      "Matemática",
+      "Noções de Informática",
+      "Atualidades",
+    ]) {
+      expect(ehMateriaJuridica(materia)).toBe(false);
+      expect(rotulosSecaoLeitura(materia)).toEqual({
+        titulo: "Assuntos mais cobrados do edital — leia só isto",
+        coluna: "Assunto",
+      });
+    }
+  });
+});
+
+describe("lista só da matéria selecionada, sem mistura (14/12/2026)", () => {
+  it("itensDaMateria devolve só itens da própria matéria, nas 12 do edital", () => {
+    for (const materia of MATERIAS_EDTAL) {
+      const itens = itensDaMateria(materia);
+      expect(itens.length).toBeGreaterThan(0);
+      expect(itens.every((i) => i.materia === materia)).toBe(true);
+    }
+  });
+
+  it("trocar a matéria troca a lista: Português não traz artigo de Penal e vice-versa", () => {
+    const portugues = itensDaMateria("Língua Portuguesa").map((i) => i.artigo);
+    const penal = itensDaMateria("Direito Penal").map((i) => i.artigo);
+    expect(portugues).toContain("Interpretação de Textos");
+    expect(penal).not.toContain("Interpretação de Textos");
+    expect(portugues.some((a) => penal.includes(a))).toBe(false);
+  });
+});
+
+describe("três partes da tela Leis: Leis, Áreas básicas e Redação (14/12/2026)", () => {
+  it("as 12 matérias do edital se separam em 7 de lei e 5 básicas, sem mistura", () => {
+    const grupos = agruparMateriasPorParte(MATERIAS_EDTAL);
+    expect(grupos.leis).toEqual([
+      "Direito Penal",
+      "Direito Processual Penal",
+      "Direito Processual Civil",
+      "Direito Constitucional",
+      "Direito Administrativo",
+      "Legislação Interna",
+      "Estatuto da Pessoa com Deficiência",
+    ]);
+    expect(grupos.basicas).toEqual([
+      "Língua Portuguesa",
+      "Matemática",
+      "Noções de Informática",
+      "Raciocínio Lógico",
+      "Atualidades",
+    ]);
+    expect(grupos.redacao).toEqual([]);
+  });
+
+  it("redação do edital entra na parte própria, não em Português", () => {
+    expect(parteDaMateria("Redação")).toBe("redacao");
+    expect(parteDaMateria("Prova Discursiva")).toBe("redacao");
+    const grupos = agruparMateriasPorParte([...MATERIAS_EDTAL, "Redação"]);
+    expect(grupos.redacao).toEqual(["Redação"]);
+    expect(grupos.basicas).not.toContain("Redação");
+  });
+
+  it("matéria nova de outro edital é classificada na entrada", () => {
+    // PC PE: Contabilidade e Estatística são básicas; legislação é lei.
+    expect(parteDaMateria("Contabilidade Geral")).toBe("basicas");
+    expect(parteDaMateria("Estatística")).toBe("basicas");
+    expect(parteDaMateria("Legislação de Pernambuco")).toBe("leis");
+    expect(rotulosSecaoLeitura("Contabilidade Geral").coluna).toBe("Assunto");
+  });
+
+  it("agrupar não repete matéria e mantém a ordem do edital", () => {
+    const grupos = agruparMateriasPorParte([
+      "Língua Portuguesa",
+      "Direito Penal",
+      "Língua Portuguesa",
+    ]);
+    expect(grupos.basicas).toEqual(["Língua Portuguesa"]);
+    expect(grupos.leis).toEqual(["Direito Penal"]);
   });
 });
