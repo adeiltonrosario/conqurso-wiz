@@ -84,7 +84,15 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
         <span className="mt-2 block">
           <span className="block font-semibold">Por prova</span>
           <span className="mt-1 block overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full min-w-[640px] table-fixed text-xs">
+              <colgroup>
+                <col className="w-[18%]" />
+                <col className="w-[8%]" />
+                <col className="w-[6%]" />
+                <col className="w-[18%]" />
+                <col className="w-[25%]" />
+                <col className="w-[25%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
                   <th className="py-1 pr-2 font-medium">Prova</th>
@@ -98,22 +106,36 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
               <tbody>
                 {linhas.map((l) => {
                   const artigo = artigoParaExibicao(l.artigo);
+                  // Quebra a linha do artigo (pedido do dono, 14/12/2026):
+                  // artigo/inciso numa linha e a observação entre
+                  // parênteses na linha de baixo, em texto menor — assim
+                  // a coluna não espreme Comando e O que foi cobrado.
+                  const partesArtigo = artigo.texto.match(/^(.*?)\s*\((.+?)\)?$/);
+                  const artigoPrincipal = partesArtigo?.[1]?.trim() || artigo.texto;
+                  const artigoObs = partesArtigo?.[2]?.trim();
                   return (
                     <tr
                       key={`${l.prova}|${l.questao}`}
                       className="border-b border-border/60 align-top last:border-0"
                     >
-                      <td className="py-1 pr-2 whitespace-nowrap">{nomeProvaComCargo(l.prova)}</td>
+                      <td className="py-1 pr-2">{nomeProvaComCargo(l.prova)}</td>
                       <td className="py-1 pr-2 whitespace-nowrap font-semibold">{l.questao}</td>
                       <td className="py-1 pr-2 text-center font-semibold">{l.gabarito ?? "—"}</td>
-                      <td className="py-1 pr-2 whitespace-nowrap">
+                      <td className="py-1 pr-2">
                         {ehMateriaJuridica(item.materia) ? (
                           <>
-                            {artigo.texto}
-                            {artigo.inciso && (
-                              <span className="text-amber-600" title="Inciso que decide">
-                                {" "}
-                                ★
+                            <span className="block">
+                              {artigoPrincipal}
+                              {artigo.inciso && (
+                                <span className="text-amber-600" title="Inciso que decide">
+                                  {" "}
+                                  ★
+                                </span>
+                              )}
+                            </span>
+                            {artigoObs && (
+                              <span className="block text-[11px] text-muted-foreground">
+                                ({artigoObs})
                               </span>
                             )}
                           </>
