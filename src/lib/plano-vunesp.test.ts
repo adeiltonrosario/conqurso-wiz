@@ -474,7 +474,16 @@ describe("plano-vunesp — destino do recurso e retomada (09/12/2026)", () => {
     });
     expect(destinoDoRecurso({ tipo: "leis", materia: "Direito Penal", rota: "/leis" })).toEqual({
       rota: "/leis",
-      search: { materia: "Direito Penal" },
+      search: { materia: "Direito Penal", parte: "leis" },
+    });
+    // Semana de Português abre Áreas básicas; redação abre Redação.
+    expect(destinoDoRecurso({ tipo: "leis", materia: "Língua Portuguesa", rota: "/leis" })).toEqual({
+      rota: "/leis",
+      search: { materia: "Língua Portuguesa", parte: "basicas" },
+    });
+    expect(destinoDoRecurso({ tipo: "leis", materia: "Redação", rota: "/leis" })).toEqual({
+      rota: "/leis",
+      search: { materia: "Redação", parte: "redacao" },
     });
     expect(destinoDoRecurso({ tipo: "revisao", rota: "/revisao" })).toEqual({ rota: "/revisao" });
     expect(destinoDoRecurso({ tipo: "simulado", numero: 2, rota: "/prova-interativa" })).toEqual({

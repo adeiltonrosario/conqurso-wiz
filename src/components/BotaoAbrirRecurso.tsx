@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { buscaDoRecurso, rotuloRecurso, type RecursoPlano } from "@/lib/plano-vunesp";
+import { parteDaMateria } from "@/lib/leis-resumidas";
 
 /**
  * O Detalhamento do edital fica na mesma tela Hoje, abaixo do plano —
@@ -94,7 +95,11 @@ export function BotaoAbrirRecurso({
   }
   if (recurso.tipo === "leis") {
     return (
-      <Link to="/leis" search={{ materia: recurso.materia }} className={classe}>
+      <Link
+        to="/leis"
+        search={{ materia: recurso.materia, parte: parteDaMateria(recurso.materia) }}
+        className={classe}
+      >
         {conteudo}
       </Link>
     );

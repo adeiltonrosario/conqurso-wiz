@@ -396,7 +396,7 @@ function RevisaoPage() {
         {leituras.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Nenhuma leitura ainda.{" "}
-            <Link to="/leis" search={{ materia: undefined }} className="font-semibold text-primary underline">
+            <Link to="/leis" search={{ materia: undefined, parte: undefined }} className="font-semibold text-primary underline">
               Leia um capítulo do edital
             </Link>{" "}
             e ele entra aqui para gerar questões automaticamente.

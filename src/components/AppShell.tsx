@@ -1,19 +1,28 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut } from "lucide-react";
+import { Calculator, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, PenLine } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
 import { useRastreadorTempoEstudo } from "@/lib/tempo-estudo";
 import { AvisoVersaoNova } from "@/components/AvisoVersaoNova";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
-import { ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
+import { PARTE_DA_TELA, ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
+import { parteDaMateria } from "@/lib/leis-resumidas";
 
-/** Botões do cabeçalho: só 4 telas — Hoje, Leis, Treinar, Revisar (ícone + nome). */
+/**
+ * Botões do cabeçalho: 6 — Hoje, Leis, Áreas básicas, Redação, Treinar,
+ * Revisar (ícone + nome; aprovado em 14/12/2026). Ícones mantidos:
+ * Hoje calendário, Leis livro aberto, Treinar lista, Revisar cérebro,
+ * Redação PenLine (já usado); Áreas básicas usa Calculator (já usado no
+ * app) para não confundir com o cérebro de Revisar.
+ */
 export const NAV: readonly { tela: Tela; label: string; icon: typeof CalendarDays }[] = [
   { tela: "hoje", label: "Hoje", icon: CalendarDays },
   { tela: "leis", label: "Leis", icon: BookOpen },
+  { tela: "basicas", label: "Áreas básicas", icon: Calculator },
+  { tela: "redacao", label: "Redação", icon: PenLine },
   { tela: "treinar", label: "Treinar", icon: ListChecks },
   { tela: "revisar", label: "Revisar", icon: Brain },
 ] as const;
@@ -21,8 +30,8 @@ export const NAV: readonly { tela: Tela; label: string; icon: typeof CalendarDay
 /** Tela atual em verde do coach (letra escura); demais neutros com borda. */
 export function classeBotaoMenu(ativo: boolean): string {
   return ativo
-    ? "flex items-center justify-center gap-1.5 rounded-[10px] border border-[#14532d] bg-[#dcfce7] px-1 py-2.5 text-sm font-bold text-[#14532d] transition-colors"
-    : "flex items-center justify-center gap-1.5 rounded-[10px] border border-border bg-muted/40 px-1 py-2.5 text-sm text-foreground transition-colors";
+    ? "flex items-center justify-center gap-1.5 rounded-[10px] border border-[#14532d] bg-[#dcfce7] px-1 py-2.5 text-center text-sm font-bold leading-tight text-[#14532d] transition-colors"
+    : "flex items-center justify-center gap-1.5 rounded-[10px] border border-border bg-muted/40 px-1 py-2.5 text-center text-sm leading-tight text-foreground transition-colors";
 }
 
 
@@ -41,9 +50,20 @@ export function AppShell({
   // Único rastreador do relógio automático: deriva a atividade da rota.
   useRastreadorTempoEstudo();
   // Tela ativa do menu: Treinar fica ativo em Questões, Prova e Padrões;
-  // Revisar em Revisão e Cards; Hoje em / e /trilha.
+  // Revisar em Revisão e Cards; Hoje em / e /trilha. Em /leis, o botão
+  // verde é o da parte aberta: ?parte= explícita ou a parte da matéria
+  // do link do fluxo (?materia=Língua Portuguesa → Áreas básicas).
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const telaAtiva = telaDaRota(pathname);
+  const busca = useRouterState({
+    select: (s) => s.location.search as { parte?: unknown; materia?: unknown },
+  });
+  const parteAtiva =
+    typeof busca.parte === "string"
+      ? busca.parte
+      : typeof busca.materia === "string"
+        ? parteDaMateria(busca.materia)
+        : undefined;
+  const telaAtiva = telaDaRota(pathname, parteAtiva);
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -87,11 +107,15 @@ export function AppShell({
           )}
         </div>
         <nav aria-label="Menu" className="mx-auto max-w-3xl px-4 pb-2">
-          <div className="grid grid-cols-4 gap-1.5">
+          {/* Celular: duas fileiras de 3 botões grandes; tela maior: 6 numa fileira. */}
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
             {NAV.map(({ tela, label, icon: Icon }) => (
               <Link
                 key={tela}
                 to={ROTA_DA_TELA[tela]}
+                {...(PARTE_DA_TELA[tela]
+                  ? { search: { parte: PARTE_DA_TELA[tela], materia: undefined } }
+                  : {})}
                 aria-current={telaAtiva === tela ? "page" : undefined}
                 className={classeBotaoMenu(telaAtiva === tela)}
               >

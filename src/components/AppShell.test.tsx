@@ -3,8 +3,15 @@ import { classeBotaoMenu, NAV } from "./AppShell";
 import { ROTA_DA_TELA } from "@/lib/navegacao";
 
 describe("Botões do cabeçalho (sem barra de menu)", () => {
-  it("são 4 botões com ícone e nome, na ordem Hoje, Leis, Treinar, Revisar", () => {
-    expect(NAV.map((item) => item.label)).toEqual(["Hoje", "Leis", "Treinar", "Revisar"]);
+  it("são 6 botões com ícone e nome, na ordem Hoje, Leis, Áreas básicas, Redação, Treinar, Revisar", () => {
+    expect(NAV.map((item) => item.label)).toEqual([
+      "Hoje",
+      "Leis",
+      "Áreas básicas",
+      "Redação",
+      "Treinar",
+      "Revisar",
+    ]);
     for (const item of NAV) {
       expect(item.icon).toBeTruthy();
       expect(ROTA_DA_TELA[item.tela]).toBeTruthy();

@@ -47,6 +47,7 @@ import {
   type RodadaExisteOuInventado,
 } from "./existe-ou-inventado";
 import type { DistribuicaoSimulado } from "./prova-local";
+import { parteDaMateria, type ParteLeitura } from "./leis-resumidas";
 
 /** Primeiro dia do plano (quarta-feira) — reset de 09/12/2026. */
 export const PLANO_INICIO = "2026-12-09";
@@ -1256,6 +1257,7 @@ export type DestinoRecurso = {
   search?: {
     assunto?: string | undefined;
     materia?: string | undefined;
+    parte?: ParteLeitura | undefined;
     n?: number;
     modo?: string;
     par?: string | undefined;
@@ -1271,7 +1273,7 @@ export function destinoDoRecurso(recurso: RecursoPlano): DestinoRecurso | null {
     case "caderno":
       return { rota: "/questoes", search: buscaDoRecurso(recurso) };
     case "leis":
-      return { rota: "/leis", search: { materia: recurso.materia } };
+      return { rota: "/leis", search: { materia: recurso.materia, parte: parteDaMateria(recurso.materia) } };
     case "revisao":
       return { rota: "/revisao" };
     case "redacao":

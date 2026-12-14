@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   BookOpen,
   Brain,
+  Calculator,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -83,6 +84,13 @@ import { gerarQuestoes, resumirLei, type LeiResumida } from "@/lib/ai.functions"
 export const Route = createFileRoute("/_authenticated/leis")({
   validateSearch: (search: Record<string, unknown>) => ({
     materia: typeof search["materia"] === "string" ? search["materia"] : undefined,
+    // Parte aberta pelo botão do menu: leis | basicas | redacao.
+    // Sem parte, ela vem da matéria do link (?materia=...); sem
+    // matéria, Leis. Links antigos só com ?materia= continuam valendo.
+    parte:
+      search["parte"] === "leis" || search["parte"] === "basicas" || search["parte"] === "redacao"
+        ? (search["parte"] as ParteLeitura)
+        : undefined,
   }),
   head: () => ({
     meta: [
@@ -223,6 +231,19 @@ function LeisPage() {
    */
   const materiasPorParte = agruparMateriasPorParte(MATERIAS);
   const parteSelecionada = materiaSelecionada ? parteDaMateria(materiaSelecionada) : null;
+  /**
+   * Parte aberta nesta tela — cada botão do menu abre só a sua parte
+   * (aprovado em 14/12/2026): Leis só matérias de lei, Áreas básicas
+   * só as básicas, Redação só a redação. A parte explícita do endereço
+   * (?parte=) manda; sem ela, vale a parte da matéria do link do fluxo
+   * (?materia=Língua Portuguesa abre Áreas básicas com ela selecionada;
+   * matéria de lei abre Leis; redação abre Redação); sem nada, Leis.
+   */
+  const parteAtiva: ParteLeitura =
+    busca.parte ??
+    (materiaDoLink ? parteDaMateria(materiaDoLink) : undefined) ??
+    parteSelecionada ??
+    "leis";
   const doEdital = topicosDaMateria(edital, materiaAtiva);
   const sugestoes = doEdital.length ? doEdital : (SUGESTOES[materiaAtiva] ?? []);
   const artigosCobrados = materiaSelecionada ? itensDaMateria(materiaSelecionada) : [];
@@ -370,7 +391,7 @@ function LeisPage() {
 
   const cabecalhoDaParte = (parte: ParteLeitura) => {
     const info = PARTES_LEITURA.find((p) => p.parte === parte)!;
-    const Icone = parte === "leis" ? BookOpen : parte === "basicas" ? Brain : PenLine;
+    const Icone = parte === "leis" ? BookOpen : parte === "basicas" ? Calculator : PenLine;
     return (
       <h2 className="font-display text-base font-bold">
         <Icone className="mr-1 inline size-4" /> {info.titulo}{" "}
@@ -455,11 +476,24 @@ function LeisPage() {
 
   return (
     <AppShell
-      titulo="Leis do edital, em resumo"
-      descricao="Escolha a matéria e o capítulo exigido no edital: a leitura vem só desse trecho, em tópicos curtos."
+      titulo={
+        parteAtiva === "leis"
+          ? "Leis do edital, em resumo"
+          : parteAtiva === "basicas"
+            ? "Áreas básicas do edital"
+            : "Redação"
+      }
+      descricao={
+        parteAtiva === "leis"
+          ? "Escolha a matéria de lei e o capítulo exigido no edital: a leitura vem só desse trecho, em tópicos curtos."
+          : parteAtiva === "basicas"
+            ? "Selecione a matéria básica para ver os assuntos mais cobrados do edital, do mais para o menos cobrado."
+            : "Critérios da banca e treino de escrever: a redação treina escrevendo, sem artigo nem assunto."
+      }
     >
       <DirecaoPlano tela="leis" dia={diaHoje} />
       <FiltroConcurso compacto />
+      {parteAtiva === "leis" && (
       <section
         id="parte-leis"
         className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card"
@@ -643,7 +677,9 @@ function LeisPage() {
           )}
         </Button>
       </section>
+      )}
 
+      {parteAtiva === "basicas" && (
       <section
         id="parte-basicas"
         className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
@@ -658,7 +694,9 @@ function LeisPage() {
         )}
         {listaDaMateriaSelecionada("basicas")}
       </section>
+      )}
 
+      {parteAtiva === "redacao" && (
       <section
         id="parte-redacao"
         className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card"
@@ -695,7 +733,10 @@ function LeisPage() {
           </Link>
         </Button>
       </section>
+      )}
 
+      {parteAtiva === "leis" && (
+      <>
       <LeiIntegralPainel
         materia={materiaAtiva}
         capitulo={capitulo}
@@ -950,6 +991,8 @@ function LeisPage() {
             Salvar resumo no acervo
           </Button>
         </article>
+      )}
+      </>
       )}
       {/* Fim da leitura de lei (passo 7 do fluxo): aponta o Feedback. */}
       <ProximaParteDoFluxoHoje passoAtual={7} />
