@@ -2,15 +2,19 @@ import { describe, expect, it } from "vitest";
 import { LEITURA_RESUMIDA } from "./leis-resumidas";
 import {
   GUIAS_DETALHADOS,
+  anoDaProva,
+  anosDasLinhas,
   artigoParaExibicao,
   assuntoCurto,
   comandoDaQuestao,
   comoAcertarQuestao,
+  filtrarOrdenarLinhas,
   guiaDetalhadoDe,
   nomeProvaComCargo,
   parseQuestoesPorProva,
   parseTabelaPorProva,
   somaTabela,
+  type LinhaQuestaoPorProva,
 } from "./guia-top7";
 
 function item(artigo: string) {
@@ -330,6 +334,81 @@ describe("guia-top7 — 'o que foi cobrado' mostra como acertar (pedido do dono,
         } else {
           expect(comando).toBeNull();
         }
+      }
+    }
+  });
+});
+
+describe("guia-top7 — filtro por ano + ordem decrescente/crescente (pedido do dono, 14/12/2026)", () => {
+  const linha = (prova: string, questao: string): LinhaQuestaoPorProva => ({
+    prova,
+    questao,
+    gabarito: null,
+    artigo: "",
+    cobrou: "",
+  });
+
+  it("ano da prova sai do rótulo, em todos os formatos contados", () => {
+    expect(anoDaProva("2018")).toBe(2018);
+    expect(anoDaProva("2024 (08/09)")).toBe(2024);
+    expect(anoDaProva("Reaplicação 2024")).toBe(2024);
+    expect(anoDaProva("Escrevente 2025")).toBe(2025);
+    expect(anoDaProva("Oficial 2024")).toBe(2024);
+    expect(anoDaProva("")).toBeNull();
+  });
+
+  it("anos derivados dos dados, mais novo primeiro, sem ano inventado (nada de 2026)", () => {
+    const sintaxe = item("Sintaxe (concordância, regência e colocação)");
+    const anos = anosDasLinhas(parseQuestoesPorProva(sintaxe.exemplo));
+    expect(anos).toEqual([2025, 2024, 2023, 2021, 2018]);
+    expect(anos).not.toContain(2026);
+    // Em todas as matérias, todo ano do filtro existe de verdade nas linhas.
+    for (const itemLeitura of LEITURA_RESUMIDA) {
+      const linhas = parseQuestoesPorProva(itemLeitura.exemplo);
+      for (const ano of anosDasLinhas(linhas)) {
+        expect(linhas.some((l) => anoDaProva(l.prova) === ano)).toBe(true);
+        expect(ano).toBeLessThanOrEqual(2025);
+      }
+    }
+  });
+
+  it("filtro por ano mostra só as questões daquele ano; Todas mostra tudo", () => {
+    const sintaxe = item("Sintaxe (concordância, regência e colocação)");
+    const linhas = parseQuestoesPorProva(sintaxe.exemplo);
+    const so2021 = filtrarOrdenarLinhas(linhas, 2021, "decrescente");
+    expect(so2021.length).toBeGreaterThan(0);
+    expect(so2021.every((l) => anoDaProva(l.prova) === 2021)).toBe(true);
+    expect(filtrarOrdenarLinhas(linhas, null, "decrescente")).toHaveLength(linhas.length);
+    expect(filtrarOrdenarLinhas(linhas, 2026, "decrescente")).toEqual([]);
+  });
+
+  it("ordem decrescente é o padrão (mais novas primeiro) e crescente inverte", () => {
+    const linhas = [
+      linha("2018", "Q05"),
+      linha("2024 (08/09)", "Q02"),
+      linha("2021", "Q10"),
+      linha("Reaplicação 2024", "Q13"),
+      linha("2023", "Q03"),
+    ];
+    expect(
+      filtrarOrdenarLinhas(linhas, null, "decrescente").map((l) => l.questao),
+    ).toEqual(["Q02", "Q13", "Q03", "Q10", "Q05"]);
+    expect(
+      filtrarOrdenarLinhas(linhas, null, "crescente").map((l) => l.questao),
+    ).toEqual(["Q05", "Q10", "Q03", "Q02", "Q13"]);
+    // A lista original não é alterada.
+    expect(linhas.map((l) => l.questao)).toEqual(["Q05", "Q02", "Q10", "Q13", "Q03"]);
+  });
+
+  it("ordem vale junto com o filtro, sem perder nem duplicar linha", () => {
+    for (const itemLeitura of LEITURA_RESUMIDA) {
+      const linhas = parseQuestoesPorProva(itemLeitura.exemplo);
+      for (const ordem of ["decrescente", "crescente"] as const) {
+        const exibidas = filtrarOrdenarLinhas(linhas, null, ordem);
+        expect(exibidas).toHaveLength(linhas.length);
+        const anos = exibidas.map((l) => anoDaProva(l.prova) ?? 0);
+        const ordenados = [...anos].sort((a, b) => (ordem === "decrescente" ? b - a : a - b));
+        expect(anos).toEqual(ordenados);
       }
     }
   });

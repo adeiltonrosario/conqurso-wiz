@@ -13,7 +13,9 @@
  *      artigo + inciso ★ em Leis / assunto nas Áreas básicas,
  *      comando da questão em resumo simples sobre o assunto, o que
  *      foi cobrado mostrando como acertar esse tipo de questão —
- *      desenho aprovado em 14/12/2026) — substitui o
+ *      desenho aprovado em 14/12/2026; com filtro por ano e ordem
+ *      decrescente/crescente, pedido do dono em 14/12/2026) —
+ *      substitui o
  *      texto corrido "Como cobrou: …"
  *   6. Frase para gravar no fim
  *
@@ -27,24 +29,41 @@
  * tabela difere do total contado do item, a nota abaixo da tabela
  * mostra a diferença.
  */
+import { useState } from "react";
 import {
   ehMateriaJuridica,
   rotulosSecaoLeitura,
   type ItemLeitura,
 } from "@/lib/leis-resumidas";
 import {
+  anosDasLinhas,
   artigoParaExibicao,
   assuntoCurto,
   comandoDaQuestao,
   comoAcertarQuestao,
+  filtrarOrdenarLinhas,
   guiaDetalhadoDe,
   nomeProvaComCargo,
   parseQuestoesPorProva,
+  type OrdemTabelaPorProva,
 } from "@/lib/guia-top7";
+
+/** Botão do filtro por ano: ativo em verde do coach, como o menu. */
+function classeBotaoAno(ativo: boolean): string {
+  return ativo
+    ? "rounded-full border border-[#14532d] bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#14532d] transition-colors"
+    : "rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors";
+}
 
 export function GuiaTop7({ item }: { item: ItemLeitura }) {
   const guia = guiaDetalhadoDe(item.artigo);
   const linhas = parseQuestoesPorProva(item.exemplo);
+  // Filtro por ano + ordem (pedido do dono, 14/12/2026): estado por
+  // tabela exibida — cada GuiaTop7 filtra/ordena só a sua lista.
+  const [anoFiltro, setAnoFiltro] = useState<number | null>(null);
+  const [ordem, setOrdem] = useState<OrdemTabelaPorProva>("decrescente");
+  const anos = anosDasLinhas(linhas);
+  const linhasExibidas = filtrarOrdenarLinhas(linhas, anoFiltro, ordem);
   const media =
     item.questoes != null && item.provas > 0
       ? (item.questoes / item.provas).toFixed(1).replace(".", ",")
@@ -85,6 +104,36 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
       {linhas.length > 0 ? (
         <span className="mt-2 block">
           <span className="block font-semibold">Por prova</span>
+          {anos.length > 1 && (
+            <span className="mt-1 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                className={classeBotaoAno(anoFiltro === null)}
+                onClick={() => setAnoFiltro(null)}
+              >
+                Todas
+              </button>
+              {anos.map((ano) => (
+                <button
+                  key={ano}
+                  type="button"
+                  className={classeBotaoAno(anoFiltro === ano)}
+                  onClick={() => setAnoFiltro(ano)}
+                >
+                  {ano}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="ml-auto rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors"
+                onClick={() =>
+                  setOrdem((atual) => (atual === "decrescente" ? "crescente" : "decrescente"))
+                }
+              >
+                {ordem === "decrescente" ? "Mais novas primeiro ↓" : "Mais antigas primeiro ↑"}
+              </button>
+            </span>
+          )}
           <span className="mt-1 block overflow-x-auto">
             <table className="w-full min-w-[640px] table-fixed text-xs">
               <colgroup>
@@ -106,7 +155,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                 </tr>
               </thead>
               <tbody>
-                {linhas.map((l) => {
+                {linhasExibidas.map((l) => {
                   const artigo = artigoParaExibicao(l.artigo);
                   // Quebra a linha do artigo (pedido do dono, 14/12/2026):
                   // artigo/inciso numa linha e a observação entre

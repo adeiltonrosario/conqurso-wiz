@@ -450,6 +450,54 @@ function dedupQuestoes(linhas: LinhaQuestaoPorProva[]): LinhaQuestaoPorProva[] {
 }
 
 /* ------------------------------------------------------------------ */
+/* Filtro por ano + ordem — pedido do dono, 14/12/2026                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Ano da prova a partir do rótulo da linha ("2018", "2024 (08/09)",
+ * "Reaplicação 2024", "Oficial 2024" → 2018/2024). Sem ano no
+ * rótulo, devolve null — a linha só aparece em "Todas".
+ */
+export function anoDaProva(prova: string): number | null {
+  const achado = prova.match(/\b(19|20)\d{2}\b/);
+  return achado ? Number(achado[0]) : null;
+}
+
+/**
+ * Anos que existem nas linhas da tabela, do mais novo para o mais
+ * antigo — só anos reais dos dados, nenhum ano vazio inventado
+ * (não há 2026 porque ainda não houve essa prova).
+ */
+export function anosDasLinhas(linhas: LinhaQuestaoPorProva[]): number[] {
+  const anos = new Set<number>();
+  for (const l of linhas) {
+    const ano = anoDaProva(l.prova);
+    if (ano !== null) anos.add(ano);
+  }
+  return [...anos].sort((a, b) => b - a);
+}
+
+export type OrdemTabelaPorProva = "decrescente" | "crescente";
+
+/**
+ * Linhas exibidas na tabela "Por prova": filtro por ano (null =
+ * "Todas") + ordem por ano. Padrão decrescente (mais novas
+ * primeiro); crescente mostra as mais antigas primeiro. Dentro do
+ * mesmo ano, a ordem original das linhas é mantida. Não altera a
+ * lista recebida nem os dados contados.
+ */
+export function filtrarOrdenarLinhas(
+  linhas: LinhaQuestaoPorProva[],
+  anoFiltro: number | null,
+  ordem: OrdemTabelaPorProva,
+): LinhaQuestaoPorProva[] {
+  const filtradas =
+    anoFiltro === null ? [...linhas] : linhas.filter((l) => anoDaProva(l.prova) === anoFiltro);
+  const sinal = ordem === "decrescente" ? -1 : 1;
+  return filtradas.sort((a, b) => sinal * ((anoDaProva(a.prova) ?? 0) - (anoDaProva(b.prova) ?? 0)));
+}
+
+/* ------------------------------------------------------------------ */
 /* Colunas da tabela "Por prova" — desenho aprovado em 14/12/2026     */
 /* ------------------------------------------------------------------ */
 
