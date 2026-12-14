@@ -14,8 +14,10 @@
  *      Áreas básicas (nunca repetir o título — pedido do dono,
  *      14/12/2026),
  *      comando da questão em resumo simples sobre o assunto, o que
- *      foi cobrado mostrando como acertar esse tipo de questão —
- *      desenho aprovado em 14/12/2026; com filtro por ano e ordem
+ *      foi cobrado mostrando como acertar esse tipo de questão e a
+ *      alternativa correta transcrita do acervo (matéria por matéria,
+ *      começando por Língua Portuguesa — pedido do dono, 14/12/2026)
+ *      — desenho aprovado em 14/12/2026; com filtro por ano e ordem
  *      decrescente/crescente, pedido do dono em 14/12/2026) —
  *      substitui o
  *      texto corrido "Como cobrou: …"
@@ -37,6 +39,7 @@ import {
   rotulosSecaoLeitura,
   type ItemLeitura,
 } from "@/lib/leis-resumidas";
+import { alternativaCorretaDaQuestao } from "@/lib/alternativa-correta";
 import {
   anosDasLinhas,
   artigoParaExibicao,
@@ -137,14 +140,15 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
             </span>
           )}
           <span className="mt-1 block overflow-x-auto">
-            <table className="w-full min-w-[640px] table-fixed text-xs">
+            <table className="w-full min-w-[760px] table-fixed text-xs">
               <colgroup>
-                <col className="w-[18%]" />
-                <col className="w-[8%]" />
-                <col className="w-[6%]" />
-                <col className="w-[18%]" />
-                <col className="w-[25%]" />
-                <col className="w-[25%]" />
+                <col className="w-[14%]" />
+                <col className="w-[7%]" />
+                <col className="w-[5%]" />
+                <col className="w-[14%]" />
+                <col className="w-[20%]" />
+                <col className="w-[20%]" />
+                <col className="w-[20%]" />
               </colgroup>
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
@@ -153,7 +157,8 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                   <th className="py-1 pr-2 font-medium">Gab.</th>
                   <th className="py-1 pr-2 font-medium">{rotulosSecaoLeitura(item.materia).coluna}</th>
                   <th className="py-1 pr-2 font-medium">Comando da questão</th>
-                  <th className="py-1 font-medium">O que foi cobrado</th>
+                  <th className="py-1 pr-2 font-medium">O que foi cobrado</th>
+                  <th className="py-1 font-medium">Alternativa correta</th>
                 </tr>
               </thead>
               <tbody>
@@ -197,9 +202,10 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                         )}
                       </td>
                       <td className="py-1 pr-2">{comandoDaQuestao(item, l) ?? "—"}</td>
-                      <td className="py-1 text-muted-foreground">
+                      <td className="py-1 pr-2 text-muted-foreground">
                         {comoAcertarQuestao(item, l) ?? "—"}
                       </td>
+                      <td className="py-1">{alternativaCorretaDaQuestao(item, l) ?? "—"}</td>
                     </tr>
                   );
                 })}
