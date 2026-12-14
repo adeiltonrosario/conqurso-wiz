@@ -26,20 +26,32 @@ describe("alternativa correta transcrita (pedido do dono, 14/12/2026)", () => {
     const interpretacao = item("Interpretação de Textos");
     const q01 = linha("Interpretação de Textos", "Oficial 2024", "Q01");
     expect(q01.gabarito).toBe("D");
-    expect(alternativaCorretaDaQuestao(interpretacao, q01)).toMatch(
+    expect(alternativaCorretaDaQuestao(interpretacao, q01)?.texto).toMatch(
       /^evidenciar descobertas nas profundezas do oceano/,
     );
+    expect(alternativaCorretaDaQuestao(interpretacao, q01)?.origem).toBeNull();
 
     const crase = item("Crase");
     const q04 = linha("Crase", "2021", "Q04");
     expect(q04.gabarito).toBe("A");
-    expect(alternativaCorretaDaQuestao(crase, q04)).toBe("pessoa que o esconde.");
+    expect(alternativaCorretaDaQuestao(crase, q04)?.texto).toBe("pessoa que o esconde.");
   });
 
-  it("lacuna honesta: linha sem questão no acervo fica sem transcrição", () => {
-    // Escrevente 2018 Q06 (tese do autor) não está em Pares/Cadernos/Crase.
+  it("outra prova pelo assunto: exemplo rotulado com a origem (autorização do dono)", () => {
+    // Escrevente 2018 Q06 (tese do autor) não está no acervo; recebe
+    // exemplo de Interpretação de outra prova VUNESP, com origem.
     const q06 = linha("Interpretação de Textos", "2018", "Q06");
-    expect(alternativaCorretaDaQuestao(item("Interpretação de Textos"), q06)).toBeNull();
+    const alt = alternativaCorretaDaQuestao(item("Interpretação de Textos"), q06);
+    expect(alt?.texto).toBeTruthy();
+    expect(alt?.origem).toMatch(/^exemplo do assunto — /);
+  });
+
+  it("lacuna honesta: assunto sem exemplo no acervo fica sem transcrição", () => {
+    // Morfologia não tem questão de outra prova no acervo.
+    const q04 = linha("Morfologia (classes de palavras)", "2018", "Q04");
+    expect(
+      alternativaCorretaDaQuestao(item("Morfologia (classes de palavras)"), q04),
+    ).toBeNull();
   });
 
   it("gabarito divergente por versão não transcreve nesta leva", () => {
@@ -72,17 +84,28 @@ describe("alternativa correta transcrita (pedido do dono, 14/12/2026)", () => {
     }
   });
 
-  it("cobertura de Língua Portuguesa: 15 de 244 linhas transcritas do acervo", () => {
+  it("cobertura de Língua Portuguesa: 43 de 244 (15 da própria prova + 28 exemplos do assunto)", () => {
     const portugues = LEITURA_RESUMIDA.filter((i) => i.materia === "Língua Portuguesa");
     let total = 0;
-    let transcritas = 0;
+    let daProva = 0;
+    let exemplos = 0;
+    const textosExemplo = new Set<string>();
     for (const itemPt of portugues) {
       for (const l of parseQuestoesPorProva(itemPt.exemplo)) {
         total++;
-        if (alternativaCorretaDaQuestao(itemPt, l) !== null) transcritas++;
+        const alt = alternativaCorretaDaQuestao(itemPt, l);
+        if (alt?.origem === null) daProva++;
+        else if (alt) {
+          exemplos++;
+          // Cada questão do acervo serve de exemplo uma única vez.
+          expect(textosExemplo.has(alt.texto)).toBe(false);
+          textosExemplo.add(alt.texto);
+          expect(alt.origem).toMatch(/^exemplo do assunto — /);
+        }
       }
     }
     expect(total).toBe(244);
-    expect(transcritas).toBe(15);
+    expect(daProva).toBe(15);
+    expect(exemplos).toBe(28);
   });
 });

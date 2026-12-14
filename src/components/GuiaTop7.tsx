@@ -205,7 +205,22 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                       <td className="py-1 pr-2 text-muted-foreground">
                         {comoAcertarQuestao(item, l) ?? "—"}
                       </td>
-                      <td className="py-1">{alternativaCorretaDaQuestao(item, l) ?? "—"}</td>
+                      <td className="py-1">
+                        {(() => {
+                          const alt = alternativaCorretaDaQuestao(item, l);
+                          if (!alt) return "—";
+                          return (
+                            <>
+                              <span className="block">{alt.texto}</span>
+                              {alt.origem && (
+                                <span className="block text-[11px] text-muted-foreground">
+                                  ({alt.origem})
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
+                      </td>
                     </tr>
                   );
                 })}
