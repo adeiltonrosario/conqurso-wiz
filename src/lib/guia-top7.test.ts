@@ -413,3 +413,42 @@ describe("guia-top7 — filtro por ano + ordem decrescente/crescente (pedido do 
     }
   });
 });
+
+describe("Oficial de Justiça 2024 — informações incluídas (pedido do dono, 14/12/2026)", () => {
+  it("Interpretação e Noções Gerais do Oficial 2024 têm comando e como acertar, sem branco", () => {
+    for (const artigo of [
+      "Interpretação de Textos",
+      "Noções Gerais de Compreensão e Interpretação de Texto",
+    ]) {
+      const it_ = item(artigo);
+      const oficial = parseQuestoesPorProva(it_.exemplo).filter((l) => l.prova === "Oficial 2024");
+      expect(oficial.length).toBeGreaterThan(0);
+      for (const l of oficial) {
+        expect(l.gabarito, `${artigo} ${l.questao} gabarito`).not.toBeNull();
+        expect(l.cobrou, `${artigo} ${l.questao} cobrou`).not.toBe("");
+        expect(comandoDaQuestao(it_, l), `${artigo} ${l.questao} comando`).not.toBeNull();
+        expect(comoAcertarQuestao(it_, l), `${artigo} ${l.questao} como acertar`).not.toBeNull();
+      }
+    }
+    const interp = item("Interpretação de Textos");
+    const q01 = parseQuestoesPorProva(interp.exemplo).find(
+      (l) => l.prova === "Oficial 2024" && l.questao === "Q01",
+    );
+    expect(q01?.cobrou).toBe("objetivo do texto");
+    expect(comandoDaQuestao(interp, q01!)).toBe("Pediu, do texto, objetivo do texto");
+  });
+
+  it("Colocação e Regência do Oficial 2024 ganham o gabarito já contado em Sintaxe", () => {
+    const coloc = parseQuestoesPorProva(item("Colocação pronominal").exemplo).filter(
+      (l) => l.prova === "Oficial 2024",
+    );
+    expect(coloc.map((l) => [l.questao, l.gabarito])).toEqual([
+      ["Q11", "A"],
+      ["Q20", "B"],
+    ]);
+    const reg = parseQuestoesPorProva(item("Regência verbal e nominal").exemplo).filter(
+      (l) => l.prova === "Oficial 2024",
+    );
+    expect(reg.map((l) => [l.questao, l.gabarito])).toEqual([["Q16", "D"]]);
+  });
+});
