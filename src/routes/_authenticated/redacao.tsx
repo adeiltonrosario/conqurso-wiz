@@ -20,6 +20,8 @@ import {
   EXEMPLO_CASO,
   EXEMPLO_REDACAO,
   EXEMPLOS_ESQUELETO_UNIVERSAL,
+  MODELOS_ROUPA_DE_TRIBUNAL,
+  destacarComandos,
   type ExemploRedacao,
   GUIA_CONCLUSAO,
   GUIA_DESENVOLVIMENTO,
@@ -49,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/redacao")({
 function estimarLinhas(r: { introducao: string; desenvolvimento: string[]; conclusao: string }) {
   const texto = [r.introducao, ...r.desenvolvimento, r.conclusao]
     .join(" ")
-    .replace(/\{\{(azul|vermelho|amarelo)\|([^}]*)\}\}/g, "$2");
+    .replace(/\{\{(negrito|azul|vermelho|amarelo)\|([^}]*)\}\}/g, "$2");
   return Math.min(35, Math.max(1, Math.ceil(texto.length / 90)));
 }
 
@@ -180,12 +182,13 @@ function ExemploRedacaoConteudo({ exemplo = EXEMPLO_REDACAO }: { exemplo?: Exemp
             </h3>
             {paragrafos.map((p, i) => (
               <p key={i} className="text-[15px] leading-relaxed">
-                <Marcado texto={marcarConectivos(p)} />
+                <Marcado texto={marcarConectivos(destacarComandos(p))} />
               </p>
             ))}
             {comentario && (
               <p className="rounded-md bg-secondary px-3 py-2 text-xs text-muted-foreground">
-                <strong>Por que funciona:</strong> {comentario.texto}
+                <strong>Por que funciona:</strong>{" "}
+                <Marcado texto={destacarComandos(comentario.texto)} />
               </p>
             )}
           </div>
@@ -372,6 +375,20 @@ function RedacaoPage() {
           {EXEMPLOS_ESQUELETO_UNIVERSAL.map((exemplo) => (
             <div key={exemplo.tema} className="rounded-lg border border-border bg-secondary/40 p-3">
               <ExemploRedacaoConteudo exemplo={exemplo} />
+            </div>
+          ))}
+        </div>
+      </SecaoDobravel>
+
+      <SecaoDobravel titulo="Roupa de tribunal — os 3 exemplos completos">
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Mesmo esqueleto, roupa de tribunal: os comandos em negrito ficam nos mesmos lugares.
+          </p>
+          {MODELOS_ROUPA_DE_TRIBUNAL.map((modelo) => (
+            <div key={modelo.titulo} className="rounded-lg border border-border bg-secondary/40 p-3">
+              <p className="mb-2 text-sm font-bold">{modelo.titulo}</p>
+              <ExemploRedacaoConteudo exemplo={modelo.exemplo} />
             </div>
           ))}
         </div>

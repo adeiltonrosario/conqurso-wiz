@@ -10,6 +10,9 @@ import {
   GUIA_DESENVOLVIMENTO,
   GUIA_INTRODUCAO,
   METODO_ESTUDO_DE_CASO,
+  MODELOS_ROUPA_DE_TRIBUNAL,
+  TROCAS_DO_SEJA,
+  destacarComandos,
 } from "./guias-redacao";
 
 function semVazio(lista: string[]): void {
@@ -173,5 +176,101 @@ describe("esqueleto universal", () => {
     expect(leitura!.introducao).toContain("Entretanto, no Brasil,");
     expect(leitura!.conclusao).toContain("cultura da leitura");
     expect(leitura!.conclusao).not.toContain("cultura leitura");
+  });
+});
+
+describe("comandos em negrito", () => {
+  it("negrita o comando e deixa o preenchimento normal", () => {
+    const texto = destacarComandos(
+      "Seja pela vulnerabilidade social, seja pela ausência de políticas, o problema continua a avançar. Diante da importância do tema, cabe uma análise mais aprofundada.",
+    );
+    expect(texto).toContain("{{negrito|Seja pela}} vulnerabilidade social");
+    expect(texto).toContain("{{negrito|seja pela}} ausência de políticas");
+    expect(texto).toContain("{{negrito|o problema continua a avançar}}");
+    expect(texto).toContain(
+      "{{negrito|Diante da importância do tema, cabe uma análise mais aprofundada}}",
+    );
+    expect(texto).not.toContain("{{negrito|vulnerabilidade");
+  });
+
+  it("negrita os comandos de tribunal sem negritar duas vezes", () => {
+    const texto = destacarComandos(
+      "Constata-se a crescente incidência de drogas. Seja em razão da vulnerabilidade, seja em virtude da ausência de políticas, o problema persiste. Diante do exposto, é imprescindível que o Poder Público aja. Assim, somente mediante atuação integrada entre Estado, escola e família será possível enfrentar o problema.",
+    );
+    expect(texto).toContain("{{negrito|Constata-se a crescente incidência de}} drogas");
+    expect(texto).toContain("{{negrito|Seja em razão da}} vulnerabilidade");
+    expect(texto).toContain("{{negrito|seja em virtude da}} ausência");
+    expect(texto).toContain("{{negrito|Diante do exposto, é imprescindível que o Poder Público}}");
+    expect(texto).toContain(
+      "{{negrito|Assim, somente mediante atuação integrada entre Estado, escola e família será possível}}",
+    );
+    expect(texto).not.toContain("{{negrito|{{negrito|");
+    // já marcado não muda
+    expect(destacarComandos("{{negrito|Além disso}}, texto")).toBe("{{negrito|Além disso}}, texto");
+  });
+
+  it("todos os passos da aula e dos exemplos têm comando em negrito", () => {
+    for (const passo of ESQUELETO_UNIVERSAL.passos) {
+      expect(destacarComandos(passo.texto)).toContain("{{negrito|");
+      expect(destacarComandos(passo.exemplo ?? "")).toContain("{{negrito|");
+    }
+    for (const exemplo of EXEMPLOS_ESQUELETO_UNIVERSAL) {
+      expect(destacarComandos(exemplo.introducao)).toContain("{{negrito|Seja pela}}");
+    }
+  });
+});
+
+describe("roupa de tribunal", () => {
+  it("são 3 modelos: tema-problema, tema-valor e tema-jurídico, cada um com exemplo completo", () => {
+    expect(MODELOS_ROUPA_DE_TRIBUNAL).toHaveLength(3);
+    const titulos = MODELOS_ROUPA_DE_TRIBUNAL.map((m) => m.titulo).join(" | ");
+    expect(titulos).toContain("Tema-problema");
+    expect(titulos).toContain("Tema-valor");
+    expect(titulos).toContain("Tema-jurídico");
+    for (const modelo of MODELOS_ROUPA_DE_TRIBUNAL) {
+      expect(modelo.passos).toHaveLength(7);
+      for (const passo of modelo.passos) {
+        expect(passo.exemplo?.trim().length).toBeGreaterThan(0);
+        expect(destacarComandos(passo.texto)).toContain("{{negrito|");
+      }
+      expect(modelo.exemplo.desenvolvimento).toHaveLength(2);
+      expect(modelo.exemplo.comentarios).toHaveLength(3);
+      expect(modelo.exemplo.introducao).toContain(
+        "Diante da relevância da matéria, impõe-se análise aprofundada.",
+      );
+      expect(modelo.exemplo.conclusao).toContain("somente mediante atuação integrada");
+      expect(modelo.exemplo.conclusao).toContain("será possível");
+    }
+  });
+
+  it("tema-problema é o exemplo das drogas mostrado ao dono", () => {
+    const drogas = MODELOS_ROUPA_DE_TRIBUNAL[0]!.exemplo;
+    expect(drogas.tema).toContain("drogas entre jovens");
+    expect(drogas.introducao).toContain("Constata-se a crescente incidência");
+    expect(drogas.introducao).toContain("No cenário nacional, tal fenômeno igualmente se verifica");
+    expect(drogas.introducao).toContain("Seja em razão da vulnerabilidade social");
+    expect(drogas.introducao).toContain("seja em virtude da ausência de políticas públicas");
+    expect(drogas.conclusao).toContain("é imprescindível que o Poder Público");
+  });
+
+  it("tema-valor mantém o conteúdo da leitura; tema-jurídico é o acesso à Justiça", () => {
+    const leitura = MODELOS_ROUPA_DE_TRIBUNAL[1]!.exemplo;
+    expect(leitura.introducao).toContain("É incontroverso que a leitura");
+    expect(leitura.introducao).toContain("No cenário nacional, tal realidade não se consolida plenamente");
+    expect(leitura.conclusao).toContain("cultura da leitura");
+    const juridico = MODELOS_ROUPA_DE_TRIBUNAL[2]!.exemplo;
+    expect(juridico.introducao).toContain("À luz da Constituição Federal");
+    expect(juridico.introducao).toContain("o acesso à Justiça constitui garantia fundamental");
+    expect(juridico.conclusao).toContain("impõe-se, portanto, a adoção de medidas pelo Estado");
+  });
+
+  it("traz as trocas do seja, com a principal primeiro", () => {
+    expect(TROCAS_DO_SEJA).toHaveLength(4);
+    expect(TROCAS_DO_SEJA[0]!.forma).toContain("seja em razão de");
+    expect(TROCAS_DO_SEJA[0]!.forma).toContain("seja em virtude de");
+    const formas = TROCAS_DO_SEJA.map((t) => t.forma).join(" | ");
+    expect(formas).toContain("quer por");
+    expect(formas).toContain("tanto por");
+    expect(formas).toContain("em decorrência de");
   });
 });

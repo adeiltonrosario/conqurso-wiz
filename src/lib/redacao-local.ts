@@ -38,24 +38,29 @@ function marcarConectivo(texto: string, palavra: string, cor: "azul" | "vermelho
  * Azul: adição/conclusão. Vermelho: oposição/ressalva. Amarelo: ênfase/termos-chave.
  */
 export function marcarConectivos(texto: string): string {
-  let resultado = texto;
-
   const azul = ["além disso", "ademais", "portanto", "assim", "logo", "desse modo", "por conseguinte", "dessa forma", "também", "e", "enfim"];
   const vermelho = ["porém", "contudo", "todavia", "entretanto", "apesar de", "embora", "ainda que", "mesmo que", "no entanto"];
   const amarelo = ["fundamental", "essencial", "importante", "necessário", "urgente", "imprescindível", "relevante", "preocupante"];
 
-  // Ordenar por tamanho decrescente para não quebrar expressões compostas.
-  for (const palavra of azul.sort((a, b) => b.length - a.length)) {
-    resultado = marcarConectivo(resultado, palavra, "azul");
-  }
-  for (const palavra of vermelho.sort((a, b) => b.length - a.length)) {
-    resultado = marcarConectivo(resultado, palavra, "vermelho");
-  }
-  for (const palavra of amarelo.sort((a, b) => b.length - a.length)) {
-    resultado = marcarConectivo(resultado, palavra, "amarelo");
-  }
-
-  return resultado;
+  // Não mexe no que já está marcado (ex.: comando em {{negrito|…}} fica inteiro).
+  return texto
+    .split(/(\{\{[^{}]*\}\})/g)
+    .map((parte) => {
+      if (parte.startsWith("{{")) return parte;
+      let resultado = parte;
+      // Ordenar por tamanho decrescente para não quebrar expressões compostas.
+      for (const palavra of [...azul].sort((a, b) => b.length - a.length)) {
+        resultado = marcarConectivo(resultado, palavra, "azul");
+      }
+      for (const palavra of [...vermelho].sort((a, b) => b.length - a.length)) {
+        resultado = marcarConectivo(resultado, palavra, "vermelho");
+      }
+      for (const palavra of [...amarelo].sort((a, b) => b.length - a.length)) {
+        resultado = marcarConectivo(resultado, palavra, "amarelo");
+      }
+      return resultado;
+    })
+    .join("");
 }
 
 function contextualizacao(tema: string): string {
@@ -77,30 +82,78 @@ export function ehEsqueletoUniversal(modelo: string): boolean {
 
 function introducaoEsqueletoUniversal(tema: string): string {
   return marcarConectivos(
-    `[Manchete negativa, se o assunto é ruim: “O crescente ${tema} tem se tornado uma manchete preocupante em diversos países.” Manchete positiva, se o assunto é bom: “${primeiraMaiuscula(tema)} é amplamente reconhecido(a) como uma das práticas mais enriquecedoras para o desenvolvimento humano.”] Igualmente, essa realidade se mostra também no Brasil, onde [índice ou dado do tema no Brasil]. Seja pela [causa 1], seja pela [causa 2], o problema continua a avançar. Diante da importância do tema, cabe uma análise mais aprofundada.`,
+    `[Manchete negativa, se o assunto é ruim: “O crescente ${tema} {{negrito|tem se tornado uma manchete preocupante em diversos países}}.” Manchete positiva, se o assunto é bom: “${primeiraMaiuscula(tema)} {{negrito|é amplamente reconhecido(a) como uma das práticas mais enriquecedoras para o desenvolvimento humano}}.”] {{negrito|Igualmente, essa realidade se mostra também no Brasil, onde}} [índice ou dado do tema no Brasil]. {{negrito|Seja pela}} [causa 1], {{negrito|seja pela}} [causa 2], {{negrito|o problema continua a avançar}}. {{negrito|Diante da importância do tema, cabe uma análise mais aprofundada.}}`,
   );
 }
 
 function desenvolvimentoEsqueletoUniversal(tema: string): string[] {
   return [
     marcarConectivos(
-      `[Causa 1] é um dos elementos centrais para compreender ${tema} no Brasil. [Explique a causa 1 com um exemplo concreto da vida real.] Além disso, [segundo efeito da causa 1]. Como consequência, [consequências: o que piora por causa disso].`,
+      `[Causa 1] {{negrito|é um dos elementos centrais para compreender}} ${tema} no Brasil. [Explique a causa 1 com um exemplo concreto da vida real.] {{negrito|Além disso}}, [segundo efeito da causa 1]. {{negrito|Como consequência}}, [consequências: o que piora por causa disso].`,
     ),
     marcarConectivos(
-      `Outro fator determinante é [causa 2]. Embora existam [o que já existe para enfrentar o problema], [por que isso ainda não basta]. Pesquisas têm mostrado que [dado ou comprovação], o que demonstra a urgência de ações contínuas e estruturadas.`,
+      `{{negrito|Outro fator determinante é}} [causa 2]. {{negrito|Embora existam}} [o que já existe para enfrentar o problema], [por que isso ainda não basta]. {{negrito|Pesquisas têm mostrado que}} [dado ou comprovação], {{negrito|o que demonstra}} a urgência de ações contínuas e estruturadas.`,
     ),
   ];
 }
 
 function conclusaoEsqueletoUniversal(tema: string): string {
   return marcarConectivos(
-    `Diante do exposto, é imprescindível que o Estado [proposta 1: quem faz, o quê e como]. Além disso, [proposta 2]. Assim, somente com iniciativas integradas entre governo, escola e família será possível [retomada do tema: enfrentar ${tema} e o resultado esperado].`,
+    `{{negrito|Diante do exposto, é imprescindível que o Estado}} [proposta 1: quem faz, o quê e como]. {{negrito|Além disso}}, [proposta 2]. {{negrito|Assim, somente com iniciativas integradas entre governo, escola e família será possível}} [retomada do tema: enfrentar ${tema} e o resultado esperado].`,
+  );
+}
+
+/** Roupa de tribunal: o mesmo esqueleto, com termos rebuscados e jurídicos. */
+export function ehRoupaDeTribunal(modelo: string): boolean {
+  return modelo.includes("Roupa de tribunal");
+}
+
+function introducaoTribunal(tema: string, modelo: string): string {
+  const causas =
+    `{{negrito|Seja em razão de}} [causa 1], {{negrito|seja em virtude de}} [causa 2], ` +
+    (modelo.includes("tema-valor")
+      ? `{{negrito|o problema se perpetua no país}}.`
+      : `{{negrito|o problema persiste}}.`);
+  const fechamento = `{{negrito|Diante da relevância da matéria, impõe-se análise aprofundada.}}`;
+  if (modelo.includes("tema-valor")) {
+    return marcarConectivos(
+      `{{negrito|É incontroverso que}} ${tema} {{negrito|constitui uma das práticas mais enriquecedoras para o desenvolvimento humano}}. {{negrito|No cenário nacional, tal realidade não se consolida plenamente}}, pois [índice ou dado do tema no Brasil]. ${causas} ${fechamento}`,
+    );
+  }
+  if (modelo.includes("tema-jurídico")) {
+    return marcarConectivos(
+      `{{negrito|À luz da Constituição Federal}}, ${tema} {{negrito|constitui garantia fundamental}} de todo cidadão. {{negrito|No cenário nacional}}, tal garantia, contudo, {{negrito|não se consolida plenamente}}, pois [obstáculo concreto no Brasil]. ${causas} ${fechamento}`,
+    );
+  }
+  return marcarConectivos(
+    `{{negrito|Constata-se a crescente incidência de}} ${tema}, {{negrito|realidade que se apresenta como preocupante em diversos países}}. {{negrito|No cenário nacional, tal fenômeno igualmente se verifica}}, com [índices ou dado do tema no Brasil]. ${causas} ${fechamento}`,
+  );
+}
+
+function desenvolvimentoTribunal(tema: string): string[] {
+  return [
+    marcarConectivos(
+      `[Causa 1] {{negrito|é elemento central para a compreensão de}} ${tema} no Brasil. [Explique a causa 1 com um exemplo concreto da vida real.] {{negrito|Além disso}}, [segundo efeito da causa 1]. {{negrito|Como consequência}}, [consequências: o que piora por causa disso].`,
+    ),
+    marcarConectivos(
+      `{{negrito|Outro fator determinante consiste em}} [causa 2]. {{negrito|Embora existam}} [o que já existe para enfrentar o problema], {{negrito|revelam-se insuficientes}} para [resolver o problema]. {{negrito|Pesquisas têm demonstrado que}} [dado ou comprovação], {{negrito|o que evidencia}} a urgência de ações contínuas e estruturadas.`,
+    ),
+  ];
+}
+
+function conclusaoTribunal(tema: string, modelo: string): string {
+  const abertura = modelo.includes("tema-jurídico")
+    ? `{{negrito|Diante do exposto, impõe-se, portanto, a adoção de medidas pelo Estado}}, com [proposta 1: quem faz, o quê e como].`
+    : `{{negrito|Diante do exposto, é imprescindível que o Poder Público}} [proposta 1: quem faz, o quê e como].`;
+  return marcarConectivos(
+    `${abertura} {{negrito|Além disso}}, [proposta 2]. {{negrito|Assim, somente mediante atuação integrada entre Estado, escola e família será possível}} [retomada do tema: enfrentar ${tema} e o resultado esperado].`,
   );
 }
 
 export function gerarIntroducao(tema: string, modelo: string): string {
   const limpo = limparTema(tema);
   if (ehEsqueletoUniversal(modelo)) return introducaoEsqueletoUniversal(limpo);
+  if (ehRoupaDeTribunal(modelo)) return introducaoTribunal(limpo, modelo);
   return marcarConectivos(`${contextualizacao(limpo)} ${tese(limpo)} ${encaminhamento()}`);
 }
 
@@ -109,6 +162,10 @@ export function gerarDesenvolvimento(tema: string, modelo: string): string[] {
 
   if (ehEsqueletoUniversal(modelo)) {
     return desenvolvimentoEsqueletoUniversal(limpo);
+  }
+
+  if (ehRoupaDeTribunal(modelo)) {
+    return desenvolvimentoTribunal(limpo);
   }
 
   if (modelo.includes("comparativa")) {
@@ -145,6 +202,7 @@ export function gerarDesenvolvimento(tema: string, modelo: string): string[] {
 export function gerarConclusao(tema: string, modelo: string): string {
   const limpo = limparTema(tema);
   if (ehEsqueletoUniversal(modelo)) return conclusaoEsqueletoUniversal(limpo);
+  if (ehRoupaDeTribunal(modelo)) return conclusaoTribunal(limpo, modelo);
   return marcarConectivos(`Diante do exposto, fica evidente que ${limpo} constitui questão de relevante importância para o desenvolvimento social. Assim, torna-se urgente a adoção de políticas públicas integradas, além do engajamento da sociedade civil, a fim de superar os obstáculos identificados e construir uma realidade mais justa e efetiva.`);
 }
 

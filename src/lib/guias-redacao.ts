@@ -303,3 +303,394 @@ export const EXEMPLOS_ESQUELETO_UNIVERSAL: ExemploRedacao[] = [
     ],
   },
 ];
+
+/**
+ * Comandos/frases-modelo do esqueleto (versão simples e Roupa de tribunal).
+ * Na aula, nos exemplos e no esboço eles ficam em NEGRITO, para o dono saber
+ * onde são colocados; o preenchimento (tema, causas, exemplos) fica normal.
+ */
+export const COMANDOS_EM_NEGRITO: string[] = [
+  // Versão simples
+  "tem se tornado uma manchete preocupante em diversos países",
+  "é amplamente reconhecida como uma das práticas mais enriquecedoras para o desenvolvimento humano",
+  "é amplamente reconhecido(a) como uma das práticas mais enriquecedoras para o desenvolvimento humano",
+  "Igualmente, essa realidade se mostra também no Brasil, onde índices alarmantes revelam",
+  "Igualmente, essa realidade se mostra também no Brasil, onde",
+  "Entretanto, no Brasil, essa realidade não se consolida plenamente, pois",
+  "Entretanto, no Brasil",
+  "Seja pela",
+  "seja pela",
+  "o problema continua a avançar",
+  "o problema se perpetua no país",
+  "Diante da importância do tema, cabe uma análise mais aprofundada",
+  "é um dos elementos centrais para compreender",
+  "cria um cenário propício para",
+  "desempenha papel fundamental",
+  "Além disso",
+  "Como consequência",
+  "Outro fator determinante é",
+  "Outro aspecto relevante refere-se",
+  "Embora existam",
+  "Pesquisas nacionais têm mostrado que",
+  "Pesquisas têm mostrado que",
+  "Pesquisas mostram que",
+  "o que demonstra",
+  "Diante do exposto, é imprescindível que o Estado",
+  "é imprescindível que o Estado",
+  "Somado a isso",
+  "torna-se essencial que o poder público",
+  "Com iniciativas conjuntas",
+  "Assim, somente com iniciativas integradas entre governo, escola e família será possível",
+  "Assim, somente com",
+  "será possível",
+  // Roupa de tribunal
+  "Constata-se a crescente incidência de",
+  "realidade que se apresenta como preocupante em diversos países",
+  "No cenário nacional, tal fenômeno igualmente se verifica",
+  "No cenário nacional, tal realidade não se consolida plenamente",
+  "No cenário nacional",
+  "não se consolida plenamente",
+  "Seja em razão da",
+  "seja em razão da",
+  "Seja em razão de",
+  "seja em razão de",
+  "seja em virtude da",
+  "seja em virtude de",
+  "o problema persiste",
+  "Diante da relevância da matéria, impõe-se análise aprofundada",
+  "É incontroverso que",
+  "constitui uma das práticas mais enriquecedoras para o desenvolvimento humano",
+  "é elemento central para a compreensão",
+  "cria cenário propício",
+  "Outro fator determinante consiste",
+  "revelam-se pontuais, fragmentados",
+  "revelam-se insuficientes",
+  "Pesquisas nacionais têm demonstrado que",
+  "Pesquisas têm demonstrado que",
+  "o que evidencia",
+  "Diante do exposto, é imprescindível que o Poder Público",
+  "é imprescindível que o Poder Público",
+  "Assim, somente mediante atuação integrada entre Estado, escola e família será possível",
+  "somente mediante atuação integrada",
+  "À luz da Constituição Federal",
+  "o acesso à Justiça constitui garantia fundamental",
+  "constitui garantia fundamental",
+  "impõe-se, portanto, a adoção de medidas pelo Estado",
+  // Trocas do "seja"
+  "quer pela",
+  "quer por",
+  "tanto pela",
+  "tanto por",
+  "quanto pela",
+  "quanto por",
+  "em decorrência da",
+  "em decorrência de",
+  "Portanto",
+].sort((a, b) => b.length - a.length);
+
+function escaparRegex(texto: string): string {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Coloca os comandos em negrito (marcação {{negrito|…}}, renderizada por
+ * `Marcado` e pela prévia do campo editável). O preenchimento fica normal.
+ * Não mexe no que já está marcado e não negrita duas vezes o mesmo trecho.
+ */
+export function destacarComandos(texto: string): string {
+  if (!texto) return texto;
+  const guardados: string[] = [];
+  const resultado = texto
+    .split(/(\{\{[^{}]*\}\})/g)
+    .map((parte) => {
+      if (parte.startsWith("{{")) return parte;
+      let atual = parte;
+      for (const comando of COMANDOS_EM_NEGRITO) {
+        const regex = new RegExp(`(?<![\\p{L}])(${escaparRegex(comando)})(?![\\p{L}])`, "giu");
+        atual = atual.replace(regex, (trecho) => {
+          guardados.push(`{{negrito|${trecho}}}`);
+          return `\u0001${guardados.length - 1}\u0002`;
+        });
+      }
+      return atual;
+    })
+    .join("");
+  return resultado.replace(/\u0001(\d+)\u0002/g, (_, n: string) => guardados[Number(n)] ?? "");
+}
+
+/** Trocas do "seja... seja..." — a principal é a de tribunal. */
+export const TROCAS_DO_SEJA: { forma: string; exemplo: string; nota?: string }[] = [
+  {
+    forma: "seja em razão de / seja em virtude de",
+    exemplo:
+      "Seja em razão da vulnerabilidade social, seja em virtude da ausência de políticas públicas, o problema persiste.",
+    nota: "É a troca principal, a mais de tribunal: mantém a estrutura dos dois seja.",
+  },
+  {
+    forma: "quer por... quer por...",
+    exemplo:
+      "Quer pela vulnerabilidade social, quer pela ausência de políticas públicas, o problema persiste.",
+  },
+  {
+    forma: "tanto por... quanto por...",
+    exemplo:
+      "Tanto pela vulnerabilidade social quanto pela ausência de políticas públicas, o problema persiste.",
+  },
+  {
+    forma: "em decorrência de... e de...",
+    exemplo:
+      "Em decorrência da vulnerabilidade social e da ausência de políticas públicas, o problema persiste.",
+    nota: "Junta as duas causas numa frase só.",
+  },
+];
+
+export type ModeloTribunal = {
+  titulo: string;
+  quando: string;
+  passos: PassoCaso[];
+  exemplo: ExemploRedacao;
+};
+
+/**
+ * Os 3 modelos "Roupa de tribunal": o mesmo esqueleto universal, com termos
+ * rebuscados e jurídicos. Frase para gravar: "Mesmo esqueleto, roupa de tribunal."
+ */
+export const MODELOS_ROUPA_DE_TRIBUNAL: ModeloTribunal[] = [
+  {
+    titulo: "Roupa de tribunal 1 — Tema-problema (assunto ruim)",
+    quando: "Use quando o tema é um problema: drogas, violência, evasão escolar, desemprego.",
+    passos: [
+      {
+        passo: "Introdução 1 — Manchete de tribunal",
+        texto: "“Constata-se a crescente incidência de [tema], realidade que se apresenta como preocupante em diversos países.”",
+        exemplo:
+          "Exemplo: “Constata-se a crescente incidência do consumo de drogas entre jovens, realidade que se apresenta como preocupante em diversos países.”",
+      },
+      {
+        passo: "Introdução 2 — Transição para o Brasil",
+        texto: "“No cenário nacional, tal fenômeno igualmente se verifica, com índices alarmantes que revelam...”",
+        exemplo:
+          "Exemplo: “No cenário nacional, tal fenômeno igualmente se verifica, com índices alarmantes que revelam a expansão do consumo precoce.”",
+      },
+      {
+        passo: "Introdução 3 — Duas causas, com seja em razão / em virtude",
+        texto:
+          "“Seja em razão de [causa 1], seja em virtude de [causa 2], o problema persiste.” As duas causas serão retomadas nos dois desenvolvimentos.",
+        exemplo:
+          "Exemplo: “Seja em razão da vulnerabilidade social que expõe adolescentes a ambientes de risco, seja em virtude da ausência de políticas públicas eficazes de prevenção, o problema persiste.”",
+      },
+      {
+        passo: "Introdução 4 — Fechamento",
+        texto: "Sempre a mesma frase: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+        exemplo: "Exemplo: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+      },
+      {
+        passo: "Desenvolvimento 1 — Explique a 1ª causa",
+        texto:
+          "“[Causa 1] é elemento central para a compreensão de...” + exemplo concreto + “Além disso,...” + “Como consequência, verificam-se...”.",
+        exemplo:
+          "Exemplo: “A vulnerabilidade social é elemento central para a compreensão do avanço do consumo de drogas entre jovens brasileiros... Além disso, a ausência de espaços de lazer... Como consequência, verificam-se o aumento da evasão escolar, da violência urbana e das internações hospitalares.”",
+      },
+      {
+        passo: "Desenvolvimento 2 — Explique a 2ª causa",
+        texto:
+          "“Outro fator determinante consiste em [causa 2].” + “Embora existam..., revelam-se pontuais, fragmentados...” + “Pesquisas nacionais têm demonstrado que..., o que evidencia...”.",
+        exemplo:
+          "Exemplo: “Outro fator determinante consiste na insuficiência das políticas públicas voltadas à prevenção. Embora existam programas educacionais, revelam-se pontuais, fragmentados... Pesquisas nacionais têm demonstrado que muitos adolescentes experimentam drogas por curiosidade..., o que evidencia a urgência de ações contínuas e estruturadas.”",
+      },
+      {
+        passo: "Conclusão — Proposta + retomada do tema",
+        texto:
+          "“Diante do exposto, é imprescindível que o Poder Público...” + “Além disso,...” + “Assim, somente mediante atuação integrada entre Estado, escola e família será possível...” e ponto final.",
+        exemplo:
+          "Exemplo: “Diante do exposto, é imprescindível que o Poder Público fortaleça as políticas de prevenção... Além disso, campanhas nacionais permanentes devem ser implementadas... Assim, somente mediante atuação integrada entre Estado, escola e família será possível enfrentar, de forma efetiva, o avanço do consumo de drogas entre adolescentes...”",
+      },
+    ],
+    exemplo: {
+      tema: "O aumento do uso de drogas entre jovens",
+      introducao:
+        "Constata-se a crescente incidência do consumo de drogas entre jovens, realidade que se apresenta como preocupante em diversos países. No cenário nacional, tal fenômeno igualmente se verifica, com índices alarmantes que revelam a expansão do consumo precoce. Seja em razão da vulnerabilidade social que expõe adolescentes a ambientes de risco, seja em virtude da ausência de políticas públicas eficazes de prevenção, o problema persiste. Diante da relevância da matéria, impõe-se análise aprofundada.",
+      desenvolvimento: [
+        "A vulnerabilidade social é elemento central para a compreensão do avanço do consumo de drogas entre jovens brasileiros. Em comunidades marcadas pela desigualdade, a escassez de oportunidades profissionais e educacionais cria cenário propício ao aliciamento de adolescentes por traficantes, que neles enxergam mão de obra facilmente manipulável. Além disso, a ausência de espaços de lazer, cultura e esporte faz com que muitos jovens encontrem nas drogas falsa sensação de pertencimento e alívio emocional. Como consequência, verificam-se o aumento da evasão escolar, da violência urbana e das internações hospitalares.",
+        "Outro fator determinante consiste na insuficiência das políticas públicas voltadas à prevenção. Embora existam programas educacionais, revelam-se pontuais, fragmentados e incapazes de acompanhar a velocidade com que o tráfico alcança novos territórios. A falta de profissionais especializados nas escolas e a inexistência de campanhas permanentes de conscientização contribuem para que o jovem permaneça desinformado quanto aos riscos reais. Pesquisas nacionais têm demonstrado que muitos adolescentes experimentam drogas por curiosidade, influenciados pela banalização do tema nas redes sociais, o que evidencia a urgência de ações contínuas e estruturadas.",
+      ],
+      conclusao:
+        "Diante do exposto, é imprescindível que o Poder Público fortaleça as políticas de prevenção, amplie o acesso a atividades educativas e culturais e ofereça apoio psicológico contínuo aos jovens em situação de vulnerabilidade. Além disso, campanhas nacionais permanentes devem ser implementadas para combater a desinformação e reduzir a influência do tráfico. Assim, somente mediante atuação integrada entre Estado, escola e família será possível enfrentar, de forma efetiva, o avanço do consumo de drogas entre adolescentes e promover uma sociedade mais saudável e consciente.",
+      comentarios: [
+        {
+          parte: "Introdução",
+          texto:
+            "“Constata-se a crescente incidência” + “No cenário nacional” + seja em razão / em virtude + fechamento “Diante da relevância da matéria, impõe-se análise aprofundada”.",
+        },
+        {
+          parte: "Desenvolvimento",
+          texto:
+            "Cada parágrafo explica uma causa: o 1º com “Além disso” e “Como consequência, verificam-se”; o 2º com “Outro fator determinante consiste”, “Embora existam” e “o que evidencia”.",
+        },
+        {
+          parte: "Conclusão",
+          texto:
+            "“Diante do exposto, é imprescindível que o Poder Público” + proposta + “Além disso” + “Assim, somente mediante atuação integrada... será possível”.",
+        },
+      ],
+    },
+  },
+  {
+    titulo: "Roupa de tribunal 2 — Tema-valor (assunto bom)",
+    quando: "Use quando o tema é um valor: leitura, educação, esporte, cultura, solidariedade.",
+    passos: [
+      {
+        passo: "Introdução 1 — Manchete de tribunal",
+        texto: "“É incontroverso que [tema] constitui uma das práticas mais enriquecedoras para o desenvolvimento humano.”",
+        exemplo:
+          "Exemplo: “É incontroverso que a leitura constitui uma das práticas mais enriquecedoras para o desenvolvimento humano.”",
+      },
+      {
+        passo: "Introdução 2 — Transição para o Brasil",
+        texto: "“No cenário nacional, tal realidade não se consolida plenamente, pois...”",
+        exemplo:
+          "Exemplo: “No cenário nacional, tal realidade não se consolida plenamente, pois os índices de hábitos de leitura ainda se mostram inferiores ao esperado.”",
+      },
+      {
+        passo: "Introdução 3 — Duas causas, com seja em razão / em virtude",
+        texto:
+          "“Seja em razão de [causa 1], seja em virtude de [causa 2], o problema se perpetua no país.” As duas causas serão retomadas nos dois desenvolvimentos.",
+        exemplo:
+          "Exemplo: “Seja em razão da falta de acesso a livros de qualidade, seja em virtude da ausência de incentivo familiar e escolar contínuo, o problema se perpetua no país.”",
+      },
+      {
+        passo: "Introdução 4 — Fechamento",
+        texto: "Sempre a mesma frase: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+        exemplo: "Exemplo: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+      },
+      {
+        passo: "Desenvolvimento 1 — Benefícios + diagnóstico",
+        texto:
+          "“[Tema] desempenha papel fundamental na formação...” + benefícios + “Entretanto, no Brasil,...” + o que isso compromete.",
+        exemplo:
+          "Exemplo: “A leitura desempenha papel fundamental na formação crítica, intelectual e emocional do indivíduo... Entretanto, no Brasil, muitas famílias não possuem livros em casa... Tal realidade compromete o desenvolvimento cognitivo...”",
+      },
+      {
+        passo: "Desenvolvimento 2 — Explique a 2ª causa",
+        texto:
+          "“Outro fator determinante consiste em [causa 2].” + “Além disso,...” + “Pesquisas têm demonstrado que..., o que evidencia...”.",
+        exemplo:
+          "Exemplo: “Outro fator determinante consiste no acesso limitado a bibliotecas e materiais de qualidade... Além disso, faltam políticas permanentes que incentivem a leitura desde a infância... Pesquisas têm demonstrado que crianças estimuladas a ler desde cedo desenvolvem maior capacidade de concentração e compreensão textual, o que evidencia a importância de estratégias institucionais...”",
+      },
+      {
+        passo: "Conclusão — Proposta + retomada do tema",
+        texto:
+          "“Diante do exposto, é imprescindível que o Poder Público...” + “Além disso,...” + “Assim, somente mediante atuação integrada entre Estado, escola e família será possível...” e ponto final.",
+        exemplo:
+          "Exemplo: “Diante do exposto, é imprescindível que o Poder Público amplie os investimentos em bibliotecas... Além disso, campanhas midiáticas e projetos comunitários devem ser implementados... Assim, somente mediante atuação integrada entre Estado, escola e família será possível fortalecer a cultura da leitura...”",
+      },
+    ],
+    exemplo: {
+      tema: "A importância da leitura na formação do indivíduo",
+      introducao:
+        "É incontroverso que a leitura constitui uma das práticas mais enriquecedoras para o desenvolvimento humano. No cenário nacional, tal realidade não se consolida plenamente, pois os índices de hábitos de leitura ainda se mostram inferiores ao esperado. Seja em razão da falta de acesso a livros de qualidade, seja em virtude da ausência de incentivo familiar e escolar contínuo, o problema se perpetua no país. Diante da relevância da matéria, impõe-se análise aprofundada.",
+      desenvolvimento: [
+        "A leitura desempenha papel fundamental na formação crítica, intelectual e emocional do indivíduo. Por meio dela, o leitor amplia o vocabulário, exercita a imaginação, aprimora a escrita e desenvolve maior capacidade argumentativa. Entretanto, no Brasil, muitas famílias não possuem livros em casa, e o hábito de leitura é frequentemente substituído por conteúdos rápidos e superficiais das redes sociais. Tal realidade compromete o desenvolvimento cognitivo e limita o potencial educacional de milhões de jovens, prejudicando seu desempenho escolar e sua inserção profissional futura.",
+        "Outro fator determinante consiste no acesso limitado a bibliotecas e materiais de qualidade. Em diversas regiões, as bibliotecas públicas são escassas, e as escolas carecem de acervos atualizados. Além disso, faltam políticas permanentes que incentivem a leitura desde a infância, como clubes de leitura, projetos interdisciplinares e campanhas de valorização do livro. Pesquisas têm demonstrado que crianças estimuladas a ler desde cedo desenvolvem maior capacidade de concentração e compreensão textual, o que evidencia a importância de estratégias institucionais que aproximem o estudante do universo literário.",
+      ],
+      conclusao:
+        "Diante do exposto, é imprescindível que o Poder Público amplie os investimentos em bibliotecas, distribua livros a famílias de baixa renda e incentive práticas de leitura nas escolas. Além disso, campanhas midiáticas e projetos comunitários devem ser implementados para despertar o interesse da população pelo universo literário. Assim, somente mediante atuação integrada entre Estado, escola e família será possível fortalecer a cultura da leitura e garantir que mais indivíduos se beneficiem dos inúmeros potenciais da leitura.",
+      comentarios: [
+        {
+          parte: "Introdução",
+          texto:
+            "“É incontroverso que” + “No cenário nacional, tal realidade não se consolida plenamente” + seja em razão / em virtude + fechamento fixo de tribunal.",
+        },
+        {
+          parte: "Desenvolvimento",
+          texto:
+            "O 1º parágrafo traz os benefícios e o diagnóstico, com “desempenha papel fundamental” e “Entretanto, no Brasil”; o 2º explica o acesso, com “Outro fator determinante consiste”, “Além disso” e “o que evidencia”.",
+        },
+        {
+          parte: "Conclusão",
+          texto:
+            "“Diante do exposto, é imprescindível que o Poder Público” + proposta + “Além disso” + “Assim, somente mediante atuação integrada... será possível” retomando a cultura da leitura.",
+        },
+      ],
+    },
+  },
+  {
+    titulo: "Roupa de tribunal 3 — Tema-jurídico (Justiça, direitos e cidadania)",
+    quando: "Use quando o tema é de Justiça, direitos ou cidadania: acesso à Justiça, direitos fundamentais, cidadania.",
+    passos: [
+      {
+        passo: "Introdução 1 — Manchete de tribunal",
+        texto: "“À luz da Constituição Federal, [tema] constitui garantia fundamental de todo cidadão.”",
+        exemplo:
+          "Exemplo: “À luz da Constituição Federal, o acesso à Justiça constitui garantia fundamental de todo cidadão.”",
+      },
+      {
+        passo: "Introdução 2 — Transição para o Brasil",
+        texto: "“No cenário nacional, tal garantia, contudo, não se consolida plenamente, pois...”",
+        exemplo:
+          "Exemplo: “No cenário nacional, tal garantia, contudo, não se consolida plenamente, pois parcela significativa da população ainda encontra obstáculos para exercer seus direitos.”",
+      },
+      {
+        passo: "Introdução 3 — Duas causas, com seja em razão / em virtude",
+        texto:
+          "“Seja em razão de [causa 1], seja em virtude de [causa 2], o problema persiste.” As duas causas serão retomadas nos dois desenvolvimentos.",
+        exemplo:
+          "Exemplo: “Seja em razão da insuficiência de estruturas de atendimento jurídico gratuito, seja em virtude do desconhecimento da população acerca dos próprios direitos, o problema persiste.”",
+      },
+      {
+        passo: "Introdução 4 — Fechamento",
+        texto: "Sempre a mesma frase: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+        exemplo: "Exemplo: “Diante da relevância da matéria, impõe-se análise aprofundada.”",
+      },
+      {
+        passo: "Desenvolvimento 1 — Explique a 1ª causa",
+        texto:
+          "“[Causa 1] é elemento central para a compreensão de...” + exemplo concreto + “Além disso,...” + “Como consequência,...”.",
+        exemplo:
+          "Exemplo: “A insuficiência de estruturas de atendimento jurídico gratuito é elemento central para a compreensão da dificuldade de acesso à Justiça no Brasil... Além disso, a demora na tramitação dos processos desestimula a procura pelo Poder Judiciário. Como consequência, conflitos que poderiam ser resolvidos pela via judicial permanecem sem solução...”",
+      },
+      {
+        passo: "Desenvolvimento 2 — Explique a 2ª causa",
+        texto:
+          "“Outro fator determinante consiste em [causa 2].” + “Embora existam..., revelam-se insuficientes...” + “o que evidencia...”.",
+        exemplo:
+          "Exemplo: “Outro fator determinante consiste no desconhecimento da população acerca dos próprios direitos. Embora existam canais de informação e atendimento ao cidadão, revelam-se, muitas vezes, pouco divulgados... o que evidencia que garantir direitos exige, também, torná-los conhecidos.”",
+      },
+      {
+        passo: "Conclusão — Proposta + retomada do tema",
+        texto:
+          "“Diante do exposto, impõe-se, portanto, a adoção de medidas pelo Estado...” + “Além disso,...” + “Assim, somente mediante atuação integrada entre Estado, escola e família será possível...” e ponto final.",
+        exemplo:
+          "Exemplo: “Diante do exposto, impõe-se, portanto, a adoção de medidas pelo Estado, com a ampliação do atendimento jurídico gratuito... Além disso, campanhas permanentes de educação em direitos devem ser implementadas... Assim, somente mediante atuação integrada entre Estado, escola e família será possível assegurar, de forma efetiva, o acesso à Justiça como garantia fundamental e fortalecer a cidadania.”",
+      },
+    ],
+    exemplo: {
+      tema: "O acesso à Justiça como garantia fundamental",
+      introducao:
+        "À luz da Constituição Federal, o acesso à Justiça constitui garantia fundamental de todo cidadão. No cenário nacional, tal garantia, contudo, não se consolida plenamente, pois parcela significativa da população ainda encontra obstáculos para exercer seus direitos. Seja em razão da insuficiência de estruturas de atendimento jurídico gratuito, seja em virtude do desconhecimento da população acerca dos próprios direitos, o problema persiste. Diante da relevância da matéria, impõe-se análise aprofundada.",
+      desenvolvimento: [
+        "A insuficiência de estruturas de atendimento jurídico gratuito é elemento central para a compreensão da dificuldade de acesso à Justiça no Brasil. Em regiões afastadas dos grandes centros, a ausência de serviços de orientação e defesa gratuitas faz com que o cidadão desista de buscar a reparação de um direito violado. Além disso, a demora na tramitação dos processos desestimula a procura pelo Poder Judiciário. Como consequência, conflitos que poderiam ser resolvidos pela via judicial permanecem sem solução, o que fragiliza a confiança da população nas instituições.",
+        "Outro fator determinante consiste no desconhecimento da população acerca dos próprios direitos. Embora existam canais de informação e atendimento ao cidadão, revelam-se, muitas vezes, pouco divulgados e de difícil compreensão para quem deles mais necessita. A falta de educação jurídica nas escolas e a escassez de campanhas permanentes de orientação contribuem para que o cidadão permaneça sem saber a quem recorrer. Tal cenário evidencia a urgência de ações contínuas de informação e orientação, o que demonstra que garantir direitos exige, também, torná-los conhecidos.",
+      ],
+      conclusao:
+        "Diante do exposto, impõe-se, portanto, a adoção de medidas pelo Estado, com a ampliação do atendimento jurídico gratuito e a simplificação dos procedimentos. Além disso, campanhas permanentes de educação em direitos devem ser implementadas, para que o cidadão conheça os caminhos de acesso à Justiça. Assim, somente mediante atuação integrada entre Estado, escola e família será possível assegurar, de forma efetiva, o acesso à Justiça como garantia fundamental e fortalecer a cidadania.",
+      comentarios: [
+        {
+          parte: "Introdução",
+          texto:
+            "“À luz da Constituição Federal” + “constitui garantia fundamental” + “No cenário nacional” + seja em razão / em virtude + fechamento fixo de tribunal.",
+        },
+        {
+          parte: "Desenvolvimento",
+          texto:
+            "Cada parágrafo explica uma causa: o 1º com “é elemento central para a compreensão”, “Além disso” e “Como consequência”; o 2º com “Outro fator determinante consiste”, “Embora existam” e “o que demonstra”.",
+        },
+        {
+          parte: "Conclusão",
+          texto:
+            "“Diante do exposto, impõe-se, portanto, a adoção de medidas pelo Estado” + “Além disso” + “Assim, somente mediante atuação integrada... será possível” retomando a garantia fundamental.",
+        },
+      ],
+    },
+  },
+];

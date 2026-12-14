@@ -223,6 +223,9 @@ export const MATERIAS_ESPECIFICO = [
 
 export const MODELOS_REDACAO = [
   "Esqueleto universal — manchete, Brasil, dois seja (qualquer tema)",
+  "Roupa de tribunal — tema-problema (assunto ruim)",
+  "Roupa de tribunal — tema-valor (assunto bom)",
+  "Roupa de tribunal — tema-jurídico (Justiça e direitos)",
   "Padrão banca — tese + 2 argumentos + intervenção",
   "Estudo de caso jurídico com fundamentação legal",
   "Dissertação com dados e citação de autoridade",
