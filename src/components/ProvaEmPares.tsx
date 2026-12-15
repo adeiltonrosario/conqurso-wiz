@@ -18,6 +18,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Shuffle } from "lucide-react";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
+import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
+import { chaveAlertaPar } from "@/lib/alertas-erro";
 import { BotaoProximaParte } from "@/components/BotaoProximaParte";
 import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { Marcado } from "@/components/Marcado";
@@ -58,6 +60,7 @@ function CartaoVersao({
   versao,
   escolha,
   decide,
+  chaveAlerta,
   onResponder,
 }: {
   par: ParEstrategico;
@@ -65,6 +68,8 @@ function CartaoVersao({
   versao: ParVersao;
   escolha: string | undefined;
   decide: IncisoQueDecide[];
+  /** Chave do alerta do erro: mesma para a original e as variantes do par. */
+  chaveAlerta: string;
   onResponder: (letra: string) => void;
 }) {
   const respondida = escolha !== undefined;
@@ -94,6 +99,7 @@ function CartaoVersao({
           </span>
         )}
       </p>
+      <AlertaErroAcima chave={chaveAlerta} />
       <p className="whitespace-pre-line text-[15px] leading-relaxed">
         <Marcado texto={versao.enunciado} />
       </p>
@@ -183,6 +189,7 @@ function CartaoVersao({
             Resposta registrada na Revisão
             {correta ? ` · alternativa ${correta.letra}.` : "."}
           </p>
+          <AnotarAlertaErro chave={chaveAlerta} errou={!certa} />
         </div>
       )}
     </article>
@@ -379,6 +386,7 @@ function CartaoPar({
                     versao={versao}
                     escolha={respostas[idVersao(deck, par, versao)]}
                     decide={decide}
+                    chaveAlerta={chaveAlertaPar(deck.prefixo, par.id, questao.id)}
                     onResponder={(letra) => onResponder(questao, versao, letra)}
                   />
                 ))}

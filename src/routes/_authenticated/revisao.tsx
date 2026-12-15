@@ -19,6 +19,8 @@ import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
 import { BancaAtual } from "@/components/BancaAtual";
 import { Marcado, LegendaCores } from "@/components/Marcado";
+import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
+import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { contextoDoAcervo, useAcervo } from "@/lib/acervo";
@@ -84,6 +86,7 @@ function CartaoRevisao({
   const correta = questao.alternativas.find((a) => a.correta);
   const respondida = escolha !== null;
   const acertou = escolha === correta?.letra;
+  const chaveAlerta = chaveAlertaQuestao(questao.id, questao.enunciado);
 
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-card">
@@ -92,6 +95,7 @@ function CartaoRevisao({
         <span>{questao.materia || "Geral"}</span>
       </header>
 
+      <AlertaErroAcima chave={chaveAlerta} />
       <p className="text-[15px] leading-relaxed">
         <Marcado texto={questao.enunciado} />
       </p>
@@ -142,6 +146,7 @@ function CartaoRevisao({
           <p className="leading-relaxed">
             <Marcado texto={questao.explicacao} />
           </p>
+          <AnotarAlertaErro chave={chaveAlerta} errou={!acertou} />
           <div className="grid gap-2 sm:grid-cols-3">
             <Button size="sm" variant="outline" onClick={() => onResponder(false, false)}>
               Errei — rever hoje

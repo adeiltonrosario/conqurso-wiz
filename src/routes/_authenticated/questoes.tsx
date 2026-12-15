@@ -9,6 +9,8 @@ import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { AudioExplicacao } from "@/components/AudioExplicacao";
+import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
+import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
@@ -119,6 +121,7 @@ function CartaoQuestao({
   const [rascunho, setRascunho] = useState<Questao>(questao);
   const respondida = escolha !== null;
   const correta = questao.alternativas.find((a) => a.correta);
+  const chaveAlerta = chaveAlertaQuestao(questao.id, questao.enunciado);
 
   const LETRAS = "ABCDEFGH";
   const rascunhoValido =
@@ -333,6 +336,7 @@ function CartaoQuestao({
         </div>
       )}
 
+      {!editando && <AlertaErroAcima chave={chaveAlerta} />}
       {!editando && (
       <p className="text-[15px] leading-relaxed">
         <Marcado texto={questao.enunciado} />
@@ -396,6 +400,7 @@ function CartaoQuestao({
           )}
           <FonteCelsoCunha assunto={questao.assunto} materia={questao.materia} />
           <AudioExplicacao audio={questao.audio} />
+          <AnotarAlertaErro chave={chaveAlerta} errou={!!correta && escolha !== correta.letra} />
         </div>
       )}
 
