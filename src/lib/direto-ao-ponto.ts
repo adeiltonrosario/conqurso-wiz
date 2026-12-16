@@ -430,3 +430,139 @@ export function agruparPorAssunto(questoes: Questao[], materiaAtiva: string): Gr
   }
   return ordenados;
 }
+
+/**
+ * Grifo do comando nas demais matérias (dono, 16/12/2026): comando
+ * SEM pintura total em todas as matérias; grifo verde só na parte que
+ * decide a resposta — na interpretação, o que o comando pede ("autor
+ * argumenta" = tese); na negação, a negação (pede a ideia derrubada);
+ * em Matemática/RL, o que se pede calcular/concluir. Sem padrão
+ * certo, nenhum grifo — nunca inventar.
+ */
+export type GrifoComando = {
+  /** Trecho literal do comando a grifar. */
+  trecho: string;
+  /** Onde olhar, para a linha da alternativa correta. */
+  ondeOlhar: string;
+};
+
+type PadraoComando = { re: RegExp; ondeOlhar: string };
+
+const PADROES_COMANDO: PadraoComando[] = [
+  // Negação decide primeiro: comando com "não" pede o contrário.
+  {
+    re: /(é incorreta|é incorreto|incorreta|incorreto|alternativa errada|exceto|não é correto|não corresponde|não se pode afirmar|não está de acordo|contraria|contradiz|diverge do texto)/i,
+    ondeOlhar:
+      "Onde olhar: o comando tem negação — ele pede a ideia derrubada, a que o texto NÃO sustenta. A correta é a que contraria a tese.",
+  },
+  {
+    re: /(respectivamente)/i,
+    ondeOlhar:
+      "Onde olhar: respectivamente é fila — testar um por um, na ordem; um errou, a alternativa inteira cai.",
+  },
+  {
+    re: /(autor (?:argumenta|defende|sustenta|conclui|afirma|propõe)|ponto de vista do autor|posição do autor|tese do autor|opinião do autor)/i,
+    ondeOlhar:
+      "Onde olhar: pede a tese do autor — a conclusão do texto, depois do \"mas\". A correta repete a tese; a ideia derrubada é distrator.",
+  },
+  {
+    re: /(ideia (?:central|principal|geral)|tema central|assunto principal)/i,
+    ondeOlhar:
+      "Onde olhar: ideia central cobre o texto todo numa frase; detalhe de um parágrafo só é distrator.",
+  },
+  {
+    re: /(título (?:mais )?adequado)/i,
+    ondeOlhar:
+      "Onde olhar: o título certo resume a tese/ideia central, não um detalhe do texto.",
+  },
+  {
+    re: /(sentido figurado|conotativo|metafórico)/i,
+    ondeOlhar:
+      "Onde olhar: figurado é imagem — vale o sentido que o autor quis passar, não o literal da palavra.",
+  },
+  {
+    re: /(sentido literal|denotativo)/i,
+    ondeOlhar: "Onde olhar: sentido literal é o do dicionário, sem imagem.",
+  },
+  {
+    re: /(sinônimo|antônimo)/i,
+    ondeOlhar:
+      "Onde olhar: trocar a palavra no trecho e reler — o sentido da frase tem que continuar o mesmo.",
+  },
+  {
+    re: /((?:\d{1,2}\s*[ºo°]?\s*parágrafo)|(?:primeiro|segundo|terceiro|quarto|quinto|último)\s+parágrafo|linha\s+\d+)/i,
+    ondeOlhar:
+      "Onde olhar: toque no olho — o lugar apontado no comando abre destacado em verde no texto.",
+  },
+  {
+    re: /(sinal de dois-pontos|dois-pontos|ponto e vírgula|vírgula|crase)/i,
+    ondeOlhar:
+      "Onde olhar: o sinal grifado no comando — conferir o que ele introduz/separa no trecho apontado.",
+  },
+  // Matemática / Raciocínio Lógico: o que o comando pede.
+  {
+    re: /(quem gastou (?:mais|menos)|gastou mais|gastou menos)/i,
+    ondeOlhar:
+      "Onde olhar: calcular o total de cada um e comparar só no fim — quem gastou mais/menos sai da comparação dos totais.",
+  },
+  {
+    re: /(total (?:gasto|pago|arrecadado)|valor total|quantia total)/i,
+    ondeOlhar:
+      "Onde olhar: receita e ritmo em cada linha do enunciado; conferir a unidade das alternativas.",
+  },
+  {
+    re: /(próximo termo|termo seguinte|décimo termo|enésimo termo|posição do)/i,
+    ondeOlhar:
+      "Onde olhar: ache o bloco e o primeiro de cada bloco — quem manda na sequência é o primeiro.",
+  },
+  {
+    re: /(negação (?:da|de)|negar a proposição|equivalência lógica|necessariamente (?:verdadeira|falsa)|conclusão (?:lógica|correta))/i,
+    ondeOlhar:
+      "Onde olhar: a troca da banca está no conectivo/quantificador — negar troca \"todo\" por \"algum não\", \"e\" por \"ou\".",
+  },
+  {
+    re: /(probabilidade|média (?:aritmética|ponderada)|porcentagem|desconto de|juros)/i,
+    ondeOlhar:
+      "Onde olhar: o primeiro é a quantidade que não depende de ninguém; conferir se as frações somam o todo.",
+  },
+  {
+    re: /(editorial posiciona-se|texto deixa claro|autor deixa claro)/i,
+    ondeOlhar:
+      "Onde olhar: pede a posição/tese — a conclusão do texto, depois do \"mas\". A correta repete a tese.",
+  },
+  {
+    re: /(concordância (?:verbal e nominal|verbal|nominal)|colocação pronominal|emprego e colocação pronominal)/i,
+    ondeOlhar:
+      "Onde olhar: primeiro ache o sujeito, depois confira o termo que concorda com ele — mesmo que ele venha antes.",
+  },
+  {
+    re: /(negação lógica|proposição equivalente|necessariamente (?:verdadeiro|correto|verdadeira|falsa))/i,
+    ondeOlhar:
+      "Onde olhar: a troca da banca está no conectivo/quantificador — negar troca \"todo\" por \"algum não\", \"e\" por \"ou\", condicional vira \"e não\".",
+  },
+  {
+    re: /((?:\d{1,3}[ºo°]?\s*(?:termo|elemento))|sequência)/i,
+    ondeOlhar:
+      "Onde olhar: ache o bloco e o primeiro de cada bloco — quem manda na sequência é o primeiro.",
+  },
+  {
+    re: /(pagou a (?:menos|mais)|a menos do que|a mais do que)/i,
+    ondeOlhar:
+      "Onde olhar: calcular quanto cada um pagou e comparar só no fim; conferir a unidade.",
+  },
+  // Informática: função/sinal/nome que decide.
+  {
+    re: /(função\s+[A-ZÀ-Ú]{3,}|=[A-ZÀ-Ú]{3,}\(|atalho|extensão do arquivo)/i,
+    ondeOlhar:
+      "Onde olhar: o nome da função/atalho grifado — a banca troca um sinal ou uma letra.",
+  },
+];
+
+/** Grifo do comando (matérias que não são lei), ou null sem padrão certo. */
+export function grifoDoComando(comando: string): GrifoComando | null {
+  for (const padrao of PADROES_COMANDO) {
+    const m = comando.match(padrao.re);
+    if (m?.[1]) return { trecho: m[1], ondeOlhar: padrao.ondeOlhar };
+  }
+  return null;
+}

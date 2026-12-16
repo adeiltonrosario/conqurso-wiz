@@ -209,3 +209,30 @@ describe("assunto do edital manda, cargo não filtra (dono, 16/12/2026)", () => 
     ]);
   });
 });
+
+import { grifoDoComando } from "./direto-ao-ponto";
+
+describe("grifo do comando (sem pintura total)", () => {
+  it("interpretação: 'O autor argumenta que' grifa 'autor argumenta' e pede a tese", () => {
+    const g = grifoDoComando("O autor argumenta que");
+    expect(g?.trecho).toBe("autor argumenta");
+    expect(g?.ondeOlhar).toContain("tese do autor");
+  });
+
+  it("comando com 'incorreta' grifa a negação e avisa da ideia derrubada", () => {
+    const g = grifoDoComando("De acordo com o texto, é incorreta a afirmação de que");
+    expect(g?.trecho).toBe("é incorreta");
+    expect(g?.ondeOlhar).toContain("ideia derrubada");
+  });
+
+  it("respectivamente grifa a palavra e lembra a fila", () => {
+    const g = grifoDoComando("Os termos sublinhados significam, respectivamente,");
+    expect(g?.trecho).toBe("respectivamente");
+    expect(g?.ondeOlhar).toContain("fila");
+  });
+
+  it("comando genérico fica sem grifo inventado", () => {
+    expect(grifoDoComando("De acordo com o texto, é correto afirmar que")).toBeNull();
+    expect(grifoDoComando("Assinale a alternativa correta.")).toBeNull();
+  });
+});

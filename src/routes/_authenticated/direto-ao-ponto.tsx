@@ -25,6 +25,7 @@ import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
 import {
   agruparPorAssunto,
+  grifoDoComando,
   questoesDiretoAoPonto,
   resolverGrifoLei,
   separarComando,
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/direto-ao-ponto")({
       {
         name: "description",
         content:
-          "Questões da matéria em lista, com comando e alternativa correta em verde e onde a resposta está.",
+          "Questões da matéria em lista, com grifo no que decide, alternativa correta em verde e onde a resposta está.",
       },
     ],
   }),
@@ -51,24 +52,8 @@ export const Route = createFileRoute("/_authenticated/direto-ao-ponto")({
 /** Verde do coach: letra escura sobre fundo claro. */
 const VERDE = "bg-[#dcfce7] text-[#14532d]";
 
-/** Comando com o termo que aponta o lugar ("3º parágrafo") em destaque. */
-function ComandoDestacado({ comando, termo }: { comando: string; termo: string | null }) {
-  if (!termo) return <>{comando}</>;
-  const i = comando.toLowerCase().indexOf(termo.toLowerCase());
-  if (i < 0) return <>{comando}</>;
-  return (
-    <>
-      {comando.slice(0, i)}
-      <strong className="rounded bg-[#14532d] px-1 text-white">
-        {comando.slice(i, i + termo.length)}
-      </strong>
-      {comando.slice(i + termo.length)}
-    </>
-  );
-}
-
-/** Comando de lei: texto normal, só a linha do artigo grifada em verde. */
-function ComandoLei({ comando, trecho }: { comando: string; trecho: string | null }) {
+/** Comando sem pintura total: só a parte que decide grifada em verde. */
+function ComandoGrifado({ comando, trecho }: { comando: string; trecho: string | null }) {
   if (!trecho) return <>{comando}</>;
   const i = comando.indexOf(trecho);
   if (i < 0) return <>{comando}</>;
@@ -100,19 +85,22 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
       })
     : null;
 
+  // Demais matérias: grifo só no que o comando pede (dono, 16/12).
+  const grifoComando = ehLei ? null : grifoDoComando(separada.comando);
+
   // Onde a resposta está: só dado já existente, sem inventar.
   const explicacao = (correta?.explicacao || questao.explicacao || "").trim();
   const onde = grifo?.artigo
     ? `Onde está a resposta: ${grifo.artigo} ★${grifo.textoArtigo ? ` — "${grifo.textoArtigo}"` : ""}${grifo.trecho ? " É essa linha que está grifada em verde." : ""}`
     : questao.artigo
       ? `Onde está a resposta: ${questao.artigo} ★ — o artigo que decide a questão.`
-      : explicacao
-        ? `Onde está a resposta: ${explicacao}`
+      : grifoComando
+        ? grifoComando.ondeOlhar
+        : explicacao
+          ? `Onde está a resposta: ${explicacao}`
         : separada.termoApontado
           ? `Onde está a resposta: toque no olho — o trecho do ${separada.termoApontado} abre destacado em verde.`
-          : ehLei
-            ? "Onde olhar: a alternativa que responde exatamente o que o comando pede."
-            : "Onde olhar: o comando em verde — a correta é a que responde exatamente o que ele pede.";
+            : "Onde olhar: a alternativa que responde exatamente o que o comando pede.";
 
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-card">
@@ -146,24 +134,20 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
               </p>
             ) : (
               <p key={i} className="whitespace-pre-line text-sm leading-relaxed text-foreground">
-                <ComandoLei comando={paragrafo} trecho={grifo?.trecho ?? null} />
+                <ComandoGrifado comando={paragrafo} trecho={grifo?.trecho ?? null} />
               </p>
             ),
           )}
         </div>
       )}
 
-      {ehLei ? (
-        <p className="mb-3 text-sm leading-relaxed text-foreground">
-          <span className="font-bold">Comando: </span>
-          <ComandoLei comando={separada.comando} trecho={grifo?.trecho ?? null} />
-        </p>
-      ) : (
-        <p className={`mb-3 rounded-lg p-3 text-sm font-semibold leading-relaxed ${VERDE}`}>
-          <span className="font-bold">Comando: </span>
-          <ComandoDestacado comando={separada.comando} termo={separada.termoApontado} />
-        </p>
-      )}
+      <p className="mb-3 text-sm leading-relaxed text-foreground">
+        <span className="font-bold">Comando: </span>
+        <ComandoGrifado
+          comando={separada.comando}
+          trecho={ehLei ? (grifo?.trecho ?? null) : (grifoComando?.trecho ?? null)}
+        />
+      </p>
 
       <ol className="space-y-2">
         {questao.alternativas.map((a) =>
@@ -246,7 +230,7 @@ function DiretoAoPontoPage() {
   return (
     <AppShell
       titulo="Direto ao ponto"
-      descricao={`Questões de ${materiaAtiva || "cada matéria"} em lista: comando verde, resposta verde, onde olhar escrito.`}
+      descricao={`Questões de ${materiaAtiva || "cada matéria"} em lista: grifo no que decide, resposta verde, onde olhar escrito.`}
     >
       <AbasGrupo abas={ABAS_TREINAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
