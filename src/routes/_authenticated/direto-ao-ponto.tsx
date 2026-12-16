@@ -23,7 +23,12 @@ import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
-import { questoesDiretoAoPonto, resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
+import {
+  agruparPorAssunto,
+  questoesDiretoAoPonto,
+  resolverGrifoLei,
+  separarComando,
+} from "@/lib/direto-ao-ponto";
 import { parteDaMateria } from "@/lib/leis-resumidas";
 
 export const Route = createFileRoute("/_authenticated/direto-ao-ponto")({
@@ -234,6 +239,9 @@ function DiretoAoPontoPage() {
   }, [acervo.extraidas, acervo.questoes, edital]);
 
   const daMateria = questoesDiretoAoPonto(edital, extraidas, materiaAtiva);
+  // Assunto do edital manda, cargo não filtra (dono, 16/12/2026):
+  // grupos por assunto, na ordem da relevância contada (Top 7 primeiro).
+  const grupos = agruparPorAssunto(daMateria, materiaAtiva);
 
   return (
     <AppShell
@@ -263,19 +271,36 @@ function DiretoAoPontoPage() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          {daMateria.length} questão(ões) de {materiaAtiva} com gabarito. Texto longo fica oculto:
-          toque no olho para abrir.
+          {daMateria.length} questão(ões) de {materiaAtiva} com gabarito, em {grupos.length}{" "}
+          assunto(s), do mais cobrado para o menos. Texto longo fica oculto: toque no olho para
+          abrir.
         </p>
       </section>
 
       {daMateria.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-          Nenhuma questão com gabarito de {materiaAtiva} no banco para a banca/cargo selecionados.
+          Nenhuma questão com gabarito de {materiaAtiva} no banco.
         </p>
       ) : (
-        <div className="space-y-4">
-          {daMateria.map((q, i) => (
-            <CartaoDiretoAoPonto key={q.id} questao={q} numero={q.numero ?? i + 1} />
+        <div className="space-y-6">
+          {grupos.map((grupo) => (
+            <section key={grupo.assunto} className="space-y-4">
+              <h2 className="flex flex-wrap items-baseline gap-x-2 text-base font-bold text-foreground">
+                {grupo.posicao !== null && <span>{grupo.posicao}º ·</span>}
+                <span>{grupo.assunto}</span>
+                {grupo.estrelas !== null && grupo.estrelas > 0 && (
+                  <span aria-label={`${grupo.estrelas} estrelas de relevância`}>
+                    {"★".repeat(grupo.estrelas)}
+                  </span>
+                )}
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {grupo.questoes.length} questão(ões)
+                </span>
+              </h2>
+              {grupo.questoes.map((q, i) => (
+                <CartaoDiretoAoPonto key={q.id} questao={q} numero={q.numero ?? i + 1} />
+              ))}
+            </section>
           ))}
         </div>
       )}

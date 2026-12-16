@@ -8,7 +8,15 @@
  * destaque inventado ensina o lugar errado.
  */
 
-import { cargoEquivalente, materiaEquivalente, type EditalEstado } from "./edital";
+import { materiaEquivalente, type EditalEstado } from "./edital";
+import { assuntoCanonico } from "./assunto-canonico";
+import {
+  itensDaMateria,
+  nivelEstrelaDoItem,
+  numerosDoArtigo,
+  type ItemLeitura,
+  type NivelEstrela,
+} from "./leis-resumidas";
 import type { Questao } from "./ai.functions";
 
 export type QuestaoSeparada = {
@@ -264,24 +272,161 @@ function mesmaMateria(a: string, b: string) {
 }
 
 /**
- * Questões do Direto ao ponto: matéria ativa + cargo equivalente, com
- * gabarito. NÃO filtra por tópico/assunto do edital — o assunto guardado
- * na questão é detalhado ("Administração Pública – Disposições Gerais e
- * Servidores Públicos") e não casa com o tópico resumido do edital, o
- * que zerava Constitucional (16/12/2026). Banca/cargo seguem a tela
- * Questões; as outras telas não mudam.
+ * Questões do Direto ao ponto. Regra do dono (16/12/2026):
+ * "Independente do cargo o que manda é o assunto cobrado no edital
+ * com nossas relevâncias, aqui é um treino de cada assunto como a
+ * banca cobra e o usuario tem que ficar sabendo como resolver."
+ * Logo: NENHUM filtro por cargo — questão de qualquer cargo entra,
+ * desde que a matéria esteja no edital ativo. Banca: mantém o
+ * comportamento atual (sem filtro de banca; o acervo mistura o que
+ * já estava misturado). Só questões com gabarito.
  */
 export function questoesDiretoAoPonto(
-  edital: EditalEstado,
+  _edital: EditalEstado,
   questoes: Questao[],
   materiaAtiva: string,
 ): Questao[] {
   if (!materiaAtiva) return [];
-  const cargoAtivo = (edital.cargoAtivo ?? "").trim();
   return questoes.filter(
-    (q) =>
-      mesmaMateria(q.materia, materiaAtiva) &&
-      cargoEquivalente(q.cargo ?? "", cargoAtivo) &&
-      q.alternativas.some((a) => a.correta),
+    (q) => mesmaMateria(q.materia, materiaAtiva) && q.alternativas.some((a) => a.correta),
   );
+}
+
+export type GrupoAssunto = {
+  /** Nome do assunto (item do Top 7/relevância, ou grupo final). */
+  assunto: string;
+  /** Posição no ranking da matéria (1 = mais cobrado), ou null. */
+  posicao: number | null;
+  /** Estrelas da relevância contada, ou null sem dado. */
+  estrelas: NivelEstrela | null;
+  questoes: Questao[];
+};
+
+const PARADAS = new Set([
+  "de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas",
+  "a", "o", "as", "os", "ao", "aos", "para", "com", "por", "art", "arts",
+]);
+
+function palavras(texto: string): string[] {
+  return normalizar(texto)
+    .split(" ")
+    .filter((w) => w.length > 3 && !PARADAS.has(w) && !/^\d+$/.test(w));
+}
+
+/** Nome curto do item: antes do travessão/parêntese de artigos. */
+function nomeCurto(item: ItemLeitura): string {
+  return item.artigo.split(/\s+—\s+|\s+\(/)[0]?.trim() || item.artigo;
+}
+
+/**
+ * Item da relevância (Top 7 e demais cobrados) a que a questão
+ * pertence, ou null. Casamento conservador, nesta ordem: nome
+ * canônico igual/contido; número de artigo dentro da faixa do item
+ * (faixa mais específica vence); palavras distintivas em comum.
+ */
+function itemDaQuestao(q: Questao, itens: ItemLeitura[]): number | null {
+  const canon = assuntoCanonico(q.materia, q.assunto) ?? "";
+  const alvo = normalizar(canon);
+  if (alvo) {
+    for (let i = 0; i < itens.length; i++) {
+      const item = itens[i]!;
+      const nome = normalizar(item.artigo);
+      const curto = normalizar(nomeCurto(item));
+      if (alvo === nome || alvo === curto) return i;
+    }
+    for (let i = 0; i < itens.length; i++) {
+      const item = itens[i]!;
+      const nome = normalizar(item.artigo);
+      const curto = normalizar(nomeCurto(item));
+      if (
+        (curto.length >= 5 && (alvo.includes(curto) || curto.includes(alvo))) ||
+        (alvo.length >= 8 && nome.includes(alvo))
+      ) {
+        return i;
+      }
+    }
+  }
+  // Artigo que decide / faixa citada no assunto (lei): número dentro
+  // da faixa do item; entre vários, a faixa menor (mais específica).
+  const numeros = new Set<number>([
+    ...numerosDoArtigo(q.artigo ?? ""),
+    ...numerosDoArtigo(canon),
+  ]);
+  if (numeros.size > 0) {
+    let melhor: { i: number; tamanho: number } | null = null;
+    for (let i = 0; i < itens.length; i++) {
+      const faixa = numerosDoArtigo(itens[i]!.artigo);
+      if (faixa.size === 0) continue;
+      if ([...numeros].some((n) => faixa.has(n))) {
+        if (!melhor || faixa.size < melhor.tamanho) melhor = { i, tamanho: faixa.size };
+      }
+    }
+    if (melhor) return melhor.i;
+  }
+  // Artigo conhecido fora de todas as faixas: não força pelo tema
+  // (improbidade art. 12 não é o item "Arts. 9º e 11").
+  if (numeros.size > 0) return null;
+  // Palavras distintivas: pelo menos 2 em comum e metade do assunto.
+  const doAssunto = palavras(canon);
+  if (doAssunto.length >= 2) {
+    let melhor: { i: number; comuns: number } | null = null;
+    for (let i = 0; i < itens.length; i++) {
+      const doItem = new Set(palavras(itens[i]!.artigo));
+      const comuns = doAssunto.filter((w) => doItem.has(w)).length;
+      if (comuns >= 2 && comuns * 2 >= doAssunto.length) {
+        if (!melhor || comuns > melhor.comuns) melhor = { i, comuns };
+      }
+    }
+    if (melhor) return melhor.i;
+    // Palavra distintiva única: "Recursos Criminais" só casa com o
+    // item de Recursos da matéria; se dois itens têm a palavra, não chuta.
+    for (const w of doAssunto) {
+      if (w.length < 5) continue;
+      const donos = itens
+        .map((item, i) => ({ i, tem: palavras(item.artigo).includes(w) }))
+        .filter((d) => d.tem);
+      if (donos.length === 1) return donos[0]!.i;
+    }
+  }
+  return null;
+}
+
+/**
+ * Lista organizada por ASSUNTO dentro da matéria, na ordem da
+ * relevância contada (Top 7 primeiro, com estrelas). Questão cujo
+ * assunto não casa com item da matéria vai para o grupo final
+ * "Outros assuntos da matéria" — nunca escondida (matéria zerada
+ * não volta). Dentro do assunto, a ordem de chegada se mantém.
+ */
+export function agruparPorAssunto(questoes: Questao[], materiaAtiva: string): GrupoAssunto[] {
+  const itens = itensDaMateria(materiaAtiva);
+  const grupos = new Map<number, Questao[]>();
+  const outros: Questao[] = [];
+  for (const q of questoes) {
+    const i = itens.length > 0 ? itemDaQuestao(q, itens) : null;
+    if (i === null) {
+      outros.push(q);
+    } else {
+      const lista = grupos.get(i) ?? [];
+      lista.push(q);
+      grupos.set(i, lista);
+    }
+  }
+  const ordenados: GrupoAssunto[] = [...grupos.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([i, lista]) => ({
+      assunto: itens[i]!.artigo,
+      posicao: i + 1,
+      estrelas: nivelEstrelaDoItem(itens[i]!, i),
+      questoes: lista,
+    }));
+  if (outros.length > 0) {
+    ordenados.push({
+      assunto: "Outros assuntos da matéria",
+      posicao: null,
+      estrelas: null,
+      questoes: outros,
+    });
+  }
+  return ordenados;
 }

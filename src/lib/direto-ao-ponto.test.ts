@@ -138,3 +138,74 @@ describe("questoesDiretoAoPonto — defeito Constitucional zerada (16/12/2026)",
     expect(lista.every((q) => q.materia === "Direito Constitucional")).toBe(true);
   });
 });
+
+import { agruparPorAssunto } from "./direto-ao-ponto";
+import type { Questao } from "./ai.functions";
+
+describe("assunto do edital manda, cargo não filtra (dono, 16/12/2026)", () => {
+  const edital: EditalEstado = {
+    texto: "",
+    cargos: ["ESCREVENTE"],
+    bancas: ["VUNESP"],
+    bancaAtiva: "VUNESP",
+    cargoAtivo: "ESCREVENTE",
+    materias: [
+      {
+        id: "m1",
+        nome: "LÍNGUA PORTUGUESA",
+        grupo: "Conhecimento Geral",
+        bloco: "",
+        topicos: ["Interpretação de Textos"],
+        banca: "VUNESP",
+        cargo: "ESCREVENTE",
+      },
+    ],
+  };
+
+  const questao = (parcial: Partial<Questao>): Questao => ({
+    id: "q1",
+    banca: "VUNESP",
+    grupo: "Conhecimento Geral",
+    materia: "Língua Portuguesa",
+    enunciado: "De acordo com o texto, é correto afirmar que",
+    alternativas: [
+      { letra: "A", texto: "certa", correta: true, explicacao: "" },
+      { letra: "B", texto: "errada", correta: false, explicacao: "" },
+    ],
+    explicacao: "",
+    ...parcial,
+  });
+
+  it("questão de outro cargo com assunto do edital aparece", () => {
+    const oficial = questao({
+      id: "oficial",
+      cargo: "Oficial de Justiça",
+      assunto: "Interpretação de Textos",
+    });
+    const lista = questoesDiretoAoPonto(edital, [oficial], "LÍNGUA PORTUGUESA");
+    expect(lista.map((q) => q.id)).toEqual(["oficial"]);
+  });
+
+  it("grupos na ordem da relevância contada, outros por último", () => {
+    const crase = questao({ id: "crase", assunto: "Crase" });
+    const interpretacao = questao({
+      id: "interp",
+      cargo: "Oficial de Justiça",
+      assunto: "Interpretação de Textos",
+    });
+    const semAssunto = questao({ id: "outra", assunto: "Assunto fora do Top 7 xyz" });
+    const grupos = agruparPorAssunto([crase, semAssunto, interpretacao], "LÍNGUA PORTUGUESA");
+    // Interpretação é o 1º do Top 7 de Português; Crase vem depois;
+    // o que não casa vai para o grupo final, sem sumir.
+    expect(grupos[0]?.assunto).toContain("Interpretação");
+    expect(grupos[0]?.posicao).toBe(1);
+    expect(grupos[0]?.estrelas).toBe(5);
+    expect(grupos[1]?.assunto).toContain("Crase");
+    expect(grupos[grupos.length - 1]?.assunto).toBe("Outros assuntos da matéria");
+    expect(grupos.flatMap((g) => g.questoes.map((q) => q.id)).sort()).toEqual([
+      "crase",
+      "interp",
+      "outra",
+    ]);
+  });
+});
