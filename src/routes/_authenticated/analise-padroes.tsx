@@ -104,7 +104,7 @@ function CartaoFormasDePedirATese() {
           “frase que traduz o <GrifoTese>ponto de vista</GrifoTese> expresso no texto”.
         </li>
         <li>
-          “o texto <GrifoTese>deixa claro</GrifoTese> que” — questão da tributação de renda.
+          “o texto <GrifoTese>deixa claro que</GrifoTese>” — questão da tributação de renda.
         </li>
       </ol>
       <p className="text-sm">
