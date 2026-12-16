@@ -97,7 +97,7 @@ function CartaoFormasDePedirATese() {
           Generativa.
         </li>
         <li>
-          “o editorial <GrifoTese>posiciona-se</GrifoTese> de forma” — questão das manobras
+          “o editorial <GrifoTese>posiciona-se de</GrifoTese> forma” — questão das manobras
           da Rússia.
         </li>
         <li>

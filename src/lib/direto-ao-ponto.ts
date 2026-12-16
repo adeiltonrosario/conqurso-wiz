@@ -526,7 +526,7 @@ const PADROES_COMANDO: PadraoComando[] = [
       "Onde olhar: o primeiro é a quantidade que não depende de ninguém; conferir se as frações somam o todo.",
   },
   {
-    re: /(editorial posiciona-se|texto deixa claro que|autor deixa claro que)/i,
+    re: /(editorial posiciona-se de|texto deixa claro que|autor deixa claro que)/i,
     ondeOlhar:
       "Onde olhar: pede a posição/tese — a conclusão do texto, depois do \"mas\". A correta repete a tese.",
   },
