@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+
+import { separarComando } from "./direto-ao-ponto";
+
+describe("separarComando", () => {
+  it("separa o comando do texto e destaca o 3º parágrafo apontado", () => {
+    const enunciado = [
+      "Leia o texto para responder às questões de 01 a 08.",
+      "Choque de realidade",
+      "Primeiro parágrafo do texto, com a abertura da notícia e os fatos principais relatados pelo editorialista naquela madrugada.",
+      "Segundo parágrafo do texto, desenvolvendo o argumento central com exemplos e dados sobre o tema tratado.",
+      "Terceiro parágrafo do texto: aqui aparecem os dois-pontos que a questão cobra, introduzindo a explicação seguinte.",
+      "No 3º parágrafo do texto, o sinal de dois-pontos é empregado três vezes para introduzir",
+    ].join("\n\n");
+
+    const r = separarComando(enunciado);
+    expect(r.comando).toBe(
+      "No 3º parágrafo do texto, o sinal de dois-pontos é empregado três vezes para introduzir",
+    );
+    expect(r.texto).toHaveLength(5);
+    expect(r.textoLongo).toBe(true);
+    // Instrução e título não contam: o 3º é o parágrafo dos dois-pontos.
+    expect(r.texto[r.paragrafoDestacado ?? -1]).toContain("dois-pontos");
+    expect(r.termoApontado).toBe("3º parágrafo");
+  });
+
+  it("sem lugar claro no comando, não destaca parágrafo nenhum", () => {
+    const enunciado = [
+      "Texto longo da questão, com a tese do autor apresentada e defendida ao longo dos parágrafos seguintes do editorial.",
+      "Segundo parágrafo, com a ideia que o autor derruba antes de concluir a sua posição sobre o tema.",
+      "De acordo com o texto, é correto afirmar que",
+    ].join("\n\n");
+
+    const r = separarComando(enunciado);
+    expect(r.comando).toBe("De acordo com o texto, é correto afirmar que");
+    expect(r.paragrafoDestacado).toBeNull();
+    expect(r.termoApontado).toBeNull();
+  });
+
+  it("questão curta sem texto-base: comando é o enunciado, sem olho", () => {
+    const r = separarComando(
+      "Nos termos da Lei nº 8.429/1992, constitui ato de improbidade que causa prejuízo ao erário",
+    );
+    expect(r.texto).toEqual([]);
+    expect(r.textoLongo).toBe(false);
+    expect(r.comando).toContain("improbidade");
+  });
+
+  it("não corta texto quando o último parágrafo não é comando claro", () => {
+    const enunciado = [
+      "Primeiro parágrafo de um texto qualquer, apresentando o assunto.",
+      "E assim o autor encerra a sua argumentação, sem pergunta alguma ao candidato neste trecho final do texto.",
+    ].join("\n\n");
+
+    const r = separarComando(enunciado);
+    expect(r.texto).toEqual([]);
+    expect(r.comando).toBe(enunciado);
+  });
+
+  it("parágrafo apontado além do texto não destaca nada", () => {
+    const enunciado = [
+      "Único parágrafo do texto da questão, curto e direto ao assunto cobrado.",
+      "No 5º parágrafo do texto, a expressão destacada significa",
+    ].join("\n\n");
+
+    const r = separarComando(enunciado);
+    expect(r.paragrafoDestacado).toBeNull();
+  });
+});

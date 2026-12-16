@@ -43,7 +43,7 @@ export const ROTAS_DA_TELA: Record<Tela, readonly string[]> = {
   leis: [],
   basicas: [],
   redacao: ["/redacao"],
-  treinar: ["/questoes", "/prova-interativa", "/analise-padroes"],
+  treinar: ["/questoes", "/prova-interativa", "/analise-padroes", "/direto-ao-ponto"],
   revisar: ["/revisao", "/flashcards", "/explicacao-prompt"],
 } as const;
 
@@ -70,11 +70,12 @@ export function telaDaRota(pathname: string, parte?: string | null): Tela | null
 
 export type AbaGrupo = { to: string; label: string };
 
-/** Abas dentro de Treinar: Questões, Prova e Padrões são a mesma tela. */
+/** Abas dentro de Treinar: Questões, Prova, Padrões e Direto ao ponto. */
 export const ABAS_TREINAR: readonly AbaGrupo[] = [
   { to: "/questoes", label: "Questões" },
   { to: "/prova-interativa", label: "Prova" },
   { to: "/analise-padroes", label: "Padrões" },
+  { to: "/direto-ao-ponto", label: "Direto ao ponto" },
 ] as const;
 
 /** Abas dentro de Revisar: Revisão espaçada, Cards e Explicação prompt são a mesma tela. */

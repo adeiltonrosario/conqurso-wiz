@@ -53,7 +53,7 @@ describe("telaDaRota", () => {
 
 describe("abas dos grupos", () => {
   it("Treinar tem Questões, Prova e Padrões, e o menu leva para /questoes", () => {
-    expect(ABAS_TREINAR.map((a) => a.to)).toEqual(["/questoes", "/prova-interativa", "/analise-padroes"]);
+    expect(ABAS_TREINAR.map((a) => a.to)).toEqual(["/questoes", "/prova-interativa", "/analise-padroes", "/direto-ao-ponto"]);
     expect(ROTA_DA_TELA.treinar).toBe("/questoes");
   });
 
