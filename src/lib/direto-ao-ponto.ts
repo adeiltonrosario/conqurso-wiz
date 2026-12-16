@@ -33,7 +33,7 @@ export type QuestaoSeparada = {
 };
 
 const INICIOS_DE_COMANDO =
-  /^(assinale|marque|indique|aponte|de acordo|segundo|conforme|considerando|nos termos|em conformidade|está em conformidade|é correto|é incorreto|constitui|no \d|na \d|no primeiro|no segundo|no terceiro|no quarto|no quinto|no último|o texto|a frase|a alternativa|o sinal|a palavra|a expressão|o vocábulo|nessas condições|diante do texto|com base)/i;
+  /^(assinale|marque|indique|aponte|de acordo|segundo|conforme|considerando|nos termos|em conformidade|está em conformidade|é correto|é incorreto|constitui|no \d|na \d|no primeiro|no segundo|no terceiro|no quarto|no quinto|no último|o texto|a frase|a alternativa|o sinal|a palavra|a expressão|o vocábulo|os vocábulos|o termo|os termos|as informações|a colocação|em relação|a respeito|tomando|tendo|no contexto|sem prejuízo|nessas condições|diante do texto|com base)/i;
 
 function pareceComando(paragrafo: string): boolean {
   const p = paragrafo.trim();
@@ -42,6 +42,22 @@ function pareceComando(paragrafo: string): boolean {
   // Pergunta curta no fim do enunciado também é comando claro.
   if (p.endsWith("?") && p.length <= 300) return true;
   return false;
+}
+
+/**
+ * Último parágrafo curto depois de texto-base longo é o comando,
+ * mesmo quando o início foge da lista ("o editorial posiciona-se de
+ * forma", "o autor argumenta que" — sem ponto final, ou terminando
+ * em dois-pontos). Sem isso a questão perdia o olho (16/12/2026:
+ * 11 de 26 de Português sem olho, texto inteiro no comando).
+ */
+function pareceComandoAposTexto(paragrafo: string, textoAntes: string[]): boolean {
+  if (pareceComando(paragrafo)) return true;
+  const p = paragrafo.trim();
+  const tamanhoAntes = textoAntes.join("\n\n").length;
+  if (tamanhoAntes <= 600 || p.length === 0 || p.length > 350) return false;
+  if (/^\[nota\b/i.test(p)) return false;
+  return p.endsWith(":") || p.endsWith("?") || !/[.!]$/.test(p);
 }
 
 const ORDINAIS: Record<string, number> = {
@@ -64,7 +80,7 @@ function ehInstrucaoOuTitulo(paragrafo: string): boolean {
   const p = paragrafo.trim();
   if (/^(leia|considere) o texto/i.test(p)) return true;
   if (/^\[texto-base/i.test(p)) return true;
-  if (/^\[nota:/i.test(p)) return true;
+  if (/^\[nota\b/i.test(p)) return true;
   // Fonte entre parênteses no fim do texto não é parágrafo do corpo.
   if (/^\([^)]*\)$/.test(p)) return true;
   // Título: curto, sem ponto final de frase.
@@ -113,29 +129,35 @@ export function separarComando(enunciado: string): QuestaoSeparada {
   let texto: string[] = [];
   let comando = enunciado.trim();
 
-  if (paragrafos.length >= 2) {
-    const ultimo = paragrafos[paragrafos.length - 1] ?? "";
-    if (pareceComando(ultimo)) {
-      texto = paragrafos.slice(0, -1);
-      comando = ultimo;
-    } else if (/^\[nota:/i.test(ultimo) && paragrafos.length >= 3) {
-      // Nota de extração depois do comando (ex.: Questão 6 de Sintaxe,
-      // VUNESP 2025): o comando é o parágrafo anterior à nota.
-      const anterior = paragrafos[paragrafos.length - 2] ?? "";
-      if (pareceComando(anterior)) {
-        texto = paragrafos.slice(0, -2);
+  // Separa comando do texto numa lista de blocos (parágrafos ou, na
+  // cópia do acervo com quebra simples, linhas). Nota de extração
+  // depois do comando (ex.: Questão 6 de Sintaxe, VUNESP 2025): o
+  // comando é o bloco anterior à nota.
+  const tentarSeparar = (blocos: string[]): boolean => {
+    if (blocos.length < 2) return false;
+    const ultimo = blocos[blocos.length - 1] ?? "";
+    if (/^\[nota\b/i.test(ultimo) && blocos.length >= 3) {
+      const anterior = blocos[blocos.length - 2] ?? "";
+      if (pareceComandoAposTexto(anterior, blocos.slice(0, -2))) {
+        texto = blocos.slice(0, -2);
         comando = `${anterior}\n${ultimo}`;
+        return true;
       }
+      return false;
     }
-  } else if (paragrafos.length === 1) {
-    // Texto e comando na mesma massa, separados por quebra simples:
-    // só separa se a última linha for comando claro e o resto for longo.
+    if (pareceComandoAposTexto(ultimo, blocos.slice(0, -1))) {
+      texto = blocos.slice(0, -1);
+      comando = ultimo;
+      return true;
+    }
+    return false;
+  };
+
+  if (!tentarSeparar(paragrafos) && paragrafos.length === 1) {
+    // Texto e comando na mesma massa, separados por quebra simples
+    // (cópia do acervo): sem isto, sem olho e sem destaque.
     const linhas = (paragrafos[0] ?? "").split(/\n/).map((l) => l.trim()).filter(Boolean);
-    const ultima = linhas[linhas.length - 1] ?? "";
-    if (linhas.length >= 3 && pareceComando(ultima)) {
-      texto = linhas.slice(0, -1);
-      comando = ultima;
-    }
+    if (linhas.length >= 3) tentarSeparar(linhas);
   }
 
   const tamanhoTexto = texto.join("\n\n").length;

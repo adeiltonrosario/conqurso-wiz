@@ -261,3 +261,63 @@ describe("grifo do comando (sem pintura total)", () => {
     expect(grifoDoComando("Assinale a alternativa correta.")).toBeNull();
   });
 });
+
+import { agruparPorAssunto as agrupar } from "./direto-ao-ponto";
+import { daCadernoMuse, daCadernoMuse3, daCadernoMuse4 } from "./prova-local";
+import { questoesTreinaveis } from "./caderno-muse";
+import { questoesTreinaveis3 } from "./caderno-muse-3";
+import { questoesTreinaveis4 } from "./caderno-muse-4";
+
+describe("Questão 6 Sintaxe 2025 não some nem perde o olho (dono, 16/12/2026)", () => {
+  const edital: EditalEstado = {
+    texto: "",
+    cargos: ["ESCREVENTE"],
+    bancas: ["VUNESP"],
+    bancaAtiva: "VUNESP",
+    cargoAtivo: "ESCREVENTE",
+    materias: [
+      {
+        id: "m1",
+        nome: "LÍNGUA PORTUGUESA",
+        grupo: "Conhecimento Geral",
+        bloco: "",
+        topicos: ["Sintaxe"],
+        banca: "VUNESP",
+        cargo: "ESCREVENTE",
+      },
+    ],
+  };
+
+  it("Q3777323 real: olho, grifo no 2o parágrafo, destaque em Moscou", () => {
+    const q = questoesTreinaveis().find((x) => x.id === "Q3777323");
+    expect(q).toBeTruthy();
+    for (const enunciado of [q!.enunciado, q!.enunciado.replace(/\n{2,}/g, "\n")]) {
+      const r = separarComando(enunciado);
+      expect(r.textoLongo).toBe(true);
+      expect(r.termoApontado).toBe("2o parágrafo");
+      expect(r.texto[r.paragrafoDestacado ?? -1]).toContain("Moscou acusou Varsóvia");
+      expect(r.comando).toContain("admite a reescrita:");
+    }
+  });
+
+  it("Q3777323 aparece na lista de Português, grupo Sintaxe", () => {
+    const todas = [
+      ...questoesTreinaveis().map((q) => daCadernoMuse(edital, q)),
+      ...questoesTreinaveis2().map((q) => daCadernoMuse2(edital, q)),
+      ...questoesTreinaveis3().map((q) => daCadernoMuse3(edital, q)),
+      ...questoesTreinaveis4().map((q) => daCadernoMuse4(edital, q)),
+    ];
+    const pt = questoesDiretoAoPonto(edital, todas, "LÍNGUA PORTUGUESA");
+    expect(pt.some((q) => q.id === "caderno:Q3777323" && q.numero === 6)).toBe(true);
+    const sintaxe = agrupar(pt, "LÍNGUA PORTUGUESA").find((g) =>
+      g.assunto.toLowerCase().includes("sintaxe"),
+    );
+    expect(sintaxe?.questoes.some((q) => q.id === "caderno:Q3777323")).toBe(true);
+    // Nenhuma questão de Português com texto-base longo perde o olho.
+    for (const q of pt) {
+      if (q.enunciado.length > 1000) {
+        expect(separarComando(q.enunciado).textoLongo, q.id).toBe(true);
+      }
+    }
+  });
+});

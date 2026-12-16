@@ -203,21 +203,24 @@ function DiretoAoPontoPage() {
       const convertida = daCadastrada(edital, q);
       if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
     }
+    // Caderno verificado manda sobre a cópia importada no acervo:
+    // a cópia pode vir com os parágrafos colapsados, e aí a questão
+    // perde o olho e o destaque do parágrafo (dono, 16/12/2026).
     for (const q of questoesTreinaveis()) {
       const convertida = daCadernoMuse(edital, q);
-      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+      mapa.set(convertida.id, convertida);
     }
     for (const q of questoesTreinaveis2()) {
       const convertida = daCadernoMuse2(edital, q);
-      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+      mapa.set(convertida.id, convertida);
     }
     for (const q of questoesTreinaveis3()) {
       const convertida = daCadernoMuse3(edital, q);
-      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+      mapa.set(convertida.id, convertida);
     }
     for (const q of questoesTreinaveis4()) {
       const convertida = daCadernoMuse4(edital, q);
-      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+      mapa.set(convertida.id, convertida);
     }
     return Array.from(mapa.values());
   }, [acervo.extraidas, acervo.questoes, edital]);
