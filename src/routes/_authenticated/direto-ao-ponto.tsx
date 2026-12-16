@@ -24,7 +24,8 @@ import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
-import { separarComando } from "@/lib/direto-ao-ponto";
+import { resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
+import { parteDaMateria } from "@/lib/leis-resumidas";
 
 export const Route = createFileRoute("/_authenticated/direto-ao-ponto")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -62,6 +63,20 @@ function ComandoDestacado({ comando, termo }: { comando: string; termo: string |
   );
 }
 
+/** Comando de lei: texto normal, só a linha do artigo grifada em verde. */
+function ComandoLei({ comando, trecho }: { comando: string; trecho: string | null }) {
+  if (!trecho) return <>{comando}</>;
+  const i = comando.indexOf(trecho);
+  if (i < 0) return <>{comando}</>;
+  return (
+    <>
+      {comando.slice(0, i)}
+      <strong className={`rounded px-1 ${VERDE}`}>{trecho}</strong>
+      {comando.slice(i + trecho.length)}
+    </>
+  );
+}
+
 function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: number }) {
   const [textoAberto, setTextoAberto] = useState(false);
   const separada = useMemo(() => separarComando(questao.enunciado), [questao.enunciado]);
@@ -70,15 +85,30 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
     questao.titulo ??
     [questao.materia, questao.assunto, questao.banca, questao.ano].filter(Boolean).join(" · ");
 
+  // Lei: comando sem pintura, só a linha do artigo grifada (dono, 16/12).
+  const ehLei = parteDaMateria(questao.materia) === "leis";
+  const grifo = ehLei
+    ? resolverGrifoLei({
+        id: questao.id,
+        comando: separada.comando,
+        texto: separada.texto,
+        artigoGuardado: questao.artigo ?? null,
+      })
+    : null;
+
   // Onde a resposta está: só dado já existente, sem inventar.
   const explicacao = (correta?.explicacao || questao.explicacao || "").trim();
-  const onde = questao.artigo
-    ? `Onde está a resposta: ${questao.artigo} ★ — o artigo que decide a questão.`
-    : explicacao
-      ? `Onde está a resposta: ${explicacao}`
-      : separada.termoApontado
-        ? `Onde está a resposta: toque no olho — o trecho do ${separada.termoApontado} abre destacado em verde.`
-        : "Onde olhar: o comando em verde — a correta é a que responde exatamente o que ele pede.";
+  const onde = grifo?.artigo
+    ? `Onde está a resposta: ${grifo.artigo} ★${grifo.textoArtigo ? ` — "${grifo.textoArtigo}"` : ""}${grifo.trecho ? " É essa linha que está grifada em verde." : ""}`
+    : questao.artigo
+      ? `Onde está a resposta: ${questao.artigo} ★ — o artigo que decide a questão.`
+      : explicacao
+        ? `Onde está a resposta: ${explicacao}`
+        : separada.termoApontado
+          ? `Onde está a resposta: toque no olho — o trecho do ${separada.termoApontado} abre destacado em verde.`
+          : ehLei
+            ? "Onde olhar: a alternativa que responde exatamente o que o comando pede."
+            : "Onde olhar: o comando em verde — a correta é a que responde exatamente o que ele pede.";
 
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-card">
@@ -112,17 +142,24 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
               </p>
             ) : (
               <p key={i} className="whitespace-pre-line text-sm leading-relaxed text-foreground">
-                {paragrafo}
+                <ComandoLei comando={paragrafo} trecho={grifo?.trecho ?? null} />
               </p>
             ),
           )}
         </div>
       )}
 
-      <p className={`mb-3 rounded-lg p-3 text-sm font-semibold leading-relaxed ${VERDE}`}>
-        <span className="font-bold">Comando: </span>
-        <ComandoDestacado comando={separada.comando} termo={separada.termoApontado} />
-      </p>
+      {ehLei ? (
+        <p className="mb-3 text-sm leading-relaxed text-foreground">
+          <span className="font-bold">Comando: </span>
+          <ComandoLei comando={separada.comando} trecho={grifo?.trecho ?? null} />
+        </p>
+      ) : (
+        <p className={`mb-3 rounded-lg p-3 text-sm font-semibold leading-relaxed ${VERDE}`}>
+          <span className="font-bold">Comando: </span>
+          <ComandoDestacado comando={separada.comando} termo={separada.termoApontado} />
+        </p>
+      )}
 
       <ol className="space-y-2">
         {questao.alternativas.map((a) =>

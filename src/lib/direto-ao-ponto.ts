@@ -128,3 +128,119 @@ export function separarComando(enunciado: string): QuestaoSeparada {
     termoApontado: apontado?.termo ?? null,
   };
 }
+
+/**
+ * Grifo das questões de lei (correção do dono, 16/12/2026): o comando
+ * NÃO vai todo pintado; grifa-se só a linha que condiz com o artigo da
+ * resposta. Dois níveis: manual conferido questão a questão (pega
+ * sinônimo/paráfrase, mapa em grifos-lei.ts) e automático, quando um
+ * trecho do comando casa com o texto conhecido do artigo.
+ */
+import { GRIFOS_LEI_MANUAIS, type GrifoLeiManual } from "./grifos-lei";
+
+export type GrifoLei = {
+  /** Trecho literal do comando a grifar, ou null sem grifo. */
+  trecho: string | null;
+  /** Artigo que decide (ex.: "art. 320 do Código Penal"), ou null. */
+  artigo: string | null;
+  /** Texto do artigo/inciso por extenso, quando conferido. */
+  textoArtigo: string | null;
+  origem: "manual" | "automatico" | null;
+};
+
+function normalizar(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+type Token = { palavra: string; inicio: number; fim: number };
+
+function tokens(s: string): Token[] {
+  const out: Token[] = [];
+  const re = /[\p{L}\p{N}]+/gu;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(s)) !== null) {
+    out.push({ palavra: normalizar(m[0]), inicio: m.index, fim: m.index + m[0].length });
+  }
+  return out;
+}
+
+/**
+ * Maior sequência de palavras (≥5) do comando que aparece, na mesma
+ * ordem, no texto do artigo — casamento igual/quase igual, sem acento
+ * nem pontuação. Devolve o trecho literal do comando, ou null.
+ */
+export function grifoAutomatico(comando: string, textoArtigo: string): string | null {
+  const a = tokens(comando);
+  const b = tokens(textoArtigo).map((t) => t.palavra);
+  if (a.length < 5 || b.length < 5) return null;
+  let melhor: { inicio: number; fim: number; n: number } | null = null;
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) {
+      if (a[i]?.palavra !== b[j]) continue;
+      let n = 0;
+      while (a[i + n]?.palavra && a[i + n]?.palavra === b[j + n]) n++;
+      if (n >= 5 && (!melhor || n > melhor.n)) {
+        melhor = { inicio: a[i]?.inicio ?? 0, fim: a[i + n - 1]?.fim ?? 0, n };
+      }
+    }
+  }
+  return melhor ? comando.slice(melhor.inicio, melhor.fim) : null;
+}
+
+/** Chave estável: tira o prefixo do banco ("caderno:Q123" → "Q123"). */
+function chaveQuestao(id: string): string {
+  return id.replace(/^[a-z]+:/i, "");
+}
+
+export function resolverGrifoLei(questao: {
+  id: string;
+  comando: string;
+  /** Parágrafos do caso concreto/texto, onde o grifo também pode cair. */
+  texto?: string[];
+  artigoGuardado?: string | null;
+}): GrifoLei {
+  const tudo = [questao.comando, ...(questao.texto ?? [])].join("\n\n");
+  const manual: GrifoLeiManual | undefined =
+    GRIFOS_LEI_MANUAIS[chaveQuestao(questao.id)] ??
+    // Questão do acervo do dono (id desconhecido): casa pelo trecho
+    // literal conferido, que só aparece naquela questão.
+    Object.values(GRIFOS_LEI_MANUAIS).find(
+      (g) => g.trecho && g.trecho.length >= 30 && tudo.includes(g.trecho),
+    );
+  if (manual) {
+    const trecho =
+      manual.trecho && tudo.includes(manual.trecho) ? manual.trecho : null;
+    return {
+      trecho,
+      artigo: manual.artigo,
+      textoArtigo: manual.textoArtigo,
+      origem: trecho ? "manual" : null,
+    };
+  }
+  // Automático: artigo guardado casa com texto de artigo já conferido
+  // no mapa manual; grifa só se o comando repete a linha do artigo.
+  const guardado = normalizar(questao.artigoGuardado ?? "");
+  if (guardado) {
+    for (const g of Object.values(GRIFOS_LEI_MANUAIS)) {
+      if (!g.artigo || !g.textoArtigo) continue;
+      const ref = normalizar(g.artigo);
+      const numero = ref.match(/art (\d+)/)?.[1];
+      if (!numero || !new RegExp(`\\b${numero}\\b`).test(guardado)) continue;
+      const trecho = grifoAutomatico(questao.comando, g.textoArtigo);
+      if (trecho) {
+        return { trecho, artigo: g.artigo, textoArtigo: g.textoArtigo, origem: "automatico" };
+      }
+    }
+  }
+  return {
+    trecho: null,
+    artigo: questao.artigoGuardado?.trim() || null,
+    textoArtigo: null,
+    origem: null,
+  };
+}

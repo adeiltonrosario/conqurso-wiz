@@ -67,3 +67,42 @@ describe("separarComando", () => {
     expect(r.paragrafoDestacado).toBeNull();
   });
 });
+
+import { grifoAutomatico, resolverGrifoLei } from "./direto-ao-ponto";
+
+describe("grifo das questões de lei", () => {
+  const comando320 =
+    "Nos termos do Código Penal, é correto afirmar que a conduta do servidor que, por indulgência, deixa de responsabilizar subordinado que cometeu infração no exercício do cargo ou, quando lhe falte competência, não levar o fato ao conhecimento da autoridade competente, comete o crime de";
+  const texto320 =
+    "Deixar o funcionário, por indulgência, de responsabilizar subordinado que cometeu infração no exercício do cargo ou, quando lhe falte competência, não levar o fato ao conhecimento da autoridade competente";
+
+  it("automático grifa a linha que casa com o artigo (Q32 Penal)", () => {
+    const trecho = grifoAutomatico(comando320, texto320);
+    expect(trecho).toContain("responsabilizar subordinado que cometeu infração");
+    expect(comando320).toContain(trecho ?? "");
+  });
+
+  it("automático não grifa sinônimo nem comando genérico", () => {
+    expect(
+      grifoAutomatico("por tolerância, não pune o subordinado que errou", texto320),
+    ).toBeNull();
+    expect(grifoAutomatico("Com base na Constituição Federal, é correto afirmar que", texto320)).toBeNull();
+  });
+
+  it("manual do acervo casa pelo trecho literal e traz o art. 320", () => {
+    const g = resolverGrifoLei({ id: "acervo:qualquer", comando: comando320 });
+    expect(g.artigo).toContain("320");
+    expect(g.trecho).toContain("por indulgência");
+    expect(g.origem).toBe("manual");
+  });
+
+  it("sem casamento, nenhum grifo inventado", () => {
+    const g = resolverGrifoLei({
+      id: "caderno:Q0000000",
+      comando: "Com base na legislação nacional, é correto afirmar que",
+      artigoGuardado: "CF, art. 37",
+    });
+    expect(g.trecho).toBeNull();
+    expect(g.artigo).toBe("CF, art. 37");
+  });
+});
