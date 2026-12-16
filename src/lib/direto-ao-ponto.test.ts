@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { separarComando } from "./direto-ao-ponto";
+import { questoesDiretoAoPonto, separarComando } from "./direto-ao-ponto";
+import { daCadernoMuse2 } from "./prova-local";
+import { questoesTreinaveis2 } from "./caderno-muse-2";
+import type { EditalEstado } from "./edital";
 
 describe("separarComando", () => {
   it("separa o comando do texto e destaca o 3º parágrafo apontado", () => {
@@ -104,5 +107,34 @@ describe("grifo das questões de lei", () => {
     });
     expect(g.trecho).toBeNull();
     expect(g.artigo).toBe("CF, art. 37");
+  });
+});
+
+
+describe("questoesDiretoAoPonto — defeito Constitucional zerada (16/12/2026)", () => {
+  const edital: EditalEstado = {
+    texto: "",
+    cargos: ["ESCREVENTE"],
+    bancas: ["VUNESP"],
+    bancaAtiva: "VUNESP",
+    cargoAtivo: "ESCREVENTE",
+    materias: [
+      {
+        id: "m1",
+        nome: "DIREITO CONSTITUCIONAL",
+        grupo: "Conhecimento Específico",
+        bloco: "",
+        topicos: ["Administração Pública"],
+        banca: "VUNESP",
+        cargo: "ESCREVENTE",
+      },
+    ],
+  };
+
+  it("questão Constitucional do Caderno Muse 2 aparece com VUNESP/Escrevente", () => {
+    const todas = questoesTreinaveis2().map((q) => daCadernoMuse2(edital, q));
+    const lista = questoesDiretoAoPonto(edital, todas, "DIREITO CONSTITUCIONAL");
+    expect(lista.length).toBeGreaterThan(0);
+    expect(lista.every((q) => q.materia === "Direito Constitucional")).toBe(true);
   });
 });

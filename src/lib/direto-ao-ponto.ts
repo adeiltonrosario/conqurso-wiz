@@ -8,6 +8,9 @@
  * destaque inventado ensina o lugar errado.
  */
 
+import { cargoEquivalente, materiaEquivalente, type EditalEstado } from "./edital";
+import type { Questao } from "./ai.functions";
+
 export type QuestaoSeparada = {
   /** Parágrafos do texto-base (vazio quando não há texto separado). */
   texto: string[];
@@ -243,4 +246,42 @@ export function resolverGrifoLei(questao: {
     textoArtigo: null,
     origem: null,
   };
+}
+
+
+/** Nomes da mesma matéria entre o edital e o acervo. */
+const MATERIAS_MESMA: string[][] = [
+  ["informática", "noções de informática"],
+  ["língua portuguesa", "português"],
+];
+
+function mesmaMateria(a: string, b: string) {
+  const x = a.trim().toLowerCase();
+  const y = b.trim().toLowerCase();
+  if (x === y) return true;
+  if (materiaEquivalente(a, b)) return true;
+  return MATERIAS_MESMA.some((grupo) => grupo.includes(x) && grupo.includes(y));
+}
+
+/**
+ * Questões do Direto ao ponto: matéria ativa + cargo equivalente, com
+ * gabarito. NÃO filtra por tópico/assunto do edital — o assunto guardado
+ * na questão é detalhado ("Administração Pública – Disposições Gerais e
+ * Servidores Públicos") e não casa com o tópico resumido do edital, o
+ * que zerava Constitucional (16/12/2026). Banca/cargo seguem a tela
+ * Questões; as outras telas não mudam.
+ */
+export function questoesDiretoAoPonto(
+  edital: EditalEstado,
+  questoes: Questao[],
+  materiaAtiva: string,
+): Questao[] {
+  if (!materiaAtiva) return [];
+  const cargoAtivo = (edital.cargoAtivo ?? "").trim();
+  return questoes.filter(
+    (q) =>
+      mesmaMateria(q.materia, materiaAtiva) &&
+      cargoEquivalente(q.cargo ?? "", cargoAtivo) &&
+      q.alternativas.some((a) => a.correta),
+  );
 }

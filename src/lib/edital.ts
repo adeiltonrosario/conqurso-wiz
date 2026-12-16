@@ -437,6 +437,26 @@ export function materiaEquivalente(a: string, b: string) {
   );
 }
 
+/**
+ * Cargos equivalentes: o seletor guarda o nome curto ("ESCREVENTE",
+ * "OFICIAL") e a questão guarda o nome completo do edital
+ * ("Escrevente Técnico Judiciário", "Oficial de Justiça"). Comparar
+ * literal escondia todas as questões do Caderno Muse 2 no Direto ao
+ * ponto (Constitucional zerada, 16/12/2026).
+ */
+const CARGOS_EQUIVALENTES: string[][] = [
+  ["escrevente", "escrevente técnico judiciário"],
+  ["oficial", "oficial de justiça"],
+];
+
+export function cargoEquivalente(a: string, b: string) {
+  const x = a.trim().toLowerCase();
+  const y = b.trim().toLowerCase();
+  if (!x || !y) return true;
+  if (x === y) return true;
+  return CARGOS_EQUIVALENTES.some((grupo) => grupo.includes(x) && grupo.includes(y));
+}
+
 /** A matéria pode ser vista/importada com o filtro atual? */
 export function materiaPermitida(edital: EditalEstado, nome: string) {
   if (!nome?.trim()) return false;
@@ -486,7 +506,7 @@ export function questaoPermitida(
   // e demais) vale para os dois cargos, como antes.
   const cargoQuestao = (questao.cargo ?? "").trim();
   const cargoAtivo = (edital.cargoAtivo ?? "").trim();
-  if (cargoQuestao && cargoAtivo && cargoQuestao.toLowerCase() !== cargoAtivo.toLowerCase()) {
+  if (cargoQuestao && cargoAtivo && !cargoEquivalente(cargoQuestao, cargoAtivo)) {
     return false;
   }
   if (!questao.assunto) return true;

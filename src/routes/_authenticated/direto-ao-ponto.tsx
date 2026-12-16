@@ -8,8 +8,7 @@ import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { BancaAtual } from "@/components/BancaAtual";
 import { useAcervo } from "@/lib/acervo";
-import { questaoPermitida, todasAsMaterias, useEdital } from "@/lib/edital";
-import { questoesDaMateria } from "@/lib/questoes-pdf";
+import { todasAsMaterias, useEdital } from "@/lib/edital";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { useBancaPrevista } from "@/lib/trilha";
 import type { Questao } from "@/lib/ai.functions";
@@ -24,7 +23,7 @@ import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
-import { resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
+import { questoesDiretoAoPonto, resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
 import { parteDaMateria } from "@/lib/leis-resumidas";
 
 export const Route = createFileRoute("/_authenticated/direto-ao-ponto")({
@@ -234,10 +233,7 @@ function DiretoAoPontoPage() {
     return Array.from(mapa.values());
   }, [acervo.extraidas, acervo.questoes, edital]);
 
-  const daMateria = questoesDaMateria(
-    extraidas.filter((q) => questaoPermitida(edital, q)),
-    materiaAtiva,
-  ).filter((q) => q.alternativas.some((a) => a.correta));
+  const daMateria = questoesDiretoAoPonto(edital, extraidas, materiaAtiva);
 
   return (
     <AppShell
