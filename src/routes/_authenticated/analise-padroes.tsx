@@ -83,7 +83,7 @@ function CartaoFormasDePedirATese() {
         Formas de pedir a tese — Interpretação (VUNESP)
       </h2>
       <p className="text-sm">
-        São <strong>5 formas de pedir a mesma coisa: a tese</strong> do autor.
+        São <strong>6 formas de pedir a mesma coisa: a tese</strong> do autor.
       </p>
       <ol className="list-decimal space-y-2 pl-5 text-sm">
         <li>
@@ -106,6 +106,10 @@ function CartaoFormasDePedirATese() {
         <li>
           “o texto <GrifoTese>deixa claro que</GrifoTese>” — questão da tributação de renda.
         </li>
+        <li>
+          “<GrifoTese>é correto afirmar que o narrador</GrifoTese>” — pede o que o narrador
+          sustenta no texto: a tese dele.
+        </li>
       </ol>
       <p className="text-sm">
         <strong>Onde a tese mora:</strong> depois do “<strong>mas</strong>”, do “
@@ -119,7 +123,7 @@ function CartaoFormasDePedirATese() {
         className="rounded-lg p-3 text-sm font-bold"
         style={{ backgroundColor: "#dcfce7", color: "#14532d" }}
       >
-        Argumenta, concluiu, defende, posiciona, deixa claro — tudo pede a tese. Ideia
+        Argumenta, concluiu, defende, posiciona, deixa claro, narrador — tudo pede a tese. Ideia
         predominante é a derrubada.
       </p>
     </section>
