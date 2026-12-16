@@ -141,11 +141,11 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
         </div>
       )}
 
-      <p className="mb-3 text-sm leading-relaxed text-foreground">
+      <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-foreground">
         <span className="font-bold">Comando: </span>
         <ComandoGrifado
           comando={separada.comando}
-          trecho={ehLei ? (grifo?.trecho ?? null) : (grifoComando?.trecho ?? null)}
+          trecho={ehLei ? (grifo?.trecho ?? null) : (separada.termoApontado ?? grifoComando?.trecho ?? null)}
         />
       </p>
 

@@ -60,6 +60,25 @@ describe("separarComando", () => {
     expect(r.comando).toBe(enunciado);
   });
 
+  it("2º parágrafo: só ele destacado, título/fonte/nota fora da conta (Q6 Sintaxe 2025)", () => {
+    const enunciado = [
+      "Leia o texto para responder às questões de 01 a 08.",
+      "Choque de realidade na Polônia",
+      "A madrugada de 10 de setembro passado foi um divisor de águas: drones russos penetraram o espaço aéreo da Polônia.",
+      "Moscou acusou Varsóvia de disseminar \"mitos\". Mas a escala, a origem e o momento não deixam dúvidas: foi uma operação de sondagem.",
+      "A resposta não pode ser tímida nem só verbal. É preciso combinar três dimensões de defesa ativa.",
+      "(Editorial. Adaptado)",
+      'De acordo com a norma-padrão, o trecho destacado em "Vladimir Putin buscou testar tempo de resposta" (2o parágrafo) admite a reescrita:',
+      '[Nota: os termos destacados são "a fim de" e "sobretudo".]',
+    ].join("\n\n");
+
+    const r = separarComando(enunciado);
+    expect(r.comando).toContain("(2o parágrafo)");
+    expect(r.termoApontado).toBe("2o parágrafo");
+    // Só o 2º parágrafo do corpo: instrução, título e fonte não contam.
+    expect(r.texto[r.paragrafoDestacado ?? -1]).toContain("Moscou acusou Varsóvia");
+  });
+
   it("parágrafo apontado além do texto não destaca nada", () => {
     const enunciado = [
       "Único parágrafo do texto da questão, curto e direto ao assunto cobrado.",
@@ -229,6 +248,12 @@ describe("grifo do comando (sem pintura total)", () => {
     const g = grifoDoComando("Os termos sublinhados significam, respectivamente,");
     expect(g?.trecho).toBe("respectivamente");
     expect(g?.ondeOlhar).toContain("fila");
+  });
+
+  it("pediu o parágrafo: grifa só '2º parágrafo' no comando", () => {
+    const g = grifoDoComando("No 2º parágrafo do texto, é incorreta a afirmação de que");
+    expect(g?.trecho).toBe("2º parágrafo");
+    expect(g?.ondeOlhar).toContain("olho");
   });
 
   it("comando genérico fica sem grifo inventado", () => {

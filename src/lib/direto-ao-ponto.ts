@@ -64,6 +64,9 @@ function ehInstrucaoOuTitulo(paragrafo: string): boolean {
   const p = paragrafo.trim();
   if (/^(leia|considere) o texto/i.test(p)) return true;
   if (/^\[texto-base/i.test(p)) return true;
+  if (/^\[nota:/i.test(p)) return true;
+  // Fonte entre parênteses no fim do texto não é parágrafo do corpo.
+  if (/^\([^)]*\)$/.test(p)) return true;
   // Título: curto, sem ponto final de frase.
   if (p.length <= 80 && !/[.!?:;]$/.test(p) && !p.includes(". ")) return true;
   return false;
@@ -115,6 +118,14 @@ export function separarComando(enunciado: string): QuestaoSeparada {
     if (pareceComando(ultimo)) {
       texto = paragrafos.slice(0, -1);
       comando = ultimo;
+    } else if (/^\[nota:/i.test(ultimo) && paragrafos.length >= 3) {
+      // Nota de extração depois do comando (ex.: Questão 6 de Sintaxe,
+      // VUNESP 2025): o comando é o parágrafo anterior à nota.
+      const anterior = paragrafos[paragrafos.length - 2] ?? "";
+      if (pareceComando(anterior)) {
+        texto = paragrafos.slice(0, -2);
+        comando = `${anterior}\n${ultimo}`;
+      }
     }
   } else if (paragrafos.length === 1) {
     // Texto e comando na mesma massa, separados por quebra simples:
@@ -449,6 +460,13 @@ export type GrifoComando = {
 type PadraoComando = { re: RegExp; ondeOlhar: string };
 
 const PADROES_COMANDO: PadraoComando[] = [
+  // Pediu o parágrafo (dono, 16/12): grifa só "2º parágrafo" no
+  // comando e destaca só aquele parágrafo no texto.
+  {
+    re: /((?:\d{1,2}\s*[ºo°]?\s*parágrafo)|(?:primeiro|segundo|terceiro|quarto|quinto|último)\s+parágrafo|linha\s+\d+)/i,
+    ondeOlhar:
+      "Onde olhar: toque no olho — o lugar apontado no comando abre destacado em verde no texto.",
+  },
   // Negação decide primeiro: comando com "não" pede o contrário.
   {
     re: /(é incorreta|é incorreto|incorreta|incorreto|alternativa errada|exceto|não é correto|não corresponde|não se pode afirmar|não está de acordo|contraria|contradiz|diverge do texto)/i,
@@ -488,11 +506,6 @@ const PADROES_COMANDO: PadraoComando[] = [
     re: /(sinônimo|antônimo)/i,
     ondeOlhar:
       "Onde olhar: trocar a palavra no trecho e reler — o sentido da frase tem que continuar o mesmo.",
-  },
-  {
-    re: /((?:\d{1,2}\s*[ºo°]?\s*parágrafo)|(?:primeiro|segundo|terceiro|quarto|quinto|último)\s+parágrafo|linha\s+\d+)/i,
-    ondeOlhar:
-      "Onde olhar: toque no olho — o lugar apontado no comando abre destacado em verde no texto.",
   },
   {
     re: /(sinal de dois-pontos|dois-pontos|ponto e vírgula|vírgula|crase)/i,
