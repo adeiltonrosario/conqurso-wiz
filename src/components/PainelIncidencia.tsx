@@ -541,7 +541,7 @@ export function PainelIncidencia({
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={usarAcervo} onChange={(e) => setUsarAcervo(e.target.checked)} className="size-4 accent-primary" />
-        Incluir as questões do acervo (PDFs, links e Quest API)
+        Incluir as questões do acervo (PDFs e links)
       </label>
 
       <details className="rounded-lg border border-border p-2 text-xs">
@@ -623,7 +623,7 @@ export function PainelIncidencia({
                   <b className="shrink-0">{r.contada ? `${r.peso.toLocaleString("pt-BR")}%` : "sem contagem"}</b>
                 </span>
                 <span className="block text-muted-foreground">
-                  {r.contada ? `${r.questoes} questão(ões) em ${r.provas} prova(s)` : "Não contada nas provas verificadas — buscar questões variadas na Quest API para treinar."}
+                  {r.contada ? `${r.questoes} questão(ões) em ${r.provas} prova(s)` : "Não contada nas provas verificadas."}
                 </span>
                 {r.assuntos.length > 0 && (
                   <div className="mt-1">

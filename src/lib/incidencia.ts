@@ -1,6 +1,6 @@
 /**
  * Incidência de cobrança 100% determinística (sem IA, sem créditos).
- * Cruza questões de provas (arquivos, texto colado ou Quest API) com o edital
+ * Cruza questões de provas (arquivos ou texto colado) com o edital
  * ativo, conta questões únicas / provas distintas / anos e classifica em
  * ★☆☆ / ★★☆ / ★★★. Os resultados ficam por concurso (banca + cargo).
  */

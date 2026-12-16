@@ -74,6 +74,8 @@ function AnalisePage() {
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
   const [indice, setIndice] = useState(0);
+  const [mostrarImportacao, setMostrarImportacao] = useState(false);
+  const [mostrarIncidencia, setMostrarIncidencia] = useState(false);
 
   const textoTotal = consolidarConteudo(conteudo, arquivos);
   const podeAnalisar = textoTotal.trim().length >= 10;
@@ -261,6 +263,19 @@ function AnalisePage() {
 
         <div className="border-t border-border" />
 
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          aria-expanded={mostrarImportacao}
+          onClick={() => setMostrarImportacao((v) => !v)}
+        >
+          {mostrarImportacao
+            ? "Ocultar importação de prova"
+            : "Bastidores — importar prova (arquivos e texto colado)"}
+        </Button>
+        {mostrarImportacao && (
+          <>
         <Label>Arquivos de referência (PDF, Word, texto)</Label>
         <input
           ref={inputRef}
@@ -336,6 +351,8 @@ function AnalisePage() {
             placeholder="Cole aqui as questões e o gabarito (ex.: 1-A, 2-C, 3-B) para extrair os padrões…"
           />
         </div>
+          </>
+        )}
 
         <div className="space-y-2">
           <Label htmlFor="materia">Matéria do edital</Label>
@@ -378,12 +395,25 @@ function AnalisePage() {
 
       <RespostasIA />
 
-      <PainelIncidencia
-        analise={analise}
-        materia={materia}
-        prova={arquivos.map((a) => a.nome).join(", ") || "Texto colado"}
-        textoProva={textoTotal}
-      />
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        aria-expanded={mostrarIncidencia}
+        onClick={() => setMostrarIncidencia((v) => !v)}
+      >
+        {mostrarIncidencia
+          ? "Ocultar incidência de cobrança"
+          : "Bastidores — incidência de cobrança"}
+      </Button>
+      {mostrarIncidencia && (
+        <PainelIncidencia
+          analise={analise}
+          materia={materia}
+          prova={arquivos.map((a) => a.nome).join(", ") || "Texto colado"}
+          textoProva={textoTotal}
+        />
+      )}
 
       {analise && (
         <>

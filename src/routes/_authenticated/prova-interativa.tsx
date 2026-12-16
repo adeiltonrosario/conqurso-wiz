@@ -229,6 +229,17 @@ function ListaQuestoes({
   );
 }
 
+/** "LÍNGUA PORTUGUESA" -> "Língua Portuguesa" para o rótulo do botão. */
+function nomeMateriaBonito(nome: string): string {
+  if (nome !== nome.toUpperCase()) return nome;
+  const menores = new Set(["de", "da", "do", "das", "dos", "e"]);
+  return nome
+    .toLowerCase()
+    .split(" ")
+    .map((w, i) => (i > 0 && menores.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
 function ProvaPage() {
   const { acervo, atualizar } = useAcervo();
   const { edital } = useEdital();
@@ -457,7 +468,9 @@ function ProvaPage() {
       titulo="Prova interativa"
       descricao={
         modo === "pares"
-          ? "38 pares da Prova Estratégica v4 — PC-BA (AOCP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
+          ? banca.trim().toUpperCase() === "VUNESP"
+            ? "Pares do TJ SP (VUNESP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
+            : "38 pares da Prova Estratégica v4 — PC-BA (AOCP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
           : modo === "simulado"
             ? `Simulado ${simuladoN} — 80 questões montadas do banco (Caderno Muse + pares + acervo), sem consulta, com cronômetro de ~5h45.`
             : `20 questões por matéria do edital, principalmente do Top 7, tiradas do seu banco — no formato da banca ${banca}.`
@@ -492,7 +505,7 @@ function ProvaPage() {
               : "border-border text-muted-foreground"
           }`}
         >
-          Prova em pares (PC-BA)
+          {banca.trim().toUpperCase() === "AOCP" ? "Prova em pares (PC-BA)" : "Prova em pares"}
         </button>
         <button
           type="button"
@@ -607,7 +620,7 @@ function ProvaPage() {
             matérias em “Incluir”.
           </p>
         ) : (
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {MATERIAS.map((m) => {
               const total = montarProvaLocal(disponivel, m, ALVO).disponiveis;
               return (
@@ -615,30 +628,41 @@ function ProvaPage() {
                   key={m}
                   type="button"
                   onClick={() => setMateria(m)}
-                  className={`min-w-28 flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                  className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
                     materia === m
                       ? "border-primary bg-primary text-primary-foreground font-semibold"
                       : "border-border text-muted-foreground"
                   }`}
                 >
-                  {m}
-                  {ehDoEdital(edital, m) && (
-                    <span className="ml-1.5 rounded bg-secondary/70 px-1 text-[10px] font-semibold">
-                      Edital
-                    </span>
-                  )}
-                  <span className="ml-1.5 text-[10px] font-semibold opacity-80">{total}</span>
+                  <span className="block font-semibold leading-snug">{m}</span>
+                  <span className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold opacity-80">
+                    {ehDoEdital(edital, m) && (
+                      <span className="rounded bg-secondary/70 px-1 py-px text-[10px]">Edital</span>
+                    )}
+                    <span>{total} questão(ões)</span>
+                  </span>
                 </button>
               );
             })}
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground">
-          Banco local: {previa.disponiveis} questões de {materia || "—"}
-          {nomesProvas.length ? ` · provas: ${nomesProvas.join(", ")}` : ""} — extraídas sem gastar
-          crédito de IA.
-        </p>
+        <div className="text-xs text-muted-foreground">
+          <p>
+            Banco local: {previa.disponiveis} questões de {materia || "—"} — extraídas sem gastar
+            crédito de IA.
+          </p>
+          {nomesProvas.length > 0 && (
+            <>
+              <p className="mt-1.5 font-semibold">Provas no banco:</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                {nomesProvas.map((nome) => (
+                  <li key={nome}>{nome}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
 
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs text-muted-foreground">
@@ -660,7 +684,7 @@ function ProvaPage() {
         <Button className="w-full" disabled={semMaterias} onClick={montarLocal}>
           {semMaterias
             ? "Selecione um edital com matérias"
-            : `Montar prova de ${materia} — ${Math.min(ALVO, previa.disponiveis)} de ${ALVO} questões (sem IA)`}
+            : `Montar ${Math.min(ALVO, previa.disponiveis)} questões (${nomeMateriaBonito(materia)})`}
         </Button>
 
         <div className="grid gap-2 sm:grid-cols-2">
@@ -685,7 +709,7 @@ function ProvaPage() {
       {questoes.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           {previa.disponiveis
-            ? `Toque em “Montar prova de ${materia}” para começar a rolagem vertical contínua.`
+            ? `Toque em “Montar ${Math.min(ALVO, previa.disponiveis)} questões (${nomeMateriaBonito(materia)})” para começar.`
             : `Nenhuma questão de ${materia} no seu banco ainda. Anexe o PDF da prova em “Incluir → Provas anteriores”.`}
         </p>
       ) : (

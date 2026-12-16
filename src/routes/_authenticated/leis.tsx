@@ -204,7 +204,6 @@ function LeisPage() {
   const [topicos, setTopicos] = useState<string[]>([]);
   const [resumo, setResumo] = useState<LeiResumida | null>(null);
   const [leitura, setLeitura] = useState<Leitura | null>(null);
-  const [auto, setAuto] = useState(true);
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [abertaId, setAbertaId] = useState<string | null>(null);
   /** Lei tocada na lista: o painel abre primeiro pelo link dela. */
@@ -335,7 +334,6 @@ function LeisPage() {
       });
       setLeitura(nova);
       setSelecionados([]);
-      if (auto) reforco.mutate(nova);
     },
     onError: (e: Error) => toast.error(e.message || "Não foi possível resumir a lei."),
   });
@@ -650,20 +648,6 @@ function LeisPage() {
           o PDF do edital não é usado na geração.
         </p>
 
-        <label className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-xs">
-          <input
-            type="checkbox"
-            checked={auto}
-            onChange={(e) => setAuto(e.target.checked)}
-            className="mt-0.5 size-4 accent-primary"
-          />
-          <span>
-            <span className="font-semibold">Enviar automaticamente para a revisão espaçada</span>
-            <span className="block text-muted-foreground">
-              Ao terminar a leitura, a IA cria 5 questões só desse capítulo e coloca na fila de hoje.
-            </span>
-          </span>
-        </label>
 
 
         <Button className="w-full" disabled={mut.isPending} onClick={() => ler(capitulo)}>
@@ -939,43 +923,6 @@ function LeisPage() {
               </ul>
             </section>
           )}
-
-          <div className="grid gap-2 rounded-lg border border-border/70 p-3">
-            <p className="text-xs text-muted-foreground">
-              {selecionados.length > 0
-                ? `Recorte ativo: ${selecionados.length} artigo(s)/tópico(s) marcados — as questões sairão só deles.`
-                : leitura && leitura.questoesGeradas > 0
-                ? `${leitura.questoesGeradas} questão(ões) desta leitura já estão na revisão espaçada.`
-                : "Transforme esta leitura em questões e reforços agendados."}
-            </p>
-            <Button
-              disabled={!leitura || reforco.isPending}
-              onClick={() => {
-                if (!leitura) return;
-                definirFocos(leitura.id, selecionados);
-                const alvo = { ...leitura, focos: selecionados };
-                setLeitura(alvo);
-                reforco.mutate(alvo);
-              }}
-            >
-              {reforco.isPending ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" /> Criando questões da leitura…
-                </>
-              ) : (
-                <>
-                  <Brain className="mr-2 size-4" />{" "}
-                  {selecionados.length
-                    ? `Gerar questões dos ${selecionados.length} tópico(s) marcados`
-                    : "Gerar questões deste capítulo para revisão"}
-                </>
-              )}
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/revisao">Ir para a revisão espaçada</Link>
-            </Button>
-          </div>
-
 
           <Button
             variant="outline"

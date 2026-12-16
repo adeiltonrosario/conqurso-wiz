@@ -896,9 +896,7 @@ export function pesoDentroDaMateria(assunto: AssuntoContado, totalMateria: numbe
  * peso para o menor, com as sem contagem no fim — nunca fora do ranking.
  * `pesos` vem de calcularPesoPorMateria do escopo (cargo ou banca);
  * `materiasEdital` é a lista do edital ativo (ou EDITAIS_MATERIAS).
- * As questões variadas para repetir o estudo vêm da Quest API
- * (buscarQuestoesQuestApi, por banca + matéria + cargo), que já existe
- * no app — este ranking diz o que buscar primeiro, por peso.
+ * Este ranking diz o que estudar primeiro, por peso.
  */
 export function rankingCompleto(pesos: PesoMateria[], materiasEdital: string[]): ItemRanking[] {
   const porChave = new Map(pesos.map((p) => [chaveMateria(p.materia), p]));

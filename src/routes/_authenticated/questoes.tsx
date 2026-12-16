@@ -66,7 +66,6 @@ import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import { QuestoesPorLink } from "@/components/QuestoesPorLink";
 import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
-import { QuestoesQuestApi } from "@/components/QuestoesQuestApi";
 
 
 export const Route = createFileRoute("/_authenticated/questoes")({
@@ -338,7 +337,7 @@ function CartaoQuestao({
 
       {!editando && <AlertaErroAcima chave={chaveAlerta} />}
       {!editando && (
-      <p className="text-[15px] leading-relaxed">
+      <p className="whitespace-pre-line text-[15px] leading-relaxed">
         <Marcado texto={questao.enunciado} />
       </p>
       )}
@@ -851,16 +850,6 @@ function QuestoesPage() {
       <QuestoesPorLink
         edital={edital}
         banca={banca}
-        materias={materias}
-        materiaAtiva={materiaAtiva}
-        existentes={extraidas}
-        onImportar={importarDoLink}
-      />
-
-      <QuestoesQuestApi
-        edital={edital}
-        banca={banca}
-        {...(edital.cargoAtivo ? { cargo: edital.cargoAtivo } : {})}
         materias={materias}
         materiaAtiva={materiaAtiva}
         existentes={extraidas}

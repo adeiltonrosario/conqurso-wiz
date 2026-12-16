@@ -3957,7 +3957,7 @@ export const PARES_FASE1: ParEstrategico[] = [
             "id": "Q27",
             "rotulo": "Forma A",
             "tipo": "original",
-            "enunciado": "[Texto-base: o mesmo texto sobre Inteligência Artificial Generativa (IAG) da Q26 — ver Par 13.]\nEstá em conformidade com o que se afirma no texto e com a norma-padrão de concordância verbal e nominal a frase:",
+            "enunciado": "[Texto-base: o mesmo texto sobre Inteligência Artificial Generativa (IAG) da Q26 — ver Par 13.]\n\nEstá em conformidade com o que se afirma no texto e com a norma-padrão de concordância verbal e nominal a frase:",
             "alternativas": [
               {
                 "letra": "a",
@@ -4290,7 +4290,7 @@ export const PARES_FASE1: ParEstrategico[] = [
             "id": "Q29",
             "rotulo": "Forma A",
             "tipo": "original",
-            "enunciado": "[Texto-base: o mesmo editorial \"Choque de realidade na Polônia\" da Q22 — ver Par 11.]\nNo 3o parágrafo do texto, o sinal de dois-pontos é empregado três vezes para introduzir",
+            "enunciado": "[Texto-base: o mesmo editorial \"Choque de realidade na Polônia\" da Q22 — ver Par 11.]\n\nNo 3º parágrafo do texto, o sinal de dois-pontos é empregado três vezes para introduzir",
             "alternativas": [
               {
                 "letra": "a",
