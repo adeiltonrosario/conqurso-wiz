@@ -60,6 +60,72 @@ export const Route = createFileRoute("/_authenticated/analise-padroes")({
   component: AnalisePage,
 });
 
+/** Grifo verde na palavra que pede a tese (letra escura sobre fundo claro). */
+function GrifoTese({ children }: { children: React.ReactNode }) {
+  return (
+    <strong
+      className="rounded px-1"
+      style={{ backgroundColor: "#dcfce7", color: "#14532d" }}
+    >
+      {children}
+    </strong>
+  );
+}
+
+/**
+ * Cartão aprovado pelo dono em 16/12/2026: as 5 formas de a VUNESP pedir
+ * a tese nas questões de interpretação do acervo dele.
+ */
+function CartaoFormasDePedirATese() {
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+      <h2 className="font-display text-base font-bold">
+        Formas de pedir a tese — Interpretação (VUNESP)
+      </h2>
+      <p className="text-sm">
+        São <strong>5 formas de pedir a mesma coisa: a tese</strong> do autor.
+      </p>
+      <ol className="list-decimal space-y-2 pl-5 text-sm">
+        <li>
+          “o autor <GrifoTese>argumenta</GrifoTese> que” — no texto vira “
+          <GrifoTese>concluiu</GrifoTese> que” (questão Michael França/Insper: a tese é que
+          as <strong>condições de nascimento afetam mais</strong> a vida das pessoas; a ideia
+          predominante derrubada é que a desigualdade vem da educação ruim).
+        </li>
+        <li>
+          “<GrifoTese>defende-se</GrifoTese> que” — questão da Inteligência Artificial
+          Generativa.
+        </li>
+        <li>
+          “o editorial <GrifoTese>posiciona-se</GrifoTese> de forma” — questão das manobras
+          da Rússia.
+        </li>
+        <li>
+          “frase que traduz o <GrifoTese>ponto de vista</GrifoTese> expresso no texto”.
+        </li>
+        <li>
+          “o texto <GrifoTese>deixa claro</GrifoTese> que” — questão da tributação de renda.
+        </li>
+      </ol>
+      <p className="text-sm">
+        <strong>Onde a tese mora:</strong> depois do “<strong>mas</strong>”, do “
+        <strong>ao contrário</strong>”, do “<strong>embora</strong>”.
+      </p>
+      <p className="text-sm">
+        <strong>Armadilha da banca:</strong> a ideia predominante/derrubada aparece como
+        alternativa para marcar errado, ou a tese vem com a causa invertida.
+      </p>
+      <p
+        className="rounded-lg p-3 text-sm font-bold"
+        style={{ backgroundColor: "#dcfce7", color: "#14532d" }}
+      >
+        Argumenta, concluiu, defende, posiciona, deixa claro — tudo pede a tese. Ideia
+        predominante é a derrubada.
+      </p>
+    </section>
+  );
+}
+
 function AnalisePage() {
   const { edital } = useEdital();
   const MATERIAS = ["Todas", ...todasAsMaterias(edital)];
@@ -165,6 +231,7 @@ function AnalisePage() {
     >
       <AbasGrupo abas={ABAS_TREINAR} />
       <FiltroConcurso compacto />
+      <CartaoFormasDePedirATese />
       <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2">
           <h2 className="font-display text-base font-bold">Prompt para a IA</h2>
