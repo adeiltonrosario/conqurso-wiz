@@ -119,6 +119,40 @@ function CartaoFormasDePedirATese() {
         <strong>Armadilha da banca:</strong> a ideia predominante/derrubada aparece como
         alternativa para marcar errado, ou a tese vem com a causa invertida.
       </p>
+      <div className="space-y-2">
+        <h3 className="text-sm font-bold">Entendendo com a questão do Michael França</h3>
+        <ol className="list-decimal space-y-2 pl-5 text-sm">
+          <li>
+            <strong>O comando:</strong> “O autor <GrifoTese>argumenta</GrifoTese> que...” — é a
+            banca perguntando: <em>“o que o autor defende?”</em>
+          </li>
+          <li>
+            <strong>No texto, a mesma coisa com outra palavra:</strong> “Michael França{" "}
+            <GrifoTese>concluiu</GrifoTese> que...” <GrifoTese>Argumenta = concluiu.</GrifoTese>{" "}
+            A banca trocou a palavra para o senhor não achar a resposta copiando igual.
+          </li>
+          <li>
+            <strong>A frase tem duas ideias brigando:</strong> “ao contrário da{" "}
+            <GrifoTese>ideia predominante</GrifoTese> de que as desigualdades resultam de um
+            sistema educacional de baixa qualidade” = ideia dos outros, a que ele{" "}
+            <strong>derruba</strong>. “as{" "}
+            <GrifoTese>condições de nascimento afetam mais</GrifoTese> a vida das pessoas” =
+            ideia dele, <strong>a tese</strong>.
+          </li>
+          <li>
+            <strong>Nas alternativas</strong>, a banca coloca as duas: desigualdade vem da
+            educação ruim (a derrubada) × vem das condições de nascimento (a tese). Quem marca a
+            primeira cai na armadilha.
+          </li>
+        </ol>
+        <p className="text-sm">
+          Quando o comando falar <GrifoTese>argumenta</GrifoTese>,{" "}
+          <GrifoTese>concluiu</GrifoTese>, <GrifoTese>defende</GrifoTese>,{" "}
+          <GrifoTese>posiciona</GrifoTese>, <GrifoTese>deixa claro</GrifoTese> ou{" "}
+          <GrifoTese>narrador</GrifoTese>, ele pede a <strong>ideia do autor</strong> — a ideia
+          predominante é a derrubada, <strong>nunca a resposta</strong>.
+        </p>
+      </div>
       <p
         className="rounded-lg p-3 text-sm font-bold"
         style={{ backgroundColor: "#dcfce7", color: "#14532d" }}
