@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
+import { fundamentoQuestao } from "@/lib/fundamento-questao";
 
 export type QuestaoTrt = {
   id: string;
@@ -151,11 +152,16 @@ export function QuestoesTrt({ estudoId }: { estudoId: string }) {
               })}
             </div>
             {escolhida && (
-              <p className="text-sm font-bold">
-                {escolhida === q.gabarito
-                  ? `Certa. Gabarito ${q.gabarito}.`
-                  : `Errada. Gabarito ${q.gabarito} — olhe onde a banca trocou o detalhe.`}
-              </p>
+              <div className="grid gap-1 rounded-lg bg-muted/60 px-3 py-2">
+                <p className="text-sm font-bold">
+                  {escolhida === q.gabarito
+                    ? `Certa. Gabarito ${q.gabarito}.`
+                    : `Errada. Gabarito ${q.gabarito}.`}
+                </p>
+                <p className="text-sm">
+                  <strong>Explicação completa:</strong> {fundamentoQuestao(q)}
+                </p>
+              </div>
             )}
           </div>
         );

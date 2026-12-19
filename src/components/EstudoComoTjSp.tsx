@@ -205,7 +205,7 @@ function DiretoAoPonto({ questoes }: { questoes: QuestaoEstudo[] }) {
             );
           })}
           <p className="text-sm">
-            <strong>Onde está a resposta:</strong> {fundamentoQuestao(q)}
+            <strong>Explicação completa — onde está a resposta:</strong> {fundamentoQuestao(q)}
           </p>
         </div>
       ))}
@@ -385,7 +385,7 @@ function ProvaDoEstudo({
             {escolhida && (
               <p className="text-sm">
                 <strong>{escolhida === q.gabarito ? "Acertou." : `Errou — gabarito ${q.gabarito}.`}</strong>{" "}
-                Onde olhar: {fundamentoQuestao(q)}
+                Explicação completa: {fundamentoQuestao(q)}
               </p>
             )}
           </div>
