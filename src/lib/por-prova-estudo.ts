@@ -88,9 +88,10 @@ const LETRAS_POR_PROVA = ["A", "B", "C", "D", "E"];
 function limparTexto(t: string): string {
   return t.replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
 }
-function cortarTexto(t: string, max: number): string {
-  const s = limparTexto(t);
-  return s.length <= max ? s : `${s.slice(0, max - 1).trim()}…`;
+// Texto inteiro, sem corte com "…" (regra 19/12/2026): assunto e
+// explicação aparecem completos, quebrando a linha na célula.
+function cortarTexto(t: string, _max?: number): string {
+  return limparTexto(t);
 }
 function capitalizar(t: string): string {
   return t ? t[0]!.toUpperCase() + t.slice(1) : t;

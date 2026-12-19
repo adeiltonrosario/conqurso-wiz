@@ -807,7 +807,7 @@ function LeisPage() {
           <ul className="space-y-1">
             {topicos.map((t) => (
               <li key={t} className="flex items-center gap-2 rounded-md bg-secondary px-3 py-1.5 text-xs">
-                <button type="button" className="flex-1 truncate text-left" onClick={() => ler(t)}>
+                <button type="button" className="flex-1 whitespace-normal break-words text-left" onClick={() => ler(t)}>
                   {t}
                 </button>
                 <button

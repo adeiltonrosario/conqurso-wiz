@@ -439,7 +439,7 @@ function AnalisePage() {
                   <FileText className="mt-0.5 size-4 shrink-0 text-primary" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{a.nome}</p>
+                  <p className="whitespace-normal break-words font-medium">{a.nome}</p>
                   <p className="text-muted-foreground">
                     {a.status === "texto"
                       ? `${a.chars.toLocaleString("pt-BR")} caracteres lidos`

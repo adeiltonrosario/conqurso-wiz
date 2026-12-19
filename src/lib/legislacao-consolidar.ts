@@ -87,8 +87,14 @@ export function ehRevogado(linha: string, rotulo: string) {
 const NIVEL: Record<string, number> = { artigo: 1, paragrafo: 2, inciso: 3, alinea: 4, item: 5 };
 
 /** Consolida o texto já sem tachados. Nunca altera a redação de uma linha. */
+const RUIDO_CABECALHO =
+  /^(presidência da república|casa civil|subchefia para assuntos jurídicos|senado federal|lexml( brasil)?|diário oficial( da união)?|texto compilado|mensagem de veto|vigência|regulamento|conversão da medida provisória.*|este texto não substitui o publicado.*)$/i;
+
 export function consolidarTexto(texto: string, tachados = 0): { texto: string; relatorio: RelatorioLei } {
-  const linhas = texto.split("\n").map((l) => l.trim());
+  const linhas = texto
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => !RUIDO_CABECALHO.test(l));
   const saida: (string | null)[] = [];
   const posicao = new Map<string, number>();
   const artigosVistos = new Set<string>();

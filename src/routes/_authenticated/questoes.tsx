@@ -1194,7 +1194,7 @@ function QuestoesPage() {
                   </button>
                 </span>
               </div>
-              <p className="line-clamp-3 text-sm">{q.enunciado}</p>
+              <p className="whitespace-pre-wrap break-words text-sm">{q.enunciado}</p>
               <div className="flex flex-wrap gap-2">
                 <select
                   defaultValue=""

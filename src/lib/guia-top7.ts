@@ -155,7 +155,7 @@ function focoDeTrechoNarrativo(trecho: string): string {
     .replace(/^[\s,;:.]+/, "")
     .split(/[;,]/)[0] ?? "").trim();
   if (limpo.length < 3) return "—";
-  const curto = limpo.length > 60 ? `${limpo.slice(0, 57).trimEnd()}…` : limpo;
+  const curto = limpo; // inteiro, sem corte com "…"
   return curto.charAt(0).toUpperCase() + curto.slice(1);
 }
 
@@ -599,8 +599,8 @@ function cobrouParaComando(cobrou: string): string {
   return semSentido ? "" : limpo;
 }
 
-function truncar(texto: string, max = 175): string {
-  return texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto;
+function truncar(texto: string, _max?: number): string {
+  return texto; // inteiro, sem corte com "…"
 }
 
 function normSub(texto: string): string {

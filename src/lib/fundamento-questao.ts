@@ -29,9 +29,9 @@ function limpar(t: string): string {
   return t.replace(/\s+/g, " ").trim().replace(/\.+$/, "");
 }
 
-function cortar(t: string, max = 110): string {
-  const s = limpar(t);
-  return s.length <= max ? s : `${s.slice(0, max - 1).trim()}…`;
+// Texto inteiro, sem corte com "…" (regra 19/12/2026).
+function cortar(t: string, _max?: number): string {
+  return limpar(t);
 }
 
 function semAcento(t: string): string {

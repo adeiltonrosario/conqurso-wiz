@@ -103,11 +103,16 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
     expect(cobrado).toContain("dois anos de exercício");
     expect(cobrado).not.toContain("O comando pede");
     expect(cobrado).not.toContain("Método:");
-    expect(cobrado.length).toBeLessThan(260);
+    // Texto inteiro, sem corte com "…" (auditoria 19/12/2026).
+    expect(assunto).not.toContain("…");
+    expect(assunto).toContain("dois anos de exercício na respectiva entrância");
+    expect(cobrado).not.toContain("…");
+    expect(cobrado).toContain("primeira quinta parte da lista de antiguidade");
     // Nenhuma linha de lei volta ao nome genérico da lei.
     for (const q of todas.filter((x) => parteDaMateriaEstudo(x.materia) === "leis")) {
       expect(artigoAssuntoPorProvaEstudo(q).texto).not.toContain("artigo não citado");
-      expect(oQueFoiCobradoDiretoPorProvaEstudo(q).length).toBeLessThan(300);
+      expect(oQueFoiCobradoDiretoPorProvaEstudo(q)).not.toContain("…");
+      expect(artigoAssuntoPorProvaEstudo(q).texto).not.toContain("…");
     }
   });
 

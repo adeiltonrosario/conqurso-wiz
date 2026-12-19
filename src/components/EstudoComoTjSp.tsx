@@ -336,15 +336,15 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
               const artigoAssunto = artigoAssuntoPorProvaEstudo(q);
               return (
                 <tr key={q.id} className="border-b border-border/60 align-top">
-                  <td className="py-1 pr-2">{rotuloProvaQuestaoEstudo(q)}</td>
-                  <td className="py-1 pr-2">
+                  <td className="whitespace-normal break-words py-1 pr-2">{rotuloProvaQuestaoEstudo(q)}</td>
+                  <td className="whitespace-normal break-words py-1 pr-2">
                     {artigoAssunto.texto}
                     {artigoAssunto.estrela && (
                       <span className="text-amber-600" title="Artigo que decide"> ★</span>
                     )}
                   </td>
-                  <td className="py-1 pr-2">{comandoDaQuestao(q.enunciado)}</td>
-                  <td className="py-1 pr-2 text-muted-foreground">{oQueFoiCobradoDiretoPorProvaEstudo(q)}</td>
+                  <td className="whitespace-normal break-words py-1 pr-2">{comandoDaQuestao(q.enunciado)}</td>
+                  <td className="whitespace-normal break-words py-1 pr-2 text-muted-foreground">{oQueFoiCobradoDiretoPorProvaEstudo(q)}</td>
                   <td className="break-words py-1">
                     <CelulaAlternativaEstudo q={q} />
                   </td>
