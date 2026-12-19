@@ -28,6 +28,32 @@ import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 
+type Indexado = { artigo: ArtigoIntegral; indice: number };
+type NoSecao = { nome: string; artigos: Indexado[] };
+type NoCapitulo = { nome: string; secoes: NoSecao[] };
+type NoTitulo = { nome: string; capitulos: NoCapitulo[] };
+
+const idArtigoEstudo = (a: ArtigoIntegral, i: number) =>
+  `art-estudo-${i}-${a.referencia.replace(/[^\w]+/g, "-").toLowerCase()}`;
+
+/** Agrupa em título → capítulo → seção, como o Sumário da VUNESP. */
+function montarArvoreEstudo(itens: Indexado[]): NoTitulo[] {
+  const titulos: NoTitulo[] = [];
+  for (const item of itens) {
+    const nomeTitulo = item.artigo.titulo?.trim() || "Dispositivos";
+    const nomeCapitulo = item.artigo.capitulo_lei?.trim() || "";
+    const nomeSecao = item.artigo.secao?.trim() || "";
+    let titulo = titulos.find((t) => t.nome === nomeTitulo);
+    if (!titulo) { titulo = { nome: nomeTitulo, capitulos: [] }; titulos.push(titulo); }
+    let capitulo = titulo.capitulos.find((c) => c.nome === nomeCapitulo);
+    if (!capitulo) { capitulo = { nome: nomeCapitulo, secoes: [] }; titulo.capitulos.push(capitulo); }
+    let secao = capitulo.secoes.find((x) => x.nome === nomeSecao);
+    if (!secao) { secao = { nome: nomeSecao, artigos: [] }; capitulo.secoes.push(secao); }
+    secao.artigos.push(item);
+  }
+  return titulos;
+}
+
 /**
  * Leis das outras bancas no MESMO esboço da VUNESP Escrevente
  * (print dele, 19/12/2026): matérias → "Matérias com leis no edital"
@@ -73,6 +99,13 @@ export function LeisEstudoEsboco({
   /** Marcas do senhor por artigo, como na VUNESP: estrelas, olho, favorito, explicação. */
   const [marcas, setMarcas] = useState<Record<string, { estrelas?: number; oculto?: boolean; favorito?: boolean; explicacao?: string }>>({});
   const [explicando, setExplicando] = useState<string | null>(null);
+  /** Sumário em árvore (título → capítulo → artigo), igual ao da VUNESP. */
+  const [abertosSumario, setAbertosSumario] = useState<string[]>([]);
+  const [emFoco, setEmFoco] = useState<string | null>(null);
+  const alternarSumario = (chave: string) =>
+    setAbertosSumario((atual) =>
+      atual.includes(chave) ? atual.filter((c) => c !== chave) : [...atual, chave],
+    );
   const chaveMarcas = `leis-marcas-${banca}`;
   useEffect(() => {
     try { setMarcas(JSON.parse(localStorage.getItem(chaveMarcas) ?? "{}")); } catch { setMarcas({}); }
@@ -139,32 +172,36 @@ export function LeisEstudoEsboco({
     ];
   }, [materia, artigosCobrados]);
 
-  async function abrirLei(lei: LeiParaLer | null) {
-    if (!lei) return;
+  async function abrirLei(lei: LeiParaLer | null): Promise<ArtigoIntegral[]> {
+    if (!lei) return [];
     setLeiSel(lei);
     setArtigos([]);
     setErro(null);
     setBusca("");
     setMostrar(50);
+    setEmFoco(null);
+    setAbertosSumario([]);
     if (!lei.url) {
       setErro("Esta lei ainda não tem endereço oficial conferido — sem link inventado.");
-      return;
+      return [];
     }
     setCarregando(true);
     try {
       const r = await buscar({ data: { url: lei.url } });
       if (!r.ok) {
         setErro(r.erro);
-        return;
+        return [];
       }
       const todos = lerVadeMecum(r.texto).flatMap((l) => l.artigos);
       if (!todos.length) {
         setErro("Não consegui separar os artigos desta lei. Abra pelo link oficial ao lado.");
-        return;
+        return [];
       }
       setArtigos(todos);
+      return todos;
     } catch {
       setErro("Não foi possível abrir esta lei agora. Abra pelo link oficial ao lado.");
+      return [];
     } finally {
       setCarregando(false);
     }
@@ -172,7 +209,9 @@ export function LeisEstudoEsboco({
 
   const numeroDoArtigo = (a: ArtigoIntegral) =>
     a.referencia.match(/art\.?\s*(\d+)/i)?.[1] ?? "";
-  const visiveis = artigos.filter((a) => {
+  const visiveisIndexados = artigos
+    .map((artigo, indice) => ({ artigo, indice }))
+    .filter(({ artigo: a }) => {
     if (busca.trim() && !`${a.referencia} ${a.texto}`.toLowerCase().includes(busca.trim().toLowerCase()))
       return false;
     const faixaNums = faixa.match(/(\d+)\s*-\s*(\d+)/);
@@ -187,8 +226,50 @@ export function LeisEstudoEsboco({
     if (filtro === "estrelas")
       return numerosCobrados.has(numeroDoArtigo(a)) || (marcas[chaveArtigo(a)]?.estrelas ?? 0) > 0;
     if (filtro === "explicacoes") return !!marcas[chaveArtigo(a)]?.explicacao?.trim();
-    return true;
-  });
+      return true;
+    });
+  const visiveis = visiveisIndexados.map(({ artigo }) => artigo);
+  const arvoreSumario = useMemo(
+    () => montarArvoreEstudo(visiveisIndexados),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [artigos, busca, faixa, filtro, soAssuntos, soMarcados, soFavoritos, soTop7, marcas],
+  );
+
+  /** Tocar no sumário rola até o artigo, como na VUNESP (onIr). */
+  const irParaArtigo = (artigo: ArtigoIntegral, indice: number, posicaoVisivel: number) => {
+    const id = idArtigoEstudo(artigo, indice);
+    if (posicaoVisivel >= mostrar) setMostrar(posicaoVisivel + 1);
+    setEmFoco(id);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      ),
+    );
+  };
+
+  /** Top 7 do sumário: abre a lei se preciso e rola até o artigo tocado. */
+  async function irParaNumero(num: string) {
+    let base = artigos;
+    if (!base.length) base = await abrirLei(leiAtiva);
+    const indice = base.findIndex((a) => numeroDoArtigo(a) === num);
+    if (indice < 0) {
+      setErro(
+        `Art. ${num} não está nesta lei aberta (${leiAtiva?.titulo ?? "sem lei"}). ` +
+          "Toque na lei dele em 'Matérias com leis no edital'.",
+      );
+      return;
+    }
+    setErro(null);
+    // Limpa filtros que esconderiam o artigo tocado.
+    setBusca("");
+    setFaixa("");
+    setFiltro("todos");
+    setSoAssuntos(false);
+    setSoMarcados(false);
+    setSoFavoritos(false);
+    setSoTop7(false);
+    irParaArtigo(base[indice]!, indice, indice);
+  }
 
   const questoesDoCapitulo = useMemo(() => {
     if (!materia || !capitulo.trim()) return [];
@@ -228,6 +309,11 @@ export function LeisEstudoEsboco({
                   setMateriaSel(m.materia);
                   setCapitulo("");
                   setResumoAberto(false);
+                  setArtigos([]);
+                  setLeiSel(null);
+                  setBusca("");
+                  setEmFoco(null);
+                  setAbertosSumario([]);
                 }}
                 className={`rounded-full border px-3 py-1 text-xs ${
                   selecionada
@@ -537,7 +623,8 @@ export function LeisEstudoEsboco({
                   <li key={a.rotulo}>
                     <button
                       type="button"
-                      onClick={() => num && setBusca(`Art. ${num}`)}
+                      aria-label={num ? `Abrir o Art. ${num} no texto integral` : undefined}
+                      onClick={() => num && void irParaNumero(num)}
                       className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-sm"
                     >
                       <span
@@ -631,15 +718,116 @@ export function LeisEstudoEsboco({
                 )}
               </span>
             </div>
+
+            <nav aria-label="Sumário da lei" className="rounded-lg border border-border/70 bg-secondary/40 p-3">
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                <List className="size-3.5" /> Sumário
+              </p>
+              <ul className="space-y-1.5 text-sm">
+                {arvoreSumario.map((titulo) => {
+                  const chaveT = `t:${titulo.nome}`;
+                  const abertoT = abertosSumario.includes(chaveT);
+                  return (
+                    <li key={chaveT}>
+                      <button
+                        type="button"
+                        aria-expanded={abertoT}
+                        onClick={() => alternarSumario(chaveT)}
+                        className="flex w-full items-start gap-1.5 text-left font-semibold"
+                      >
+                        {abertoT ? (
+                          <ChevronDown className="mt-0.5 size-3.5 shrink-0" />
+                        ) : (
+                          <ChevronRight className="mt-0.5 size-3.5 shrink-0" />
+                        )}
+                        <span className="text-xs">{titulo.nome}</span>
+                      </button>
+                      {abertoT && (
+                        <ul className="ml-4 mt-1 space-y-1">
+                          {titulo.capitulos.map((capitulo) => {
+                            const chaveC = `${chaveT}|c:${capitulo.nome}`;
+                            const abertoC = abertosSumario.includes(chaveC);
+                            return (
+                              <li key={chaveC}>
+                                {capitulo.nome && (
+                                  <button
+                                    type="button"
+                                    aria-expanded={abertoC}
+                                    onClick={() => alternarSumario(chaveC)}
+                                    className="flex w-full items-start gap-1.5 text-left"
+                                  >
+                                    {abertoC ? (
+                                      <ChevronDown className="mt-0.5 size-3.5 shrink-0" />
+                                    ) : (
+                                      <ChevronRight className="mt-0.5 size-3.5 shrink-0" />
+                                    )}
+                                    <span className="text-xs text-muted-foreground">{capitulo.nome}</span>
+                                  </button>
+                                )}
+                                {(abertoC || !capitulo.nome) && (
+                                  <ul className={capitulo.nome ? "ml-5 mt-1 space-y-1" : "space-y-1"}>
+                                    {capitulo.secoes.map((secao) => (
+                                      <li key={`${chaveC}|s:${secao.nome}`}>
+                                        {secao.nome && (
+                                          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                                            {secao.nome}
+                                          </p>
+                                        )}
+                                        <ul className="flex flex-wrap gap-1.5 py-1">
+                                          {secao.artigos.map(({ artigo, indice }) => {
+                                            const nivel = niveisCobrados.get(numeroDoArtigo(artigo));
+                                            const posicao = visiveisIndexados.findIndex(
+                                              (v) => v.indice === indice,
+                                            );
+                                            return (
+                                              <li key={idArtigoEstudo(artigo, indice)}>
+                                                <button
+                                                  type="button"
+                                                  aria-label={`Abrir ${artigo.referencia} no texto integral`}
+                                                  onClick={() => irParaArtigo(artigo, indice, posicao)}
+                                                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground"
+                                                >
+                                                  {nivel ? (
+                                                    <Star
+                                                      className={`size-3 ${COR_ESTRELA[nivel]}`}
+                                                      fill="currentColor"
+                                                      aria-hidden
+                                                    />
+                                                  ) : null}
+                                                  {artigo.referencia}
+                                                </button>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
             <ol className="grid gap-1.5">
-              {visiveis.slice(0, mostrar).map((a, i) => {
+              {visiveisIndexados.slice(0, mostrar).map(({ artigo: a, indice: i }) => {
                 const cobrado = numerosCobrados.has(numeroDoArtigo(a));
                 const chave = chaveArtigo(a);
                 const marca = marcas[chave] ?? {};
                 return (
                   <li
-                    key={`${a.referencia}-${i}`}
-                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
+                    key={idArtigoEstudo(a, i)}
+                    id={idArtigoEstudo(a, i)}
+                    className={`scroll-mt-24 rounded-lg border bg-card px-3 py-2 text-sm ${
+                      emFoco === idArtigoEstudo(a, i)
+                        ? "border-primary ring-2 ring-primary/40"
+                        : "border-border"
+                    }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-primary">{a.referencia}</strong>

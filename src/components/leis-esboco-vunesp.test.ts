@@ -90,3 +90,37 @@ describe("Estrelas sólidas, não vazadas (ressalva 19/12/2026)", () => {
     }
   });
 });
+
+describe("Sumário da Cebraspe/FCC funcionando como o da VUNESP (19/12/2026 15:20)", () => {
+  it("sumário em árvore título → capítulo → artigo, expansível ao toque", () => {
+    for (const trecho of [
+      'aria-label="Sumário da lei"',
+      "montarArvoreEstudo",
+      "arvoreSumario",
+      "abertosSumario",
+      "alternarSumario",
+      "aria-expanded={abertoT}",
+      "aria-expanded={abertoC}",
+      "ChevronDown",
+      "ChevronRight",
+    ]) {
+      expect(esboco).toContain(trecho);
+    }
+  });
+
+  it("tocar num artigo do sumário (árvore ou Top 7) rola até ele no texto", () => {
+    for (const trecho of [
+      "irParaArtigo",
+      "irParaNumero",
+      "scrollIntoView",
+      "idArtigoEstudo",
+      "emFoco",
+      "Abrir o Art.",
+      "no texto integral",
+    ]) {
+      expect(esboco).toContain(trecho);
+    }
+    // O defeito: tocar no Top 7 só jogava "Art. N" na busca e nada abria.
+    expect(esboco).not.toContain("setBusca(`Art. ${num}`)");
+  });
+});
