@@ -94,7 +94,14 @@ export function materiasConformeEdital<T extends MateriaContadaConforme>(
   return saida;
 }
 
-/** Questão conforme: matéria do edital e assunto do edital do cargo. */
+/**
+ * Questão conforme: matéria do edital e, quando o assunto foi
+ * classificado, assunto do edital do cargo. Questão real sem assunto
+ * classificado (lacuna da contagem — ex.: Técnico FCC, 528 de 530 sem
+ * assunto) NÃO sai só por falta de classificação: vale a matéria do
+ * edital, senão a tabela Por prova do cargo fica com 0 linhas.
+ * Assunto conhecido e fora dos tópicos continua fora.
+ */
 export function questaoConformeEdital(
   q: { materia: string; assunto: string | null },
   edital: MateriaDoEditalCargo[],
@@ -102,6 +109,6 @@ export function questaoConformeEdital(
   if (edital.length === 0) return true;
   const correspondente = materiaDoEditalCorrespondente(q.materia, edital);
   if (!correspondente) return false;
-  if (!q.assunto) return correspondente.topicos.length === 0;
+  if (!q.assunto) return true;
   return assuntoConformeEdital(q.assunto, correspondente.topicos);
 }

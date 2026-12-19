@@ -54,6 +54,34 @@ describe("Top 7 conforme o edital do cargo", () => {
     ).toBe(false);
   });
 
+  it("questão sem assunto classificado vale pela matéria do edital (Por prova do Técnico FCC não fica 0 linhas)", () => {
+    const editalTecnico = [
+      { nome: "Língua Portuguesa", topicos: ["Interpretação de texto", "Gramática"] },
+      { nome: "Noções de Direito Constitucional", topicos: ["Direitos e garantias fundamentais"] },
+    ];
+    // 528 das 530 questões do Técnico Administrativo estão sem assunto.
+    expect(
+      questaoConformeEdital({ materia: "Língua Portuguesa", assunto: null }, editalTecnico),
+    ).toBe(true);
+    expect(
+      questaoConformeEdital(
+        { materia: "Noções de Direito Constitucional", assunto: null },
+        editalTecnico,
+      ),
+    ).toBe(true);
+    // Matéria fora do edital continua fora, mesmo sem assunto.
+    expect(questaoConformeEdital({ materia: "Contabilidade", assunto: null }, editalTecnico)).toBe(
+      false,
+    );
+    // Assunto conhecido e fora dos tópicos continua fora.
+    expect(
+      questaoConformeEdital(
+        { materia: "Língua Portuguesa", assunto: "Prescrição intercorrente" },
+        editalTecnico,
+      ),
+    ).toBe(false);
+  });
+
   it("sem tópicos lidos vale a matéria; sem edital, nada some", () => {
     expect(assuntoConformeEdital("Qualquer assunto", [])).toBe(true);
     const materias = [{ materia: "Penal", total: "1", assuntos: [] }];
