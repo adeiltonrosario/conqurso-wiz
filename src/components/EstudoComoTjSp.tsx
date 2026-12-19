@@ -44,7 +44,7 @@ import {
   type MateriaDoEditalCargo,
 } from "@/lib/conformidade-edital";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
-import { macrosDoConcurso } from "@/lib/relevancia-contada";
+import { FoquePrimeiro } from "@/components/FoquePrimeiro";
 import { somarQuestoesGeradas, useLeituras } from "@/lib/leituras";
 import { leiturasDoEstudo, questoesReforcoLeitura } from "@/lib/reforco-leitura-estudo";
 import { BookOpen } from "lucide-react";
@@ -933,30 +933,7 @@ export function EstudoComoTjSp({
       {parte === "hoje" && (
         <div className="grid gap-3">
           {hoje}
-          {macrosDoConcurso(banca, cargoNome).length > 0 && (
-            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-              <p className="font-display text-base font-bold">
-                Detalhamento do edital — Foque primeiro
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Macros contados das provas reais da {banca}, do maior para o menor: assuntos
-                mais cobrados do edital em todas as matérias deste cargo.
-              </p>
-              <ul className="mt-2 space-y-2">
-                {macrosDoConcurso(banca, cargoNome).map((macro) => (
-                  <li
-                    key={macro.id}
-                    className="rounded-md border border-border/70 px-2 py-1.5 text-xs"
-                  >
-                    <span className="font-semibold">{macro.titulo}</span>
-                    <span className="block text-muted-foreground">{macro.descricao}</span>
-                    <span className="block font-semibold">{macro.pesoTexto}</span>
-                    <span className="block text-muted-foreground">{macro.itens.join(" · ")}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <FoquePrimeiro banca={banca} cargoNome={cargoNome} />
         </div>
       )}
 

@@ -16,6 +16,7 @@ import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DashboardTrilha } from "@/components/DashboardTrilha";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
+import { FoquePrimeiro } from "@/components/FoquePrimeiro";
 import { PlanoEstudoAtivo } from "@/components/PlanoEstudoAtivo";
 import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
@@ -394,7 +395,14 @@ function Pagina() {
       )}
 
       {modo === "estudo" && estudoAtivo ? (
-        <PlanoEstudoAtivo estudo={estudoAtivo} dataSelecionada={selecionado} />
+        <div className="grid gap-3">
+          <PlanoEstudoAtivo estudo={estudoAtivo} dataSelecionada={selecionado} />
+          {/* Detalhamento/Foque primeiro da banca do estudo ativo
+              (FCC: macros contados por cargo), como na VUNESP. A tela
+              Hoje não passa pelo ConteudoEstudoAtivo, por isso o bloco
+              entra aqui — sem ele, não aparecia no Hoje da FCC. */}
+          <FoquePrimeiro banca={estudoAtivo.banca ?? bancaSel} cargoNome={estudoAtivo.cargo.nome} />
+        </div>
       ) : modo === "sem-estudo" ? (
         <section className="rounded-xl border border-border bg-card p-4 shadow-card">
           <h2 className="font-display text-base font-bold">
