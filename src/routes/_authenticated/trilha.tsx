@@ -22,7 +22,7 @@ import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
-import { bancaCombina, modoHoje, nomeBancaCanonico } from "@/lib/estudo-ativo";
+import { bancaCombina, modoHoje, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
 import { dataProvaIso, useEstudos } from "@/lib/plano-edital";
 import {
   cargoPlanoDoCargoAtivo,
@@ -168,19 +168,13 @@ function Pagina() {
   const bancaSel = edital.bancaAtiva ?? "";
   // Seletor ligado aos estudos salvos (19/12/2026): banca/cargo de
   // Meus editais entram nas opções e comandam a tela Hoje inteira.
-  const BANCAS_EDITAL = [
-    ...new Set(
-      [...bancasComMaterias(edital), ...estudos.map((e) => e.banca ?? "")]
-        .map(nomeBancaCanonico)
-        .filter(Boolean),
-    ),
-  ];
-  const CARGOS = [
-    ...new Set([
-      ...cargosDaBanca(edital, bancaSel),
-      ...estudos.filter((e) => bancaSel && bancaCombina(e.banca, bancaSel)).map((e) => e.cargo.nome),
-    ]),
-  ];
+  const BANCAS_EDITAL = nomesUnicos(
+    [...bancasComMaterias(edital), ...estudos.map((e) => e.banca ?? "")].map(nomeBancaCanonico),
+  );
+  const CARGOS = nomesUnicos([
+    ...cargosDaBanca(edital, bancaSel),
+    ...estudos.filter((e) => bancaSel && bancaCombina(e.banca, bancaSel)).map((e) => e.cargo.nome),
+  ]);
   const { modo, estudo: estudoAtivo } = modoHoje(estudos, bancaSel, edital.cargoAtivo ?? "");
   const ehTjSp = modo === "tj-sp";
   useEffect(() => {
@@ -259,7 +253,7 @@ function Pagina() {
       >
         <FilePlus2 className="size-5" /> Criar plano de estudo — anexar edital
       </Link>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.7fr]">
         <RelogioEstudo variante="resumo" />
         <section className="rounded-xl border border-border bg-card p-4 shadow-card">
           <h2 className="flex items-center gap-2 font-display text-base font-bold">
@@ -282,9 +276,9 @@ function Pagina() {
                 </>
               ) : (
                 <select
-                  value={CARGOS.includes(edital.cargoAtivo ?? "") ? edital.cargoAtivo : ""}
+                  value={opcaoDoValor(CARGOS, edital.cargoAtivo)} title={opcaoDoValor(CARGOS, edital.cargoAtivo)}
                   onChange={(e) => definirFiltro({ cargo: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full min-w-0 rounded-lg border border-input bg-background px-2 py-2 text-sm"
                 >
                   <option value="">Selecione o cargo</option>
                   {CARGOS.map((c) => (
@@ -311,20 +305,20 @@ function Pagina() {
                 </>
               ) : (
                 <select
-                  value={BANCAS_EDITAL.includes(nomeBancaCanonico(bancaSel)) ? nomeBancaCanonico(bancaSel) : ""}
+                  value={opcaoDoValor(BANCAS_EDITAL, nomeBancaCanonico(bancaSel))} title={opcaoDoValor(BANCAS_EDITAL, nomeBancaCanonico(bancaSel))}
                   onChange={(e) => {
                     const daBanca = estudos.filter((x) => bancaCombina(x.banca, e.target.value));
                     const cargoAtual = edital.cargoAtivo ?? "";
                     definirFiltro({
                       banca: nomeBancaCanonico(e.target.value),
-                      cargo: daBanca.some((x) => x.cargo.nome === cargoAtual)
+                      cargo: daBanca.some((x) => opcaoDoValor([x.cargo.nome], cargoAtual))
                         ? cargoAtual
                         : daBanca.length === 1
                           ? daBanca[0]!.cargo.nome
                           : "",
                     });
                   }}
-                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  className="mt-1 w-full min-w-0 rounded-lg border border-input bg-background px-2 py-2 text-sm"
                 >
                   <option value="">Selecione a banca</option>
                   {BANCAS_EDITAL.map((b) => (
@@ -342,7 +336,7 @@ function Pagina() {
                 value={dataProvaAtiva}
                 disabled={!ehTjSp}
                 onChange={(e) => aplicar({ dataProva: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                className="mt-1 w-full min-w-0 rounded-lg border border-input bg-background px-2 py-2 text-sm"
               />
             </label>
             <div className="rounded-lg bg-secondary p-3 text-sm">

@@ -375,7 +375,7 @@ export function cargosDaBanca(edital: EditalEstado, banca: string) {
 function unicos(nomes: string[]) {
   const vistos = new Set<string>();
   return nomes.filter((n) => {
-    const chave = n.trim().toLowerCase();
+    const chave = n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
     if (!chave || vistos.has(chave)) return false;
     vistos.add(chave);
     return true;

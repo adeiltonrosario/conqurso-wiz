@@ -78,3 +78,13 @@ describe("anti-vazamento de banca", () => {
     expect(telaBloqueadaParaEstudoAtivo("/leis", "tj-sp")).toBe(false);
   });
 });
+
+import { nomesUnicos, opcaoDoValor } from "./estudo-ativo";
+describe("seletor sem duplicar cargo/banca", () => {
+  it("AGENTE DE POLÍCIA e Agente de Polícia viram um só, grafia legível", () => {
+    expect(nomesUnicos(["AGENTE DE POLÍCIA", "Policial Penal do Estado", "Agente de Polícia"]))
+      .toEqual(["Agente de Polícia", "Policial Penal do Estado"]);
+    expect(nomesUnicos(["CEBRASPE", "Cebraspe", "CESPE/CEBRASPE"].map(nomeBancaCanonico))).toEqual(["Cebraspe"]);
+    expect(opcaoDoValor(["Agente de Polícia"], "AGENTE DE POLICIA")).toBe("Agente de Polícia");
+  });
+});

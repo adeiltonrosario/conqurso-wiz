@@ -25,6 +25,31 @@ export function nomeBancaCanonico(banca: string | null | undefined): string {
   return (banca ?? "").trim();
 }
 
+/**
+ * Nomes únicos sem duplicar por caixa/acento (19/12/2026: seletor
+ * mostrava "AGENTE DE POLÍCIA" e "Agente de Polícia" como dois cargos,
+ * e Cebraspe/CEBRASPE como duas bancas). Entre grafias do mesmo nome,
+ * fica a legível (não toda em maiúsculas).
+ */
+export function nomesUnicos(nomes: (string | null | undefined)[]): string[] {
+  const porChave = new Map<string, string>();
+  for (const bruto of nomes) {
+    const nome = (bruto ?? "").trim().replace(/\s+/g, " ");
+    const chave = normalizarNome(nome);
+    if (!chave) continue;
+    const atual = porChave.get(chave);
+    const gritando = (t: string) => t === t.toUpperCase() && t !== t.toLowerCase();
+    if (!atual || (gritando(atual) && !gritando(nome))) porChave.set(chave, nome);
+  }
+  return [...porChave.values()];
+}
+
+/** Opção do seletor que corresponde ao valor gravado, sem caixa/acento. */
+export function opcaoDoValor(opcoes: string[], valor: string | null | undefined): string {
+  const chave = normalizarNome(valor);
+  return opcoes.find((o) => normalizarNome(o) === chave) ?? "";
+}
+
 export function bancaCombina(bancaEstudo: string | null, bancaSel: string): boolean {
   const a = normalizarNome(bancaEstudo);
   const b = normalizarNome(bancaSel);
