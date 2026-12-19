@@ -1,0 +1,621 @@
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Heart,
+  Loader2,
+  Plus,
+  ScrollText,
+  Star,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { leisDaMateriaEstudo, type LeiParaLer } from "@/lib/leis-estudo";
+import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
+import { lerVadeMecum } from "@/lib/vademecum";
+import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
+import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
+import { COR_ESTRELA } from "@/lib/leis-resumidas";
+import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import type { ArtigoIntegral } from "@/lib/ai.functions";
+import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
+
+/**
+ * Leis das outras bancas no MESMO esboço da VUNESP Escrevente
+ * (print dele, 19/12/2026): matérias → "Matérias com leis no edital"
+ * → Banca → Capítulo/tópico do edital com chips → "Ler capítulo
+ * resumido" → "Texto integral (Vade Mecum)" com "Assuntos da
+ * matéria (★)", seletor da lei, "Abrir a lei novamente" e filtros
+ * de artigos. Só o conteúdo muda: matérias, assuntos, artigos e
+ * questões são os contados da banca do estudo ativo. Nada de área
+ * nova fora desse esboço.
+ */
+export function LeisEstudoEsboco({
+  materias,
+  banca,
+  questoes,
+  listaMateria,
+}: {
+  materias: MateriaContada[];
+  banca: string;
+  questoes: QuestaoEstudo[];
+  /** Lista de artigos/assuntos da matéria selecionada (Top 7 da banca). */
+  listaMateria: (materia: MateriaContada) => React.ReactNode;
+}) {
+  const buscar = useServerFn(buscarLeiPorUrl);
+  const [materiaSel, setMateriaSel] = useState("");
+  const materia = materias.find((m) => m.materia === materiaSel) ?? materias[0];
+  const [abertaId, setAbertaId] = useState<string | null>(null);
+  const [capitulo, setCapitulo] = useState("");
+  const [resumoAberto, setResumoAberto] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [leiSel, setLeiSel] = useState<LeiParaLer | null>(null);
+  const [artigos, setArtigos] = useState<ArtigoIntegral[]>([]);
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState<"todos" | "alta" | "estrelas" | "explicacoes">("todos");
+  const [soAssuntos, setSoAssuntos] = useState(false);
+  const [mostrar, setMostrar] = useState(50);
+  /** Marcas do senhor por artigo, como na VUNESP: estrelas, olho, favorito, explicação. */
+  const [marcas, setMarcas] = useState<Record<string, { estrelas?: number; oculto?: boolean; favorito?: boolean; explicacao?: string }>>({});
+  const [explicando, setExplicando] = useState<string | null>(null);
+  const chaveMarcas = `leis-marcas-${banca}`;
+  useEffect(() => {
+    try { setMarcas(JSON.parse(localStorage.getItem(chaveMarcas) ?? "{}")); } catch { setMarcas({}); }
+  }, [chaveMarcas]);
+  const marcar = (chave: string, patch: Partial<{ estrelas: number; oculto: boolean; favorito: boolean; explicacao: string }>) =>
+    setMarcas((atual) => {
+      const novo = { ...atual, [chave]: { ...atual[chave], ...patch } };
+      try { localStorage.setItem(chaveMarcas, JSON.stringify(novo)); } catch { /* aparelho sem espaço */ }
+      return novo;
+    });
+  const chaveArtigo = (a: ArtigoIntegral) => `${materia?.materia ?? ""}|${leiAtiva?.titulo ?? ""}|${a.referencia}`;
+
+  const leisDaSelecionada = useMemo(
+    () => (materia ? leisDaMateriaEstudo(materia.materia) : []),
+    [materia],
+  );
+  const leiAtiva =
+    leiSel && leisDaSelecionada.some((l) => l.titulo === leiSel.titulo)
+      ? leiSel
+      : (leisDaSelecionada[0] ?? null);
+  const artigosCobrados = useMemo(
+    () => (materia ? artigosCobradosDaMateria(questoes, materia.materia) : []),
+    [materia, questoes],
+  );
+  const numerosCobrados = useMemo(
+    () =>
+      new Set(
+        artigosCobrados
+          .map((a) => a.rotulo.match(/art\.?\s*(\d+)/i)?.[1])
+          .filter((n): n is string => !!n),
+      ),
+    [artigosCobrados],
+  );
+  const chips = useMemo(() => {
+    if (!materia) return [];
+    return [
+      ...artigosCobrados.slice(0, 9).map((a) => a.rotulo),
+      ...materia.assuntos.slice(0, 7).map((a) => a.assunto),
+    ];
+  }, [materia, artigosCobrados]);
+
+  async function abrirLei(lei: LeiParaLer | null) {
+    if (!lei) return;
+    setLeiSel(lei);
+    setArtigos([]);
+    setErro(null);
+    setBusca("");
+    setMostrar(50);
+    if (!lei.url) {
+      setErro("Esta lei ainda não tem endereço oficial conferido — sem link inventado.");
+      return;
+    }
+    setCarregando(true);
+    try {
+      const r = await buscar({ data: { url: lei.url } });
+      if (!r.ok) {
+        setErro(r.erro);
+        return;
+      }
+      const todos = lerVadeMecum(r.texto).flatMap((l) => l.artigos);
+      if (!todos.length) {
+        setErro("Não consegui separar os artigos desta lei. Abra pelo link oficial ao lado.");
+        return;
+      }
+      setArtigos(todos);
+    } catch {
+      setErro("Não foi possível abrir esta lei agora. Abra pelo link oficial ao lado.");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  const numeroDoArtigo = (a: ArtigoIntegral) =>
+    a.referencia.match(/art\.?\s*(\d+)/i)?.[1] ?? "";
+  const visiveis = artigos.filter((a) => {
+    if (busca.trim() && !`${a.referencia} ${a.texto}`.toLowerCase().includes(busca.trim().toLowerCase()))
+      return false;
+    if (soAssuntos || filtro === "alta") return numerosCobrados.has(numeroDoArtigo(a));
+    if (filtro === "estrelas")
+      return numerosCobrados.has(numeroDoArtigo(a)) || (marcas[chaveArtigo(a)]?.estrelas ?? 0) > 0;
+    if (filtro === "explicacoes") return !!marcas[chaveArtigo(a)]?.explicacao?.trim();
+    return true;
+  });
+
+  const questoesDoCapitulo = useMemo(() => {
+    if (!materia || !capitulo.trim()) return [];
+    const alvo = capitulo.trim().toLowerCase();
+    const num = alvo.match(/art\.?\s*(\d+)/i)?.[1];
+    return questoes
+      .filter((q) => q.materia === materia.materia)
+      .filter(
+        (q) =>
+          (q.assunto ?? "").toLowerCase().includes(alvo) ||
+          alvo.includes((q.assunto ?? "").toLowerCase()) ||
+          (num ? new RegExp(`art\\.?\\s*${num}\\b`, "i").test(`${q.assunto ?? ""} ${q.enunciado}`) : false),
+      )
+      .slice(0, 5);
+  }, [materia, capitulo, questoes]);
+
+  if (!materia) return null;
+
+  return (
+    <div className="grid gap-3">
+      <section className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
+        <h2 className="font-display text-base font-bold">
+          <BookOpen className="mr-1 inline size-4" /> Leis{" "}
+          <span className="text-xs font-normal text-muted-foreground">
+            — Artigos cobrados desta lei, na contagem da {banca}
+          </span>
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {materias.map((m) => {
+            const selecionada = materia.materia === m.materia;
+            return (
+              <button
+                key={m.materia}
+                type="button"
+                aria-pressed={selecionada}
+                onClick={() => {
+                  setMateriaSel(m.materia);
+                  setCapitulo("");
+                  setResumoAberto(false);
+                }}
+                className={`rounded-full border px-3 py-1 text-xs ${
+                  selecionada
+                    ? "border-primary bg-primary font-semibold text-primary-foreground"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                {m.materia}
+                {selecionada ? " ✓" : ""}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-2">
+          <Label>Matérias com leis no edital</Label>
+          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+            {materias.map((m) => {
+              const leis = leisDaMateriaEstudo(m.materia);
+              const aberta = abertaId === m.materia;
+              const selecionada = materia.materia === m.materia;
+              return (
+                <li key={m.materia} className="border-l-4 border-accent/70">
+                  <button
+                    type="button"
+                    aria-expanded={aberta}
+                    onClick={() => {
+                      setMateriaSel(m.materia);
+                      setAbertaId(aberta ? null : m.materia);
+                      if (!aberta && leis.length > 0) void abrirLei(leis[0]!);
+                    }}
+                    className={`flex w-full items-center gap-x-3 px-3 py-2.5 text-left ${
+                      selecionada ? "bg-secondary/80" : "bg-secondary/40"
+                    }`}
+                  >
+                    {aberta ? (
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    )}
+                    <span className="flex-1 font-display text-sm font-bold uppercase">
+                      {m.materia}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{leis.length} lei(s)</span>
+                  </button>
+                  {aberta && (
+                    <ul className="space-y-2 px-3 py-2">
+                      {leis.length === 0 && (
+                        <li className="text-xs text-muted-foreground">
+                          Nenhuma lei catalogada para esta matéria ainda — nada inventado.
+                        </li>
+                      )}
+                      {leis.map((lei) => {
+                        const abertaLei = leiAtiva?.titulo === lei.titulo;
+                        return (
+                          <li
+                            key={lei.titulo}
+                            className={`flex items-center gap-2 rounded-md border p-2 text-xs ${
+                              abertaLei ? "border-primary bg-primary/5" : "border-border/70"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={abertaLei}
+                              onClick={() => void abrirLei(lei)}
+                              className="flex-1 text-left [overflow-wrap:anywhere]"
+                            >
+                              {lei.titulo}
+                            </button>
+                            <span className="text-muted-foreground">
+                              {lei.url ? "lê do link oficial" : "sem link conferido"}
+                            </span>
+                            {lei.url && (
+                              <a
+                                href={lei.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`Abrir ${lei.titulo} em outra aba`}
+                                className="text-primary"
+                              >
+                                <ExternalLink className="size-4" />
+                              </a>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {listaMateria(materia)}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="banca-lei-estudo">Banca</Label>
+            <select
+              id="banca-lei-estudo"
+              value={banca}
+              disabled
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value={banca}>{banca.toUpperCase()}</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="capitulo-estudo">Capítulo / tópico do edital</Label>
+          <div className="flex gap-2">
+            <Input
+              id="capitulo-estudo"
+              value={capitulo}
+              onChange={(e) => setCapitulo(e.target.value.slice(0, 200))}
+              placeholder="Ex.: Crimes contra a Administração Pública"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              aria-label="Salvar tópico"
+              onClick={() => setAviso(capitulo.trim() ? `Tópico guardado: ${capitulo.trim()}` : null)}
+            >
+              <Plus className="size-4" />
+            </Button>
+          </div>
+          {chips.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {chips.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setCapitulo(s)}
+                  className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Referência: o <strong>Detalhamento do edital</strong> (matérias, assuntos e relevâncias) —
+          o PDF do edital não é usado na geração.
+        </p>
+        {aviso && <p className="text-xs text-muted-foreground">{aviso}</p>}
+
+        <Button
+          className="w-full"
+          onClick={() => {
+            if (capitulo.trim().length < 3) {
+              setAviso("Informe o capítulo cobrado no edital.");
+              return;
+            }
+            setAviso(null);
+            setResumoAberto(true);
+          }}
+        >
+          <BookOpen className="mr-2 size-4" /> Ler capítulo resumido
+        </Button>
+
+        {resumoAberto && (
+          <article className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+              {materia.materia} · {banca}
+            </p>
+            <h3 className="font-display text-base font-bold">{capitulo}</h3>
+            <p className="text-sm">
+              Na contagem da {banca}, {materia.materia} tem {materia.total}.{" "}
+              {materia.assuntos[0]
+                ? `O assunto líder é ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes} questões).`
+                : ""}
+            </p>
+            {artigosCobrados.length > 0 ? (
+              <p className="text-sm">
+                Artigos cobrados nesta banca:{" "}
+                {artigosCobrados.slice(0, 7).map((a) => a.rotulo).join("; ")}.
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Artigo ainda não identificado nas questões contadas desta matéria — leia o artigo
+                do assunto no Texto integral abaixo. Nada inventado.
+              </p>
+            )}
+            {questoesDoCapitulo.length > 0 ? (
+              <div className="grid gap-2">
+                <p className="text-sm font-semibold">Questões reais deste capítulo</p>
+                {questoesDoCapitulo.map((q) => (
+                  <p key={q.id} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
+                    {q.prova} {q.ano} · Q{q.numero} · gabarito {q.gabarito} —{" "}
+                    {fundamentoQuestao(q)}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Nenhuma questão contada deste capítulo no acervo da {banca} ainda.
+              </p>
+            )}
+          </article>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <h2 className="font-display text-base font-bold">
+          <ScrollText className="mr-1 inline size-4 text-primary" /> Texto integral (Vade Mecum)
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Leitura literal dos artigos, com sumário em árvore, filtro por palavra-chave e marcação
+          de artigos para gerar questões só do que você marcou.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          aria-pressed={soAssuntos}
+          onClick={() => setSoAssuntos((v) => !v)}
+        >
+          <Star className="mr-1 inline size-3.5" /> Assuntos da matéria (★)
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Sem IA: mantém só os artigos ligados aos assuntos de "{materia.materia.toUpperCase()}" e
+          favorita todos.
+        </p>
+        <select
+          aria-label="Lei desta matéria"
+          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+          value={leiAtiva?.titulo ?? ""}
+          onChange={(e) => {
+            const lei = leisDaSelecionada.find((l) => l.titulo === e.target.value);
+            if (lei) void abrirLei(lei);
+          }}
+        >
+          {leisDaSelecionada.length === 0 && <option value="">Nenhuma lei catalogada</option>}
+          {leisDaSelecionada.map((lei) => (
+            <option key={lei.titulo} value={lei.titulo}>
+              {lei.titulo} · desta matéria
+            </option>
+          ))}
+        </select>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          disabled={!leiAtiva || carregando}
+          onClick={() => void abrirLei(leiAtiva)}
+        >
+          {carregando ? (
+            <>
+              <Loader2 className="mr-2 size-4 animate-spin" /> Abrindo os artigos…
+            </>
+          ) : (
+            "Abrir a lei novamente"
+          )}
+        </Button>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["todos", "Todos os artigos"],
+              ["alta", "★★★ Mais importantes"],
+              ["estrelas", "★ Com estrelas"],
+              ["explicacoes", "Com minhas explicações"],
+            ] as const
+          ).map(([valor, rotulo]) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={filtro === valor}
+              onClick={() => setFiltro(valor)}
+              className={`rounded-full border px-3 py-1 text-xs ${
+                filtro === valor
+                  ? "border-primary bg-primary font-semibold text-primary-foreground"
+                  : "border-border text-muted-foreground"
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+        {artigosCobrados.length > 0 && (
+          <div className="grid gap-1.5">
+            <p className="text-sm font-bold">Sumário — Top 7 da {banca} em {materia.materia}</p>
+            <ol className="grid gap-1">
+              {artigosCobrados.slice(0, 7).map((a, i) => {
+                const nivel = nivelEstrelaAssunto(i, a.questoes);
+                const num = a.rotulo.match(/art\.?\s*(\d+)/i)?.[1];
+                return (
+                  <li key={a.rotulo}>
+                    <button
+                      type="button"
+                      onClick={() => num && setBusca(`Art. ${num}`)}
+                      className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-sm"
+                    >
+                      <span className={`inline-flex items-center gap-0.5 ${COR_ESTRELA[nivel]}`} aria-label={`${nivel} estrelas`}>
+                        <Star className="size-3.5" aria-hidden /> {nivel}★
+                      </span>
+                      <span className="flex-1">{i + 1}. {a.rotulo}</span>
+                      <span className="rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">TOP 7</span>
+                      <span className="text-xs text-muted-foreground">{a.questoes}q em {a.provas} prova(s)</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+        <Input
+          value={busca}
+          onChange={(e) => setBusca(e.target.value.slice(0, 80))}
+          placeholder="Buscar artigo ou palavra"
+          aria-label="Buscar nos artigos desta lei"
+        />
+        {leiAtiva?.nota && <p className="text-xs text-muted-foreground">{leiAtiva.nota}</p>}
+        {erro && (
+          <p role="alert" className="text-sm text-destructive">
+            {erro}
+          </p>
+        )}
+        {artigos.length === 0 && !carregando && !erro && (
+          <p className="text-sm text-muted-foreground">
+            Toque em "Abrir a lei novamente" para ler os artigos aqui dentro, pelo texto oficial.
+          </p>
+        )}
+        {artigos.length > 0 && (
+          <>
+            <p className="text-xs text-muted-foreground">
+              {visiveis.length} artigo(s) — mostrando {Math.min(mostrar, visiveis.length)}.
+              {filtro === "explicacoes"
+                ? " Nenhum artigo com explicação sua neste estudo ainda."
+                : ""}
+            </p>
+            <ol className="grid gap-1.5">
+              {visiveis.slice(0, mostrar).map((a, i) => {
+                const cobrado = numerosCobrados.has(numeroDoArtigo(a));
+                const chave = chaveArtigo(a);
+                const marca = marcas[chave] ?? {};
+                return (
+                  <li
+                    key={`${a.referencia}-${i}`}
+                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="text-primary">{a.referencia}</strong>
+                      {cobrado && (
+                        <span className="rounded bg-[#fef9c3] px-1 py-0.5 text-[10px] font-bold text-[#713f12]">
+                          ★ cobrado na {banca}
+                        </span>
+                      )}
+                      <span className="ml-auto inline-flex items-center gap-1" aria-label="Minha importância">
+                        {[1, 2, 3].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            aria-label={`${n} estrela(s) em ${a.referencia}`}
+                            aria-pressed={(marca.estrelas ?? 0) >= n}
+                            onClick={() => marcar(chave, { estrelas: marca.estrelas === n ? 0 : n })}
+                            className={(marca.estrelas ?? 0) >= n ? "text-[#713f12]" : "text-muted-foreground"}
+                          >
+                            <Star className="size-4" fill={(marca.estrelas ?? 0) >= n ? "currentColor" : "none"} />
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          aria-label={marca.oculto ? `Mostrar ${a.referencia}` : `Ocultar ${a.referencia}`}
+                          aria-pressed={!!marca.oculto}
+                          onClick={() => marcar(chave, { oculto: !marca.oculto })}
+                          className="text-muted-foreground"
+                        >
+                          {marca.oculto ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={marca.favorito ? `Desfavoritar ${a.referencia}` : `Favoritar ${a.referencia}`}
+                          aria-pressed={!!marca.favorito}
+                          onClick={() => marcar(chave, { favorito: !marca.favorito })}
+                          className={marca.favorito ? "text-destructive" : "text-muted-foreground"}
+                        >
+                          <Heart className="size-4" fill={marca.favorito ? "currentColor" : "none"} />
+                        </button>
+                      </span>
+                    </div>
+                    {!marca.oculto && (
+                      <>
+                        <span className="whitespace-pre-wrap">{a.texto}</span>
+                        {(a.paragrafos ?? []).map((p, j) => (
+                          <span key={j} className="block whitespace-pre-wrap">
+                            {p}
+                          </span>
+                        ))}
+                      </>
+                    )}
+                    {marca.explicacao && explicando !== chave && (
+                      <p className="mt-1 rounded-lg bg-secondary px-2 py-1 text-xs">
+                        Minha explicação: {marca.explicacao}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="mt-1 text-xs font-semibold text-primary underline"
+                      onClick={() => setExplicando(explicando === chave ? null : chave)}
+                    >
+                      {marca.explicacao ? "Editar minha explicação" : "Minha explicação"}
+                    </button>
+                    {explicando === chave && (
+                      <textarea
+                        className="mt-1 w-full rounded-md border border-input bg-background px-2 py-1 text-sm"
+                        rows={2}
+                        defaultValue={marca.explicacao ?? ""}
+                        placeholder="Escreva sua explicação deste artigo"
+                        aria-label={`Minha explicação de ${a.referencia}`}
+                        onBlur={(e) => { marcar(chave, { explicacao: e.target.value }); setExplicando(null); }}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            {visiveis.length > mostrar && (
+              <Button type="button" variant="outline" onClick={() => setMostrar((n) => n + 50)}>
+                Mostrar mais artigos
+              </Button>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

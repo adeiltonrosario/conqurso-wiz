@@ -7,7 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
-import { LeisParaLer } from "@/components/LeisParaLer";
+import { LeisEstudoEsboco } from "@/components/LeisEstudoEsboco";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
@@ -67,13 +67,13 @@ function Top7Materia({
 }) {
   const artigos = mostrarArtigos ? artigosCobradosDaMateria(questoes, materia.materia) : [];
   return (
-    <details className="rounded-lg border border-border px-3 py-2">
-      <summary className="cursor-pointer text-sm font-bold">
-        ▸ {materia.materia} — {materia.total}
+    <div className="rounded-lg border border-border bg-secondary/40 px-3 py-2">
+      <p className="text-sm font-bold">
+        {materia.materia} — {materia.total}
         {materia.assuntos[0]
           ? ` · líder: ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes}q)`
           : ""}
-      </summary>
+      </p>
       <p className="mt-1 text-xs text-muted-foreground">
         Top 7 da {banca} — classificação própria desta banca, contada das provas dela. O mesmo
         assunto/artigo pode ser 1º numa banca e 5º em outra: quem classifica é a contagem de cada
@@ -130,7 +130,7 @@ function Top7Materia({
           )}
         </div>
       )}
-    </details>
+    </div>
   );
 }
 
@@ -437,6 +437,68 @@ function ProvaDoEstudo({
   );
 }
 
+
+/**
+ * Áreas básicas no mesmo esboço do TJ SP: botões de matéria, tocar
+ * seleciona e mostra só a lista de assuntos dela (Top 7 da banca),
+ * depois a tabela Por prova. Sem lista nova de todas as matérias.
+ */
+function BasicasEsboco({
+  materias,
+  banca,
+  questoes,
+  tituloAnalise,
+}: {
+  materias: MateriaContada[];
+  banca: string;
+  questoes: QuestaoEstudo[];
+  tituloAnalise: string;
+}) {
+  const [sel, setSel] = useState("");
+  const materia = materias.find((m) => m.materia === sel) ?? materias[0];
+  return (
+    <div className="grid gap-3">
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <h2 className="font-display text-base font-bold">
+          Áreas básicas{" "}
+          <span className="text-xs font-normal text-muted-foreground">
+            — Assuntos mais cobrados do edital, na contagem da {banca}
+          </span>
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {tituloAnalise}. Provas oficiais reais, nunca estimativa. Matéria comum conta junta, sem
+          recontar duplicado; específica separada por cargo.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {materias.map((m) => {
+            const selecionada = materia?.materia === m.materia;
+            return (
+              <button
+                key={m.materia}
+                type="button"
+                aria-pressed={selecionada}
+                onClick={() => setSel(m.materia)}
+                className={`rounded-full border px-3 py-1 text-xs ${
+                  selecionada
+                    ? "border-primary bg-primary font-semibold text-primary-foreground"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                {m.materia}
+                {selecionada ? " ✓" : ""}
+              </button>
+            );
+          })}
+        </div>
+        {materia && (
+          <Top7Materia materia={materia} banca={banca} questoes={questoes} mostrarArtigos={false} />
+        )}
+      </section>
+      <TabelaPorProva questoes={questoes.filter((q) => parteDaMateriaEstudo(q.materia) === "basicas")} />
+    </div>
+  );
+}
+
 /**
  * Estudo novo na mesma estrutura do TJ SP: menu de 6 botões com os
  * mesmos ícones e nomes, Leis/Áreas básicas separadas com Top 7 e
@@ -501,35 +563,25 @@ export function EstudoComoTjSp({
     <div className="grid gap-3">
       {parte === "hoje" && hoje}
 
-      {(parte === "leis" || parte === "basicas") && (
+      {parte === "leis" && (
         <div className="grid gap-3">
-          <div>
-            <p className="font-bold">
-              {parte === "leis"
-                ? `Leis — Top 7 da ${banca}: assuntos e artigos de cada lei`
-                : `Áreas básicas — Top 7 da ${banca}: assuntos mais cobrados`}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {tituloAnalise}. Provas oficiais reais, nunca estimativa. Matéria comum conta junta,
-              sem recontar duplicado; específica separada por cargo.
-            </p>
-          </div>
-          {parte === "leis" && <LeisParaLer materias={leis.map((m) => m.materia)} />}
-          {(parte === "leis" ? leis : basicas).map((m) => (
-            <Top7Materia
-              key={m.materia}
-              materia={m}
-              banca={banca}
-              questoes={questoes}
-              mostrarArtigos={parte === "leis"}
-            />
-          ))}
-          <TabelaPorProva
-            questoes={questoes.filter(
-              (q) => parteDaMateriaEstudo(q.materia) === parte,
+          {/* Mesmo esboço da VUNESP (print 19/12/2026): matérias, leis
+              para ler, Banca, capítulo com chips, Ler capítulo resumido
+              e Texto integral (Vade Mecum). Só o conteúdo é da banca. */}
+          <LeisEstudoEsboco
+            materias={leis}
+            banca={banca}
+            questoes={questoes}
+            listaMateria={(m) => (
+              <Top7Materia materia={m} banca={banca} questoes={questoes} mostrarArtigos />
             )}
           />
+          <TabelaPorProva questoes={questoes.filter((q) => parteDaMateriaEstudo(q.materia) === "leis")} />
         </div>
+      )}
+
+      {parte === "basicas" && (
+        <BasicasEsboco materias={basicas} banca={banca} questoes={questoes} tituloAnalise={tituloAnalise} />
       )}
 
       {parte === "redacao" && (
