@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { classeBotaoMenu } from "@/components/AppShell";
+import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import {
   ABAS_TREINAR_ESTUDO,
@@ -142,11 +143,7 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
                   </td>
                   <td className="py-1 pr-2">{q.assunto ?? q.materia}</td>
                   <td className="py-1 pr-2">{q.enunciado.slice(0, 140)}…</td>
-                  <td className="py-1 pr-2">
-                    {q.trocaBanca
-                      ? `Troca da banca: ${q.trocaBanca}`
-                      : "Procurar a alternativa que repete a regra do assunto; as erradas trocam um elemento."}
-                  </td>
+                  <td className="py-1 pr-2">{fundamentoQuestao(q)}</td>
                   <td className="py-1">
                     <strong>{q.gabarito})</strong> {idx >= 0 ? q.alternativas[idx] : "—"}
                   </td>
@@ -217,8 +214,7 @@ function DiretoAoPonto({ questoes }: { questoes: QuestaoEstudo[] }) {
             );
           })}
           <p className="text-sm">
-            <strong>Onde está a resposta:</strong> alternativa {q.gabarito}
-            {q.assunto ? ` — assunto ${q.assunto}` : ""}.
+            <strong>Onde está a resposta:</strong> {fundamentoQuestao(q)}
           </p>
         </div>
       ))}
