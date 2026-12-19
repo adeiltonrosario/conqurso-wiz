@@ -25,6 +25,7 @@ import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
 import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import { registrarLeitura } from "@/lib/leituras";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 
@@ -67,11 +68,13 @@ function montarArvoreEstudo(itens: Indexado[]): NoTitulo[] {
 export function LeisEstudoEsboco({
   materias,
   banca,
+  estudoId = "",
   questoes,
   listaMateria,
 }: {
   materias: MateriaContada[];
   banca: string;
+  estudoId?: string;
   questoes: QuestaoEstudo[];
   /** Lista de artigos/assuntos da matéria selecionada (Top 7 da banca). */
   listaMateria: (materia: MateriaContada) => React.ReactNode;
@@ -198,6 +201,18 @@ export function LeisEstudoEsboco({
         return [];
       }
       setArtigos(todos);
+      // Lei lida entra no "Reforço das leis que você leu" do Revisar
+      // deste estudo/banca, como na VUNESP.
+      if (materia) {
+        registrarLeitura({
+          materia: materia.materia,
+          capitulo: lei.titulo,
+          baseLegal: lei.titulo,
+          resumo: artigosCobrados.map((a) => a.rotulo).join("; "),
+          banca,
+          estudoId,
+        });
+      }
       return todos;
     } catch {
       setErro("Não foi possível abrir esta lei agora. Abra pelo link oficial ao lado.");

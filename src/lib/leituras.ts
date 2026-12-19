@@ -15,6 +15,9 @@ export type Leitura = {
   questoesGeradas: number;
   /** Artigos/tópicos selecionados dentro do capítulo: as questões saem só deles. */
   focos: string[];
+  /** Banca/estudo da leitura (FCC/Cebraspe não misturam com TJ SP). */
+  banca?: string;
+  estudoId?: string;
 };
 
 const KEY = "concurseiro:leituras";
@@ -39,7 +42,7 @@ export function registrarLeitura(
   leitura: Omit<Leitura, "id" | "lidoEm" | "questoesGeradas" | "focos">,
 ) {
   const leituras = lerLeituras();
-  const id = `${leitura.materia}::${leitura.capitulo}`.toLowerCase();
+  const id = `${leitura.estudoId ?? leitura.banca ?? ""}::${leitura.materia}::${leitura.capitulo}`.toLowerCase();
   const anterior = leituras.find((l) => l.id === id);
   const proximo: Leitura = {
     ...leitura,

@@ -45,6 +45,9 @@ import {
 } from "@/lib/conformidade-edital";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { macrosDoConcurso } from "@/lib/relevancia-contada";
+import { somarQuestoesGeradas, useLeituras } from "@/lib/leituras";
+import { leiturasDoEstudo, questoesReforcoLeitura } from "@/lib/reforco-leitura-estudo";
+import { BookOpen } from "lucide-react";
 import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
 import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import {
@@ -557,7 +560,17 @@ function formatarData(ts: number) {
  * para revisar agora, histórico, % de acerto e vencidas por matéria —
  * só deste estudo e desta banca, sem misturar com outro cargo.
  */
-function PainelRevisarEstudo({ banca, estudoId }: { banca: string; estudoId: string }) {
+function PainelRevisarEstudo({
+  banca,
+  estudoId,
+  questoes,
+}: {
+  banca: string;
+  estudoId: string;
+  questoes: QuestaoEstudo[];
+}) {
+  const { leituras } = useLeituras();
+  const lidas = leiturasDoEstudo(leituras, banca, estudoId);
   const { historico } = useRevisao();
   const [indice, setIndice] = useState(0);
   const fila = useMemo(() => filaDeHoje(historico, null, banca, estudoId), [historico, banca, estudoId]);
@@ -597,6 +610,50 @@ function PainelRevisarEstudo({ banca, estudoId }: { banca: string; estudoId: str
                   <span className="text-muted-foreground">{Math.round(m.taxa * 100)}% de acerto · {m.vencidos} vencidas</span>
                 </div>
                 <Progress className="mt-1 h-1.5" value={m.taxa * 100} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <BookOpen className="size-4 text-primary" /> Reforço das leis que você leu
+        </div>
+        {lidas.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Nenhuma leitura ainda neste estudo. Abra uma lei em Leis e ela entra aqui para
+            reforçar com questões reais da {banca}.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {lidas.slice(0, 6).map((l) => (
+              <li key={l.id} className="rounded-lg border border-border/70 p-3">
+                <p className="text-sm font-semibold">{l.capitulo}</p>
+                <p className="text-xs text-muted-foreground">
+                  {l.materia} · {l.questoesGeradas} questão(ões) na fila
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => {
+                    const reforco = questoesReforcoLeitura(l, questoes);
+                    if (!reforco.length) {
+                      toast.error("Sem questões reais desta matéria no acervo — nada inventado.");
+                      return;
+                    }
+                    reforco.forEach((q) =>
+                      registrarResposta(questaoRealParaRevisao(q, banca, estudoId), false, 0),
+                    );
+                    somarQuestoesGeradas(l.id, reforco.length);
+                    toast.success(
+                      `${reforco.length} questões reais de reforço da leitura “${l.capitulo}” na fila.`,
+                    );
+                    setIndice(0);
+                  }}
+                >
+                  <Brain className="mr-2 size-4" /> Reforçar esta leitura
+                </Button>
               </li>
             ))}
           </ul>
@@ -911,6 +968,7 @@ export function EstudoComoTjSp({
           <LeisEstudoEsboco
             materias={leis}
             banca={banca}
+            estudoId={estudoId}
             questoes={questoesConformes}
             listaMateria={(m) => (
               <Top7Materia materia={m} banca={banca} questoes={questoesConformes} mostrarArtigos />
@@ -1005,7 +1063,7 @@ export function EstudoComoTjSp({
       {parte === "revisar" && (
         <div className="grid gap-3">
           {parteFixa && <AbasGrupo abas={ABAS_REVISAR} />}
-          <PainelRevisarEstudo banca={banca} estudoId={estudoId} />
+          <PainelRevisarEstudo banca={banca} estudoId={estudoId} questoes={questoesConformes} />
         </div>
       )}
 
