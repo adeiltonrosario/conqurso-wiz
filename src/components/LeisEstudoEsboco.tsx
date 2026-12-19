@@ -449,7 +449,7 @@ export function LeisEstudoEsboco({
           aria-pressed={soAssuntos}
           onClick={() => setSoAssuntos((v) => !v)}
         >
-          <Star className="mr-1 inline size-3.5" /> Assuntos da matéria (★)
+          <Star className="mr-1 inline size-3.5 fill-mark-yellow text-mark-yellow" fill="currentColor" /> Assuntos da matéria (★)
         </Button>
         <p className="text-xs text-muted-foreground">
           Sem IA: mantém só os artigos ligados aos assuntos de "{materia.materia.toUpperCase()}" e
@@ -517,16 +517,16 @@ export function LeisEstudoEsboco({
             </p>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
-                <Star className={`size-3 ${COR_ESTRELA[5]}`} aria-hidden /> Top 7 — 5★
+                <Star className={`size-3 ${COR_ESTRELA[5]}`} fill="currentColor" aria-hidden /> Top 7 — 5★
               </span>
               <span className="inline-flex items-center gap-1">
-                <Star className={`size-3 ${COR_ESTRELA[4]}`} aria-hidden /> Top 7 — 4★
+                <Star className={`size-3 ${COR_ESTRELA[4]}`} fill="currentColor" aria-hidden /> Top 7 — 4★
               </span>
               <span className="inline-flex items-center gap-1">
-                <Star className={`size-3 ${COR_ESTRELA[3]}`} aria-hidden /> Top 7 — 3★
+                <Star className={`size-3 ${COR_ESTRELA[3]}`} fill="currentColor" aria-hidden /> Top 7 — 3★
               </span>
               <span className="inline-flex items-center gap-1">
-                <Star className={`size-3 ${COR_ESTRELA[2]}`} aria-hidden /> Cobrado fora do Top 7
+                <Star className={`size-3 ${COR_ESTRELA[2]}`} fill="currentColor" aria-hidden /> Cobrado fora do Top 7
               </span>
             </p>
             <ol className="grid gap-1">
@@ -546,7 +546,7 @@ export function LeisEstudoEsboco({
                         title={`Top 7 da ${banca} — ${nivel} estrelas`}
                       >
                         {Array.from({ length: nivel }, (_, k) => (
-                          <Star key={k} className="size-3.5" aria-hidden />
+                          <Star key={k} className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
                         ))}
                       </span>
                       <span className="flex-1">{i + 1}. {a.rotulo}</span>
@@ -658,7 +658,7 @@ export function LeisEstudoEsboco({
                               }
                             >
                               {Array.from({ length: nivel }, (_, k) => (
-                                <Star key={k} className="size-3.5" aria-hidden />
+                                <Star key={k} className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
                               ))}
                             </span>
                           );

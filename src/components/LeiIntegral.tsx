@@ -269,16 +269,16 @@ function Sumario({
       {(top7.size > 0 || cobrados.size > 0) && (
         <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <Star className={`size-3 ${COR_ESTRELA[5]}`} aria-hidden /> Top 7 — 5★
+            <Star className={`size-3 ${COR_ESTRELA[5]}`} fill="currentColor" aria-hidden /> Top 7 — 5★
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star className={`size-3 ${COR_ESTRELA[4]}`} aria-hidden /> Top 7 — 4★
+            <Star className={`size-3 ${COR_ESTRELA[4]}`} fill="currentColor" aria-hidden /> Top 7 — 4★
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star className={`size-3 ${COR_ESTRELA[3]}`} aria-hidden /> Top 7 — 3★
+            <Star className={`size-3 ${COR_ESTRELA[3]}`} fill="currentColor" aria-hidden /> Top 7 — 3★
           </span>
           <span className="inline-flex items-center gap-1">
-            <Star className={`size-3 ${COR_ESTRELA[2]}`} aria-hidden /> Cobrado fora do Top 7
+            <Star className={`size-3 ${COR_ESTRELA[2]}`} fill="currentColor" aria-hidden /> Cobrado fora do Top 7
           </span>
         </p>
       )}
@@ -364,6 +364,7 @@ function Sumario({
                                           {nivel > 0 ? (
                                             <Star
                                               className={`size-3 ${COR_ESTRELA[nivel as Exclude<NivelEstrela, 0>]}`}
+                                              fill="currentColor"
                                               aria-hidden
                                             />
                                           ) : null}
@@ -851,7 +852,7 @@ export function LeiIntegralPainel({
               : "border-border text-muted-foreground"
           }`}
         >
-          <Star className="mr-1 inline size-3.5" /> Assuntos da matéria (★)
+          <Star className="mr-1 inline size-3.5 fill-mark-yellow text-mark-yellow" fill="currentColor" /> Assuntos da matéria (★)
         </button>
         <p className="text-[11px] text-muted-foreground">
           Sem IA: mantém só os artigos ligados aos assuntos de “{materia || "sua matéria"}” e
@@ -1174,6 +1175,7 @@ export function LeiIntegralPainel({
                                           <Star
                                             key={i}
                                             className={`size-3 ${COR_ESTRELA[nivel as Exclude<NivelEstrela, 0>]}`}
+                                            fill="currentColor"
                                             aria-hidden
                                           />
                                         ))}

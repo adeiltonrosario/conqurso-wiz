@@ -90,7 +90,7 @@ function Top7Materia({
           return (
             <li key={a.assunto} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
               <span className="mr-1 inline-flex items-center gap-0.5" aria-label={`${nivel} estrelas`}>
-                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} aria-hidden />
+                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
                 {nivel}★
               </span>
               {i + 1}. <strong>{a.assunto}</strong>

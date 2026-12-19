@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const esboco = readFileSync(new URL("./LeisEstudoEsboco.tsx", import.meta.url), "utf8");
 const estudo = readFileSync(new URL("./EstudoComoTjSp.tsx", import.meta.url), "utf8");
+const leiIntegral = readFileSync(new URL("./LeiIntegral.tsx", import.meta.url), "utf8");
 
 describe("Leis das outras bancas no esboço da VUNESP (print 19/12/2026)", () => {
   it("tem matérias, leis no edital, Banca, capítulo com chips e Ler capítulo resumido", () => {
@@ -71,6 +72,21 @@ describe("Filtro Top 7 e estrelas preenchidas nas outras bancas (print 19/12/202
       "classificação da ${banca}",
     ]) {
       expect(esboco).toContain(trecho);
+    }
+  });
+});
+
+describe("Estrelas sólidas, não vazadas (ressalva 19/12/2026)", () => {
+  it("Top 7: COR_ESTRELA vai na própria Star com fill sólido, nunca só no pai", () => {
+    // A classe fill-* no <span> pai não chega ao SVG (o Lucide traz
+    // fill="none" no próprio svg): a estrela saía só o contorno.
+    expect(esboco).not.toContain('<Star key={k} className="size-3.5" aria-hidden />');
+    expect(esboco).toContain(
+      '<Star key={k} className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />',
+    );
+    for (const fonte of [esboco, leiIntegral, estudo]) {
+      expect(fonte).toContain('fill="currentColor"');
+      expect(fonte).not.toContain('<Star className="mr-1 inline size-3.5" />');
     }
   });
 });

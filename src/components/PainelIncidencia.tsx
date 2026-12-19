@@ -81,7 +81,7 @@ export function AssuntosTop7Expansor({ materia }: { materia: string }) {
           <li key={`${item.materia}|${item.artigo}`} className="rounded border border-border px-2 py-1">
             <span className="font-medium">
               <span className="mr-1 inline-flex items-center gap-0.5" aria-label={`${nivel} estrelas`}>
-                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} aria-hidden />
+                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
                 {nivel}★
               </span>
               {indice + 1}. {item.artigo}
