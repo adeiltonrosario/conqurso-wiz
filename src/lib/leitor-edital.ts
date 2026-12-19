@@ -328,7 +328,7 @@ function extrairCargos(texto: string): CargoEdital[] {
   }
   // "01 – Analista Judiciário – Área Judiciária" / "08 - Técnico..."
   for (const m of texto.matchAll(
-    new RegExp(`\\b(0\\d|\\d{2})\\s*[–—-]\\s*(${INICIO}[^.;|\\n]{0,90})`, "gi"),
+    new RegExp(`\\b(0\\d|\\d{2})\\s*[–—?-]\\s*(${INICIO}[^.;|\\n]{0,90})`, "gi"),
   )) {
     adicionar(m[1]!, m[2]!);
   }
@@ -435,9 +435,9 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
   const cabecalho = new RegExp(
     [
       String.raw`\bcargo\s+(\d{1,2})\s*:\s*[A-ZÀ-Ú][A-ZÀ-Ú ]{3,50}?(?=\s+\d+\.\d|\s+NOÇÕES|\s+DIREITO|\s+LÍNGUA|$)`,
-      String.raw`(conhecimentos b[áa]sicos)\s+para os cargos\s*:\s*(?=[^.]{0,600}?\b\d{1,2}\s*[–—-])([^.]{0,600}?)\.`,
-      String.raw`(conhecimentos b[áa]sicos)\s+para o cargo\s*:\s*(\d{1,2})\s*[–—-]\s*[^.]{0,90}?\.`,
-      String.raw`(conhecimentos espec[íi]ficos)\s+(\d{1,2})\s*[–—-]\s*(?:Analista|T[ée]cnico)[^.]{0,90}?(?=\s+(?:Noções|Direito|Língua|Matemática|Administração|Banco|DevOps|Psicologia|Fundamentos|Contabilidade|Engenharia|Serviço|Tecnologia)\b)`,
+      String.raw`(conhecimentos b[áa]sicos)\s+para os cargos\s*:\s*(?=[^.]{0,600}?\b\d{1,2}\s*[–—?-])([^.]{0,600}?)\.`,
+      String.raw`(conhecimentos b[áa]sicos)\s+para o cargo\s*:\s*(\d{1,2})\s*[–—?-]\s*[^.]{0,90}?\.`,
+      String.raw`(conhecimentos espec[íi]ficos)\s+(\d{1,2})\s*[–—?-]\s*(?:Analista|T[ée]cnico)[^.]{0,90}?(?=\s+(?:Noções|Direito|Língua|Matemática|Administração|Banco|DevOps|Psicologia|Fundamentos|Contabilidade|Engenharia|Serviço|Tecnologia)\b)`,
       String.raw`(conhecimentos gerais|conhecimentos espec[íi]ficos|conhecimentos b[áa]sicos)\s*:?`,
       String.raw`noções de direito(?=\s+(?:legislação|noções)\b)`,
       `(${nomesOrdenados.map(escapar).join("|")})\\s*(?:\\([^)]{0,60}\\))?\\s*:`,
@@ -461,7 +461,7 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
       ultimoTipo = "cargo";
       ultimoNome = `cargo ${m[1]}`;
     } else if (m[2]) {
-      escopo = [...m[3]!.matchAll(/\b(\d{1,2})\s*[–—-]/g)].map((c) => String(Number(c[1])));
+      escopo = [...m[3]!.matchAll(/\b(\d{1,2})\s*[–—?-]/g)].map((c) => String(Number(c[1])));
       ultimoTipo = "grupo";
       ultimoNome = m[2];
     } else if (m[4]) {

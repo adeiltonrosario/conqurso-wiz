@@ -359,3 +359,27 @@ describe("limpeza das gavetas por cargo (trechos reais)", () => {
     ]);
   });
 });
+
+describe("TRT: travessão vira ? na extração pdf.js", () => {
+  it("cargo 08 limpo com cabeçalhos ?", () => {
+    const texto = `EDITAL Nº 01/2026 concurso público cadastro de reserva Fundação Carlos Chagas.
+    01 | Analista Judiciário ? Área Judiciária | Cadastro de Reserva1 | - | -
+    08 | Técnico Judiciário ? Área Administrativa | Cadastro de Reserva1 | - | -
+    ANEXO II CONTEÚDO PROGRAMÁTICO
+    Conhecimentos Básicos para os Cargos: 01 ? Analista Judiciário ? Área Judiciária.
+    Língua Portuguesa: Redação Oficial. Ortografia e acentuação. Crase.
+    Conhecimentos Básicos para o Cargo: 08 ? Técnico Judiciário ? Área Administrativa.
+    Língua Portuguesa: Redação Oficial. Ortografia e acentuação. Crase.
+    Noções de Informática: Windows. Redes de computadores. Segurança.
+    Conhecimentos Específicos 01 ? Analista Judiciário ? Área Judiciária
+    Direito Civil: Da Pessoa Natural. Dos Bens.
+    Conhecimentos Específicos 08 ? Técnico Judiciário ? Área Administrativa
+    Noções de Direito Constitucional: Da aplicabilidade das normas. Princípios fundamentais.`;
+    const r = lerEdital(texto, 51);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const tecnico = r.edital.cargos.find((c) => c.codigo === "08")!;
+    const nomes = materiasDoCargo(r.edital.materias, tecnico).map((m) => m.nome);
+    expect(nomes).toEqual(["Língua Portuguesa", "Noções de Informática", "Noções de Direito Constitucional"]);
+  });
+});
