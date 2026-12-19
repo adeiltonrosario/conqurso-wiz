@@ -14,6 +14,11 @@ import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
 import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
+import {
+  materiasConformeEdital,
+  questaoConformeEdital,
+  type MateriaDoEditalCargo,
+} from "@/lib/conformidade-edital";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import {
   ABAS_TREINAR_ESTUDO,
@@ -77,7 +82,7 @@ function Top7Materia({
       <p className="mt-1 text-xs text-muted-foreground">
         Top 7 da {banca} — classificação própria desta banca, contada das provas dela. O mesmo
         assunto/artigo pode ser 1º numa banca e 5º em outra: quem classifica é a contagem de cada
-        banca. Só o que caiu em prova, do mais para o menos cobrado.
+        banca. Só assuntos e artigos do edital deste cargo, do mais para o menos cobrado.
       </p>
       <ol className="mt-2 grid gap-1.5">
         {materia.assuntos.map((a, i) => {
@@ -516,6 +521,7 @@ export function EstudoComoTjSp({
   hoje,
   banca,
   estudoId,
+  editalMaterias = [],
   parteFixa,
   abaFixa,
 }: {
@@ -529,6 +535,8 @@ export function EstudoComoTjSp({
   hoje: ReactNode;
   banca: string;
   estudoId: string;
+  /** Matérias/tópicos do edital DESTE cargo: o Top 7 só mostra o que está nele. */
+  editalMaterias?: MateriaDoEditalCargo[];
   /** Tela aberta no menu principal: mostra SÓ esta parte, sem menu duplicado. */
   parteFixa?: ParteEstudo;
   abaFixa?: AbaTreinarEstudo | undefined;
@@ -550,7 +558,10 @@ export function EstudoComoTjSp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const todas = [...comuns, ...especificos];
+  // Conformidade com o edital do cargo: Top 7 só com matéria, assunto
+  // e artigo do edital deste cargo; a banca ordena, o edital filtra.
+  const todas = materiasConformeEdital([...comuns, ...especificos], editalMaterias);
+  const questoesConformes = questoes.filter((q) => questaoConformeEdital(q, editalMaterias));
   const leis = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "leis");
   const basicas = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "basicas");
   const provas = useMemo(() => {
@@ -571,9 +582,9 @@ export function EstudoComoTjSp({
           <LeisEstudoEsboco
             materias={leis}
             banca={banca}
-            questoes={questoes}
+            questoes={questoesConformes}
             listaMateria={(m) => (
-              <Top7Materia materia={m} banca={banca} questoes={questoes} mostrarArtigos />
+              <Top7Materia materia={m} banca={banca} questoes={questoesConformes} mostrarArtigos />
             )}
           />
           <TabelaPorProva questoes={questoes.filter((q) => parteDaMateriaEstudo(q.materia) === "leis")} />
@@ -581,7 +592,7 @@ export function EstudoComoTjSp({
       )}
 
       {parte === "basicas" && (
-        <BasicasEsboco materias={basicas} banca={banca} questoes={questoes} tituloAnalise={tituloAnalise} />
+        <BasicasEsboco materias={basicas} banca={banca} questoes={questoesConformes} tituloAnalise={tituloAnalise} />
       )}
 
       {parte === "redacao" && (

@@ -10,7 +10,9 @@ import {
   Heart,
   Loader2,
   Plus,
+  List,
   ScrollText,
+  Search,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +64,11 @@ export function LeisEstudoEsboco({
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<"todos" | "alta" | "estrelas" | "explicacoes">("todos");
   const [soAssuntos, setSoAssuntos] = useState(false);
+  /** Filtros do print da VUNESP: marcados, favoritos e "Ver só o Top 7 (★)". */
+  const [soMarcados, setSoMarcados] = useState(false);
+  const [soFavoritos, setSoFavoritos] = useState(false);
+  const [soTop7, setSoTop7] = useState(false);
+  const [faixa, setFaixa] = useState("");
   const [mostrar, setMostrar] = useState(50);
   /** Marcas do senhor por artigo, como na VUNESP: estrelas, olho, favorito, explicação. */
   const [marcas, setMarcas] = useState<Record<string, { estrelas?: number; oculto?: boolean; favorito?: boolean; explicacao?: string }>>({});
@@ -94,6 +101,31 @@ export function LeisEstudoEsboco({
     () =>
       new Set(
         artigosCobrados
+          .map((a) => a.rotulo.match(/art\.?\s*(\d+)/i)?.[1])
+          .filter((n): n is string => !!n),
+      ),
+    [artigosCobrados],
+  );
+  /**
+   * Classificação DESTA banca, como na VUNESP: os 7 primeiros artigos
+   * cobrados são o Top 7 (1º–2º 5★ vermelho, 3º–4º 4★ preto, 5º–7º
+   * 3★ dourado); cobrado fora do Top 7 fica 2★/1★ azul claro. O mesmo
+   * artigo pode ser 5★ numa banca e 3★ noutra — quem manda é a
+   * contagem das provas da banca do estudo ativo.
+   */
+  const niveisCobrados = useMemo(() => {
+    const mapa = new Map<string, 5 | 4 | 3 | 2 | 1>();
+    artigosCobrados.forEach((a, i) => {
+      const num = a.rotulo.match(/art\.?\s*(\d+)/i)?.[1];
+      if (num && !mapa.has(num)) mapa.set(num, nivelEstrelaAssunto(i, a.questoes));
+    });
+    return mapa;
+  }, [artigosCobrados]);
+  const numerosTop7 = useMemo(
+    () =>
+      new Set(
+        artigosCobrados
+          .slice(0, 7)
           .map((a) => a.rotulo.match(/art\.?\s*(\d+)/i)?.[1])
           .filter((n): n is string => !!n),
       ),
@@ -143,6 +175,14 @@ export function LeisEstudoEsboco({
   const visiveis = artigos.filter((a) => {
     if (busca.trim() && !`${a.referencia} ${a.texto}`.toLowerCase().includes(busca.trim().toLowerCase()))
       return false;
+    const faixaNums = faixa.match(/(\d+)\s*-\s*(\d+)/);
+    if (faixaNums) {
+      const n = Number(numeroDoArtigo(a));
+      if (!n || n < Number(faixaNums[1]) || n > Number(faixaNums[2])) return false;
+    }
+    if (soTop7 && !numerosTop7.has(numeroDoArtigo(a))) return false;
+    if (soMarcados && !((marcas[chaveArtigo(a)]?.estrelas ?? 0) > 0)) return false;
+    if (soFavoritos && !marcas[chaveArtigo(a)]?.favorito) return false;
     if (soAssuntos || filtro === "alta") return numerosCobrados.has(numeroDoArtigo(a));
     if (filtro === "estrelas")
       return numerosCobrados.has(numeroDoArtigo(a)) || (marcas[chaveArtigo(a)]?.estrelas ?? 0) > 0;
@@ -472,7 +512,23 @@ export function LeisEstudoEsboco({
         </div>
         {artigosCobrados.length > 0 && (
           <div className="grid gap-1.5">
-            <p className="text-sm font-bold">Sumário — Top 7 da {banca} em {materia.materia}</p>
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              <List className="size-3.5" /> Sumário — Top 7 da {banca} em {materia.materia}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Star className={`size-3 ${COR_ESTRELA[5]}`} aria-hidden /> Top 7 — 5★
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Star className={`size-3 ${COR_ESTRELA[4]}`} aria-hidden /> Top 7 — 4★
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Star className={`size-3 ${COR_ESTRELA[3]}`} aria-hidden /> Top 7 — 3★
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Star className={`size-3 ${COR_ESTRELA[2]}`} aria-hidden /> Cobrado fora do Top 7
+              </span>
+            </p>
             <ol className="grid gap-1">
               {artigosCobrados.slice(0, 7).map((a, i) => {
                 const nivel = nivelEstrelaAssunto(i, a.questoes);
@@ -484,8 +540,14 @@ export function LeisEstudoEsboco({
                       onClick={() => num && setBusca(`Art. ${num}`)}
                       className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-left text-sm"
                     >
-                      <span className={`inline-flex items-center gap-0.5 ${COR_ESTRELA[nivel]}`} aria-label={`${nivel} estrelas`}>
-                        <Star className="size-3.5" aria-hidden /> {nivel}★
+                      <span
+                        className={`inline-flex items-center gap-0.5 ${COR_ESTRELA[nivel]}`}
+                        aria-label={`${nivel} estrelas preenchidas`}
+                        title={`Top 7 da ${banca} — ${nivel} estrelas`}
+                      >
+                        {Array.from({ length: nivel }, (_, k) => (
+                          <Star key={k} className="size-3.5" aria-hidden />
+                        ))}
                       </span>
                       <span className="flex-1">{i + 1}. {a.rotulo}</span>
                       <span className="rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">TOP 7</span>
@@ -497,11 +559,21 @@ export function LeisEstudoEsboco({
             </ol>
           </div>
         )}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value.slice(0, 80))}
+            placeholder="Filtrar por palavra-chave (ex.: funcionário público)"
+            className="pl-9"
+            aria-label="Filtrar artigos por palavra-chave"
+          />
+        </div>
         <Input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value.slice(0, 80))}
-          placeholder="Buscar artigo ou palavra"
-          aria-label="Buscar nos artigos desta lei"
+          value={faixa}
+          onChange={(e) => setFaixa(e.target.value.slice(0, 12))}
+          placeholder="Faixa de artigos (ex.: 312-327)"
+          aria-label="Filtrar por faixa de artigos"
         />
         {leiAtiva?.nota && <p className="text-xs text-muted-foreground">{leiAtiva.nota}</p>}
         {erro && (
@@ -516,12 +588,49 @@ export function LeisEstudoEsboco({
         )}
         {artigos.length > 0 && (
           <>
-            <p className="text-xs text-muted-foreground">
-              {visiveis.length} artigo(s) — mostrando {Math.min(mostrar, visiveis.length)}.
-              {filtro === "explicacoes"
-                ? " Nenhum artigo com explicação sua neste estudo ainda."
-                : ""}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {visiveis.length} de {artigos.length} artigo(s) — mostrando{" "}
+                {Math.min(mostrar, visiveis.length)}.
+                {filtro === "explicacoes" && visiveis.length === 0
+                  ? " Nenhum artigo com explicação sua neste estudo ainda."
+                  : ""}
+                {soTop7 && visiveis.length === 0
+                  ? ` Nenhum artigo do Top 7 da ${banca} identificado nesta lei ainda — nada inventado.`
+                  : ""}
+              </span>
+              <span className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={soMarcados}
+                    onChange={(e) => setSoMarcados(e.target.checked)}
+                    className="size-3.5 accent-primary"
+                  />
+                  Ver só os marcados
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={soFavoritos}
+                    onChange={(e) => setSoFavoritos(e.target.checked)}
+                    className="size-3.5 accent-primary"
+                  />
+                  Ver só os favoritos (★)
+                </label>
+                {numerosTop7.size > 0 && (
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={soTop7}
+                      onChange={(e) => setSoTop7(e.target.checked)}
+                      className="size-3.5 accent-primary"
+                    />
+                    Ver só o Top 7 (★)
+                  </label>
+                )}
+              </span>
+            </div>
             <ol className="grid gap-1.5">
               {visiveis.slice(0, mostrar).map((a, i) => {
                 const cobrado = numerosCobrados.has(numeroDoArtigo(a));
@@ -534,6 +643,26 @@ export function LeisEstudoEsboco({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-primary">{a.referencia}</strong>
+                      {cobrado &&
+                        (() => {
+                          const nivel = niveisCobrados.get(numeroDoArtigo(a));
+                          if (!nivel) return null;
+                          return (
+                            <span
+                              className={`inline-flex items-center gap-0.5 ${COR_ESTRELA[nivel]}`}
+                              aria-label={`${nivel} estrelas preenchidas — classificação da ${banca}`}
+                              title={
+                                numerosTop7.has(numeroDoArtigo(a))
+                                  ? `Top 7 da ${banca} — ${nivel} estrelas`
+                                  : `Cobrado na ${banca} fora do Top 7 — ${nivel} estrela(s)`
+                              }
+                            >
+                              {Array.from({ length: nivel }, (_, k) => (
+                                <Star key={k} className="size-3.5" aria-hidden />
+                              ))}
+                            </span>
+                          );
+                        })()}
                       {cobrado && (
                         <span className="rounded bg-[#fef9c3] px-1 py-0.5 text-[10px] font-bold text-[#713f12]">
                           ★ cobrado na {banca}

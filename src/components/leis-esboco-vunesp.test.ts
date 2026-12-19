@@ -43,3 +43,34 @@ describe("Leis das outras bancas no esboço da VUNESP (print 19/12/2026)", () =>
     }
   });
 });
+
+describe("Filtro Top 7 e estrelas preenchidas nas outras bancas (print 19/12/2026)", () => {
+  it("tem Ver só o Top 7 (★), marcados e favoritos como na VUNESP", () => {
+    for (const trecho of [
+      "Ver só o Top 7 (★)",
+      "Ver só os marcados",
+      "Ver só os favoritos (★)",
+      "soTop7",
+      "numerosTop7",
+      "Faixa de artigos (ex.: 312-327)",
+      "Filtrar por palavra-chave (ex.: funcionário público)",
+    ]) {
+      expect(esboco).toContain(trecho);
+    }
+  });
+
+  it("sumário tem a legenda das estrelas e o artigo mostra as estrelas preenchidas da banca", () => {
+    for (const trecho of [
+      "Top 7 — 5★",
+      "Top 7 — 4★",
+      "Top 7 — 3★",
+      "Cobrado fora do Top 7",
+      "estrelas preenchidas",
+      "niveisCobrados",
+      "COR_ESTRELA[nivel]",
+      "classificação da ${banca}",
+    ]) {
+      expect(esboco).toContain(trecho);
+    }
+  });
+});
