@@ -24,6 +24,14 @@ describe("estrutura igual ao TJ SP", () => {
     expect(parteDaMateriaEstudo("Execução Penal")).toBe("leis");
     expect(parteDaMateriaEstudo("Língua Portuguesa")).toBe("basicas");
     expect(parteDaMateriaEstudo("Contabilidade Geral")).toBe("basicas");
+    // Ética é código/decreto: Leis, não Áreas básicas (correção 19/12/2026).
+    expect(parteDaMateriaEstudo("Ética no Serviço Público")).toBe("leis");
+    expect(parteDaMateriaEstudo("Código de Ética dos Servidores do TRT 15ª Região")).toBe("leis");
+    expect(parteDaMateriaEstudo("Regimento Interno do TRT 15ª Região")).toBe("leis");
+    expect(parteDaMateriaEstudo("Direitos Humanos")).toBe("leis");
+    expect(parteDaMateriaEstudo("Legislação Especial")).toBe("leis");
+    expect(parteDaMateriaEstudo("Noções de Google Workspace")).toBe("basicas");
+    expect(parteDaMateriaEstudo("Gestão de Pessoas")).toBe("basicas");
   });
   it("estrelas Top 7 pela posição", () => {
     expect([0, 1, 2, 3, 4, 6].map((i) => nivelEstrelaAssunto(i, 9))).toEqual([5, 5, 4, 4, 3, 3]);

@@ -30,7 +30,9 @@ const BASICAS = [
   "estatistica",
   "administracao publica",
   "gestao de pessoas",
-  "etica",
+  "google workspace",
+  "sustentabilidade",
+  "aspectos historicos",
 ];
 
 function normalizar(texto: string): string {
@@ -43,7 +45,15 @@ function normalizar(texto: string): string {
 /** Leis × Áreas básicas, como no TJ SP: jurídica em Leis, resto em Áreas básicas. */
 export function parteDaMateriaEstudo(materia: string): "leis" | "basicas" {
   const nome = normalizar(materia);
-  if (nome.includes("direito") || nome.includes("legislacao") || nome.includes("execucao penal"))
+  // Ética é leitura de código/decreto (correção dele, 19/12/2026):
+  // mora em Leis, nunca em Áreas básicas. Idem regimento interno.
+  if (
+    nome.includes("direito") ||
+    nome.includes("legislacao") ||
+    nome.includes("execucao penal") ||
+    nome.includes("etica") ||
+    nome.includes("regimento interno")
+  )
     return "leis";
   if (BASICAS.some((b) => nome.includes(b))) return "basicas";
   // Direitos Humanos/PcD são leitura de norma (tratado/lei), como em Leis.
