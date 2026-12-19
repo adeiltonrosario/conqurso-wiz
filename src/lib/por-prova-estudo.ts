@@ -127,7 +127,11 @@ const GENERICOS = /^(constituição federal|clt|código (civil|penal|de processo
 function nomeTema(t: string): string {
   let tema = limparTexto(t)
     .replace(/\s*\([^)]*\)\s*/g, " ")
-    .split(/\s+[—–-]\s+|;/)[0]!
+    // Edital Cebraspe lista vários itens numerados: fica o primeiro
+    // tema, sem o número do item nem o detalhe depois dos dois-pontos.
+    .split(/\.\s+(?=\d+(?:\.\d+)*\s)/)[0]!
+    .replace(/^\d+(?:\.\d+)*\s+/, "")
+    .split(/\s+[—–-]\s+|;|:/)[0]!
     .trim();
   // Tema longo demais: fica até a primeira vírgula que já nomeia o
   // assunto (cláusula completa, sem corte com "…").

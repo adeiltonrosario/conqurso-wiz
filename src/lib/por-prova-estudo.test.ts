@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import questoesTrt from "./questoes-trt.json";
+import questoesAgente from "./questoes-cebraspe-agente.json";
+import questoesPenal from "./questoes-cebraspe-penal.json";
 import { parteDaMateriaEstudo } from "./estrutura-estudo";
 import { comandoDaQuestao, fundamentoQuestao } from "./fundamento-questao";
 import {
@@ -133,6 +135,21 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
       expect(a.length).toBeLessThanOrEqual(130);
       expect(c.length).toBeLessThanOrEqual(240);
       expect(c.startsWith("Regra: ")).toBe(true);
+    }
+  });
+
+  it("Cebraspe também: assunto nome do tema e cobrado regra curta, sem repetir alternativa", () => {
+    const cebraspe = [...questoesAgente, ...questoesPenal] as unknown as QuestaoPorProvaEstudo[];
+    expect(cebraspe).toHaveLength(433);
+    for (const q of cebraspe.filter((x) => parteDaMateriaEstudo(x.materia) === "leis")) {
+      const a = artigoAssuntoPorProvaEstudo(q).texto;
+      const c = oQueFoiCobradoDiretoPorProvaEstudo(q);
+      expect(a.length).toBeLessThanOrEqual(130);
+      expect(c.length).toBeLessThanOrEqual(240);
+      expect(c.startsWith("Regra: ")).toBe(true);
+      expect(c).not.toContain("Certa ");
+      expect(a).not.toContain("…");
+      expect(c).not.toContain("…");
     }
   });
 
