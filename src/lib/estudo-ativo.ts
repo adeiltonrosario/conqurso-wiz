@@ -86,3 +86,15 @@ export function modoHoje(
   const estudo = estudoDoSeletor(estudos, bancaSel, cargoSel);
   return estudo ? { modo: "estudo", estudo } : { modo: "sem-estudo", estudo: null };
 }
+
+/**
+ * Auditoria anti-vazamento (19/12/2026, "muito grave"): com estudo de
+ * outra banca ativo, nenhuma tela de conteúdo do TJ SP pode aparecer —
+ * Leis, Áreas básicas, Redação, Treinar (Questões/Prova/Padrões/
+ * Direto ao ponto), Revisar, insides e aulas são da banca do estudo
+ * ativo. Só Hoje (/trilha, já trocada) e Meus editais passam.
+ */
+export function telaBloqueadaParaEstudoAtivo(pathname: string, modo: ModoHoje): boolean {
+  if (modo === "tj-sp") return false;
+  return pathname !== "/trilha" && pathname !== "/editais" && pathname !== "/";
+}

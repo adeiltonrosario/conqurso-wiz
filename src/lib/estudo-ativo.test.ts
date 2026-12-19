@@ -61,3 +61,14 @@ describe("estudo ativo da tela Hoje", () => {
     expect(modoHoje(ESTUDOS, "FGV", "ANALISTA").modo).toBe("sem-estudo");
   });
 });
+
+import { telaBloqueadaParaEstudoAtivo } from "./estudo-ativo";
+describe("anti-vazamento de banca", () => {
+  it("com estudo Cebraspe ativo, telas do TJ SP ficam bloqueadas", () => {
+    for (const rota of ["/leis", "/questoes", "/prova-interativa", "/analise-padroes", "/direto-ao-ponto", "/revisao", "/redacao"])
+      expect(telaBloqueadaParaEstudoAtivo(rota, "estudo")).toBe(true);
+    expect(telaBloqueadaParaEstudoAtivo("/trilha", "estudo")).toBe(false);
+    expect(telaBloqueadaParaEstudoAtivo("/editais", "estudo")).toBe(false);
+    expect(telaBloqueadaParaEstudoAtivo("/leis", "tj-sp")).toBe(false);
+  });
+});

@@ -7,7 +7,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
 import { useRastreadorTempoEstudo } from "@/lib/tempo-estudo";
 import { AvisoVersaoNova } from "@/components/AvisoVersaoNova";
+import { ConteudoEstudoAtivo } from "@/components/ConteudoEstudoAtivo";
 import { FaixaEstudoAtivo } from "@/components/FaixaEstudoAtivo";
+import { useEdital } from "@/lib/edital";
+import { modoHoje, telaBloqueadaParaEstudoAtivo } from "@/lib/estudo-ativo";
+import { useEstudos } from "@/lib/plano-edital";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { PARTE_DA_TELA, ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
 import { parteDaMateria } from "@/lib/leis-resumidas";
@@ -65,6 +69,16 @@ export function AppShell({
         ? parteDaMateria(busca.materia)
         : undefined;
   const telaAtiva = telaDaRota(pathname, parteAtiva);
+  // Anti-vazamento de banca: estudo de outra banca ativo troca o
+  // conteúdo de Leis/Básicas/Redação/Treinar/Revisar pelo dele.
+  const { edital } = useEdital();
+  const estudos = useEstudos();
+  const { modo, estudo: estudoAtivo } = modoHoje(
+    estudos,
+    edital.bancaAtiva ?? "",
+    edital.cargoAtivo ?? "",
+  );
+  const bloqueada = telaBloqueadaParaEstudoAtivo(pathname, modo);
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -137,7 +151,16 @@ export function AppShell({
         <h1 className="text-2xl font-bold sm:text-3xl">{titulo}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>
         <div className="mt-5"><FaixaEstudoAtivo /></div>
-        <div className="space-y-5">{children}</div>
+        <div className="space-y-5">
+          {bloqueada && estudoAtivo ? <ConteudoEstudoAtivo estudo={estudoAtivo} /> : bloqueada ? (
+            <p className="rounded-xl border border-border bg-card p-4 text-sm">
+              Sem estudo salvo para esta banca/cargo: o conteúdo de outra banca não aparece aqui.
+              Escolha o cargo em Meu objetivo ou abra Meus editais.
+            </p>
+          ) : (
+            children
+          )}
+        </div>
       </main>
     </div>
   );
