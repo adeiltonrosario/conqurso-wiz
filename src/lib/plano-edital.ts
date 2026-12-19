@@ -44,6 +44,8 @@ export type EstudoEdital = {
   cargo: CargoEdital;
   materias: MateriaEdital[];
   horasLiquidas: HorasLiquidas;
+  /** Primeiro dia do plano (yyyy-mm-dd); o plano é remontado dele. */
+  planoInicio?: string;
   plano: DiaPlano[];
   /** Progresso deste estudo: "data|índice do bloco" → feito. Não mistura. */
   feitos: Record<string, boolean>;
@@ -137,6 +139,7 @@ export function criarEstudo(
     cargo,
     materias,
     horasLiquidas: horas,
+    planoInicio: inicioIso ?? isoData(new Date()),
     plano: montarPlano(materias, horas, cargo.dataProva ?? edital.dataProva, inicioIso),
     feitos: {},
   };
@@ -147,6 +150,7 @@ export function remontarPlano(estudo: EstudoEdital, horas: HorasLiquidas, inicio
   return {
     ...estudo,
     horasLiquidas: horas,
+    planoInicio: inicioIso ?? isoData(new Date()),
     plano: montarPlano(estudo.materias, horas, estudo.dataProva, inicioIso),
   };
 }
@@ -200,17 +204,52 @@ export function parseEstudos(json: string | null): EstudoEdital[] {
   try {
     const valor = JSON.parse(json) as unknown;
     if (!Array.isArray(valor)) return [];
-    return valor.filter(
-      (e): e is EstudoEdital =>
-        !!e &&
-        typeof e === "object" &&
-        typeof (e as EstudoEdital).id === "string" &&
-        !!(e as EstudoEdital).cargo &&
-        Array.isArray((e as EstudoEdital).materias),
-    );
+    return valor
+      .filter(
+        (e): e is EstudoEdital =>
+          !!e &&
+          typeof e === "object" &&
+          typeof (e as EstudoEdital).id === "string" &&
+          !!(e as EstudoEdital).cargo &&
+          Array.isArray((e as EstudoEdital).materias),
+      )
+      .map((e) => {
+        // Guardado compacto (sem o plano inteiro, que enchia o
+        // armazenamento do aparelho): remonta dos dados do estudo.
+        const inicio =
+          e.planoInicio ??
+          (Array.isArray(e.plano) ? e.plano[0]?.data : undefined) ??
+          isoData(new Date(e.criadoEm || Date.now()));
+        const plano =
+          Array.isArray(e.plano) && e.plano.length > 0
+            ? e.plano
+            : montarPlano(e.materias, e.horasLiquidas ?? 2, e.dataProva, inicio);
+        return { ...e, planoInicio: inicio, plano, feitos: e.feitos ?? {} };
+      });
   } catch {
     return [];
   }
+}
+
+/**
+ * Forma guardada no aparelho/nuvem: sem o array do plano (centenas de
+ * dias × blocos), que é remontado na leitura. Era isso que estourava
+ * o armazenamento e o plano de outra banca não criava nem iniciava.
+ */
+export function serializarEstudos(estudos: EstudoEdital[]): string {
+  return JSON.stringify(
+    estudos.map((e) => ({
+      ...e,
+      planoInicio: e.planoInicio ?? e.plano[0]?.data ?? isoData(new Date(e.criadoEm || Date.now())),
+      plano: undefined,
+    })),
+  );
+}
+
+/** Compacta um JSON de estudos vindo da nuvem (formato antigo, com plano). */
+export function compactarEstudosJson(json: string): string {
+  const estudos = parseEstudos(json);
+  return estudos.length > 0 ? serializarEstudos(estudos) : json;
 }
 
 export function lerEstudos(): EstudoEdital[] {
@@ -218,10 +257,20 @@ export function lerEstudos(): EstudoEdital[] {
   return parseEstudos(window.localStorage.getItem(KEY));
 }
 
-export function salvarEstudos(estudos: EstudoEdital[]): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(KEY, JSON.stringify(estudos));
+/**
+ * Salva no aparelho e avisa a nuvem. Retorna false quando o
+ * armazenamento está cheio — quem chamou mostra o erro, nunca
+ * finge que criou/iniciou o plano.
+ */
+export function salvarEstudos(estudos: EstudoEdital[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(KEY, serializarEstudos(estudos));
+  } catch {
+    return false;
+  }
   window.dispatchEvent(new Event(EVENTO_ESTUDOS));
+  return true;
 }
 
 import { useEffect, useState } from "react";

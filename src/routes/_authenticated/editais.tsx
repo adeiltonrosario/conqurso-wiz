@@ -109,14 +109,24 @@ function Pagina() {
       return;
     }
     const estudo = criarEstudo(edital, cargo, materias, horas);
-    salvarEstudos([...lerEstudos(), estudo]);
+    if (!salvarEstudos([...lerEstudos(), estudo])) {
+      toast.error(
+        "Não salvou: o armazenamento do aparelho está cheio. Nada foi criado — libere espaço e toque em Salvar de novo.",
+      );
+      return;
+    }
     setSelecionado(estudo.id);
     setEdital(null);
-    toast.success(`Estudo criado: ${cargo.nome}. Só esse cargo entrou.`);
+    // Salvar já inicia: ativa banca/cargo deste estudo no aplicativo.
+    definirFiltro({ banca: estudo.banca ?? "", cargo: estudo.cargo.nome });
+    toast.success(`Plano criado e iniciado: ${cargo.nome}. Só esse cargo entrou.`);
   };
 
-  const atualizarEstudo = (novo: EstudoEdital) =>
-    salvarEstudos(lerEstudos().map((e) => (e.id === novo.id ? novo : e)));
+  const atualizarEstudo = (novo: EstudoEdital) => {
+    if (!salvarEstudos(lerEstudos().map((e) => (e.id === novo.id ? novo : e)))) {
+      toast.error("Não salvou: o armazenamento do aparelho está cheio.");
+    }
+  };
 
   // Conferência mostra só as gavetas do cargo escolhido.
   const cargoEscolhido = edital?.cargos.find((c) => c.id === cargoId) ?? edital?.cargos[0] ?? null;
@@ -182,10 +192,42 @@ function Pagina() {
                     ))}
                     <Button
                       size="sm"
+                      className="bg-[#14532d] font-bold text-white hover:bg-[#14532d]/90"
+                      onClick={() => {
+                        // Salvar e iniciar aqui no cartão do cargo:
+                        // grava o plano e ativa banca/cargo no aplicativo.
+                        if (
+                          !salvarEstudos(
+                            lerEstudos().map((e) =>
+                              e.id === estudo.id ? remontarPlano(e, estudo.horasLiquidas) : e,
+                            ),
+                          )
+                        ) {
+                          toast.error(
+                            "Não salvou: o armazenamento do aparelho está cheio.",
+                          );
+                          return;
+                        }
+                        definirFiltro({
+                          banca: estudo.banca ?? "",
+                          cargo: estudo.cargo.nome,
+                        });
+                        toast.success(`Plano salvo e iniciado: ${estudo.cargo.nome}.`);
+                      }}
+                    >
+                      Salvar e iniciar plano
+                    </Button>
+                    <Button
+                      size="sm"
                       variant="outline"
                       onClick={() => {
-                        salvarEstudos(lerEstudos().filter((e) => e.id !== estudo.id));
-                        setSelecionado(null);
+                        if (
+                          salvarEstudos(lerEstudos().filter((e) => e.id !== estudo.id))
+                        ) {
+                          setSelecionado(null);
+                        } else {
+                          toast.error("Não apagou: o armazenamento do aparelho está cheio.");
+                        }
                       }}
                     >
                       <Trash2 className="mr-1 h-4 w-4" /> Apagar este estudo
@@ -316,6 +358,37 @@ function Pagina() {
                   {cargo.turno ? ` · ${cargo.turno}` : ""}
                 </button>
               ))}
+            </div>
+
+            {/* Depois de selecionar o cargo, a ação fica aqui, visível:
+                salvar e iniciar o plano — sem precisar rolar até o fim. */}
+            <div className="grid gap-2 rounded-xl border border-[#14532d] bg-[#dcfce7] p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#14532d]">Crie seu plano:</span>
+                {([2, 3, 4] as HorasLiquidas[]).map((h) => (
+                  <Button
+                    key={h}
+                    size="sm"
+                    variant={horas === h ? "default" : "outline"}
+                    onClick={() => setHoras(h)}
+                  >
+                    {h}h líquidas
+                  </Button>
+                ))}
+              </div>
+              <Button
+                className="w-full bg-[#14532d] py-6 text-base font-bold text-white hover:bg-[#14532d]/90"
+                onClick={salvar}
+                disabled={semGaveta.length > 0 || edital.cargos.length === 0}
+              >
+                Salvar e iniciar meu plano
+                {cargoEscolhido ? ` — ${cargoEscolhido.nome}` : ""}
+              </Button>
+              {semGaveta.length > 0 && (
+                <p className="text-sm font-bold text-[#713f12]">
+                  Antes de salvar: decida os {semGaveta.length} tópico(s) sem gaveta abaixo.
+                </p>
+              )}
             </div>
 
             {[...new Set(materiasVisiveis.map((m) => m.grupo))].map((grupo) => (

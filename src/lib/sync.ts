@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { CHAVES, carregarEstado, salvarEstado, type ChaveEstado } from "./sync.functions";
 import { migrarAnexosParaNuvem } from "./anexos-store";
 import { limparAcervoLocal, limparAcervoNaNuvem } from "./limpeza-acervo";
+import { compactarEstudosJson } from "./plano-edital";
 
 /**
  * Sincroniza o estado de estudo (acervo, revisão, leituras e trilha) entre o
@@ -94,15 +95,29 @@ export function SincronizaEstado() {
         } catch (erro) {
           console.error("Falha ao limpar o acervo", erro);
         }
-        for (const chave of CHAVES) {
-          const remoto = nuvem.get(chave) ?? null;
-          const local = window.localStorage.getItem(MAPA[chave].storage);
-          if (!vazio(remoto)) {
-            window.localStorage.setItem(MAPA[chave].storage, remoto!);
-            window.dispatchEvent(new Event(MAPA[chave].evento));
-          } else if (!vazio(local)) {
-            // Primeira entrada: migra o que já existia no aparelho para a conta.
-            await salvarEstado({ data: { chave, json: local! } });
+        // Estudos (planos) primeiro e cada chave isolada: uma chave
+        // pesada com armazenamento cheio não pode bloquear as outras
+        // — era assim que o plano de outra banca não iniciava.
+        const ordem = [...CHAVES].sort((a, b) =>
+          a === "estudos-edital" ? -1 : b === "estudos-edital" ? 1 : 0,
+        );
+        for (const chave of ordem) {
+          try {
+            const remotoBruto = nuvem.get(chave) ?? null;
+            const remoto =
+              chave === "estudos-edital" && remotoBruto
+                ? compactarEstudosJson(remotoBruto)
+                : remotoBruto;
+            const local = window.localStorage.getItem(MAPA[chave].storage);
+            if (!vazio(remoto)) {
+              window.localStorage.setItem(MAPA[chave].storage, remoto!);
+              window.dispatchEvent(new Event(MAPA[chave].evento));
+            } else if (!vazio(local)) {
+              // Primeira entrada: migra o que já existia no aparelho para a conta.
+              await salvarEstado({ data: { chave, json: local! } });
+            }
+          } catch (erro) {
+            console.error(`Falha ao aplicar ${chave} da nuvem`, erro);
           }
         }
       } catch (erro) {
