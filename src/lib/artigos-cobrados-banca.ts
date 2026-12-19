@@ -102,13 +102,50 @@ export function artigosCobradosDaMateria(
     .map(({ numero: _numero, ...resto }) => resto);
 }
 
-/** Artigo citado explicitamente numa questão (assunto/enunciado), ou null. */
+/** Ordinal só até o art. 9º; do 10 em diante, número seco (art. 37). */
+function rotuloNumeroArtigo(numero: number): string {
+  return numero <= 9 ? `${numero}º` : `${numero}`;
+}
+
+/**
+ * Artigo citado explicitamente numa questão (assunto/enunciado), com
+ * inciso/parágrafo quando a própria questão cita — forma do print
+ * Constitucional VUNESP: artigo + inciso que decide com ★ na tabela
+ * Por prova. Sem citação explícita, null: inciso não é inventado.
+ * Formas aceitas: "art. 5º, inciso LXVII", "art. 37, XXI",
+ * "inciso XXI do art. 37", "art. 7º, § 2º", "art. 344, parágrafo único".
+ */
 export function artigoDaQuestao(q: QuestaoParaArtigo): string | null {
   const texto = `${q.assunto ?? ""} ${q.enunciado}`;
+  const sigla =
+    "(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\\s*)?8\\.112(?:/1990)?)?";
+  // Inciso antes do artigo: "inciso XXI do art. 37 da Constituição".
+  const antes = texto.match(
+    new RegExp(
+      `\\binciso\\s+([IVXLCDM]{1,7})\\b[^.]{0,30}?\\bart(?:igo)?\\.?\\s*(\\d{1,4})\\s*[ºo]?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
+      "i",
+    ),
+  );
+  if (antes?.[2]) {
+    const lei = leiDoArtigo(antes[3], q.materia);
+    if (lei) return `art. ${rotuloNumeroArtigo(Number(antes[2]))}, inciso ${antes[1]!.toUpperCase()} — ${lei}`;
+  }
   const m = texto.match(
-    /\bart(?:igo)?\.?\s*(\d{1,4})\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/i,
+    new RegExp(
+      `\\bart(?:igo)?\\.?\\s*(\\d{1,4})\\s*[ºo]?(?:\\s*,\\s*(?:inciso\\s+([IVXLCDM]{1,7})\\b|§\\s*(\\d{1,2})\\s*[ºo]?|(par[áa]grafo [úu]nico)|([IVXLCDM]{1,7})\\b))?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
+      "i",
+    ),
   );
   if (!m?.[1]) return null;
-  const lei = leiDoArtigo(m[2], q.materia);
-  return lei ? `art. ${Number(m[1])} — ${lei}` : null;
+  const lei = leiDoArtigo(m[6], q.materia);
+  if (!lei) return null;
+  const inciso = m[2] ?? m[5];
+  const detalhe = inciso
+    ? `, inciso ${inciso.toUpperCase()}`
+    : m[3]
+      ? `, § ${Number(m[3])}º`
+      : m[4]
+        ? ", parágrafo único"
+        : "";
+  return `art. ${rotuloNumeroArtigo(Number(m[1]))}${detalhe} — ${lei}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { artigosCobradosDaMateria } from "./artigos-cobrados-banca";
+import { artigoDaQuestao, artigosCobradosDaMateria } from "./artigos-cobrados-banca";
 
 const q = (over: Partial<Parameters<typeof artigosCobradosDaMateria>[0][number]>) => ({
   prova: "SERES/PE",
@@ -28,6 +28,27 @@ describe("artigos cobrados por banca", () => {
       provas: 2,
     });
     expect(artigos).toHaveLength(2);
+  });
+
+  it("artigo com inciso/parágrafo citado, forma Constitucional VUNESP", () => {
+    const cons = (enunciado: string) =>
+      artigoDaQuestao(q({ materia: "Direito Constitucional", enunciado }));
+    expect(cons("Nos termos do art. 5º, inciso LXVII, da Constituição Federal, é vedada a prisão civil.")).toBe(
+      "art. 5º, inciso LXVII — Constituição Federal",
+    );
+    expect(cons("Conforme o inciso XXI do art. 37 da Constituição, a licitação é regra.")).toBe(
+      "art. 37, inciso XXI — Constituição Federal",
+    );
+    expect(cons("Direitos sociais do trabalhador (art. 7º)")).toBe(
+      "art. 7º — Constituição Federal",
+    );
+    expect(
+      artigoDaQuestao(
+        q({ materia: "Direito Penal", enunciado: "O art. 344, parágrafo único, do Código Penal aumenta a pena." }),
+      ),
+    ).toBe("art. 344, parágrafo único — Código Penal");
+    // Sem citação explícita, nada inventado.
+    expect(cons("Sobre nacionalidade, assinale a alternativa correta.")).toBeNull();
   });
 
   it("matéria sem artigo identificado devolve vazio, sem inventar", () => {
