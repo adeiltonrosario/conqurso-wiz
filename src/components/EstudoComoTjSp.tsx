@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
 import { LeisEstudoEsboco } from "@/components/LeisEstudoEsboco";
+import { CartaoFormasTeseBanca } from "@/components/CartaoFormasTeseBanca";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
@@ -635,6 +636,9 @@ export function EstudoComoTjSp({
           {aba === "Questões" && treino}
           {aba === "Prova" && <ProvaDoEstudo questoes={questoes} provas={provas} estudoId={estudoId} banca={banca} />}
           {aba === "Padrões" && (
+            <div className="grid gap-3">
+            {/* Mesmo cartão da VUNESP, conteúdo contado desta banca. */}
+            <CartaoFormasTeseBanca banca={banca} />
             <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
               <p className="font-bold">{comoBancaCobra.titulo}</p>
               <p className="text-sm">{comoBancaCobra.regra}</p>
@@ -661,6 +665,7 @@ export function EstudoComoTjSp({
                     ))}
                 </div>
               )}
+            </div>
             </div>
           )}
           {aba === "Direto ao ponto" && <DiretoAoPonto questoes={questoes} />}
