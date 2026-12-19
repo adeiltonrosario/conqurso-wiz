@@ -11,6 +11,7 @@ import {
   cartaoIdentidade,
   juntarTopico,
   lerEdital,
+  materiasDoCargo,
   moverTopico,
   type EditalLido,
   type MateriaEdital,
@@ -115,6 +116,9 @@ function Pagina() {
   const atualizarEstudo = (novo: EstudoEdital) =>
     salvarEstudos(lerEstudos().map((e) => (e.id === novo.id ? novo : e)));
 
+  // Conferência mostra só as gavetas do cargo escolhido.
+  const cargoEscolhido = edital?.cargos.find((c) => c.id === cargoId) ?? edital?.cargos[0] ?? null;
+  const materiasVisiveis = materiasDoCargo(materias, cargoEscolhido);
   const estudoAberto = estudos.find((e) => e.id === selecionado) ?? null;
   const hoje = new Date().toISOString().slice(0, 10);
   const diaDeHoje = estudoAberto?.plano.find((d) => d.data >= hoje) ?? estudoAberto?.plano[0];
@@ -299,10 +303,10 @@ function Pagina() {
               ))}
             </div>
 
-            {[...new Set(materias.map((m) => m.grupo))].map((grupo) => (
+            {[...new Set(materiasVisiveis.map((m) => m.grupo))].map((grupo) => (
               <div key={grupo || "sem-grupo"} className="grid gap-2">
                 {grupo && <p className="text-sm font-bold uppercase tracking-wide">{grupo}</p>}
-                {materias
+                {materiasVisiveis
                   .filter((m) => m.grupo === grupo)
                   .map((materia) => (
                     <div key={materia.id} className="rounded-lg border border-border">

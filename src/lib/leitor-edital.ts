@@ -29,6 +29,8 @@ export type MateriaEdital = {
   /** Grupo do edital: "Conhecimentos Gerais", "Conhecimentos Específicos"… */
   grupo: string;
   topicos: TopicoEdital[];
+  /** Códigos dos cargos a que esta matéria pertence; vazio = todos. */
+  cargos?: string[];
 };
 
 export type CargoEdital = {
@@ -138,6 +140,23 @@ const MATERIAS_CONHECIDAS = [
   "Arquivologia",
   "Administração Pública",
   "Legislação Interna",
+  "Contabilidade Geral",
+  "Noções de Direito Constitucional",
+  "Noções de Direito Administrativo",
+  "Noções de Direito Penal",
+  "Noções de Direito Processual Penal",
+  "Noções de Direito Processual Civil",
+  "Noções de Direito do Trabalho",
+  "Noções de Direito Processual do Trabalho",
+  "Noções de Direito Processual de Trabalho",
+  "Noções de Administração Pública",
+  "Medicina Legal",
+  "Direito Tributário",
+  "Direito Empresarial",
+  "Banco de Dados",
+  "Psicologia Clínica",
+  "Psicologia Organizacional",
+  "Fundamentos do Serviço Social",
 ];
 
 function tituloBonito(nome: string): string {
@@ -392,9 +411,11 @@ function extrairCargos(texto: string): CargoEdital[] {
  */
 function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta: TopicoEdital[] } {
   const inicioConteudo = (() => {
-    const idx = texto.search(
-      /objetos de avalia[çc][ãa]o|conte[úu]do program[áa]tico|conhecimentos gerais|conhecimentos b[áa]sicos/i,
-    );
+    // Anexo de conteúdo primeiro: a tabela de provas cita "Conhecimentos
+    // Básicos/Específicos" muito antes e geraria gaveta fantasma.
+    const anexo = texto.search(/anexo\s+ii\s+conte[úu]do program[áa]tico/i);
+    if (anexo >= 0) return anexo;
+    const idx = texto.search(/objetos de avalia[çc][ãa]o|conhecimentos gerais|conhecimentos b[áa]sicos/i);
     return idx >= 0 ? idx : 0;
   })();
   const trecho = texto.slice(inicioConteudo);
@@ -406,28 +427,66 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
 
   const nomesOrdenados = [...MATERIAS_CONHECIDAS].sort((a, b) => b.length - a.length);
   const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Cabeçalhos na ordem do edital, incluindo a seção de cada cargo:
+  // Cebraspe "22.2.3 CARGO 1: AGENTE DE POLÍCIA", FCC "Conhecimentos
+  // Básicos para os Cargos: 01 – ..., 02 – ..." / "para o Cargo: 08 – ..."
+  // e "Conhecimentos Específicos 08 – Técnico...". A matéria guarda os
+  // cargos da seção onde apareceu; sem seção de cargo, vale para todos.
   const cabecalho = new RegExp(
-    `(conhecimentos gerais|conhecimentos espec[íi]ficos|conhecimentos b[áa]sicos)(?:\\s+para os cargos)?\\s*:?|(${nomesOrdenados
-      .map(escapar)
-      .join("|")})\\s*(?:\\([^)]{0,60}\\))?\\s*:`,
+    [
+      String.raw`\bcargo\s+(\d{1,2})\s*:\s*[A-ZÀ-Ú][A-ZÀ-Ú ]{3,50}?(?=\s+\d+\.\d|\s+NOÇÕES|\s+DIREITO|\s+LÍNGUA|$)`,
+      String.raw`(conhecimentos b[áa]sicos)\s+para os cargos\s*:\s*(?=[^.]{0,600}?\b\d{1,2}\s*[–—-])([^.]{0,600}?)\.`,
+      String.raw`(conhecimentos b[áa]sicos)\s+para o cargo\s*:\s*(\d{1,2})\s*[–—-]\s*[^.]{0,90}?\.`,
+      String.raw`(conhecimentos espec[íi]ficos)\s+(\d{1,2})\s*[–—-]\s*(?:Analista|T[ée]cnico)[^.]{0,90}?(?=\s+(?:Noções|Direito|Língua|Matemática|Administração|Banco|DevOps|Psicologia|Fundamentos|Contabilidade|Engenharia|Serviço|Tecnologia)\b)`,
+      String.raw`(conhecimentos gerais|conhecimentos espec[íi]ficos|conhecimentos b[áa]sicos)\s*:?`,
+      String.raw`noções de direito(?=\s+(?:legislação|noções)\b)`,
+      `(${nomesOrdenados.map(escapar).join("|")})\\s*(?:\\([^)]{0,60}\\))?\\s*:`,
+    ].join("|"),
     "gi",
   );
 
-  const partes: { tipo: "grupo" | "materia"; nome: string; corpo: string }[] = [];
+  type Parte = { tipo: "grupo" | "materia" | "cargo"; nome: string; corpo: string; cargos: string[] };
+  const partes: Parte[] = [];
   let ultimoFim = 0;
   let ultimoNome: string | null = null;
-  let ultimoTipo: "grupo" | "materia" = "materia";
+  let ultimoTipo: Parte["tipo"] = "materia";
+  let escopo: string[] = [];
+  let ultimoEscopo: string[] = [];
   for (const m of trecho.matchAll(cabecalho)) {
     if (ultimoNome !== null) {
-      partes.push({ tipo: ultimoTipo, nome: ultimoNome, corpo: trecho.slice(ultimoFim, m.index) });
+      partes.push({ tipo: ultimoTipo, nome: ultimoNome, corpo: trecho.slice(ultimoFim, m.index), cargos: ultimoEscopo });
     }
-    const nome = (m[1] ?? m[2])!;
-    ultimoTipo = /^conhecimentos/i.test(nome) ? "grupo" : "materia";
-    ultimoNome = nome;
+    if (m[1]) {
+      escopo = [String(Number(m[1]))];
+      ultimoTipo = "cargo";
+      ultimoNome = `cargo ${m[1]}`;
+    } else if (m[2]) {
+      escopo = [...m[3]!.matchAll(/\b(\d{1,2})\s*[–—-]/g)].map((c) => String(Number(c[1])));
+      ultimoTipo = "grupo";
+      ultimoNome = m[2];
+    } else if (m[4]) {
+      escopo = [String(Number(m[5]))];
+      ultimoTipo = "grupo";
+      ultimoNome = m[4];
+    } else if (m[6]) {
+      escopo = [String(Number(m[7]))];
+      ultimoTipo = "grupo";
+      ultimoNome = m[6];
+    } else if (m[8]) {
+      ultimoTipo = "grupo";
+      ultimoNome = m[8];
+    } else if (/^noções de direito$/i.test(m[0].trim())) {
+      ultimoTipo = "grupo";
+      ultimoNome = "Noções de Direito";
+    } else {
+      ultimoTipo = "materia";
+      ultimoNome = m[9]!;
+    }
+    ultimoEscopo = escopo;
     ultimoFim = m.index! + m[0].length;
   }
   if (ultimoNome !== null) {
-    partes.push({ tipo: ultimoTipo, nome: ultimoNome, corpo: trecho.slice(ultimoFim) });
+    partes.push({ tipo: ultimoTipo, nome: ultimoNome, corpo: trecho.slice(ultimoFim), cargos: ultimoEscopo });
   }
 
   const topicosDoCorpo = (corpo: string): TopicoEdital[] => {
@@ -464,13 +523,20 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
   };
 
   for (const parte of partes) {
+    if (parte.tipo === "cargo") {
+      grupo = "";
+      continue;
+    }
     if (parte.tipo === "grupo") {
       grupo = tituloBonito(parte.nome);
       continue;
     }
     const nome = tituloBonito(parte.nome);
     const existente = materias.find(
-      (m) => semAcento(m.nome) === semAcento(nome) && semAcento(m.grupo) === semAcento(grupo),
+      (m) =>
+        semAcento(m.nome) === semAcento(nome) &&
+        semAcento(m.grupo) === semAcento(grupo) &&
+        (m.cargos ?? []).join(",") === parte.cargos.join(","),
     );
     const topicos = topicosDoCorpo(parte.corpo);
     if (existente) {
@@ -478,12 +544,26 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
       if (existente.topicos.length === 0) existente.topicos = topicos;
       atual = existente;
     } else {
-      atual = { id: novoId("materia"), nome, grupo, topicos };
+      atual = { id: novoId("materia"), nome, grupo, topicos, cargos: parte.cargos };
       materias.push(atual);
     }
   }
   void atual;
-  return { materias, semGaveta };
+  // "Administração Pública:" citado dentro do corpo de "Noções de
+  // Administração Pública" não é gaveta nova: nome contido em outro do
+  // mesmo grupo e cargo cai fora.
+  const limpas = materias.filter(
+    (m) =>
+      !materias.some(
+        (outra) =>
+          outra !== m &&
+          semAcento(outra.grupo) === semAcento(m.grupo) &&
+          (outra.cargos ?? []).join(",") === (m.cargos ?? []).join(",") &&
+          semAcento(outra.nome).endsWith(semAcento(m.nome)) &&
+          outra.nome.length > m.nome.length,
+      ),
+  );
+  return { materias: limpas, semGaveta };
 }
 
 /**
@@ -574,6 +654,21 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
       paginas,
     },
   };
+}
+
+/**
+ * Só as matérias do cargo escolhido: matéria de seção de outro cargo
+ * (Arquivologia do Escrivão, Específicos do Analista) não entra.
+ * Matéria sem seção de cargo vale para todos.
+ */
+export function materiasDoCargo(materias: MateriaEdital[], cargo: CargoEdital | null | undefined): MateriaEdital[] {
+  if (!cargo) return materias;
+  const codigo = cargo.codigo ? String(Number(cargo.codigo)) : "";
+  const doCargo = materias.filter(
+    (m) => !m.cargos?.length || (codigo !== "" && m.cargos.includes(codigo)),
+  );
+  // Se o filtro esvaziar (edital sem seção por cargo reconhecida), não some tudo.
+  return doCargo.length > 0 ? doCargo : materias;
 }
 
 /** Cartão de identidade do concurso, como aprovado para o topo do estudo. */

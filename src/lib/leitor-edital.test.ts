@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apagarTopico, cartaoIdentidade, juntarTopico, lerEdital, moverTopico } from "./leitor-edital";
+import { apagarTopico, cartaoIdentidade, juntarTopico, lerEdital, materiasDoCargo, moverTopico } from "./leitor-edital";
 import { alternarFeito, criarEstudo, montarPlano } from "./plano-edital";
 
 const PENAL = `
@@ -299,5 +299,63 @@ Noções de Informática: Windows. Redes de computadores. Segurança.
     expect(cartao).toContain("Cuiabá/MT");
     expect(cartao).toContain("4h30 de duração");
     expect(cartao).not.toContain("23h59");
+  });
+});
+
+describe("limpeza das gavetas por cargo (trechos reais)", () => {
+  it("PC PE: Agente só com matérias do Cargo 1, sem Arquivologia/Medicina Legal", () => {
+    const texto = `EDITAL concurso público Cebraspe. 45 vagas no cargo de Delegado de Polícia, de 1.200 vagas no cargo de Agente de Polícia e de 70 vagas no cargo de Escrivão de Polícia.
+    22 DOS OBJETOS DE AVALIAÇÃO 22.2.3 CARGO 1: AGENTE DE POLÍCIA 22.2.3.1 NOÇÕES DE DIREITO
+    LEGISLAÇÃO ESTADUAL: 1 Constituição do Estado. 2 Estatuto do Policial Civil.
+    NOÇÕES DE DIREITO PENAL: 1 Princípios básicos. 2 Crime e contravenção penal.
+    22.2.3.2 CONHECIMENTOS ESPECÍFICOS
+    LÍNGUA PORTUGUESA: 1 Compreensão de textos. 2 Ortografia oficial.
+    CONTABILIDADE GERAL: 1 Conceitos de contabilidade. 2 Patrimônio.
+    ESTATÍSTICA: 1 Estatística descritiva. 2 Probabilidade.
+    22.2.4 CARGO 2: DELEGADO DE POLÍCIA
+    DIREITO PENAL: 1 Teoria do crime. 2 Penas. MEDICINA LEGAL: 1 Tanatologia. 2 Traumatologia.
+    22.2.5 CARGO 3: ESCRIVÃO DE POLÍCIA
+    ARQUIVOLOGIA: 1 Gestão de documentos. 2 Arquivos correntes.`;
+    const r = lerEdital(texto, 96);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const agente = r.edital.cargos.find((c) => /Agente/.test(c.nome))!;
+    const nomes = materiasDoCargo(r.edital.materias, agente).map((m) => m.nome);
+    expect(nomes).toEqual([
+      "Legislação Estadual",
+      "Noções de Direito Penal",
+      "Língua Portuguesa",
+      "Contabilidade Geral",
+      "Estatística",
+    ]);
+  });
+
+  it("TRT: cargo 08 só com Básicos dele e Específicos do Técnico, não do Analista", () => {
+    const texto = `EDITAL Nº 01/2026 concurso público cadastro de reserva Fundação Carlos Chagas.
+    01 | Analista Judiciário – Área Judiciária | Cadastro de Reserva1 | - | -
+    08 | Técnico Judiciário – Área Administrativa | Cadastro de Reserva1 | - | -
+    ANEXO II CONTEÚDO PROGRAMÁTICO
+    Conhecimentos Básicos para os Cargos: 01 – Analista Judiciário – Área Judiciária.
+    Língua Portuguesa: Redação Oficial. Ortografia e acentuação. Crase.
+    Conhecimentos Básicos para o Cargo: 08 – Técnico Judiciário – Área Administrativa.
+    Língua Portuguesa: Redação Oficial. Ortografia e acentuação. Crase.
+    Noções de Informática: Windows. Redes de computadores. Segurança.
+    Conhecimentos Específicos 01 – Analista Judiciário – Área Judiciária
+    Direito do Trabalho: Dos princípios e fontes. Da relação de trabalho.
+    Direito Civil: Da Pessoa Natural. Dos Bens.
+    Conhecimentos Específicos 08 – Técnico Judiciário – Área Administrativa
+    Noções de Direito Constitucional: Da aplicabilidade das normas. Princípios fundamentais.
+    Noções de Direito do Trabalho: Dos princípios e fontes. Da relação de trabalho.`;
+    const r = lerEdital(texto, 51);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const tecnico = r.edital.cargos.find((c) => c.codigo === "08")!;
+    const nomes = materiasDoCargo(r.edital.materias, tecnico).map((m) => `${m.grupo} :: ${m.nome}`);
+    expect(nomes).toEqual([
+      "Conhecimentos Básicos :: Língua Portuguesa",
+      "Conhecimentos Básicos :: Noções de Informática",
+      "Conhecimentos Específicos :: Noções de Direito Constitucional",
+      "Conhecimentos Específicos :: Noções de Direito do Trabalho",
+    ]);
   });
 });

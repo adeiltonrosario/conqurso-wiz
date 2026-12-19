@@ -5,7 +5,7 @@
  * Cada edital+cargo tem seus blocos e seu progresso:
  * "Cada edital, seus blocos; matéria igual aproveita, progresso não mistura."
  */
-import type { CargoEdital, EditalLido, MateriaEdital } from "./leitor-edital";
+import { materiasDoCargo, type CargoEdital, type EditalLido, type MateriaEdital } from "./leitor-edital";
 
 export type HorasLiquidas = 2 | 3 | 4;
 
@@ -112,10 +112,12 @@ export function montarPlano(
 export function criarEstudo(
   edital: EditalLido,
   cargo: CargoEdital,
-  materias: MateriaEdital[],
+  materiasBrutas: MateriaEdital[],
   horas: HorasLiquidas,
   inicioIso?: string,
 ): EstudoEdital {
+  // Um cargo só: matéria de outro cargo não entra no estudo nem no plano.
+  const materias = materiasDoCargo(materiasBrutas, cargo);
   return {
     id: `estudo-${Date.now()}`,
     criadoEm: Date.now(),
