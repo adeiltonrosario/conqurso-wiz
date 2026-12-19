@@ -59,6 +59,9 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
           const cargoAcervo = cargoFcc === "01" ? "Analista Judiciário" : cargoFcc === "09" ? "Técnico TI" : "Técnico Administrativo";
           return todas.filter((q) => q.cargo === cargoAcervo) as never;
         }}
+        carregarQuestoesContagem={async () =>
+          (await import("@/lib/questoes-trt.json")).default as never
+        }
         treino={<QuestoesTrt estudoId={estudo.id} cargoInicial={cargoFcc === "01" ? "Analista Judiciário" : cargoFcc === "09" ? "Técnico TI" : "Técnico Administrativo"} />}
         hoje={hoje}
         banca={estudo.banca ?? "FCC"}
@@ -88,6 +91,16 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
             ? (await import("@/lib/questoes-cebraspe-agente.json")).default
             : (await import("@/lib/questoes-cebraspe-penal.json")).default) as never
         }
+        carregarQuestoesContagem={async () => {
+          const [agente, penal] = await Promise.all([
+            import("@/lib/questoes-cebraspe-agente.json"),
+            import("@/lib/questoes-cebraspe-penal.json"),
+          ]);
+          const vistas = new Set<string>();
+          return [...(agente.default as { id: string }[]), ...(penal.default as { id: string }[])].filter(
+            (q) => (vistas.has(q.id) ? false : (vistas.add(q.id), true)),
+          ) as never;
+        }}
         treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
         hoje={hoje}
         banca={estudo.banca ?? "Cebraspe"}

@@ -41,6 +41,7 @@ import {
 } from "@/lib/direto-estudo";
 import {
   materiasConformeEdital,
+  materiaDoEditalCorrespondente,
   questaoConformeEdital,
   type MateriaDoEditalCargo,
 } from "@/lib/conformidade-edital";
@@ -870,6 +871,7 @@ export function EstudoComoTjSp({
   comoBancaCobra,
   discursiva,
   carregarQuestoes,
+  carregarQuestoesContagem,
   treino,
   hoje,
   banca,
@@ -886,6 +888,10 @@ export function EstudoComoTjSp({
   comoBancaCobra: ComoBancaCobra;
   discursiva: "redacao" | "estudo-de-caso" | null;
   carregarQuestoes: () => Promise<QuestaoEstudo[]>;
+  /** Conjunto completo da banca só para a CONTAGEM de artigos/assuntos:
+   *  matéria comum conta junta entre cargos (sem recontar duplicado),
+   *  específica separada. Treino/Por prova seguem só do cargo. */
+  carregarQuestoesContagem?: () => Promise<QuestaoEstudo[]>;
   treino: ReactNode;
   hoje: ReactNode;
   banca: string;
@@ -905,11 +911,15 @@ export function EstudoComoTjSp({
   const [abaInterna, setAba] = useState<AbaTreinarEstudo>("Questões");
   const aba = abaFixa ?? abaInterna;
   const [questoes, setQuestoes] = useState<QuestaoEstudo[]>([]);
+  const [questoesContagem, setQuestoesContagem] = useState<QuestaoEstudo[]>([]);
 
   useEffect(() => {
     let vivo = true;
     carregarQuestoes().then((qs) => {
       if (vivo) setQuestoes(qs);
+    });
+    carregarQuestoesContagem?.().then((qs) => {
+      if (vivo) setQuestoesContagem(qs);
     });
     return () => {
       vivo = false;
@@ -921,6 +931,12 @@ export function EstudoComoTjSp({
   // e artigo do edital deste cargo; a banca ordena, o edital filtra.
   const todas = materiasConformeEdital([...comuns, ...especificos], editalMaterias);
   const questoesConformes = questoes.filter((q) => questaoConformeEdital(q, editalMaterias));
+  // Contagem da matéria comum: conjunto completo da banca, filtrado só
+  // pela MATÉRIA do edital deste cargo (o assunto de outro cargo na
+  // mesma matéria comum conta; matéria fora do edital não entra).
+  const contagemConformes = (questoesContagem.length ? questoesContagem : questoes).filter(
+    (q) => editalMaterias.length === 0 || !!materiaDoEditalCorrespondente(q.materia, editalMaterias),
+  );
   const leis = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "leis");
   const basicas = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "basicas");
   const provas = useMemo(() => {
@@ -948,8 +964,9 @@ export function EstudoComoTjSp({
             banca={banca}
             estudoId={estudoId}
             questoes={questoesConformes}
+            questoesContagem={contagemConformes}
             listaMateria={(m) => (
-              <Top7Materia materia={m} banca={banca} questoes={questoesConformes} mostrarArtigos />
+              <Top7Materia materia={m} banca={banca} questoes={contagemConformes} mostrarArtigos />
             )}
           />
           <TabelaPorProva questoes={questoesConformes.filter((q) => parteDaMateriaEstudo(q.materia) === "leis")} />

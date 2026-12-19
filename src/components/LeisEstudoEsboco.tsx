@@ -71,12 +71,17 @@ export function LeisEstudoEsboco({
   banca,
   estudoId = "",
   questoes,
+  questoesContagem,
   listaMateria,
 }: {
   materias: MateriaContada[];
   banca: string;
   estudoId?: string;
   questoes: QuestaoEstudo[];
+  /** Conjunto completo da banca p/ contar matéria comum junta (regra dele:
+   *  comum conta junta sem recontar, específica separada por cargo).
+   *  Sem ele, conta só as questões do cargo. */
+  questoesContagem?: QuestaoEstudo[];
   /** Lista de artigos/assuntos da matéria selecionada (Top 7 da banca). */
   listaMateria: (materia: MateriaContada) => React.ReactNode;
 }) {
@@ -137,9 +142,9 @@ export function LeisEstudoEsboco({
   const artigosCobrados = useMemo(
     () =>
       materia && leiAtiva
-        ? artigosCobradosDaLei(questoes, materia.materia, leiAtiva.titulo)
+        ? artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo)
         : [],
-    [materia, questoes, leiAtiva],
+    [materia, questoes, questoesContagem, leiAtiva],
   );
   const numerosCobrados = useMemo(
     () =>
