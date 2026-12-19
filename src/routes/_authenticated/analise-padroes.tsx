@@ -32,9 +32,11 @@ import {
   PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
+  PRD_PADRAO_UNICO,
   montarTextoParaCopiar,
   opcoesAssunto,
   substituirAssunto,
+  substituirBancaCargo,
   substituirMateria,
 } from "@/lib/prompt-mentor";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
@@ -202,7 +204,11 @@ function AnalisePage() {
   }
   const opcoes = opcoesAssunto(edital, materia);
   const assuntoTrim = assuntoPrompt.trim();
-  const promptComMateria = substituirMateria(promptModelo, materia);
+  const promptComMateria = substituirBancaCargo(
+    substituirMateria(promptModelo, materia),
+    edital.bancaAtiva ?? "",
+    edital.cargoAtivo ?? "",
+  );
   const promptFinal = substituirAssunto(promptComMateria, assuntoPrompt);
 
   async function copiarPrompt() {
@@ -270,6 +276,18 @@ function AnalisePage() {
       <AbasGrupo abas={ABAS_TREINAR} />
       <FiltroConcurso compacto />
       <CartaoFormasDePedirATese />
+      <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
+        <h2 className="font-display text-base font-bold">
+          Padrão único — o prompt/PRD da VUNESP em todas as bancas
+        </h2>
+        <p className="text-sm">{PRD_PADRAO_UNICO}</p>
+        <p className="text-xs text-muted-foreground">
+          Banca e cargo dos prompts abaixo vêm do estudo ativo
+          {edital.bancaAtiva ? `: ${edital.bancaAtiva}` : ""}
+          {edital.cargoAtivo ? ` · ${edital.cargoAtivo}` : ""}. Só o conteúdo da banca
+          muda; o esboço e o método são os mesmos.
+        </p>
+      </section>
       <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2">
           <h2 className="font-display text-base font-bold">Prompt para a IA</h2>

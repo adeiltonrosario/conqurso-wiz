@@ -185,3 +185,13 @@ describe("PROMPT_MATEMATICA_TECELA", () => {
     expect(PROMPT_MATEMATICA_TECELA).toContain("quem gastou mais ou menos");
   });
 });
+
+import { PRD_PADRAO_UNICO, substituirBancaCargo } from "./prompt-mentor";
+describe("padrão único todas as bancas", () => {
+  it("substitui banca e cargo do estudo ativo", () => {
+    expect(substituirBancaCargo("[CARGO]/[BANCA]", "Cebraspe", "Agente de Polícia")).toBe(
+      "Agente de Polícia/Cebraspe",
+    );
+    expect(PRD_PADRAO_UNICO).toContain("todas as bancas");
+  });
+});
