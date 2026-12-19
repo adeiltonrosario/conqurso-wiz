@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { mensagemAudioBanca } from "@/lib/estudo-ativo";
 import { AULA_CEBRASPE_1, ehBancaCebraspe } from "@/lib/aulas-cebraspe";
 import { parteDaMateriaEstudo } from "@/lib/estrutura-estudo";
+import { MateriasCargo } from "@/components/MateriasCargo";
 import {
   alternarFeito,
   chaveBloco,
@@ -81,14 +82,7 @@ export function PlanoEstudoAtivo({
       ) : (
         <p className="text-sm">Sem dias de plano: confira a data da prova em Meus editais.</p>
       )}
-      <div className="grid gap-1">
-        <p className="font-bold">Matérias deste cargo</p>
-        {estudo.materias.map((m) => (
-          <p key={m.id} className="text-sm">
-            ▸ {m.nome} — {m.topicos.length} tópicos{m.grupo ? ` (${m.grupo})` : ""}
-          </p>
-        ))}
-      </div>
+      <MateriasCargo materias={estudo.materias} />
       {ehBancaCebraspe(estudo.banca) ? (
         <div className="grid gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
           <p className="font-bold">Aulas volante — {AULA_CEBRASPE_1.assunto}</p>
