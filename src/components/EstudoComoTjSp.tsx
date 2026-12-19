@@ -1,13 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  BookOpen,
   Brain,
   CalendarClock,
-  Calculator,
-  CalendarDays,
-  ListChecks,
-  PenLine,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,12 +11,10 @@ import { CartaoRevisao } from "@/components/CartaoRevisao";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
 import { filaDeHoje, proximaData, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
-import { classeBotaoMenu } from "@/components/AppShell";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import {
   ABAS_TREINAR_ESTUDO,
-  PARTES_ESTUDO,
   nivelEstrelaAssunto,
   parteDaMateriaEstudo,
   type AbaTreinarEstudo,
@@ -54,15 +47,6 @@ export type ComoBancaCobra = {
   regra: string;
   exemplo: { assunto: string; linhas: string[]; frase: string };
   lacuna: string;
-};
-
-const ICONES: Record<ParteEstudo, typeof CalendarDays> = {
-  hoje: CalendarDays,
-  leis: BookOpen,
-  basicas: Calculator,
-  redacao: PenLine,
-  treinar: ListChecks,
-  revisar: Brain,
 };
 
 const LETRAS = ["A", "B", "C", "D", "E"];
@@ -329,8 +313,8 @@ export function EstudoComoTjSp({
   parteFixa?: ParteEstudo;
   abaFixa?: AbaTreinarEstudo | undefined;
 }) {
-  const [parteInterna, setParte] = useState<ParteEstudo>("hoje");
-  const parte = parteFixa ?? parteInterna;
+  // Um menu só: quem navega é o menu superior do aplicativo.
+  const parte = parteFixa ?? "hoje";
   const [abaInterna, setAba] = useState<AbaTreinarEstudo>("Questões");
   const aba = abaFixa ?? abaInterna;
   const [questoes, setQuestoes] = useState<QuestaoEstudo[]>([]);
@@ -357,26 +341,6 @@ export function EstudoComoTjSp({
 
   return (
     <div className="grid gap-3">
-      {!parteFixa && (
-      <nav aria-label="Partes deste estudo" className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-        {PARTES_ESTUDO.map(({ parte: p, label }) => {
-          const Icone = ICONES[p];
-          return (
-            <button
-              key={p}
-              type="button"
-              aria-current={parte === p ? "page" : undefined}
-              onClick={() => setParte(p)}
-              className={classeBotaoMenu(parte === p)}
-            >
-              <Icone className="size-4 shrink-0" strokeWidth={1.9} />
-              {label}
-            </button>
-          );
-        })}
-      </nav>
-      )}
-
       {parte === "hoje" && hoje}
 
       {(parte === "leis" || parte === "basicas") && (

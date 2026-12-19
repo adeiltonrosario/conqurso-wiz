@@ -3,9 +3,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, FileUp, Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { QuestoesTrt } from "@/components/QuestoesTrt";
-import { QuestoesCebraspe } from "@/components/QuestoesCebraspe";
-import { EstudoComoTjSp } from "@/components/EstudoComoTjSp";
+import { useEdital } from "@/lib/edital";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { extrairTextoPdf } from "@/lib/pdf";
@@ -31,22 +29,6 @@ import {
   type EstudoEdital,
   type HorasLiquidas,
 } from "@/lib/plano-edital";
-import {
-  ANALISE_TRT_COMUNS,
-  ANALISE_TRT_ESPECIFICOS_01,
-  ANALISE_TRT_ESPECIFICOS_08,
-  COMO_BANCA_COBRA_TRT,
-  ehEstudoTrt01,
-  ehEstudoTrt08,
-} from "@/lib/analise-trt";
-import {
-  ANALISE_CEBRASPE_COMUNS,
-  ANALISE_CEBRASPE_ESPECIFICOS_AGENTE,
-  ANALISE_CEBRASPE_ESPECIFICOS_PENAL,
-  COMO_BANCA_COBRA_CEBRASPE,
-  ehEstudoPcPeAgente,
-  ehEstudoPolicialPenal,
-} from "@/lib/analise-cebraspe";
 
 export const Route = createFileRoute("/_authenticated/editais")({
   head: () => ({
@@ -76,6 +58,7 @@ function Cartao({ linhas }: { linhas: string[] }) {
 
 function Pagina() {
   const estudos = useEstudos();
+  const { definirFiltro } = useEdital();
   const [lendo, setLendo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [textoColado, setTextoColado] = useState("");
@@ -163,7 +146,15 @@ function Pagina() {
             <div key={estudo.id} className="grid gap-2">
               <button
                 type="button"
-                onClick={() => setSelecionado(selecionado === estudo.id ? null : estudo.id)}
+                onClick={() => {
+                  const abrindo = selecionado !== estudo.id;
+                  setSelecionado(abrindo ? estudo.id : null);
+                  // Um menu só (19/12/2026): abrir o estudo ativa a
+                  // banca/cargo dele e o menu superior (Hoje, Leis,
+                  // Áreas básicas, Redação, Treinar, Revisar) navega
+                  // o conteúdo dele — sem menu duplicado aqui dentro.
+                  if (abrindo) definirFiltro({ banca: estudo.banca ?? "", cargo: estudo.cargo.nome });
+                }}
                 className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-left"
               >
                 <strong>
@@ -241,40 +232,10 @@ function Pagina() {
                       </p>
                     ))}
                   </div>
-                  {(ehEstudoTrt08(estudo) || ehEstudoTrt01(estudo)) && (
-                    <EstudoComoTjSp
-                      tituloAnalise="Análise contada TRT/FCC — assuntos mais cobrados"
-                      comuns={ANALISE_TRT_COMUNS}
-                      especificos={ehEstudoTrt01(estudo) ? ANALISE_TRT_ESPECIFICOS_01 : ANALISE_TRT_ESPECIFICOS_08}
-                      comoBancaCobra={COMO_BANCA_COBRA_TRT}
-                      discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
-                      carregarQuestoes={async () =>
-                        (await import("@/lib/questoes-trt.json")).default as never
-                      }
-                      treino={<QuestoesTrt estudoId={estudo.id} />}
-                      hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
-                      banca={estudo.banca ?? "FCC"}
-                      estudoId={estudo.id}
-                    />
-                  )}
-                  {(ehEstudoPcPeAgente(estudo) || ehEstudoPolicialPenal(estudo)) && (
-                    <EstudoComoTjSp
-                      tituloAnalise="Análise contada Cebraspe — assuntos mais cobrados"
-                      comuns={ANALISE_CEBRASPE_COMUNS}
-                      especificos={ehEstudoPcPeAgente(estudo) ? ANALISE_CEBRASPE_ESPECIFICOS_AGENTE : ANALISE_CEBRASPE_ESPECIFICOS_PENAL}
-                      comoBancaCobra={COMO_BANCA_COBRA_CEBRASPE}
-                      discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
-                      carregarQuestoes={async () =>
-                        (ehEstudoPcPeAgente(estudo)
-                          ? (await import("@/lib/questoes-cebraspe-agente.json")).default
-                          : (await import("@/lib/questoes-cebraspe-penal.json")).default) as never
-                      }
-                      treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
-                      hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
-                      banca={estudo.banca ?? "Cebraspe"}
-                      estudoId={estudo.id}
-                    />
-                  )}
+                  <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+                    Este estudo está ativo: use o menu acima — Hoje, Leis, Áreas básicas,
+                    Redação, Treinar e Revisar mostram só o conteúdo deste cargo e desta banca.
+                  </p>
                 </div>
               )}
             </div>
