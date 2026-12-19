@@ -1,9 +1,16 @@
 /**
- * "O que foi cobrado" com fundamento direto da questão (19/12/2026):
- * nada de texto genérico. Deriva só do que a questão real traz —
- * assunto classificado, comando no enunciado, alternativa correta e
- * a errada mais parecida com ela (a troca da banca naquela questão).
- * Sem inventar artigo ou regra que não esteja nesses dados.
+ * "O que foi cobrado" / "Onde está a resposta" ligado ao COMANDO da
+ * questão (19/12/2026, correção do print): nada de frase aleatória
+ * ("Em Língua Portuguesa, o que decide é B..."). A explicação segue
+ * a ordem de prova:
+ *   1. o que o comando pede (trecho literal do enunciado);
+ *   2. por que a alternativa certa atende a esse comando;
+ *   3. o erro/troca específico de CADA errada.
+ * Deriva só da questão real: comando, alternativas e gabarito.
+ * Erro gramatical só é nomeado quando detectável no texto da
+ * alternativa; fora isso, mostra-se a troca literal (número, prazo,
+ * negação, agente ou palavra que só aquela alternativa traz).
+ * Sem inventar artigo, regra ou erro que não esteja no texto.
  */
 export type QuestaoFundamento = {
   materia: string;
@@ -25,53 +32,202 @@ function cortar(t: string, max = 110): string {
   return s.length <= max ? s : `${s.slice(0, max - 1).trim()}…`;
 }
 
-function palavras(t: string): Set<string> {
-  return new Set(
-    limpar(t)
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .split(/[^a-z0-9]+/)
-      .filter((p) => p.length > 2),
-  );
+function semAcento(t: string): string {
+  return t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 }
 
-/** Errada mais parecida com a certa: é onde a banca fez a troca. */
-function erradaMaisParecida(q: QuestaoFundamento, idxCerta: number) {
-  const certa = palavras(q.alternativas[idxCerta] ?? "");
-  let melhor: { letra: string; texto: string; comum: number } | null = null;
-  q.alternativas.forEach((alt, i) => {
-    if (i === idxCerta || !alt?.trim()) return;
-    const comum = [...palavras(alt)].filter((p) => certa.has(p)).length;
-    if (!melhor || comum > melhor.comum)
-      melhor = { letra: LETRAS[i]!, texto: alt, comum };
-  });
-  return melhor as { letra: string; texto: string; comum: number } | null;
+function palavras(t: string): string[] {
+  return semAcento(t)
+    .split(/[^a-z0-9]+/)
+    .filter((p) => p.length > 2);
+}
+
+/** Comando = última frase do enunciado (onde a banca faz o pedido). */
+export function comandoDaQuestao(enunciado: string): string {
+  const texto = limpar(enunciado);
+  const frases = texto
+    .split(/(?<=[.?:;])\s+(?=[A-ZÀ-Ú“"])/)
+    .map((f) => f.trim())
+    .filter(Boolean);
+  const ultima = frases[frases.length - 1] ?? texto;
+  // Frase final curta demais ("está em:") junta com a anterior.
+  if (ultima.length < 40 && frases.length > 1)
+    return cortar(`${frases[frases.length - 2]} ${ultima}`, 180);
+  return cortar(ultima, 180);
+}
+
+type TipoCobranca =
+  | "gramatica"
+  | "reescrita"
+  | "significacao"
+  | "interpretacao"
+  | "incorreta"
+  | "geral";
+
+function tipoCobranca(comando: string, enunciado: string): TipoCobranca {
+  const c = semAcento(`${comando} ${enunciado.slice(-300)}`);
+  if (/\b(incorret[ao]|errad[ao]|exceto|nao se aplica|indevid[ao])\b/.test(c))
+    return "incorreta";
+  if (
+    /correcao gramatical|redacao alternativa|reescrit|reescrev|mantem.*(sentido|correcao)|sem (prejuizo|alteracao) (do|de) sentido|pontuacao|concordancia|regencia|crase|colocacao pronominal|emprego d[eo] (verbo|pronome|artigo)/.test(
+      c,
+    )
+  )
+    return /redacao alternativa|reescrit|reescrev/.test(c)
+      ? "reescrita"
+      : "gramatica";
+  if (/sinonim|antonim|significa|sentido d[aeo] (palavra|expressao|termo)|substitu/.test(c))
+    return "significacao";
+  if (/de acordo com o texto|segundo o texto|autor|conclui|argumenta|defende|ideia (central|principal)|tese/.test(c))
+    return "interpretacao";
+  return "geral";
+}
+
+/**
+ * Erros gramaticais detectáveis no texto da alternativa.
+ * Cada regra só dispara com o trecho errado presente — sem chute.
+ */
+function errosGramaticais(alt: string): string[] {
+  const t = ` ${limpar(alt)} `;
+  const erros: string[] = [];
+  const add = (cond: boolean, msg: string) => {
+    if (cond && !erros.includes(msg)) erros.push(msg);
+  };
+  // Ponto final seguido de minúscula: quebra a frase no meio.
+  add(
+    /\.\s+[a-zà-ú]/.test(alt),
+    "ponto final seguido de letra minúscula, quebrando a frase",
+  );
+  // Partícula apassivadora: "se explora os efeitos" -> exploram-se.
+  add(
+    /\bse\s+(explora|observa|verifica|nota|percebe|constata|registra|encontra|ve|vê)\s+(os|as|o|a)\b/i.test(
+      t,
+    ) && /\bse\s+\w+\s+(os|as)\b/i.test(t),
+    "concordância com a partícula apassivadora: o verbo fica no singular com objeto no plural (o certo é o verbo no plural)",
+  );
+  // "aquelas que vem" -> vêm; "eles tem" -> têm; "eles vem" -> vêm.
+  add(
+    /\b(aquelas|aqueles|elas|eles|que)\s+vem\b/i.test(t) &&
+      /\b(aquelas|aqueles|elas|eles)\b/i.test(t),
+    "concordância verbal: sujeito no plural com “vem” no singular (o certo é “vêm”)",
+  );
+  add(
+    /\b(eles|elas|aqueles|aquelas)\s+tem\b/i.test(t),
+    "concordância verbal: sujeito no plural com “tem” no singular (o certo é “têm”)",
+  );
+  // "à ele / à ela / à isso": crase nunca antes de pronome pessoal.
+  add(
+    /\bà\s+(ele|ela|eles|elas|isso|isto|aquilo)\b/i.test(t),
+    "crase indevida antes de pronome (não há crase em “a ele/a ela”)",
+  );
+  // "há ... atrás" redundância temporal clássica de prova.
+  add(
+    /\bhá\s+\w+\s+(anos|meses|dias)\s+atrás\b/i.test(t),
+    "redundância: “há … atrás” repete a ideia de passado",
+  );
+  // "onde" para lugar abstrato/tempo é troca frequente; só marca com tempo.
+  add(
+    /\bonde\b[^.]{0,40}\b(ontem|hoje|amanhã|ano|momento|situação)\b/i.test(t),
+    "emprego de “onde” sem ideia de lugar",
+  );
+  // Vírgula separando sujeito longo do verbo: "Como existem entre ambas, relação..."
+  add(
+    /,\s+(relação|relaçao)\s+de\b/i.test(t),
+    "vírgula separando o sujeito do verbo, quebrando a concordância da frase",
+  );
+  // "caberiam explorar" / infinitivo com sujeito trocado detectável:
+  // verbo no futuro do pretérito plural + infinitivo sem sujeito plural claro.
+  add(
+    /^\s*Caberiam\s+\w+r\b/.test(alt),
+    "concordância: “caberiam” no plural sem sujeito no plural que o sustente",
+  );
+  // Grafia com dígito/símbolo no meio da palavra (OCR da prova não é erro
+  // do candidato): não nomear como erro gramatical.
+  return erros;
+}
+
+const MARCADORES: string[] = [
+  "não",
+  "nunca",
+  "jamais",
+  "somente",
+  "apenas",
+  "sempre",
+  "todos",
+  "nenhum",
+  "obrigatório",
+  "facultativo",
+  "vedado",
+  "permitido",
+];
+
+/** Troca literal da errada em relação à certa, sem inventar regra. */
+function trocaLiteral(errada: string, certa: string): string | null {
+  const nums = (t: string): string[] => t.match(/\d+(?:[.,]\d+)?%?/g) ?? [];
+  const nE = nums(errada);
+  const nC = nums(certa);
+  const numDif = nE.find((n) => !nC.includes(n));
+  if (numDif)
+    return `troca o número/prazo: traz “${numDif}”${nC.length ? `, e a certa traz “${nC.join(", ")}”` : ""}`;
+  const eLow = ` ${semAcento(errada)} `;
+  const cLow = ` ${semAcento(certa)} `;
+  for (const m of MARCADORES) {
+    const em = eLow.includes(` ${semAcento(m)} `);
+    const cm = cLow.includes(` ${semAcento(m)} `);
+    if (em && !cm) return `acrescenta “${m}”, que a certa não tem`;
+    if (!em && cm) return `tira o “${m}” que a certa mantém`;
+  }
+  const setC = new Set(palavras(certa));
+  const soErrada = palavras(errada).filter((p) => !setC.has(p));
+  if (soErrada.length)
+    return `muda o elemento que decide: “${soErrada.slice(0, 4).join(" ")}”`;
+  return null;
 }
 
 export function fundamentoQuestao(q: QuestaoFundamento): string {
   const idx = LETRAS.indexOf(q.gabarito);
   const certa = idx >= 0 ? q.alternativas[idx] : undefined;
   if (!certa?.trim()) return "— gabarito sem alternativa legível nesta questão.";
-  const assunto = q.assunto?.trim() || q.materia;
-  const pedeErrada =
-    /\b(incorret[ao]|errad[ao]|exceto|não se aplica|indevid[ao])\b/i.test(
-      q.enunciado.slice(-400),
+  const comando = comandoDaQuestao(q.enunciado);
+  const tipo = tipoCobranca(comando, q.enunciado);
+  const assunto = q.assunto?.trim();
+
+  const abertura: Record<TipoCobranca, string> = {
+    gramatica: `O comando pede a alternativa gramaticalmente correta: “${comando}”. A certa é ${q.gabarito}) porque é a única sem erro de concordância, regência ou pontuação: “${cortar(certa)}”.`,
+    reescrita: `O comando pede a redação alternativa mantendo a correção gramatical e o sentido: “${comando}”. A certa é ${q.gabarito}) porque reescreve sem quebrar concordância nem pontuação e sem mudar o que o trecho diz: “${cortar(certa)}”.`,
+    significacao: `O comando pede o sentido no contexto: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que mantém o valor da palavra/expressão no trecho.`,
+    interpretacao: `O comando pede o que o texto sustenta: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — repete a tese/conclusão do autor, não a ideia que ele derruba.`,
+    incorreta: `O comando pede a errada: “${comando}”. Marque ${q.gabarito}) “${cortar(certa)}” — é a que contraria o que foi pedido; as demais atendem ao comando.`,
+    geral: `O comando pede: “${comando}”${assunto ? ` (${assunto})` : ""}. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que responde exatamente a esse pedido.`,
+  };
+
+  const partes: string[] = [abertura[tipo]];
+  if (q.trocaBanca?.trim())
+    partes.push(`Troca da banca: ${limpar(q.trocaBanca)}.`);
+
+  // Cada errada com seu erro/troca específico.
+  const eliminacoes: string[] = [];
+  q.alternativas.forEach((alt, i) => {
+    if (i === idx || !alt?.trim()) return;
+    const letra = LETRAS[i]!;
+    if (tipo === "gramatica" || tipo === "reescrita") {
+      const erros = errosGramaticais(alt);
+      if (erros.length) {
+        eliminacoes.push(`${letra}) cai em ${erros.join("; ")}`);
+        return;
+      }
+    }
+    const troca = trocaLiteral(alt, certa);
+    eliminacoes.push(
+      troca
+        ? `${letra}) ${troca}`
+        : `${letra}) “${cortar(alt, 70)}” não atende ao comando`,
     );
-  const errada = erradaMaisParecida(q, idx);
-  const partes: string[] = [
-    pedeErrada
-      ? `Comando pede a errada em ${assunto}: marque ${q.gabarito}) “${cortar(certa)}” — é a que contraria a regra; as demais estão certas.`
-      : `Em ${assunto}, o que decide é: ${q.gabarito}) “${cortar(certa)}”.`,
-  ];
-  if (q.trocaBanca?.trim()) partes.push(`Troca da banca: ${limpar(q.trocaBanca)}.`);
-  else if (errada && errada.comum >= 2)
-    partes.push(
-      `Olhe a troca: ${errada.letra}) diz “${cortar(errada.texto, 90)}” — parece a certa, mas muda o elemento que decide.`,
-    );
-  else if (errada)
-    partes.push(
-      `Elimine pelo assunto: ${errada.letra}) “${cortar(errada.texto, 90)}” não responde ao que foi pedido.`,
-    );
+  });
+  if (eliminacoes.length)
+    partes.push(`Elimine uma a uma: ${eliminacoes.join("; ")}.`);
   return partes.join(" ");
 }

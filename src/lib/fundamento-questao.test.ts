@@ -44,3 +44,31 @@ describe("fundamentoQuestao — O que foi cobrado específico", () => {
     ).toContain("—");
   });
 });
+
+describe("print 19/12 — redação alternativa correção gramatical", () => {
+  it("liga ao comando e nomeia erro de cada errada", () => {
+    const f = fundamentoQuestao({
+      materia: "Língua Portuguesa",
+      assunto: null,
+      enunciado:
+        "A redação alternativa de um comentário baseado em trecho do texto, em que se mantém a correção gramatical, está em:",
+      alternativas: [
+        "Caberiam explorar com mais profundidade. os malefícios advindos do ultraprocessamento dos alimentos, das transformações genéticas e das radiações eletromagnéticas.",
+        "Tanto os objetivos desejáveis como os caminhos para alcançá-los deveriam ser debatidos por jornalistas, influenciadores e meios de comunicação social.",
+        "Como existem entre ambas, relação de dependência mútua, devem ser resgatadas simultaneamente a terra e a humanidade.",
+        "Pouco se explora os efeitos adversos do ultraprocessamento dos alimentos, o mesmo ocorrendo com as transformações genéticas e as radiações eletromagnéticas.",
+        "Dizem que não se tratariam apenas de pessoas desavisadas aquelas que vem abrindo atualmente, a caixa de Pandora.",
+      ],
+      gabarito: "B",
+    });
+    expect(f).toContain("correção gramatical");
+    expect(f).toContain("A) cai em");
+    expect(f).toContain("minúscula");
+    expect(f).toContain("D) cai em");
+    expect(f).toContain("apassivadora");
+    expect(f).toContain("E) cai em");
+    expect(f).toContain("vêm");
+    expect(f).not.toContain("Em Língua Portuguesa, o que decide");
+    expect(f).not.toContain("muda o elemento que decide");
+  });
+});
