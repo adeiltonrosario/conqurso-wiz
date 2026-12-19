@@ -53,11 +53,39 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
     expect(rotulo).toContain("Técnico Administrativo");
     expect(rotulo).toContain(`Q${q.numero}`);
     expect(rotulo.split(String(q.ano))).toHaveLength(2);
-    // Técnico quase não tem assunto classificado: lacuna "—", não o título.
-    expect(artigoAssuntoPorProvaEstudo({ ...q, assunto: null })).toEqual({
-      texto: "—",
-      estrela: false,
-    });
+    // Sem assunto classificado nem termo explícito: lacuna "—", não o título.
+    expect(
+      artigoAssuntoPorProvaEstudo({ ...q, assunto: null, enunciado: "Assinale a alternativa." }),
+    ).toEqual({ texto: "—", estrela: false });
+    // Com termo explícito no enunciado, subassunto dentro do título.
+    expect(
+      artigoAssuntoPorProvaEstudo({
+        ...q,
+        materia: "Matemática e Raciocínio Lógico",
+        assunto: null,
+        enunciado: "Uma fração do total foi vendida. Quanto resta?",
+      }).texto,
+    ).toBe("Frações");
+  });
+
+  it("Áreas básicas FCC: subassunto, comando e o que foi cobrado (print Matemática)", () => {
+    for (const cargo of CARGOS_FCC) {
+      const basicas = todas.filter(
+        (q) => q.cargo === cargo && parteDaMateriaEstudo(q.materia) === "basicas",
+      );
+      expect(basicas.length).toBeGreaterThan(0);
+      for (const q of basicas) {
+        expect(comandoDaQuestao(q.enunciado).length).toBeGreaterThan(0);
+        expect(fundamentoQuestao(q).length).toBeGreaterThan(0);
+        expect(artigoAssuntoPorProvaEstudo(q).texto).not.toBe(q.materia);
+      }
+      const preenchidas = basicas.filter((q) => artigoAssuntoPorProvaEstudo(q).texto !== "—");
+      expect(preenchidas.length).toBeGreaterThan(basicas.length / 4);
+      // Matemática/RL presente e com subassunto em parte das linhas.
+      const mat = basicas.filter((q) => /Matemática|Raciocínio/.test(q.materia));
+      expect(mat.length).toBeGreaterThan(0);
+      expect(mat.some((q) => artigoAssuntoPorProvaEstudo(q).texto !== "—")).toBe(true);
+    }
   });
 
   it("Leis FCC: artigo/lei citada, comando e o que foi cobrado em todas as linhas", () => {

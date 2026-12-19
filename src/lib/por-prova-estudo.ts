@@ -74,6 +74,9 @@ export function artigoAssuntoPorProvaEstudo(q: QuestaoPorProvaEstudo): {
     const lei = leiCitadaPorProvaEstudo(q);
     if (lei) return { texto: `${lei} (artigo não citado na questão)`, estrela: false };
   }
+  if (parteDaMateriaEstudo(q.materia) === "basicas") {
+    return { texto: subassuntoBasicaPorProvaEstudo(q) ?? "—", estrela: false };
+  }
   return { texto: q.assunto ?? "—", estrela: false };
 }
 
@@ -100,4 +103,53 @@ export function leiCitadaPorProvaEstudo(q: QuestaoPorProvaEstudo): string | null
   }
   const generica = texto.match(/Lei (?:n[ºo]\s*)?(\d{1,2}\.\d{3}(?:\/\d{4})?)/i);
   return generica ? `Lei nº ${generica[1]}` : null;
+}
+
+/**
+ * Subassunto das Áreas básicas (print Matemática VUNESP: subassunto
+ * dentro do título, nunca o título repetido). Só entra termo
+ * explícito no enunciado da questão real — sem termo, lacuna "—",
+ * nada inventado. Questão já classificada mantém o assunto contado.
+ */
+const SUBASSUNTOS_BASICAS: { padrao: RegExp; rotulo: string }[] = [
+  // Matemática e Raciocínio Lógico
+  { padrao: /regra de tr[êe]s/i, rotulo: "Regra de três" },
+  { padrao: /fra[çc][ãa]o|fra[çc][õo]es/i, rotulo: "Frações" },
+  { padrao: /raz[ãa]o entre|propor[çc][ãa]o|proporcional/i, rotulo: "Razão e proporção" },
+  { padrao: /porcentagem|percentual|%/i, rotulo: "Porcentagem" },
+  { padrao: /m[ée]dia (aritm[ée]tica|ponderada)/i, rotulo: "Média" },
+  { padrao: /juros (simples|compostos)/i, rotulo: "Juros" },
+  { padrao: /equa[çc][ãa]o/i, rotulo: "Equações" },
+  { padrao: /sequ[êe]ncia (num[ée]rica|l[óo]gica)/i, rotulo: "Sequências" },
+  { padrao: /probabilidade/i, rotulo: "Probabilidade" },
+  { padrao: /[áa]rea (do|da|de)|per[íi]metro|tri[âa]ngulo|ret[âa]ngulo|c[íi]rculo/i, rotulo: "Geometria" },
+  { padrao: /proposi[çc][ãa]o|nega[çc][ãa]o|conjun[çc][ãa]o|disjun[çc][ãa]o|condicional/i, rotulo: "Lógica proposicional" },
+  { padrao: /gr[áa]fico|tabela/i, rotulo: "Leitura de gráfico/tabela" },
+  // Língua Portuguesa
+  { padrao: /depreende-se|infere-se|conclui-se|de acordo com o texto|segundo o autor|o autor (considera|alerta|prop[õo]e|argumenta)/i, rotulo: "Interpretação de texto" },
+  { padrao: /reescrit|redação alternativa|corre[çc][ãa]o gramatical/i, rotulo: "Reescrita e correção gramatical" },
+  { padrao: /sin[ôo]nimo|significado|sentido (da|do|de) (palavra|express[ãa]o|termo)/i, rotulo: "Significação" },
+  { padrao: /concord[âa]ncia/i, rotulo: "Concordância" },
+  { padrao: /reg[êe]ncia|crase/i, rotulo: "Regência e crase" },
+  { padrao: /pontua[çc][ãa]o|v[íi]rgula/i, rotulo: "Pontuação" },
+  { padrao: /pronome|verbo|substantivo|adjetivo|adv[ée]rbio/i, rotulo: "Morfologia" },
+  // Informática e Google Workspace
+  { padrao: /planilha|f[óo]rmula|fun[çc][ãa]o (SOMA|M[ÉE]DIA|SE)\b/i, rotulo: "Planilhas" },
+  { padrao: /editor de texto|documento/i, rotulo: "Editor de texto" },
+  { padrao: /navegador|browser|internet/i, rotulo: "Navegador e internet" },
+  { padrao: /seguran[çc]a da informa[çc][ãa]o|malware|v[íi]rus|phishing/i, rotulo: "Segurança da informação" },
+  { padrao: /sistema operacional|windows|linux/i, rotulo: "Sistema operacional" },
+  // Administração Pública e Gestão
+  { padrao: /avalia[çc][ãa]o de desempenho/i, rotulo: "Avaliação de desempenho" },
+  { padrao: /lideran[çc]a|motiva[çc][ãa]o/i, rotulo: "Liderança e motivação" },
+  { padrao: /estrutura organizacional|organograma/i, rotulo: "Estrutura organizacional" },
+  { padrao: /sustentabilidade|meio ambiente/i, rotulo: "Sustentabilidade" },
+];
+
+export function subassuntoBasicaPorProvaEstudo(q: QuestaoPorProvaEstudo): string | null {
+  if (q.assunto) return q.assunto;
+  for (const sub of SUBASSUNTOS_BASICAS) {
+    if (sub.padrao.test(q.enunciado)) return sub.rotulo;
+  }
+  return null;
 }
