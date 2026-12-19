@@ -101,3 +101,14 @@ export function artigosCobradosDaMateria(
     .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas || a.numero - b.numero)
     .map(({ numero: _numero, ...resto }) => resto);
 }
+
+/** Artigo citado explicitamente numa questão (assunto/enunciado), ou null. */
+export function artigoDaQuestao(q: QuestaoParaArtigo): string | null {
+  const texto = `${q.assunto ?? ""} ${q.enunciado}`;
+  const m = texto.match(
+    /\bart(?:igo)?\.?\s*(\d{1,4})\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/i,
+  );
+  if (!m?.[1]) return null;
+  const lei = leiDoArtigo(m[2], q.materia);
+  return lei ? `art. ${Number(m[1])} — ${lei}` : null;
+}

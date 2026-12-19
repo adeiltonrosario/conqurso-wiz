@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Brain,
   CalendarClock,
+  Eye,
+  EyeOff,
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,12 @@ import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
 import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
+import {
+  agruparDiretoEstudo,
+  grifoComandoEstudo,
+  ondeRespostaEstudo,
+  separarTextoComandoEstudo,
+} from "@/lib/direto-estudo";
 import {
   materiasConformeEdital,
   questaoConformeEdital,
@@ -199,63 +207,185 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
   );
 }
 
-function DiretoAoPonto({ questoes }: { questoes: QuestaoEstudo[] }) {
-  const [materia, setMateria] = useState("Todas");
-  const materias = useMemo(() => ["Todas", ...new Set(questoes.map((q) => q.materia))], [questoes]);
-  const linhas = questoes
-    .filter((q) => materia === "Todas" || q.materia === materia)
-    .slice(0, POR_PAGINA);
+/** Verde do coach: letra escura sobre fundo claro. */
+const VERDE_DIRETO = "bg-[#dcfce7] text-[#14532d]";
+
+/** Comando sem pintura total: só a parte que decide grifada em verde. */
+function ComandoGrifadoEstudo({ comando, trecho }: { comando: string; trecho: string | null }) {
+  if (!trecho) return <>{comando}</>;
+  const i = comando.indexOf(trecho);
+  if (i < 0) return <>{comando}</>;
   return (
-    <div className="grid gap-2">
+    <>
+      {comando.slice(0, i)}
+      <strong className={`rounded px-1 ${VERDE_DIRETO}`}>{trecho}</strong>
+      {comando.slice(i + trecho.length)}
+    </>
+  );
+}
+
+function CartaoDiretoEstudo({ q, banca }: { q: QuestaoEstudo; banca: string }) {
+  const [textoAberto, setTextoAberto] = useState(false);
+  const separada = useMemo(() => separarTextoComandoEstudo(q.enunciado), [q.enunciado]);
+  const trecho = grifoComandoEstudo(q, separada.comando);
+  const onde = ondeRespostaEstudo(q);
+  return (
+    <article className="rounded-xl border border-border bg-card p-4 shadow-card">
+      <header className="mb-3 flex items-start justify-between gap-3">
+        <h3 className="text-sm font-bold text-foreground">
+          Questão {q.numero} — {q.materia}
+          {q.assunto ? ` · ${q.assunto}` : ""} · {banca} · {q.ano}
+          <span className="block text-xs font-semibold text-muted-foreground">
+            {q.prova} · {q.cargo}
+          </span>
+        </h3>
+        {separada.textoLongo && (
+          <button
+            type="button"
+            onClick={() => setTextoAberto((v) => !v)}
+            aria-pressed={textoAberto}
+            aria-label={textoAberto ? "Fechar o texto da questão" : "Abrir o texto da questão"}
+            title={textoAberto ? "Fechar o texto" : "Abrir o texto"}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/60 text-foreground"
+          >
+            {textoAberto ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          </button>
+        )}
+      </header>
+      {q.trocaBanca && (
+        <p className="mb-3 rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm text-[#713f12]">
+          Troca da banca: {q.trocaBanca}
+        </p>
+      )}
+      {separada.texto.length > 0 && (!separada.textoLongo || textoAberto) && (
+        <div className="mb-3 space-y-3">
+          {separada.texto.map((paragrafo, i) => (
+            <p key={i} className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+              {paragrafo}
+            </p>
+          ))}
+        </div>
+      )}
+      <p className="mb-3 whitespace-pre-line text-sm leading-relaxed text-foreground">
+        <span className="font-bold">Comando: </span>
+        <ComandoGrifadoEstudo comando={separada.comando} trecho={trecho} />
+      </p>
+      <ol className="space-y-2">
+        {q.alternativas.map((alt, i) => {
+          const letra = LETRAS[i]!;
+          const certa = letra === q.gabarito;
+          return certa ? (
+            <li
+              key={letra}
+              className={`rounded-lg border border-[#14532d] p-3 text-sm leading-relaxed ${VERDE_DIRETO}`}
+            >
+              <strong>
+                {letra.toLowerCase()}) {alt} ✓
+              </strong>
+              <span className="mt-1 block text-[13px]">{onde}</span>
+            </li>
+          ) : (
+            <li
+              key={letra}
+              className="rounded-lg border border-border p-3 text-sm leading-relaxed text-foreground"
+            >
+              {letra.toLowerCase()}) {alt}
+            </li>
+          );
+        })}
+      </ol>
+    </article>
+  );
+}
+
+/**
+ * Direto ao ponto na MESMA forma do print da VUNESP (19/12/2026):
+ * matéria em botões, assunto com posição e estrela, questão com
+ * comando grifado e correta verde com onde está a resposta dentro.
+ * Só muda o conteúdo: assuntos/artigos contados desta banca.
+ */
+function DiretoAoPonto({
+  questoes,
+  materias,
+  banca,
+}: {
+  questoes: QuestaoEstudo[];
+  materias: MateriaContada[];
+  banca: string;
+}) {
+  const nomes = useMemo(() => {
+    const comQuestoes = new Set(questoes.map((q) => q.materia));
+    const ordenadas = materias.map((m) => m.materia).filter((m) => comQuestoes.has(m));
+    return [...ordenadas, ...[...comQuestoes].filter((m) => !ordenadas.includes(m))];
+  }, [questoes, materias]);
+  const [materia, setMateria] = useState("");
+  const materiaAtiva = nomes.includes(materia) ? materia : (nomes[0] ?? "");
+  const daMateria = questoes.filter((q) => q.materia === materiaAtiva);
+  const contada = materias.find((m) => m.materia === materiaAtiva);
+  const grupos = agruparDiretoEstudo(daMateria, contada?.assuntos ?? []);
+  let restantes = POR_PAGINA;
+  const gruposVisiveis = grupos
+    .map((g) => {
+      const visiveis = g.questoes.slice(0, Math.max(0, restantes));
+      restantes -= visiveis.length;
+      return { ...g, visiveis };
+    })
+    .filter((g) => g.visiveis.length > 0);
+  return (
+    <div className="grid gap-3">
       <p className="font-bold">Direto ao ponto — matéria como prova em lista</p>
       <p className="text-sm text-muted-foreground">
-        Correta em verde, com onde está a resposta. Comando sem pintura total: só o que decide.
+        Assunto com posição e estrela da {banca}, comando com grifo só no que decide, correta em
+        verde com onde está a resposta dentro dela.
       </p>
-      <select
-        aria-label="Matéria do Direto ao ponto"
-        className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-        value={materia}
-        onChange={(e) => setMateria(e.target.value)}
-      >
-        {materias.map((m) => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </select>
-      {linhas.map((q) => (
-        <div key={q.id} className="grid gap-1 rounded-lg border border-border p-3">
-          <p className="text-sm font-bold">
-            {q.prova} {q.ano} · {q.cargo} · Questão {q.numero} · {q.materia}
-            {q.assunto ? ` · ${q.assunto}` : ""}
-          </p>
-          {q.trocaBanca && (
-            <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm text-[#713f12]">
-              Troca da banca: {q.trocaBanca}
-            </p>
-          )}
-          <p className="whitespace-pre-wrap text-sm">{q.enunciado}</p>
-          {q.alternativas.map((alt, i) => {
-            const letra = LETRAS[i]!;
-            const certa = letra === q.gabarito;
-            return (
-              <p
-                key={letra}
-                className={
-                  certa
-                    ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-sm text-[#14532d]"
-                    : "rounded-lg border border-border px-3 py-2 text-sm"
-                }
-              >
-                <strong>{letra})</strong> {alt}
-                {certa ? " ✓" : ""}
-              </p>
-            );
-          })}
-          <p className="text-sm">
-            <strong>Explicação completa — onde está a resposta:</strong> {fundamentoQuestao(q)}
-          </p>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <p className="text-xs font-semibold text-muted-foreground">Matéria</p>
+        <div className="flex flex-wrap gap-2">
+          {nomes.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMateria(m)}
+              className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                materiaAtiva === m
+                  ? "border-accent bg-accent font-semibold text-accent-foreground"
+                  : "border-border text-muted-foreground"
+              }`}
+            >
+              {m}
+            </button>
+          ))}
         </div>
+        <p className="text-xs text-muted-foreground">
+          {daMateria.length} questão(ões) de {materiaAtiva} com gabarito, em {grupos.length}{" "}
+          assunto(s), do mais cobrado para o menos. Texto longo fica oculto: toque no olho para
+          abrir.
+          {daMateria.length > POR_PAGINA
+            ? ` Mostrando as primeiras ${POR_PAGINA}.`
+            : ""}
+        </p>
+      </section>
+      {gruposVisiveis.map((grupo) => (
+        <section key={grupo.assunto} className="space-y-4">
+          <h2 className="text-base font-bold text-foreground">
+            {grupo.posicao !== null && <span>{grupo.posicao}º · </span>}
+            <span>{grupo.assunto}</span>
+            <span className="block text-xs font-semibold text-muted-foreground">
+              {grupo.estrelas !== null && (
+                <span
+                  className={`mr-1 ${COR_ESTRELA[grupo.estrelas]}`}
+                  aria-label={`${grupo.estrelas} estrelas de relevância`}
+                >
+                  {"★".repeat(grupo.estrelas)}
+                </span>
+              )}
+              {grupo.questoes.length} questão(ões)
+            </span>
+          </h2>
+          {grupo.visiveis.map((q) => (
+            <CartaoDiretoEstudo key={q.id} q={q} banca={banca} />
+          ))}
+        </section>
       ))}
     </div>
   );
@@ -668,7 +798,9 @@ export function EstudoComoTjSp({
             </div>
             </div>
           )}
-          {aba === "Direto ao ponto" && <DiretoAoPonto questoes={questoes} />}
+          {aba === "Direto ao ponto" && (
+            <DiretoAoPonto questoes={questoesConformes} materias={todas} banca={banca} />
+          )}
         </div>
       )}
 
