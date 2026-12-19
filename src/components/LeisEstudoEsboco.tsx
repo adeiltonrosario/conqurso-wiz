@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 import { leisDaMateriaEstudo, type LeiParaLer } from "@/lib/leis-estudo";
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import { lerVadeMecum } from "@/lib/vademecum";
-import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
+import { artigosCobradosDaLei } from "@/lib/artigos-cobrados-banca";
 import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
@@ -132,9 +132,14 @@ export function LeisEstudoEsboco({
     leiSel && leisDaSelecionada.some((l) => l.titulo === leiSel.titulo)
       ? leiSel
       : (leisDaSelecionada[0] ?? null);
+  // Top 7 desta lei: só artigos da lei aberta (na CLT, nada de artigo
+  // da Constituição ocupando lugar ou acendendo estrela no texto).
   const artigosCobrados = useMemo(
-    () => (materia ? artigosCobradosDaMateria(questoes, materia.materia) : []),
-    [materia, questoes],
+    () =>
+      materia && leiAtiva
+        ? artigosCobradosDaLei(questoes, materia.materia, leiAtiva.titulo)
+        : [],
+    [materia, questoes, leiAtiva],
   );
   const numerosCobrados = useMemo(
     () =>
@@ -638,7 +643,7 @@ export function LeisEstudoEsboco({
         {artigosCobrados.length > 0 && (
           <div className="grid gap-1.5">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              <List className="size-3.5" /> Sumário — Top 7 da {banca} em {materia.materia}
+              <List className="size-3.5" /> Sumário — Top 7 da {banca} nesta lei ({leiAtiva?.titulo}) em {materia.materia}
             </p>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">

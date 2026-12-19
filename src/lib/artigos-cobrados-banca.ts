@@ -68,14 +68,19 @@ function leiDoArtigo(sigla: string | undefined, materia: string): string | null 
  * Citação explícita "art. N" ou artigo identificado pelo conteúdo
  * conferido da alternativa certa.
  */
+/** Matéria comum conta junta: "Noções de Direito do Trabalho" (Técnico)
+ *  e "Direito do Trabalho" (Analista) são a mesma matéria da banca. */
+const materiaCanonica = (materia: string) =>
+  norm(materia).replace(/^nocoes (de|do|da|dos|das) /, "");
+
 export function artigosCobradosDaMateria(
   questoes: QuestaoParaArtigo[],
   materia: string,
 ): ArtigoCobrado[] {
-  const alvo = norm(materia);
+  const alvo = materiaCanonica(materia);
   const mapa = new Map<string, { questoes: number; provas: Set<string>; referencias: string[]; numero: number }>();
   for (const q of questoes) {
-    if (norm(q.materia) !== alvo) continue;
+    if (materiaCanonica(q.materia) !== alvo) continue;
     const texto = `${q.assunto ?? ""} ${q.enunciado}`;
     const vistos = new Set<string>();
     const registrar = (rotulo: string, numero: number) => {
@@ -119,6 +124,29 @@ export function artigosCobradosDaMateria(
     }))
     .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas || a.numero - b.numero)
     .map(({ numero: _numero, ...resto }) => resto);
+}
+
+/**
+ * Top 7 DESTA lei (print CLT, 19/12/2026: "Quais são os artigos top 7
+ * dessa lei?"): só artigos da lei aberta entram — artigo da
+ * Constituição cobrado em Direito do Trabalho não é artigo da CLT e
+ * não pode ocupar lugar nem acender estrela no texto da CLT.
+ */
+export function artigosCobradosDaLei(
+  questoes: QuestaoParaArtigo[],
+  materia: string,
+  tituloLei: string,
+): ArtigoCobrado[] {
+  const titulo = norm(tituloLei);
+  const daLei = (rotulo: string) => {
+    const lei = norm(rotulo.split(" — ").slice(1).join(" — "));
+    if (lei === "clt") return titulo.includes("consolidacao das leis do trabalho");
+    if (lei === "constituicao federal") return titulo.includes("constituicao da republica");
+    const numeroLei = lei.match(/lei (?:nº\s*)?([\d.]+)\/(\d{4})/);
+    if (numeroLei) return titulo.includes(`${numeroLei[1]}/${numeroLei[2]}`);
+    return titulo.includes(lei);
+  };
+  return artigosCobradosDaMateria(questoes, materia).filter((a) => daLei(a.rotulo));
 }
 
 /** Ordinal só até o art. 9º; do 10 em diante, número seco (art. 37). */

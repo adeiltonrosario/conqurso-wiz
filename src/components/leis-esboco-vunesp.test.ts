@@ -37,7 +37,7 @@ describe("Leis das outras bancas no esboço da VUNESP (print 19/12/2026)", () =>
     expect(estudo).toContain("LeisEstudoEsboco");
     expect(estudo).not.toContain("LeisParaLer");
     expect(estudo).not.toContain("<details");
-    expect(esboco).toContain("artigosCobradosDaMateria");
+    expect(esboco).toContain("artigosCobradosDaLei");
     expect(esboco).toContain("cobrado na {banca}");
     for (const trecho of ["Sumário — Top 7", "Minha importância", "Ocultar", "Favoritar", "Minha explicação", "Eye", "Heart"]) {
       expect(esboco).toContain(trecho);

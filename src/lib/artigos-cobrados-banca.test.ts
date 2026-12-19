@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { artigoDaQuestao, artigosCobradosDaMateria } from "./artigos-cobrados-banca";
+import {
+  artigoDaQuestao,
+  artigosCobradosDaLei,
+  artigosCobradosDaMateria,
+} from "./artigos-cobrados-banca";
+import questoesTrt from "./questoes-trt.json";
 
 const q = (over: Partial<Parameters<typeof artigosCobradosDaMateria>[0][number]>) => ({
   prova: "SERES/PE",
@@ -94,6 +99,27 @@ describe("artigos cobrados por banca", () => {
     ).toBe("art. 344, parágrafo único — Código Penal");
     // Sem citação nem frase conferida, nada inventado.
     expect(cons("Sobre nacionalidade, assinale a alternativa correta.")).toBeNull();
+  });
+
+  it("Top 7 da CLT: só artigo da CLT, matéria comum junta (print 19/12/2026)", () => {
+    const clt = artigosCobradosDaLei(
+      questoesTrt as never,
+      "Direito do Trabalho",
+      "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+    );
+    // Nenhum artigo de outra lei (Constituição) no Top 7 da CLT.
+    expect(clt.every((a) => a.rotulo.endsWith("— CLT"))).toBe(true);
+    // Direito (Analista) + Noções (Técnico) contados juntos.
+    expect(clt[0]).toMatchObject({ rotulo: "Art. 193 — CLT", questoes: 7 });
+    expect(clt.slice(0, 7).map((a) => a.rotulo)).toEqual([
+      "Art. 193 — CLT",
+      "Art. 461 — CLT",
+      "Art. 163 — CLT",
+      "Art. 139 — CLT",
+      "Art. 428 — CLT",
+      "Art. 487 — CLT",
+      "Art. 130 — CLT",
+    ]);
   });
 
   it("matéria sem artigo identificado devolve vazio, sem inventar", () => {
