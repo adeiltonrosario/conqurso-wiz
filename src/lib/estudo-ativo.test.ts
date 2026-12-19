@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estudoDoSeletor, modoHoje } from "./estudo-ativo";
+import { estudoDoSeletor, modoHoje, nomeBancaCanonico } from "./estudo-ativo";
 import type { EstudoEdital } from "./plano-edital";
 
 function estudo(banca: string, nome: string, dataProva: string): EstudoEdital {
@@ -34,6 +34,12 @@ const ESTUDOS = [
 ];
 
 describe("estudo ativo da tela Hoje", () => {
+  it("banca unica normalizada e Policial Penal casa", () => {
+    expect(nomeBancaCanonico("CEBRASPE")).toBe("Cebraspe");
+    expect(nomeBancaCanonico("CESPE/CEBRASPE")).toBe("Cebraspe");
+    expect(estudoDoSeletor(ESTUDOS, "Cebraspe", "Policial Penal do Estado")?.dataProva).toBe("21/03/2027");
+  });
+
   it("AGENTE DE POLÍCIA/CEBRASPE do seletor casa com o estudo salvo", () => {
     const e = estudoDoSeletor(ESTUDOS, "CEBRASPE", "AGENTE DE POLÍCIA");
     expect(e?.cargo.nome).toBe("Agente de Polícia");

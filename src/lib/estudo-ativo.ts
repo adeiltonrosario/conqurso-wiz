@@ -16,7 +16,16 @@ export function normalizarNome(texto: string | null | undefined): string {
     .trim();
 }
 
-function bancaCombina(bancaEstudo: string | null, bancaSel: string): boolean {
+export function nomeBancaCanonico(banca: string | null | undefined): string {
+  const n = normalizarNome(banca);
+  if (!n) return "";
+  if (n.includes("cebraspe") || n.includes("cespe")) return "Cebraspe";
+  if (n.includes("vunesp")) return "VUNESP";
+  if (n === "fcc" || n.includes("fundacao carlos chagas")) return "FCC";
+  return (banca ?? "").trim();
+}
+
+export function bancaCombina(bancaEstudo: string | null, bancaSel: string): boolean {
   const a = normalizarNome(bancaEstudo);
   const b = normalizarNome(bancaSel);
   if (!a || !b) return false;

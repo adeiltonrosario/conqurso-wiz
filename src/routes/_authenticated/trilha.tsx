@@ -22,7 +22,7 @@ import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
-import { modoHoje } from "@/lib/estudo-ativo";
+import { bancaCombina, modoHoje, nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { dataProvaIso, useEstudos } from "@/lib/plano-edital";
 import {
   cargoPlanoDoCargoAtivo,
@@ -169,17 +169,16 @@ function Pagina() {
   // Seletor ligado aos estudos salvos (19/12/2026): banca/cargo de
   // Meus editais entram nas opções e comandam a tela Hoje inteira.
   const BANCAS_EDITAL = [
-    ...new Set([
-      ...bancasComMaterias(edital),
-      ...estudos.map((e) => e.banca).filter((b): b is string => !!b),
-    ]),
+    ...new Set(
+      [...bancasComMaterias(edital), ...estudos.map((e) => e.banca ?? "")]
+        .map(nomeBancaCanonico)
+        .filter(Boolean),
+    ),
   ];
   const CARGOS = [
     ...new Set([
       ...cargosDaBanca(edital, bancaSel),
-      ...estudos
-        .filter((e) => (e.banca ?? "").toUpperCase().includes(bancaSel.toUpperCase()) && bancaSel)
-        .map((e) => e.cargo.nome),
+      ...estudos.filter((e) => bancaSel && bancaCombina(e.banca, bancaSel)).map((e) => e.cargo.nome),
     ]),
   ];
   const { modo, estudo: estudoAtivo } = modoHoje(estudos, bancaSel, edital.cargoAtivo ?? "");
@@ -312,14 +311,17 @@ function Pagina() {
                 </>
               ) : (
                 <select
-                  value={BANCAS_EDITAL.includes(bancaSel) ? bancaSel : ""}
+                  value={BANCAS_EDITAL.includes(nomeBancaCanonico(bancaSel)) ? nomeBancaCanonico(bancaSel) : ""}
                   onChange={(e) => {
-                    const daBanca = estudos.filter(
-                      (x) => (x.banca ?? "").toUpperCase() === e.target.value.toUpperCase(),
-                    );
+                    const daBanca = estudos.filter((x) => bancaCombina(x.banca, e.target.value));
+                    const cargoAtual = edital.cargoAtivo ?? "";
                     definirFiltro({
-                      banca: e.target.value,
-                      cargo: daBanca.length === 1 ? daBanca[0]!.cargo.nome : "",
+                      banca: nomeBancaCanonico(e.target.value),
+                      cargo: daBanca.some((x) => x.cargo.nome === cargoAtual)
+                        ? cargoAtual
+                        : daBanca.length === 1
+                          ? daBanca[0]!.cargo.nome
+                          : "",
                     });
                   }}
                   className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"

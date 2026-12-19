@@ -161,13 +161,25 @@ export function repararBloco3Escrevente(estado: EditalEstado): EditalEstado {
  * Banca/cargo ativos só valem se existirem matérias incluídas para eles;
  * senão o seletor volta a ficar limpo.
  */
+function mesmaBanca(a: string, b: string): boolean {
+  const x = a.toLowerCase(); const y = b.toLowerCase();
+  if ((x.includes("cebraspe") || x.includes("cespe")) && (y.includes("cebraspe") || y.includes("cespe"))) return true;
+  return x === y;
+}
+function filtroDeEstudoSalvo(banca: string, cargo: string): boolean {
+  if (typeof window === "undefined" || !banca) return false;
+  try {
+    const raw = window.localStorage.getItem("concurseiro:estudos-edital");
+    const estudos = raw ? (JSON.parse(raw) as Array<{ banca?: string; cargo?: { nome?: string } }>) : [];
+    return estudos.some((x) => mesmaBanca(x.banca ?? "", banca) && (!cargo || (x.cargo?.nome ?? "").toLowerCase() === cargo.toLowerCase()));
+  } catch { return false; }
+}
 export function validarFiltro(e: EditalEstado): EditalEstado {
   const banca = (e.bancaAtiva ?? "").trim();
   const cargo = (e.cargoAtivo ?? "").trim();
-  const bancaOk = !banca || bancasComMaterias(e).some((b) => b.toLowerCase() === banca.toLowerCase());
+  const bancaOk = !banca || bancasComMaterias(e).some((b) => mesmaBanca(b, banca)) || filtroDeEstudoSalvo(banca, "");
   const bancaFinal = bancaOk ? banca : "";
-  const cargoOk =
-    !cargo || (!!bancaFinal && cargosDaBanca(e, bancaFinal).some((c) => c.toLowerCase() === cargo.toLowerCase()));
+  const cargoOk = !cargo || (!!bancaFinal && (cargosDaBanca(e, bancaFinal).some((c) => c.toLowerCase() === cargo.toLowerCase()) || filtroDeEstudoSalvo(bancaFinal, cargo)));
   return { ...e, bancaAtiva: bancaFinal, cargoAtivo: cargoOk ? cargo : "" };
 }
 
@@ -353,9 +365,9 @@ export function bancaDoCargo(edital: EditalEstado, cargo: string) {
 export function cargosDaBanca(edital: EditalEstado, banca: string) {
   const f = banca.trim().toLowerCase();
   if (!f) return [];
-  const daBanca = (edital.materias ?? []).filter((m) => (m.banca ?? "").trim().toLowerCase() === f);
+  const daBanca = (edital.materias ?? []).filter((m) => mesmaBanca((m.banca ?? "").trim(), banca.trim()));
   const vinculados = Object.entries(edital.bancaDoCargo ?? {})
-    .filter(([, b]) => b.trim().toLowerCase() === f)
+    .filter(([, b]) => mesmaBanca(b.trim(), banca.trim()))
     .map(([c]) => c.trim());
   return unicos([...daBanca.map((m) => (m.cargo ?? "").trim()), ...(daBanca.length ? vinculados : [])]);
 }
