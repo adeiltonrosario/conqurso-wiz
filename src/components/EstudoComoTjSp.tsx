@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   BookOpen,
   Brain,
+  CalendarClock,
   Calculator,
   CalendarDays,
   ListChecks,
@@ -10,6 +11,11 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { CartaoRevisao } from "@/components/CartaoRevisao";
+import { AbasGrupo } from "@/components/AbasGrupo";
+import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
+import { filaDeHoje, proximaData, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
 import { classeBotaoMenu } from "@/components/AppShell";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
@@ -222,6 +228,73 @@ function DiretoAoPonto({ questoes }: { questoes: QuestaoEstudo[] }) {
   );
 }
 
+function formatarData(ts: number) {
+  return new Date(ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+/**
+ * Revisar no MESMO padrão do TJ SP (print dele, 19/12/2026): questões
+ * para revisar agora, histórico, % de acerto e vencidas por matéria —
+ * só deste estudo e desta banca, sem misturar com outro cargo.
+ */
+function PainelRevisarEstudo({ banca, estudoId }: { banca: string; estudoId: string }) {
+  const { historico } = useRevisao();
+  const [indice, setIndice] = useState(0);
+  const fila = useMemo(() => filaDeHoje(historico, null, banca, estudoId), [historico, banca, estudoId]);
+  const resumo = useMemo(() => resumoPorMateria(historico, banca, estudoId), [historico, banca, estudoId]);
+  const proxima = proximaData(historico, banca, estudoId);
+  const total = resumo.reduce((s, m) => s + m.total, 0);
+  const atual = fila[Math.min(indice, Math.max(0, fila.length - 1))];
+  function responder(acertou: boolean, comSeguranca: boolean) {
+    if (!atual) return;
+    registrarResposta(atual.questao, acertou, acertou ? (comSeguranca ? 2 : 1) : 0);
+    setIndice((i) => i + 1);
+  }
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-semibold text-muted-foreground">Concurso:</span>
+        <span className="rounded-full border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">{banca}</span>
+      </div>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Brain className="size-4 text-primary" />
+          {fila.length ? `${fila.length} questões para revisar agora` : "Nenhuma revisão vencida"}
+        </div>
+        <Progress value={total ? ((total - fila.length) / total) * 100 : 0} />
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CalendarClock className="size-3.5" />
+          {total
+            ? `${total} questões de ${banca} neste estudo no seu histórico${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`
+            : "Responda questões em Treinar para alimentar a revisão deste estudo."}
+        </p>
+        {resumo.length > 0 && (
+          <ul className="space-y-1.5">
+            {resumo.map((m) => (
+              <li key={m.materia} className="text-xs">
+                <div className="flex justify-between">
+                  <span className="font-medium">{m.materia}</span>
+                  <span className="text-muted-foreground">{Math.round(m.taxa * 100)}% de acerto · {m.vencidos} vencidas</span>
+                </div>
+                <Progress className="mt-1 h-1.5" value={m.taxa * 100} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {atual ? (
+        <CartaoRevisao key={atual.questao.id || indice} questao={atual.questao} onResponder={responder} />
+      ) : (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          {total
+            ? "Revisão de hoje concluída. Volte no horário agendado."
+            : "Sua fila está vazia. Responda questões em Treinar, neste estudo, e elas entram aqui."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Estudo novo na mesma estrutura do TJ SP: menu de 6 botões com os
  * mesmos ícones e nomes, Leis/Áreas básicas separadas com Top 7 e
@@ -237,6 +310,10 @@ export function EstudoComoTjSp({
   carregarQuestoes,
   treino,
   hoje,
+  banca,
+  estudoId,
+  parteFixa,
+  abaFixa,
 }: {
   tituloAnalise: string;
   comuns: MateriaContada[];
@@ -246,9 +323,16 @@ export function EstudoComoTjSp({
   carregarQuestoes: () => Promise<QuestaoEstudo[]>;
   treino: ReactNode;
   hoje: ReactNode;
+  banca: string;
+  estudoId: string;
+  /** Tela aberta no menu principal: mostra SÓ esta parte, sem menu duplicado. */
+  parteFixa?: ParteEstudo;
+  abaFixa?: AbaTreinarEstudo | undefined;
 }) {
-  const [parte, setParte] = useState<ParteEstudo>("hoje");
-  const [aba, setAba] = useState<AbaTreinarEstudo>("Questões");
+  const [parteInterna, setParte] = useState<ParteEstudo>("hoje");
+  const parte = parteFixa ?? parteInterna;
+  const [abaInterna, setAba] = useState<AbaTreinarEstudo>("Questões");
+  const aba = abaFixa ?? abaInterna;
   const [questoes, setQuestoes] = useState<QuestaoEstudo[]>([]);
 
   useEffect(() => {
@@ -273,6 +357,7 @@ export function EstudoComoTjSp({
 
   return (
     <div className="grid gap-3">
+      {!parteFixa && (
       <nav aria-label="Partes deste estudo" className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
         {PARTES_ESTUDO.map(({ parte: p, label }) => {
           const Icone = ICONES[p];
@@ -290,6 +375,7 @@ export function EstudoComoTjSp({
           );
         })}
       </nav>
+      )}
 
       {parte === "hoje" && hoje}
 
@@ -334,6 +420,7 @@ export function EstudoComoTjSp({
 
       {parte === "treinar" && (
         <div className="grid gap-3">
+          {parteFixa ? <AbasGrupo abas={ABAS_TREINAR} /> : (
           <div className="flex gap-2" role="tablist" aria-label="Seções de Treinar">
             {ABAS_TREINAR_ESTUDO.map((a) => (
               <button
@@ -352,6 +439,7 @@ export function EstudoComoTjSp({
               </button>
             ))}
           </div>
+          )}
           {aba === "Questões" && treino}
           {aba === "Prova" && (
             <div className="grid gap-2">
@@ -384,19 +472,9 @@ export function EstudoComoTjSp({
       )}
 
       {parte === "revisar" && (
-        <div className="grid gap-2">
-          <p className="font-bold">Revisar — líderes do Top 7 por matéria</p>
-          {todas.map((m) =>
-            m.assuntos[0] ? (
-              <p key={m.materia} className="rounded-lg border border-border px-3 py-2 text-sm">
-                <strong>{m.materia}:</strong> {m.assuntos[0].assunto} ({m.assuntos[0].questoes}{" "}
-                questões) — 5★, estudar primeiro.
-              </p>
-            ) : null,
-          )}
-          <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
-            Frase de gravar: {comoBancaCobra.exemplo.frase}
-          </p>
+        <div className="grid gap-3">
+          {parteFixa && <AbasGrupo abas={ABAS_REVISAR} />}
+          <PainelRevisarEstudo banca={banca} estudoId={estudoId} />
         </div>
       )}
     </div>

@@ -251,8 +251,10 @@ function Pagina() {
                       carregarQuestoes={async () =>
                         (await import("@/lib/questoes-trt.json")).default as never
                       }
-                      treino={<QuestoesTrt />}
+                      treino={<QuestoesTrt estudoId={estudo.id} />}
                       hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
+                      banca={estudo.banca ?? "FCC"}
+                      estudoId={estudo.id}
                     />
                   )}
                   {(ehEstudoPcPeAgente(estudo) || ehEstudoPolicialPenal(estudo)) && (
@@ -267,8 +269,10 @@ function Pagina() {
                           ? (await import("@/lib/questoes-cebraspe-agente.json")).default
                           : (await import("@/lib/questoes-cebraspe-penal.json")).default) as never
                       }
-                      treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} />}
+                      treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
                       hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
+                      banca={estudo.banca ?? "Cebraspe"}
+                      estudoId={estudo.id}
                     />
                   )}
                 </div>

@@ -19,6 +19,15 @@ import {
   ehEstudoTrt08,
 } from "@/lib/analise-trt";
 import type { EstudoEdital } from "@/lib/plano-edital";
+import type { Tela } from "@/lib/navegacao";
+import type { AbaTreinarEstudo, ParteEstudo } from "@/lib/estrutura-estudo";
+
+const ABA_DA_ROTA: Record<string, AbaTreinarEstudo> = {
+  "/questoes": "Questões",
+  "/prova-interativa": "Prova",
+  "/analise-padroes": "Padrões",
+  "/direto-ao-ponto": "Direto ao ponto",
+};
 
 /**
  * Conteúdo do estudo ativo fora da tela Hoje (19/12/2026): Leis,
@@ -27,7 +36,12 @@ import type { EstudoEdital } from "@/lib/plano-edital";
  * conteúdo VUNESP do TJ SP nunca aparece com outro estudo ativo,
  * para não estudar a forma que uma banca cobra como outra cobra.
  */
-export function ConteudoEstudoAtivo({ estudo }: { estudo: EstudoEdital }) {
+export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: EstudoEdital; tela: Tela | null; pathname: string }) {
+  // Mesma estrutura do TJ SP: a tela aberta no menu mostra só a parte
+  // dela (Leis, Áreas básicas, Redação, Treinar, Revisar), sem menu
+  // duplicado dentro da página. Só o conteúdo da banca muda.
+  const parteFixa = (tela ?? "hoje") as ParteEstudo;
+  const abaFixa = ABA_DA_ROTA[pathname];
   const hoje = (
     <PlanoEstudoAtivo estudo={estudo} dataSelecionada={new Date().toISOString().slice(0, 10)} />
   );
@@ -40,8 +54,12 @@ export function ConteudoEstudoAtivo({ estudo }: { estudo: EstudoEdital }) {
         comoBancaCobra={COMO_BANCA_COBRA_TRT}
         discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
         carregarQuestoes={async () => (await import("@/lib/questoes-trt.json")).default as never}
-        treino={<QuestoesTrt />}
+        treino={<QuestoesTrt estudoId={estudo.id} />}
         hoje={hoje}
+        banca={estudo.banca ?? "FCC"}
+        estudoId={estudo.id}
+        parteFixa={parteFixa}
+        abaFixa={abaFixa}
       />
     );
   }
@@ -62,8 +80,12 @@ export function ConteudoEstudoAtivo({ estudo }: { estudo: EstudoEdital }) {
             ? (await import("@/lib/questoes-cebraspe-agente.json")).default
             : (await import("@/lib/questoes-cebraspe-penal.json")).default) as never
         }
-        treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} />}
+        treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
         hoje={hoje}
+        banca={estudo.banca ?? "Cebraspe"}
+        estudoId={estudo.id}
+        parteFixa={parteFixa}
+        abaFixa={abaFixa}
       />
     );
   }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
 
 export type QuestaoCebraspe = {
   id: string;
@@ -23,7 +24,7 @@ const POR_PAGINA = 10;
  * Agente: 280 questões (base PC PE/PB/RO + ampliação Escrivão PC PE 2024, PM PA 2023, PC CE 2025).
  * Penal: 153 questões (SERES/PE 2022 + ampliação, sem Estatística/RL do Agente).
  */
-export function QuestoesCebraspe({ tipo }: { tipo: "agente" | "penal" }) {
+export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal"; estudoId: string }) {
   const [questoes, setQuestoes] = useState<QuestaoCebraspe[] | null>(null);
   const [materia, setMateria] = useState("Todas");
   const [pagina, setPagina] = useState(0);
@@ -107,7 +108,10 @@ export function QuestoesCebraspe({ tipo }: { tipo: "agente" | "penal" }) {
                   <button
                     key={letra}
                     type="button"
-                    onClick={() => setRespostas({ ...respostas, [q.id]: letra })}
+                    onClick={() => {
+                      if (!respostas[q.id]) registrarResposta(questaoRealParaRevisao(q, "Cebraspe", estudoId), letra === q.gabarito);
+                      setRespostas({ ...respostas, [q.id]: letra });
+                    }}
                     className={
                       certa
                         ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-left text-sm text-[#14532d]"

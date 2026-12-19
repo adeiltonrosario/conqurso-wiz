@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
 
 export type QuestaoTrt = {
   id: string;
@@ -22,7 +23,7 @@ const POR_PAGINA = 10;
  * Treino com questões FCC reais do TRT (gabarito conferido).
  * Verde/vermelha ao toque, letra escura sobre fundo claro.
  */
-export function QuestoesTrt() {
+export function QuestoesTrt({ estudoId }: { estudoId: string }) {
   const [questoes, setQuestoes] = useState<QuestaoTrt[] | null>(null);
   const [cargo, setCargo] = useState("Técnico Administrativo");
   const [materia, setMateria] = useState("Todas");
@@ -131,7 +132,10 @@ export function QuestoesTrt() {
                   <button
                     key={letra}
                     type="button"
-                    onClick={() => setRespostas({ ...respostas, [q.id]: letra })}
+                    onClick={() => {
+                      if (!respostas[q.id]) registrarResposta(questaoRealParaRevisao(q, "FCC", estudoId), letra === q.gabarito);
+                      setRespostas({ ...respostas, [q.id]: letra });
+                    }}
                     className={
                       certa
                         ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-left text-sm text-[#14532d]"

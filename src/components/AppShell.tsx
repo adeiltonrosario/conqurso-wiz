@@ -152,7 +152,7 @@ export function AppShell({
         <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>
         <div className="mt-5"><FaixaEstudoAtivo /></div>
         <div className="space-y-5">
-          {bloqueada && estudoAtivo ? <ConteudoEstudoAtivo estudo={estudoAtivo} /> : bloqueada ? (
+          {bloqueada && estudoAtivo ? <ConteudoEstudoAtivo estudo={estudoAtivo} tela={telaAtiva} pathname={pathname} /> : bloqueada ? (
             <p className="rounded-xl border border-border bg-card p-4 text-sm">
               Sem estudo salvo para esta banca/cargo: o conteúdo de outra banca não aparece aqui.
               Escolha o cargo em Meu objetivo ou abra Meus editais.

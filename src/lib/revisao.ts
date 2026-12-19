@@ -167,7 +167,43 @@ export function bancasDoHistorico(historico: HistoricoRevisao): string[] {
 }
 
 function daBanca(card: CardRevisao, banca?: string | null): boolean {
-  return !banca || bancaDoCard(card) === banca;
+  return !banca || bancaDoCard(card).toLowerCase() === banca.trim().toLowerCase();
+}
+
+/** Mesmo estudo (edital+cargo): Agente e Penal são Cebraspe, mas não misturam. */
+function doEstudo(card: CardRevisao, estudo?: string | null): boolean {
+  return !estudo || card.questao.estudo === estudo;
+}
+
+export type QuestaoRealEstudo = {
+  id: string; prova: string; ano: number; cargo: string; numero: number;
+  materia: string; assunto: string | null; enunciado: string;
+  alternativas: string[]; gabarito: string;
+};
+
+/** Questão real do estudo no formato do histórico de revisão do TJ SP. */
+export function questaoRealParaRevisao(q: QuestaoRealEstudo, banca: string, estudo: string): Questao {
+  const letras = ["A", "B", "C", "D", "E"];
+  return {
+    id: `${estudo}:${q.id}`,
+    banca,
+    estudo,
+    grupo: "Conhecimento Específico",
+    materia: q.materia,
+    ...(q.assunto ? { assunto: q.assunto } : {}),
+    ano: q.ano,
+    prova: q.prova,
+    numero: q.numero,
+    cargo: q.cargo,
+    enunciado: q.enunciado,
+    alternativas: q.alternativas.map((texto, i) => ({
+      letra: letras[i]!,
+      texto,
+      correta: letras[i] === q.gabarito,
+      explicacao: letras[i] === q.gabarito ? `Gabarito ${q.gabarito} da prova ${q.prova} ${q.ano}.` : "",
+    })),
+    explicacao: `Gabarito ${q.gabarito} — ${q.prova} ${q.ano}, questão ${q.numero}.`,
+  };
 }
 
 /** Agrupa pelo nome normalizado (caixa alta e espaços não dividem a matéria). */
@@ -175,11 +211,11 @@ function chaveMateria(nome: string): string {
   return (nome || "Geral").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export function resumoPorMateria(historico: HistoricoRevisao, banca?: string | null): ResumoMateria[] {
+export function resumoPorMateria(historico: HistoricoRevisao, banca?: string | null, estudo?: string | null): ResumoMateria[] {
   const agora = Date.now();
   const mapa = new Map<string, { resumo: ResumoMateria; rotulos: Map<string, number> }>();
   for (const card of Object.values(historico.cards)) {
-    if (!daBanca(card, banca)) continue;
+    if (!daBanca(card, banca) || !doEstudo(card, estudo)) continue;
     const chave = chaveMateria(card.materia);
     const entrada =
       mapa.get(chave) ??
@@ -219,26 +255,27 @@ export function filaDeHoje(
   historico: HistoricoRevisao,
   materia?: string | null,
   banca?: string | null,
+  estudo?: string | null,
 ): CardRevisao[] {
   const agora = Date.now();
   return Object.values(historico.cards)
     .filter((c) => c.proximaRevisao <= agora)
     .filter((c) => !materia || c.materia === materia)
-    .filter((c) => daBanca(c, banca))
+    .filter((c) => daBanca(c, banca) && doEstudo(c, estudo))
     .sort((a, b) => b.erros - a.erros || a.facilidade - b.facilidade || a.proximaRevisao - b.proximaRevisao);
 }
 
-export function proximaData(historico: HistoricoRevisao, banca?: string | null): number | null {
+export function proximaData(historico: HistoricoRevisao, banca?: string | null, estudo?: string | null): number | null {
   const futuros = Object.values(historico.cards)
-    .filter((c) => daBanca(c, banca))
+    .filter((c) => daBanca(c, banca) && doEstudo(c, estudo))
     .map((c) => c.proximaRevisao)
     .filter((t) => t > Date.now())
     .sort((a, b) => a - b);
   return futuros[0] ?? null;
 }
 
-export function materiaMaisFraca(historico: HistoricoRevisao, banca?: string | null): string | null {
-  const resumo = resumoPorMateria(historico, banca).filter((m) => m.acertos + m.erros >= 1);
+export function materiaMaisFraca(historico: HistoricoRevisao, banca?: string | null, estudo?: string | null): string | null {
+  const resumo = resumoPorMateria(historico, banca, estudo).filter((m) => m.acertos + m.erros >= 1);
   return resumo[0]?.materia ?? null;
 }
 

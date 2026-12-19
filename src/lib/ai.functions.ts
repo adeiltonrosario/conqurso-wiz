@@ -70,6 +70,8 @@ export type Questao = {
    * ausente = vale para os dois cargos (Escrevente e Oficial).
    */
   cargo?: string;
+  /** Estudo (edital+cargo) dono da questão; revisão não mistura estudos. */
+  estudo?: string;
   /** Artigo que decide a questão (só Caderno Muse 2); ausente = não determinado. */
   artigo?: string;
   enunciado: string;

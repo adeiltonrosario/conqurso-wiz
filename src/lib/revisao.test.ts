@@ -163,3 +163,22 @@ describe("resumoRespostasDoDia — respostas do dia (09/12/2026)", () => {
     });
   });
 });
+
+describe("revisar do estudo novo — mesmo padrão TJ SP, sem misturar (19/12/2026)", () => {
+  it("Agente e Penal são Cebraspe mas históricos separados por estudo", async () => {
+    const { questaoRealParaRevisao } = await import("./revisao");
+    const base = { prova: "PC PE 2024", ano: 2024, cargo: "Agente", numero: 1, materia: "Português", assunto: null, enunciado: "E", alternativas: ["a", "b"], gabarito: "A" };
+    const qa = questaoRealParaRevisao({ ...base, id: "q1" }, "Cebraspe", "estudo-agente");
+    const qp = questaoRealParaRevisao({ ...base, id: "q1" }, "Cebraspe", "estudo-penal");
+    expect(qa.id).not.toBe(qp.id);
+    expect(qa.alternativas[0]).toMatchObject({ letra: "A", correta: true });
+    const h = historico([
+      { ...card("x", "Cebraspe", "Português"), questao: qa },
+      { ...card("y", "Cebraspe", "Português"), questao: qp },
+      card("v", "VUNESP", "Português"),
+    ]);
+    expect(filaDeHoje(h, null, "Cebraspe", "estudo-agente")).toHaveLength(1);
+    expect(resumoPorMateria(h, "cebraspe", "estudo-penal")[0]?.total).toBe(1);
+    expect(resumoPorMateria(h, "Cebraspe", "estudo-agente")[0]?.vencidos).toBe(1);
+  });
+});
