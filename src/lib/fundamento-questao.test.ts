@@ -29,7 +29,7 @@ describe("fundamentoQuestao — O que foi cobrado específico", () => {
       alternativas: ["a", "b", "c", "d", "e"],
       gabarito: "A",
     });
-    expect(f).toContain("pede a errada");
+    expect(f).toContain("O comando pede:"); expect(f).toContain("a errada");
   });
 
   it("sem alternativa legível, lacuna honesta", () => {
@@ -83,5 +83,34 @@ describe("método completo todas as bancas", () => {
     });
     expect(f).toContain("elemento central");
     expect(f).toContain("Elimine uma a uma");
+  });
+});
+
+describe("print 19/12 13:48 — o autor alerta, sobretudo, contra", () => {
+  it("começa pelo comando, sem nome da matéria, erro de cada errada", () => {
+    const f = fundamentoQuestao({
+      materia: "Língua Portuguesa",
+      assunto: null,
+      enunciado:
+        "Existe uma sinergia entre todas essas dimensões.\nEis aqui a caixa de Pandora.\n(Adaptado de: André Francisco Pilon. Disponível em: https://jornal.usp.br. Acesso em 06/2025)\n\nPor meio da frase Eis aqui a caixa de Pandora, o autor alerta, sobretudo, contra",
+      alternativas: [
+        "a propensão em buscar explicar os dilemas do presente por meio dos mitos gregos.",
+        "a crítica excessiva aos recursos da tecnologia, os quais poderiam dirimir problemas ambientais e sociais.",
+        "a falta de regulamentação das mídias nas redes sociais.",
+        "a tendência instintiva que impele o indivíduo a alterar as leis naturais do meio ambiente.",
+        "as ações que ignoram a proteção à saúde das pessoas e dos ecossistemas.",
+      ],
+      gabarito: "E",
+    });
+    expect(f.startsWith("O comando pede:")).toBe(true);
+    expect(f).toContain("o autor alerta, sobretudo, contra");
+    expect(f).toContain("contra o quê o autor alerta");
+    expect(f).toContain("ações que ignoram a proteção à saúde das pessoas e dos ecossistemas");
+    expect(f).not.toContain("Língua Portuguesa");
+    expect(f).not.toContain("Adaptado de");
+    for (const letra of ["A", "B", "C", "D"])
+      expect(f).toContain(`${letra}) aponta`);
+    expect(f).toContain("mitos gregos");
+    expect(f).toContain("redes sociais");
   });
 });

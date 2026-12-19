@@ -1,8 +1,10 @@
 /**
  * "O que foi cobrado" / "Onde está a resposta" ligado ao COMANDO da
  * questão (19/12/2026, correção do print): nada de frase aleatória
- * ("Em Língua Portuguesa, o que decide é B..."). A explicação segue
- * a ordem de prova:
+ * sem nomear a matéria. A explicação segue
+ * Regra (19/12/2026): pegar TODOS os comandos como na VUNESP —
+ * a explicação parte do comando literal e do assunto cobrado nele,
+ * nunca do nome da matéria. A ordem de prova:
  *   1. o que o comando pede (trecho literal do enunciado);
  *   2. por que a alternativa certa atende a esse comando;
  *   3. o erro/troca específico de CADA errada.
@@ -47,7 +49,16 @@ function palavras(t: string): string[] {
 
 /** Comando = última frase do enunciado (onde a banca faz o pedido). */
 export function comandoDaQuestao(enunciado: string): string {
-  const texto = limpar(enunciado);
+  // Texto-base e comando vêm em parágrafos: o comando é o último
+  // parágrafo curto, sem a fonte "(Adaptado de: ...)" colada nele.
+  const paragrafos = enunciado
+    .split(/\n\s*\n|\n(?=[A-ZÀ-Ú][^\n]{0,180}$)/)
+    .map((x) => limpar(x.replace(/\(Adaptado de:[^)]*\)/gi, " ")))
+    .filter(Boolean);
+  const ultimoParagrafo = paragrafos[paragrafos.length - 1];
+  if (ultimoParagrafo && ultimoParagrafo.length <= 220 && paragrafos.length > 1)
+    return cortar(ultimoParagrafo, 180);
+  const texto = limpar(enunciado.replace(/\(Adaptado de:[^)]*\)/gi, " "));
   const frases = texto
     .split(/(?<=[.?:;])\s+(?=[A-ZÀ-Ú“"])/)
     .map((f) => f.trim())
@@ -205,15 +216,16 @@ export function fundamentoQuestao(q: QuestaoFundamento): string {
   if (!certa?.trim()) return "— gabarito sem alternativa legível nesta questão.";
   const comando = comandoDaQuestao(q.enunciado);
   const tipo = tipoCobranca(comando, q.enunciado);
-  const assunto = q.assunto?.trim();
 
   const abertura: Record<TipoCobranca, string> = {
-    gramatica: `O comando pede a alternativa gramaticalmente correta: “${comando}”. A certa é ${q.gabarito}) porque é a única sem erro de concordância, regência ou pontuação: “${cortar(certa)}”.`,
-    reescrita: `O comando pede a redação alternativa mantendo a correção gramatical e o sentido: “${comando}”. A certa é ${q.gabarito}) porque reescreve sem quebrar concordância nem pontuação e sem mudar o que o trecho diz: “${cortar(certa)}”.`,
-    significacao: `O comando pede o sentido no contexto: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que mantém o valor da palavra/expressão no trecho.`,
-    interpretacao: `O comando pede o que o texto sustenta: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — repete a tese/conclusão do autor, não a ideia que ele derruba.`,
-    incorreta: `O comando pede a errada: “${comando}”. Marque ${q.gabarito}) “${cortar(certa)}” — é a que contraria o que foi pedido; as demais atendem ao comando.`,
-    geral: `O comando pede: “${comando}”${assunto ? ` (${assunto})` : ""}. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que responde exatamente a esse pedido.`,
+    gramatica: `O comando pede: “${comando}” — a alternativa gramaticalmente correta. A certa é ${q.gabarito}) porque é a única sem erro de concordância, regência ou pontuação: “${cortar(certa)}”.`,
+    reescrita: `O comando pede: “${comando}” — redação alternativa mantendo a correção gramatical e o sentido. A certa é ${q.gabarito}) porque reescreve sem quebrar concordância nem pontuação e sem mudar o que o trecho diz: “${cortar(certa)}”.`,
+    significacao: `O comando pede: “${comando}” — o sentido no contexto. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que mantém o valor da palavra/expressão no trecho.`,
+    interpretacao: /alerta[^.]*\bcontra\b/i.test(comando)
+      ? `O comando pede: “${comando}” — contra o quê o autor alerta? A certa é ${q.gabarito}) “${cortar(certa)}”: é contra isso que ele alerta, não contra a origem da metáfora nem contra outro assunto do texto.`
+      : `O comando pede: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — repete a tese/conclusão do autor, não a ideia que ele derruba.`,
+    incorreta: `O comando pede: “${comando}” — a errada. Marque ${q.gabarito}) “${cortar(certa)}” — é a que contraria o que foi pedido; as demais atendem ao comando.`,
+    geral: `O comando pede: “${comando}”. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que responde exatamente a esse pedido.`,
   };
 
   const ondeOlhar: Record<TipoCobranca, string> = {
@@ -223,8 +235,9 @@ export function fundamentoQuestao(q: QuestaoFundamento): string {
       "Método: compare a reescrita com o trecho original elemento por elemento — sujeito, verbo que concorda com ele, pontuação e sentido; a que quebrar um deles cai.",
     significacao:
       "Método: volte à palavra no trecho, veja com o que ela se relaciona na frase e só aceite o sentido que cabe ali.",
-    interpretacao:
-      "Método: procure a conclusão do autor (depois do “mas/embora/ao contrário”); a ideia predominante que ele derruba não é a tese.",
+    interpretacao: /alerta[^.]*\bcontra\b/i.test(comando)
+      ? "Método: volte ao trecho do alerta e ache o que está sendo prejudicado ali; a alternativa tem que nomear exatamente essa ação prejudicial, como a certa nomeia."
+      : "Método: procure a conclusão do autor (depois do “mas/embora/ao contrário”); a ideia predominante que ele derruba não é a tese.",
     incorreta:
       "Método: confira alternativa por alternativa contra a regra; quatro obedecem, uma quebra — é a que o comando pede.",
     geral:
@@ -245,6 +258,14 @@ export function fundamentoQuestao(q: QuestaoFundamento): string {
         eliminacoes.push(`${letra}) cai em ${erros.join("; ")}`);
         return;
       }
+    }
+    if (tipo === "interpretacao") {
+      eliminacoes.push(
+        /alerta[^.]*\bcontra\b/i.test(comando)
+          ? `${letra}) aponta “${cortar(alt, 80)}”, mas não é contra isso que o autor alerta`
+          : `${letra}) traz “${cortar(alt, 80)}”, que não é a tese/conclusão pedida no comando`,
+      );
+      return;
     }
     const troca = trocaLiteral(alt, certa);
     eliminacoes.push(
