@@ -14,9 +14,9 @@ import {
   ANALISE_TRT_COMUNS,
   ANALISE_TRT_ESPECIFICOS_01,
   ANALISE_TRT_ESPECIFICOS_08,
+  ANALISE_TRT_ESPECIFICOS_09,
+  cargoFccDoAcervo,
   COMO_BANCA_COBRA_TRT,
-  ehEstudoTrt01,
-  ehEstudoTrt08,
 } from "@/lib/analise-trt";
 import type { EstudoEdital } from "@/lib/plano-edital";
 import type { Tela } from "@/lib/navegacao";
@@ -45,16 +45,21 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
   const hoje = (
     <PlanoEstudoAtivo estudo={estudo} dataSelecionada={new Date().toISOString().slice(0, 10)} />
   );
-  if (ehEstudoTrt08(estudo) || ehEstudoTrt01(estudo)) {
+  const cargoFcc = cargoFccDoAcervo(estudo);
+  if (cargoFcc) {
     return (
       <EstudoComoTjSp
         tituloAnalise="Análise contada TRT/FCC — assuntos mais cobrados"
         comuns={ANALISE_TRT_COMUNS}
-        especificos={ehEstudoTrt01(estudo) ? ANALISE_TRT_ESPECIFICOS_01 : ANALISE_TRT_ESPECIFICOS_08}
+        especificos={cargoFcc === "01" ? ANALISE_TRT_ESPECIFICOS_01 : cargoFcc === "09" ? ANALISE_TRT_ESPECIFICOS_09 : ANALISE_TRT_ESPECIFICOS_08}
         comoBancaCobra={COMO_BANCA_COBRA_TRT}
         discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
-        carregarQuestoes={async () => (await import("@/lib/questoes-trt.json")).default as never}
-        treino={<QuestoesTrt estudoId={estudo.id} />}
+        carregarQuestoes={async () => {
+          const todas = (await import("@/lib/questoes-trt.json")).default as { cargo: string }[];
+          const cargoAcervo = cargoFcc === "01" ? "Analista Judiciário" : cargoFcc === "09" ? "Técnico TI" : "Técnico Administrativo";
+          return todas.filter((q) => q.cargo === cargoAcervo) as never;
+        }}
+        treino={<QuestoesTrt estudoId={estudo.id} cargoInicial={cargoFcc === "01" ? "Analista Judiciário" : cargoFcc === "09" ? "Técnico TI" : "Técnico Administrativo"} />}
         hoje={hoje}
         banca={estudo.banca ?? "FCC"}
         estudoId={estudo.id}

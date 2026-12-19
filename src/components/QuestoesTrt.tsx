@@ -24,9 +24,9 @@ const POR_PAGINA = 10;
  * Treino com questões FCC reais do TRT (gabarito conferido).
  * Verde/vermelha ao toque, letra escura sobre fundo claro.
  */
-export function QuestoesTrt({ estudoId }: { estudoId: string }) {
+export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo" }: { estudoId: string; cargoInicial?: string }) {
   const [questoes, setQuestoes] = useState<QuestaoTrt[] | null>(null);
-  const [cargo, setCargo] = useState("Técnico Administrativo");
+  const [cargo, setCargo] = useState(cargoInicial);
   const [materia, setMateria] = useState("Todas");
   const [pagina, setPagina] = useState(0);
   const [respostas, setRespostas] = useState<Record<string, string>>({});

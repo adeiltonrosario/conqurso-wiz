@@ -231,3 +231,51 @@ export function ehEstudoTrt01(estudo: {
     nome.includes("judiciária")
   );
 }
+
+/** Específicos separados: cargo 09 Técnico TI (380 classificadas, 10 provas). */
+export const ANALISE_TRT_ESPECIFICOS_09: MateriaAnaliseTrt[] = [
+  {
+    materia: "Conhecimentos Específicos — Tecnologia da Informação",
+    total: "380 questões classificadas · 10 provas",
+    nota: "Programa, sistema e rede mandam; segurança e PDPJ vêm atrás; backup quase não caiu (1q) e inglês técnico 0q no histórico contado.",
+    assuntos: [
+      { assunto: "Programação e desenvolvimento web", questoes: 74, provas: 10 },
+      { assunto: "Sistemas operacionais, suporte e hardware", questoes: 57, provas: 8 },
+      { assunto: "Redes e infraestrutura", questoes: 57, provas: 10 },
+      { assunto: "Segurança da informação", questoes: 49, provas: 10 },
+      { assunto: "Arquitetura Java/PDPJ e APIs (Spring, JPA, REST, JWT/OAuth)", questoes: 39, provas: 10 },
+      { assunto: "Banco de dados e dados", questoes: 36, provas: 9 },
+    ],
+  },
+];
+
+/** Estudo FCC de Técnico Judiciário — Área de Tecnologia da Informação (cargo 09). */
+export function ehEstudoTrt09(estudo: {
+  banca: string | null;
+  cargo: { codigo?: string | null; nome: string };
+}): boolean {
+  const nome = estudo.cargo.nome.toLowerCase();
+  return (
+    (estudo.banca ?? "").toUpperCase().includes("FCC") &&
+    nome.includes("técnico judiciário") &&
+    (nome.includes("tecnologia da informação") || nome.includes("tecnologia"))
+  );
+}
+
+/**
+ * Todos os cargos FCC do acervo (1.792 questões): 08 Técnico
+ * Administrativo (530), 01 Analista Judiciário (659) e 09 Técnico
+ * TI (603) recebem o mesmo padrão aprovado da VUNESP — contagem
+ * real e Top 7 da FCC, Leis/Vade Mecum, explicação pelo comando,
+ * Direto ao ponto, Por prova e formas de pedir a tese da FCC.
+ * Cargo FCC fora do acervo não recebe conteúdo de outro cargo.
+ */
+export function cargoFccDoAcervo(estudo: {
+  banca: string | null;
+  cargo: { codigo?: string | null; nome: string };
+}): "08" | "01" | "09" | null {
+  if (ehEstudoTrt08(estudo)) return "08";
+  if (ehEstudoTrt01(estudo)) return "01";
+  if (ehEstudoTrt09(estudo)) return "09";
+  return null;
+}

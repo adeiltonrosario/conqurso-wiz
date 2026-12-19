@@ -52,3 +52,21 @@ describe("análise contada TRT/FCC", () => {
     ).toBe(false);
   });
 });
+
+import { ANALISE_TRT_ESPECIFICOS_09, cargoFccDoAcervo, ehEstudoTrt09 } from "./analise-trt";
+
+describe("FCC todos os cargos do acervo no padrão aprovado", () => {
+  it("reconhece 08, 01 e 09 e rejeita cargo FCC fora do acervo", () => {
+    expect(cargoFccDoAcervo({ banca: "FCC", cargo: { nome: "Técnico Judiciário — Área Administrativa" } })).toBe("08");
+    expect(cargoFccDoAcervo({ banca: "FCC", cargo: { nome: "Analista Judiciário — Área Judiciária" } })).toBe("01");
+    expect(cargoFccDoAcervo({ banca: "FCC", cargo: { nome: "Técnico Judiciário — Área de Tecnologia da Informação" } })).toBe("09");
+    expect(cargoFccDoAcervo({ banca: "FCC", cargo: { nome: "Analista Judiciário — Área Administrativa" } })).toBeNull();
+    expect(ehEstudoTrt09({ banca: "Cebraspe", cargo: { nome: "Técnico Judiciário — Tecnologia da Informação" } })).toBe(false);
+  });
+  it("específicos TI contados: programação lidera, backup fora do Top 7", () => {
+    const assuntos = ANALISE_TRT_ESPECIFICOS_09[0]!.assuntos;
+    expect(assuntos[0]).toEqual({ assunto: "Programação e desenvolvimento web", questoes: 74, provas: 10 });
+    expect(assuntos).toHaveLength(6);
+    expect(assuntos.some((a) => a.assunto.includes("Backup"))).toBe(false);
+  });
+});
