@@ -15,7 +15,22 @@ import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
 import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
-import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import { comandoDaQuestao, fundamentoQuestao } from "@/lib/fundamento-questao";
+import {
+  anosPorProvaEstudo,
+  artigoAssuntoPorProvaEstudo,
+  filtrarOrdenarPorProvaEstudo,
+  rotuloProvaQuestaoEstudo,
+  type OrdemPorProvaEstudo,
+} from "@/lib/por-prova-estudo";
+import {
+  apagarAlternativaColada,
+  chaveAlternativaColada,
+  salvarAlternativaColada,
+  useAlternativasColadas,
+} from "@/lib/alternativas-coladas";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
 import {
   agruparDiretoEstudo,
@@ -148,12 +163,105 @@ function Top7Materia({
   );
 }
 
+/** Célula Alternativa correta com "Colar alternativa" na nuvem, igual à VUNESP. */
+function CelulaAlternativaEstudo({ q }: { q: QuestaoEstudo }) {
+  const coladas = useAlternativasColadas();
+  const chave = chaveAlternativaColada(
+    { materia: q.materia, lei: q.cargo, artigo: q.id },
+    { prova: q.prova, questao: `Q${q.numero}` },
+  );
+  const colada = coladas[chave];
+  const idx = LETRAS.indexOf(q.gabarito);
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState("");
+  if (editando) {
+    return (
+      <span className="block space-y-1.5">
+        <Textarea
+          rows={4}
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Cole aqui o texto da alternativa correta…"
+          aria-label="Texto da alternativa correta"
+          className="text-xs"
+        />
+        <span className="flex flex-wrap gap-1.5">
+          <Button
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => {
+              const problema = salvarAlternativaColada(chave, texto);
+              if (problema) toast.error(problema);
+              else {
+                setEditando(false);
+                toast.success("Alternativa salva na nuvem — fica na sua conta, em qualquer aparelho.");
+              }
+            }}
+          >
+            Salvar
+          </Button>
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setEditando(false)}>
+            Cancelar
+          </Button>
+          {colada && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2 text-xs"
+              onClick={() => {
+                if (!window.confirm("Apagar a alternativa colada desta questão?")) return;
+                apagarAlternativaColada(chave);
+                setEditando(false);
+              }}
+            >
+              Apagar
+            </Button>
+          )}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="block">
+      <strong>{q.gabarito})</strong>{" "}
+      {colada ? colada.texto : idx >= 0 ? q.alternativas[idx] : "—"}
+      {colada && <span className="block text-[11px] text-muted-foreground">(colado pelo senhor)</span>}
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-1 h-7 px-2 text-xs"
+        onClick={() => {
+          setTexto(colada?.texto ?? "");
+          setEditando(true);
+        }}
+      >
+        {colada ? "Editar" : "Colar alternativa"}
+      </Button>
+    </span>
+  );
+}
+
+/**
+ * Tabela Por prova completa, mesma forma da VUNESP (print Português):
+ * filtro por matéria e por ano, ordem mais novas ⇄ mais antigas,
+ * todas as linhas do cargo (Mostrar mais, sem corte escondido).
+ */
 function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
   const [materia, setMateria] = useState("Todas");
+  const [ano, setAno] = useState<number | null>(null);
+  const [ordem, setOrdem] = useState<OrdemPorProvaEstudo>("decrescente");
+  const [mostrar, setMostrar] = useState(30);
   const materias = useMemo(() => ["Todas", ...new Set(questoes.map((q) => q.materia))], [questoes]);
-  const linhas = questoes
-    .filter((q) => materia === "Todas" || q.materia === materia)
-    .slice(0, 30);
+  const anos = useMemo(() => anosPorProvaEstudo(questoes), [questoes]);
+  const linhas = useMemo(
+    () => filtrarOrdenarPorProvaEstudo(questoes, { materia, ano, ordem }),
+    [questoes, materia, ano, ordem],
+  );
+  const exibidas = linhas.slice(0, mostrar);
+  const classeAno = (ativo: boolean) =>
+    ativo
+      ? "rounded-full border border-[#14532d] bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#14532d]"
+      : "rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground";
   return (
     <div className="grid gap-2">
       <p className="font-bold">Por prova</p>
@@ -161,7 +269,10 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
         aria-label="Matéria da tabela Por prova"
         className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
         value={materia}
-        onChange={(e) => setMateria(e.target.value)}
+        onChange={(e) => {
+          setMateria(e.target.value);
+          setMostrar(30);
+        }}
       >
         {materias.map((m) => (
           <option key={m} value={m}>
@@ -169,30 +280,59 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
           </option>
         ))}
       </select>
+      {anos.length > 1 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" className={classeAno(ano === null)} onClick={() => { setAno(null); setMostrar(30); }}>
+            Todas
+          </button>
+          {anos.map((a) => (
+            <button key={a} type="button" className={classeAno(ano === a)} onClick={() => { setAno(a); setMostrar(30); }}>
+              {a}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ml-auto rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground"
+            onClick={() => setOrdem((o) => (o === "decrescente" ? "crescente" : "decrescente"))}
+          >
+            {ordem === "decrescente" ? "Mais novas primeiro ↓" : "Mais antigas primeiro ↑"}
+          </button>
+        </div>
+      )}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[680px] table-fixed text-left text-xs">
+          <colgroup>
+            <col className="w-[20%]" />
+            <col className="w-[14%]" />
+            <col className="w-[22%]" />
+            <col className="w-[22%]" />
+            <col className="w-[22%]" />
+          </colgroup>
           <thead>
-            <tr className="border-b border-border">
-              <th className="py-1 pr-2">Prova · Questão · Gab.</th>
-              <th className="py-1 pr-2">Assunto</th>
-              <th className="py-1 pr-2">Comando da questão</th>
-              <th className="py-1 pr-2">O que foi cobrado</th>
-              <th className="py-1">Alternativa correta</th>
+            <tr className="border-b border-border text-muted-foreground">
+              <th className="py-1 pr-2 font-medium">Prova · Questão · Gab.</th>
+              <th className="py-1 pr-2 font-medium">Artigo/Assunto</th>
+              <th className="py-1 pr-2 font-medium">Comando da questão</th>
+              <th className="py-1 pr-2 font-medium">O que foi cobrado</th>
+              <th className="py-1 font-medium">Alternativa correta</th>
             </tr>
           </thead>
           <tbody>
-            {linhas.map((q) => {
-              const idx = LETRAS.indexOf(q.gabarito);
+            {exibidas.map((q) => {
+              const artigoAssunto = artigoAssuntoPorProvaEstudo(q);
               return (
                 <tr key={q.id} className="border-b border-border/60 align-top">
+                  <td className="py-1 pr-2">{rotuloProvaQuestaoEstudo(q)}</td>
                   <td className="py-1 pr-2">
-                    {q.prova} {q.ano} · Q{q.numero} · <strong>{q.gabarito}</strong>
+                    {artigoAssunto.texto}
+                    {artigoAssunto.estrela && (
+                      <span className="text-amber-600" title="Artigo que decide"> ★</span>
+                    )}
                   </td>
-                  <td className="py-1 pr-2">{q.assunto ?? q.materia}</td>
-                  <td className="py-1 pr-2">{q.enunciado.slice(0, 140)}…</td>
-                  <td className="py-1 pr-2">{fundamentoQuestao(q)}</td>
-                  <td className="py-1">
-                    <strong>{q.gabarito})</strong> {idx >= 0 ? q.alternativas[idx] : "—"}
+                  <td className="py-1 pr-2">{comandoDaQuestao(q.enunciado)}</td>
+                  <td className="py-1 pr-2 text-muted-foreground">{fundamentoQuestao(q)}</td>
+                  <td className="break-words py-1">
+                    <CelulaAlternativaEstudo q={q} />
                   </td>
                 </tr>
               );
@@ -201,8 +341,15 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        Mostrando {linhas.length} linhas; filtre pela matéria. Comando resumido do enunciado real.
+        Mostrando {exibidas.length} de {linhas.length} linhas
+        {materia !== "Todas" ? ` de ${materia}` : ""}
+        {ano !== null ? ` em ${ano}` : ""}; filtre pela matéria e pelo ano.
       </p>
+      {mostrar < linhas.length && (
+        <Button variant="outline" onClick={() => setMostrar((m) => m + 30)}>
+          Mostrar mais linhas ({linhas.length - mostrar} restantes)
+        </Button>
+      )}
     </div>
   );
 }
@@ -718,7 +865,7 @@ export function EstudoComoTjSp({
               <Top7Materia materia={m} banca={banca} questoes={questoesConformes} mostrarArtigos />
             )}
           />
-          <TabelaPorProva questoes={questoes.filter((q) => parteDaMateriaEstudo(q.materia) === "leis")} />
+          <TabelaPorProva questoes={questoesConformes.filter((q) => parteDaMateriaEstudo(q.materia) === "leis")} />
         </div>
       )}
 

@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import questoesTrt from "./questoes-trt.json";
+import { parteDaMateriaEstudo } from "./estrutura-estudo";
+import { comandoDaQuestao, fundamentoQuestao } from "./fundamento-questao";
+import {
+  anosPorProvaEstudo,
+  artigoAssuntoPorProvaEstudo,
+  filtrarOrdenarPorProvaEstudo,
+  rotuloProvaQuestaoEstudo,
+  type QuestaoPorProvaEstudo,
+} from "./por-prova-estudo";
+
+const todas = questoesTrt as QuestaoPorProvaEstudo[];
+const CARGOS_FCC = ["Técnico Administrativo", "Analista Judiciário", "Técnico TI"] as const;
+
+describe("Por prova FCC completa, mesma forma da VUNESP", () => {
+  it("todos os cargos do acervo têm linhas em Leis e em Áreas básicas", () => {
+    for (const cargo of CARGOS_FCC) {
+      const doCargo = todas.filter((q) => q.cargo === cargo);
+      expect(doCargo.length).toBeGreaterThan(0);
+      expect(doCargo.filter((q) => parteDaMateriaEstudo(q.materia) === "leis").length).toBeGreaterThan(0);
+      expect(doCargo.filter((q) => parteDaMateriaEstudo(q.materia) === "basicas").length).toBeGreaterThan(0);
+      // Português (print VUNESP) aparece nos três cargos.
+      expect(doCargo.filter((q) => q.materia === "Língua Portuguesa").length).toBeGreaterThan(0);
+    }
+    expect(todas).toHaveLength(1792);
+  });
+
+  it("filtro por ano e ordem mais novas ⇄ mais antigas, sem cortar linhas", () => {
+    const tecnico = todas.filter((q) => q.cargo === "Técnico Administrativo");
+    const anos = anosPorProvaEstudo(tecnico);
+    expect(anos.length).toBeGreaterThan(1);
+    expect(anos).toEqual([...anos].sort((a, b) => b - a));
+    const todasLinhas = filtrarOrdenarPorProvaEstudo(tecnico, {
+      materia: "Todas",
+      ano: null,
+      ordem: "decrescente",
+    });
+    expect(todasLinhas).toHaveLength(tecnico.length);
+    expect(todasLinhas[0]!.ano).toBe(anos[0]);
+    const antigas = filtrarOrdenarPorProvaEstudo(tecnico, {
+      materia: "Língua Portuguesa",
+      ano: anos[anos.length - 1]!,
+      ordem: "crescente",
+    });
+    expect(antigas.length).toBeGreaterThan(0);
+    expect(antigas.every((q) => q.materia === "Língua Portuguesa" && q.ano === anos[anos.length - 1])).toBe(true);
+  });
+
+  it("prova com cargo e ano sem duplicar; assunto nunca repete a matéria", () => {
+    const q = todas.find((x) => x.cargo === "Técnico Administrativo" && x.materia === "Língua Portuguesa")!;
+    const rotulo = rotuloProvaQuestaoEstudo(q);
+    expect(rotulo).toContain("Técnico Administrativo");
+    expect(rotulo).toContain(`Q${q.numero}`);
+    expect(rotulo.split(String(q.ano))).toHaveLength(2);
+    // Técnico quase não tem assunto classificado: lacuna "—", não o título.
+    expect(artigoAssuntoPorProvaEstudo({ ...q, assunto: null })).toEqual({
+      texto: "—",
+      estrela: false,
+    });
+  });
+
+  it("Leis FCC: artigo/lei citada, comando e o que foi cobrado em todas as linhas", () => {
+    for (const cargo of CARGOS_FCC) {
+      const leis = todas.filter(
+        (q) => q.cargo === cargo && parteDaMateriaEstudo(q.materia) === "leis",
+      );
+      expect(leis.length).toBeGreaterThan(0);
+      for (const q of leis) {
+        expect(comandoDaQuestao(q.enunciado).length).toBeGreaterThan(0);
+        expect(fundamentoQuestao(q).length).toBeGreaterThan(0);
+        expect(artigoAssuntoPorProvaEstudo(q).texto).not.toBe(q.materia);
+      }
+      // Coluna Artigo/Assunto preenchida (artigo, assunto ou lei citada)
+      // na maioria das linhas de lei de cada cargo, sem inventar artigo.
+      const preenchidas = leis.filter((q) => artigoAssuntoPorProvaEstudo(q).texto !== "—");
+      expect(preenchidas.length).toBeGreaterThan(leis.length / 4);
+    }
+  });
+});

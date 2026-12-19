@@ -32,6 +32,11 @@ describe("estrutura igual ao TJ SP", () => {
     expect(parteDaMateriaEstudo("Legislação Especial")).toBe("leis");
     expect(parteDaMateriaEstudo("Noções de Google Workspace")).toBe("basicas");
     expect(parteDaMateriaEstudo("Gestão de Pessoas")).toBe("basicas");
+    // Específicos de TI não são lei (cargo 09 FCC).
+    expect(parteDaMateriaEstudo("Conhecimentos Específicos")).toBe("basicas");
+    expect(
+      parteDaMateriaEstudo("Conhecimentos Específicos — Tecnologia da Informação"),
+    ).toBe("basicas");
   });
   it("estrelas Top 7 pela posição", () => {
     expect([0, 1, 2, 3, 4, 6].map((i) => nivelEstrelaAssunto(i, 9))).toEqual([5, 5, 4, 4, 3, 3]);

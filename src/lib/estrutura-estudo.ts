@@ -33,6 +33,9 @@ const BASICAS = [
   "google workspace",
   "sustentabilidade",
   "aspectos historicos",
+  // Específicos de TI (cargo 09 FCC) não são lei: Áreas básicas.
+  "tecnologia da informacao",
+  "conhecimentos especificos",
 ];
 
 function normalizar(texto: string): string {
