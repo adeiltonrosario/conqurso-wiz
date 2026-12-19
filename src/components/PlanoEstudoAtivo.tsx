@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { mensagemAudioBanca } from "@/lib/estudo-ativo";
+import { AULA_CEBRASPE_1, ehBancaCebraspe } from "@/lib/aulas-cebraspe";
 import {
   alternarFeito,
   chaveBloco,
@@ -79,9 +80,17 @@ export function PlanoEstudoAtivo({
           </p>
         ))}
       </div>
-      <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-        {mensagemAudioBanca(estudo.banca)}
-      </p>
+      {ehBancaCebraspe(estudo.banca) ? (
+        <div className="grid gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
+          <p className="font-bold">Aulas volante — {AULA_CEBRASPE_1.assunto}</p>
+          <p className="text-sm text-muted-foreground">Um toque e ouve no volante · {AULA_CEBRASPE_1.rotuloVoz} · {AULA_CEBRASPE_1.duracaoAudio}. {AULA_CEBRASPE_1.frase}</p>
+          <audio controls preload="none" src={AULA_CEBRASPE_1.audio} className="w-full" />
+        </div>
+      ) : (
+        <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          {mensagemAudioBanca(estudo.banca)}
+        </p>
+      )}
       <Link to="/editais" className="text-sm font-semibold text-primary">
         Abrir este estudo em Meus editais — Leis, Áreas básicas, Redação, Treinar e Revisar
       </Link>
