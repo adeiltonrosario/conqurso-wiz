@@ -1,0 +1,206 @@
+/**
+ * "Crie seu plano de estudos" — desenho aprovado em 19/12/2026.
+ * Horas líquidas por dia (2h/3h/4h) viram blocos automáticos de 30 min
+ * até a data da prova do edital, sem tocar no plano do TJ SP.
+ * Cada edital+cargo tem seus blocos e seu progresso:
+ * "Cada edital, seus blocos; matéria igual aproveita, progresso não mistura."
+ */
+import type { CargoEdital, EditalLido, MateriaEdital } from "./leitor-edital";
+
+export type HorasLiquidas = 2 | 3 | 4;
+
+export type BlocoPlano = {
+  /** Aprender, Praticar, Fixar, Gravar, Revisar. */
+  tipo: string;
+  materia: string;
+  minutos: 30;
+};
+
+export type DiaPlano = {
+  /** Data ISO yyyy-mm-dd. */
+  data: string;
+  blocos: BlocoPlano[];
+  /** Domingo: revisão curta. */
+  revisaoCurta: boolean;
+};
+
+export type EstudoEdital = {
+  id: string;
+  criadoEm: number;
+  concurso: string | null;
+  banca: string | null;
+  vagas: string | null;
+  dataProva: string | null;
+  turno: string | null;
+  duracao: string | null;
+  cidadeProva: string | null;
+  questoes: number | null;
+  alternativas: number | null;
+  discursiva: "redacao" | "estudo-de-caso" | null;
+  inscricoesAte: string | null;
+  taxa: string | null;
+  taxaAte: string | null;
+  /** Um cargo só: o que o usuário escolheu estudar. */
+  cargo: CargoEdital;
+  materias: MateriaEdital[];
+  horasLiquidas: HorasLiquidas;
+  plano: DiaPlano[];
+  /** Progresso deste estudo: "data|índice do bloco" → feito. Não mistura. */
+  feitos: Record<string, boolean>;
+};
+
+const CICLOS: Record<HorasLiquidas, string[]> = {
+  2: ["Aprender", "Praticar", "Fixar", "Gravar"],
+  3: ["Aprender", "Praticar", "Fixar", "Gravar", "Praticar", "Revisar"],
+  4: ["Aprender", "Praticar", "Fixar", "Gravar"],
+};
+
+function isoData(data: Date): string {
+  return data.toISOString().slice(0, 10);
+}
+
+export function dataProvaIso(dataProva: string | null): string | null {
+  if (!dataProva) return null;
+  const m = dataProva.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  return `${m[3]}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+}
+
+/**
+ * Monta os dias de hoje (ou `inicioIso`) até a véspera da prova.
+ * Matérias rodam na ordem do edital; 4h = 2 matérias por dia.
+ * Domingo é revisão curta (metade dos blocos, só Revisar/Fixar).
+ */
+export function montarPlano(
+  materias: MateriaEdital[],
+  horas: HorasLiquidas,
+  dataProva: string | null,
+  inicioIso: string = isoData(new Date()),
+): DiaPlano[] {
+  const nomes = materias.map((m) => m.nome).filter(Boolean);
+  if (nomes.length === 0) return [];
+  const fimIso = dataProvaIso(dataProva);
+  const inicio = new Date(`${inicioIso}T12:00:00`);
+  const fim = fimIso ? new Date(`${fimIso}T12:00:00`) : new Date(inicio.getTime() + 83 * 86400000);
+  const dias: DiaPlano[] = [];
+  let indiceMateria = 0;
+  for (let d = new Date(inicio); d < fim && dias.length < 400; d.setDate(d.getDate() + 1)) {
+    const domingo = d.getDay() === 0;
+    const ciclo = CICLOS[horas];
+    let blocos: BlocoPlano[];
+    if (domingo) {
+      const materia = nomes[indiceMateria % nomes.length]!;
+      blocos = ["Revisar", "Fixar"].map((tipo) => ({ tipo, materia, minutos: 30 as const }));
+    } else if (horas === 4) {
+      const primeira = nomes[indiceMateria % nomes.length]!;
+      const segunda = nomes[(indiceMateria + 1) % nomes.length]!;
+      blocos = [
+        ...ciclo.map((tipo) => ({ tipo, materia: primeira, minutos: 30 as const })),
+        ...ciclo.map((tipo) => ({ tipo, materia: segunda, minutos: 30 as const })),
+      ];
+      indiceMateria += 2;
+    } else {
+      const materia = nomes[indiceMateria % nomes.length]!;
+      blocos = ciclo.map((tipo) => ({ tipo, materia, minutos: 30 as const }));
+      indiceMateria += 1;
+    }
+    dias.push({ data: isoData(d), blocos, revisaoCurta: domingo });
+  }
+  return dias;
+}
+
+export function criarEstudo(
+  edital: EditalLido,
+  cargo: CargoEdital,
+  materias: MateriaEdital[],
+  horas: HorasLiquidas,
+  inicioIso?: string,
+): EstudoEdital {
+  return {
+    id: `estudo-${Date.now()}`,
+    criadoEm: Date.now(),
+    concurso: edital.concurso,
+    banca: edital.banca,
+    vagas: edital.vagas,
+    dataProva: edital.dataProva,
+    turno: edital.turno,
+    duracao: edital.duracao,
+    cidadeProva: edital.cidadeProva,
+    questoes: edital.questoes,
+    alternativas: edital.alternativas,
+    discursiva: edital.discursiva,
+    inscricoesAte: edital.inscricoesAte,
+    taxa: edital.taxa,
+    taxaAte: edital.taxaAte,
+    cargo,
+    materias,
+    horasLiquidas: horas,
+    plano: montarPlano(materias, horas, edital.dataProva, inicioIso),
+    feitos: {},
+  };
+}
+
+/** Remonta o plano a partir de hoje, sem apagar o já estudado. */
+export function remontarPlano(estudo: EstudoEdital, horas: HorasLiquidas, inicioIso?: string): EstudoEdital {
+  return {
+    ...estudo,
+    horasLiquidas: horas,
+    plano: montarPlano(estudo.materias, horas, estudo.dataProva, inicioIso),
+  };
+}
+
+export function chaveBloco(data: string, indice: number): string {
+  return `${data}|${indice}`;
+}
+
+export function alternarFeito(estudo: EstudoEdital, data: string, indice: number): EstudoEdital {
+  const chave = chaveBloco(data, indice);
+  return { ...estudo, feitos: { ...estudo.feitos, [chave]: !estudo.feitos[chave] } };
+}
+
+/* ---------- Guardado no aparelho + nuvem da conta (estado_estudo) ---------- */
+
+const KEY = "concurseiro:estudos-edital";
+export const EVENTO_ESTUDOS = "estudos-edital:mudou";
+
+export function parseEstudos(json: string | null): EstudoEdital[] {
+  if (!json) return [];
+  try {
+    const valor = JSON.parse(json) as unknown;
+    if (!Array.isArray(valor)) return [];
+    return valor.filter(
+      (e): e is EstudoEdital =>
+        !!e &&
+        typeof e === "object" &&
+        typeof (e as EstudoEdital).id === "string" &&
+        !!(e as EstudoEdital).cargo &&
+        Array.isArray((e as EstudoEdital).materias),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function lerEstudos(): EstudoEdital[] {
+  if (typeof window === "undefined") return [];
+  return parseEstudos(window.localStorage.getItem(KEY));
+}
+
+export function salvarEstudos(estudos: EstudoEdital[]): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(KEY, JSON.stringify(estudos));
+  window.dispatchEvent(new Event(EVENTO_ESTUDOS));
+}
+
+import { useEffect, useState } from "react";
+
+export function useEstudos(): EstudoEdital[] {
+  const [estudos, setEstudos] = useState<EstudoEdital[]>([]);
+  useEffect(() => {
+    const atualizar = () => setEstudos(lerEstudos());
+    atualizar();
+    window.addEventListener(EVENTO_ESTUDOS, atualizar);
+    return () => window.removeEventListener(EVENTO_ESTUDOS, atualizar);
+  }, []);
+  return estudos;
+}

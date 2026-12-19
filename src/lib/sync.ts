@@ -23,6 +23,7 @@ const MAPA: Record<ChaveEstado, { storage: string; evento: string }> = {
     evento: "alternativas-coladas:mudou",
   },
   "alertas-erro": { storage: "concurseiro:alertas-erro", evento: "alertas-erro:mudou" },
+  "estudos-edital": { storage: "concurseiro:estudos-edital", evento: "estudos-edital:mudou" },
 };
 
 function vazio(json: string | null) {

@@ -227,6 +227,12 @@ function Pagina() {
       descricao="Cargo, data da prova e o plano de cada dia — sem perder o direcionamento."
     >
       <DirecaoPlano tela="hoje" dia={diaSelecionado} dataIso={selecionado} />
+      <Link
+        to="/editais"
+        className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#14532d] bg-[#dcfce7] px-4 py-3 text-center font-bold text-[#14532d]"
+      >
+        <FilePlus2 className="size-5" /> Meus editais — anexar edital e criar seu plano
+      </Link>
       <div className="grid grid-cols-2 gap-3">
         <RelogioEstudo variante="resumo" />
         <section className="rounded-xl border border-border bg-card p-4 shadow-card">

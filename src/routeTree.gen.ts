@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedAnalisePadroesRouteImport } from './routes/_authenticated/analise-padroes'
 import { Route as AuthenticatedDiretoAoPontoRouteImport } from './routes/_authenticated/direto-ao-ponto'
+import { Route as AuthenticatedEditaisRouteImport } from './routes/_authenticated/editais'
 import { Route as AuthenticatedExplicacaoPromptRouteImport } from './routes/_authenticated/explicacao-prompt'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedInclusaoRouteImport } from './routes/_authenticated/inclusao'
@@ -56,6 +57,11 @@ const AuthenticatedDiretoAoPontoRoute =
     path: '/direto-ao-ponto',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEditaisRoute = AuthenticatedEditaisRouteImport.update({
+  id: '/editais',
+  path: '/editais',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedExplicacaoPromptRoute =
   AuthenticatedExplicacaoPromptRouteImport.update({
     id: '/explicacao-prompt',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/analise-padroes': typeof AuthenticatedAnalisePadroesRoute
   '/direto-ao-ponto': typeof AuthenticatedDiretoAoPontoRoute
+  '/editais': typeof AuthenticatedEditaisRoute
   '/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/inclusao': typeof AuthenticatedInclusaoRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/analise-padroes': typeof AuthenticatedAnalisePadroesRoute
   '/direto-ao-ponto': typeof AuthenticatedDiretoAoPontoRoute
+  '/editais': typeof AuthenticatedEditaisRoute
   '/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/inclusao': typeof AuthenticatedInclusaoRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/analise-padroes': typeof AuthenticatedAnalisePadroesRoute
   '/_authenticated/direto-ao-ponto': typeof AuthenticatedDiretoAoPontoRoute
+  '/_authenticated/editais': typeof AuthenticatedEditaisRoute
   '/_authenticated/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/inclusao': typeof AuthenticatedInclusaoRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/analise-padroes'
     | '/direto-ao-ponto'
+    | '/editais'
     | '/explicacao-prompt'
     | '/flashcards'
     | '/inclusao'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/analise-padroes'
     | '/direto-ao-ponto'
+    | '/editais'
     | '/explicacao-prompt'
     | '/flashcards'
     | '/inclusao'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/_authenticated/analise-padroes'
     | '/_authenticated/direto-ao-ponto'
+    | '/_authenticated/editais'
     | '/_authenticated/explicacao-prompt'
     | '/_authenticated/flashcards'
     | '/_authenticated/inclusao'
@@ -255,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/direto-ao-ponto'
       fullPath: '/direto-ao-ponto'
       preLoaderRoute: typeof AuthenticatedDiretoAoPontoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/editais': {
+      id: '/_authenticated/editais'
+      path: '/editais'
+      fullPath: '/editais'
+      preLoaderRoute: typeof AuthenticatedEditaisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/explicacao-prompt': {
@@ -326,6 +345,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalisePadroesRoute: typeof AuthenticatedAnalisePadroesRoute
   AuthenticatedDiretoAoPontoRoute: typeof AuthenticatedDiretoAoPontoRoute
+  AuthenticatedEditaisRoute: typeof AuthenticatedEditaisRoute
   AuthenticatedExplicacaoPromptRoute: typeof AuthenticatedExplicacaoPromptRoute
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedInclusaoRoute: typeof AuthenticatedInclusaoRoute
@@ -340,6 +360,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalisePadroesRoute: AuthenticatedAnalisePadroesRoute,
   AuthenticatedDiretoAoPontoRoute: AuthenticatedDiretoAoPontoRoute,
+  AuthenticatedEditaisRoute: AuthenticatedEditaisRoute,
   AuthenticatedExplicacaoPromptRoute: AuthenticatedExplicacaoPromptRoute,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedInclusaoRoute: AuthenticatedInclusaoRoute,
