@@ -293,6 +293,7 @@ function Pagina() {
                     : cargo.discursiva === "redacao"
                       ? " — discursiva: redação"
                       : ""}
+                  {cargo.vagas ? ` · ${cargo.vagas}` : ""}
                   {cargo.turno ? ` · ${cargo.turno}` : ""}
                 </button>
               ))}

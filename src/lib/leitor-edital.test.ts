@@ -199,3 +199,105 @@ objetivas 23 a 25/3/2027
     expect(cartao).not.toContain("5/3/2027");
   });
 });
+
+describe("vários cargos: PC PE (Cebraspe) e TRT 23ª (FCC), trechos reais", () => {
+  // Trechos literais dos PDFs na ordem do pdf.js do app. Defeito: PC PE só
+  // oferecia Delegado (45 vagas); TRT não oferecia cargo nenhum, duração
+  // "23h59" das inscrições e questões a confirmar.
+  const PCPE = `
+EDITAL Nº 1 – PCPE. Concurso público para o provimento de 45 vagas no cargo de
+Delegado de Polícia, de 1.200 vagas no cargo de Agente de Polícia e de 70 vagas
+no cargo de Escrivão de Polícia, executado pelo Cebraspe.
+2.1 CARGO 1: AGENTE DE POLÍCIA REQUISITOS: diploma de nível superior.
+2.2 CARGO 2: DELEGADO DE POLÍCIA REQUISITOS: bacharelado em Direito.
+2.3 CARGO 3: ESCRIVÃO DE POLÍCIA REQUISITOS: diploma de nível superior.
+6.1 TAXAS: a) Agente de Polícia: R$ 250,00; b) Delegado de Polícia: R$ 350,00;
+c) Escrivão de Polícia: R$ 250,00.
+7.2 As provas objetivas e a prova discursiva para o cargo de Agente de Polícia
+terão a duração de 4 horas e serão aplicadas na data provável do cronograma,
+no turno da tarde.
+7.3 As provas objetivas para o cargo de Delegado de Polícia terão a duração de
+5 horas e serão aplicadas no turno da manhã.
+7.5 As provas objetivas e a prova discursiva para o cargo de Escrivão de
+Polícia terão a duração de 4 horas e serão aplicadas no turno da manhã.
+(P1) Objetiva Noções de Direito 20 (P2) Objetiva Conhecimentos Específicos 40
+(P3) Discursiva Redação 1. Cinco opções (A, B, C, D e E).
+22 DOS OBJETOS DE AVALIAÇÃO CONHECIMENTOS GERAIS
+LÍNGUA PORTUGUESA: 1 Compreensão de textos. 2 Ortografia oficial. 3 Coesão.
+CRONOGRAMA PREVISTO Período de solicitação de inscrição com isenção de taxa
+15/10 a 12/11/2026 Período de solicitação de inscrições 15/10 a 16/12/2026
+Data final para o pagamento da taxa de inscrição 18/12/2026
+Aplicação das provas objetivas e discursiva (para o cargo de Agente de
+Polícia) 7/3/2027 (tarde)
+`;
+  it("PC PE lista Agente, Delegado e Escrivão com vagas próprias; cartão do Agente", () => {
+    const r = lerEdital(PCPE, 96);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const e = r.edital;
+    expect(e.cargos.map((c) => c.nome)).toEqual([
+      "Agente de Polícia",
+      "Delegado de Polícia",
+      "Escrivão de Polícia",
+    ]);
+    const agente = e.cargos[0]!;
+    expect(agente.vagas).toBe("1.200 vagas");
+    expect(e.cargos[1]!.vagas).toBe("45 vagas");
+    expect(e.cargos[2]!.vagas).toBe("70 vagas");
+    expect(agente.turno).toBe("tarde");
+    expect(agente.duracao).toBe("4h");
+    expect(agente.taxa).toBe("R$ 250,00");
+    expect(e.cargos[1]!.taxa).toBe("R$ 350,00");
+    const cartao = cartaoIdentidade(e, agente).join("\n");
+    expect(cartao).toContain("Agente de Polícia · Cebraspe · 1.200 vagas");
+    expect(cartao).toContain("Prova: 07/03/2027, à tarde, 4h de duração");
+    expect(cartao).toContain("60 questões + discursiva (redação)");
+    expect(cartao).toContain("Inscrições até 16/12/2026");
+  });
+
+  const TRT_REAL = `
+TRIBUNAL REGIONAL DO TRABALHO DA 23ª REGIÃO. EDITAL Nº 01/2026. Concurso
+público, cadastro de reserva, Fundação Carlos Chagas.
+4.3 As inscrições ficarão abertas no período de 10h do dia 11/01/2027 às
+23h59min do dia 12/02/2027 (horário de Brasília).
+Código de Opção | Cargo/Área/Especialidade | Total de vagas
+01 | Analista Judiciário – Área Judiciária | Cadastro de Reserva1 | - | -
+02 | Analista Judiciário – Área Judiciária – Especialidade Oficial de Justiça Avaliador Federal | Cadastro de Reserva1 | - | -
+08 | Técnico Judiciário – Área Administrativa | Cadastro de Reserva1 | - | -
+09 | Técnico Judiciário – Área Apoio Especializado – Especialidade Tecnologia da Informação | Cadastro de Reserva1 | - | -
+01 | Analista Judiciário – Área Judiciária | Prova Objetiva / Conhecimentos
+Básicos / Conhecimentos Específicos / Prova Discursiva-Estudo de Caso |
+20 / 40 / 1 | 1 / 3 | 4h30min
+08 | Técnico Judiciário – Área Administrativa | Prova Objetiva / Conhecimentos
+Básicos / Conhecimentos Específicos / Prova Discursiva-Redação |
+20 / 40 / 1 | 1 / 3 | 4h30min
+9.2 questões objetivas de múltipla escolha (com cinco alternativas cada questão).
+10.1 As Provas serão realizadas na cidade de Cuiabá/MT no dia 16/05/2027, nos
+seguintes períodos: a) no período da MANHÃ: para os cargos de Técnico
+Judiciário; b) no período da TARDE: para os cargos de Analista Judiciário.
+ANEXO II CONTEÚDO PROGRAMÁTICO Conhecimentos Básicos para os Cargos:
+Língua Portuguesa: Redação Oficial. Ortografia e acentuação. Crase.
+Noções de Informática: Windows. Redes de computadores. Segurança.
+`;
+  it("TRT lista cargos 01-09 da tabela, 60 questões, 4h30, Cuiabá; 08 manhã/redação, 01 estudo de caso", () => {
+    const r = lerEdital(TRT_REAL, 51);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const e = r.edital;
+    expect(e.cargos.map((c) => c.codigo)).toEqual(["01", "02", "08", "09"]);
+    expect(e.questoes).toBe(60);
+    expect(e.duracao).toBe("4h30");
+    expect(e.cidadeProva).toBe("Cuiabá/MT");
+    expect(e.dataProva).toBe("16/05/2027");
+    const tecnico = e.cargos.find((c) => c.codigo === "08")!;
+    expect(tecnico.nome).toBe("Técnico Judiciário – Área Administrativa");
+    expect(tecnico.turno).toBe("manhã");
+    expect(tecnico.discursiva).toBe("redacao");
+    expect(e.cargos.find((c) => c.codigo === "01")!.discursiva).toBe("estudo-de-caso");
+    const cartao = cartaoIdentidade(e, tecnico).join("\n");
+    expect(cartao).toContain("16/05/2027");
+    expect(cartao).toContain("Cuiabá/MT");
+    expect(cartao).toContain("4h30 de duração");
+    expect(cartao).not.toContain("23h59");
+  });
+});

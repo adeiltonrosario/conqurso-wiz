@@ -40,6 +40,14 @@ export type CargoEdital = {
   discursiva: "redacao" | "estudo-de-caso" | null;
   /** Turno deste cargo ("manhã"/"tarde"), quando o edital separa. */
   turno: string | null;
+  /** Vagas deste cargo ("1.200 vagas"), quando o edital separa por cargo. */
+  vagas?: string | null;
+  /** Taxa deste cargo ("R$ 250,00"), quando o edital separa por cargo. */
+  taxa?: string | null;
+  /** Duração da prova deste cargo ("4h"), quando separada. */
+  duracao?: string | null;
+  /** Data da prova deste cargo dd/mm/aaaa, quando separada. */
+  dataProva?: string | null;
 };
 
 export type EditalLido = {
@@ -203,6 +211,12 @@ function extrairQuestoes(texto: string): number | null {
   if (p1 && p2) return Number(p1[1]) + Number(p2[1]);
   const basicos = texto.match(/conhecimentos (?:b[áa]sicos|gerais)\s+(\d{1,3})\b.{0,220}?conhecimentos espec[íi]ficos\s+(\d{1,3})\b/i);
   if (basicos) return Number(basicos[1]) + Number(basicos[2]);
+  // Tabela FCC (Capítulo 9): "Conhecimentos Básicos / Conhecimentos
+  // Específicos / Prova Discursiva-Redação | 20 / 40 / 1 | 1 / 3 | 4h30min"
+  const tabela = texto.match(
+    /conhecimentos b[áa]sicos\s*\/\s*conhecimentos espec[íi]ficos[^|]{0,80}\|\s*(\d{1,3})\s*\/\s*(\d{1,3})\b/i,
+  );
+  if (tabela) return Number(tabela[1]) + Number(tabela[2]);
   const total = texto.match(/(\d{2,3})\s+quest[õo]es/i);
   return total ? Number(total[1]) : null;
 }
@@ -213,6 +227,12 @@ function extrairQuestoes(texto: string): number | null {
  * Período de isenção não conta.
  */
 function extrairInscricoesAte(texto: string): string | null {
+  // Cronograma Cebraspe: "Período de solicitação de inscrições
+  // 15/10 a 16/12/2026" (ano só na segunda data; isenção vem antes).
+  const periodo = texto.match(
+    /per[íi]odo de solicita[çc][ãa]o de inscri[çc][õo]es\s+\d{1,2}\/\d{1,2}(?:\/\d{4})?\s+a\s+(\d{1,2}\/\d{1,2}\/\d{4})/i,
+  );
+  if (periodo) return normalizarData(periodo[1]!);
   for (const m of texto.matchAll(/(\d{1,2}\/\d{1,2}\/\d{4})\s+a\s+(\d{1,2}\/\d{1,2}\/\d{4})/g)) {
     // Rótulo costuma vir logo depois do período; olhar antes pega a
     // isenção da linha anterior do cronograma e derruba o período certo.
@@ -235,22 +255,68 @@ function extrairTaxaAte(texto: string): string | null {
   return m ? normalizarData(m[1]!) : null;
 }
 
-/** Extrai os cargos listados no edital (código de opção + nome). */
+/** Extrai os cargos listados no edital, com vagas/taxa/turno próprios. */
 function extrairCargos(texto: string): CargoEdital[] {
   const cargos: CargoEdital[] = [];
-  const vistos = new Set<string>();
-  const adicionar = (codigo: string, nomeBruto: string) => {
-    const nome = limpar(nomeBruto).replace(/[.;:]$/, "");
-    if (nome.length < 6 || nome.length > 110) return;
-    const chave = semAcento(nome);
-    if (vistos.has(chave)) return;
-    vistos.add(chave);
-    cargos.push({ id: novoId("cargo"), codigo, nome: tituloBonito(nome), discursiva: null, turno: null });
+  const porChave = new Map<string, CargoEdital>();
+  const adicionar = (codigo: string, nomeBruto: string): CargoEdital | null => {
+    const nome = limpar(nomeBruto)
+      .replace(/\s+(REQUISITOS|DESCRI[ÇC][ÃA]O|REMUNERA[ÇC][ÃA]O|JORNADA)\b.*$/i, "")
+      .replace(/[.;:|]$/, "")
+      .trim();
+    if (nome.length < 6 || nome.length > 110) return null;
+    if (/^(cargo|área|especialidade|total|vagas)/i.test(nome)) return null;
+    const chaveNome = semAcento(tituloBonito(nome));
+    const existente =
+      (codigo ? cargos.find((c) => c.codigo === codigo) : undefined) ??
+      porChave.get(chaveNome) ??
+      // "Policial Penal" × "Policial Penal do Estado": mesmo cargo.
+      (!codigo
+        ? cargos.find((c) => {
+            if (c.codigo) return false;
+            const outro = semAcento(c.nome);
+            return outro.startsWith(`${chaveNome} `) || chaveNome.startsWith(`${outro} `);
+          })
+        : undefined);
+    if (existente) {
+      if (!existente.codigo && codigo) existente.codigo = codigo;
+      return existente;
+    }
+    const cargo: CargoEdital = {
+      id: novoId("cargo"),
+      codigo,
+      nome: tituloBonito(nome),
+      discursiva: null,
+      turno: null,
+      vagas: null,
+      taxa: null,
+      duracao: null,
+      dataProva: null,
+    };
+    cargos.push(cargo);
+    porChave.set(chaveNome, cargo);
+    return cargo;
   };
+  const INICIO =
+    "(?:Analista|Técnico|Tecnico|Agente|Escrivão|Escrivao|Policial|Oficial|Escrevente|Delegado|Investigador|Perito|Auditor|Procurador|Defensor|Juiz|Promotor)";
 
-  // "01 – Analista Judiciário – Área Judiciária" / "08 - Técnico Judiciário..."
+  // Tabela de códigos de opção (FCC): "01 | Analista Judiciário – Área
+  // Judiciária | Cadastro de Reserva1 | - | ..." (no PDF o "–" pode vir "?").
   for (const m of texto.matchAll(
-    /\b(0\d|\d{2})\s*[–—-]\s*((?:Analista|Técnico|Tecnico|Agente|Escrivão|Escrivao|Policial|Oficial|Escrevente|Delegado|Investigador|Perito|Auditor|Procurador|Defensor|Juiz|Promotor)[^.;\n]{0,90})/gi,
+    new RegExp(`\\b(0\\d|\\d{2})\\s*\\|\\s*(${INICIO}[^|.;]{3,100}?)\\s*\\|`, "gi"),
+  )) {
+    adicionar(m[1]!, m[2]!.replace(/\s*\?\s*/g, " – "));
+  }
+  // "01 – Analista Judiciário – Área Judiciária" / "08 - Técnico..."
+  for (const m of texto.matchAll(
+    new RegExp(`\\b(0\\d|\\d{2})\\s*[–—-]\\s*(${INICIO}[^.;|\\n]{0,90})`, "gi"),
+  )) {
+    adicionar(m[1]!, m[2]!);
+  }
+  // Cebraspe vários cargos: "2.1 CARGO 1: AGENTE DE POLÍCIA REQUISITOS..."
+  // e quadro de vagas "Cargo 1: Agente de Polícia 780 60 ...".
+  for (const m of texto.matchAll(
+    /\bcargo\s+(\d{1,2})\s*:\s*([A-ZÀ-Ú][A-Za-zÀ-ú]+(?:\s+(?:de|da|do|das|dos|e|[A-ZÀ-Ú][A-Za-zÀ-ú]+)){1,6})/gi,
   )) {
     adicionar(m[1]!, m[2]!);
   }
@@ -260,11 +326,39 @@ function extrairCargos(texto: string): CargoEdital[] {
     if (m) adicionar("", m[1]!);
   }
 
+  // Vagas por cargo: "45 vagas no cargo de Delegado de Polícia, de 1.200
+  // vagas no cargo de Agente de Polícia e de 70 vagas no cargo de Escrivão".
+  for (const m of texto.matchAll(
+    /(\d{1,3}(?:\.\d{3})*)\s+vagas\s+(?:no|para o)\s+cargo de\s+([A-ZÀ-Ú][A-Za-zÀ-ú]+(?:\s+(?:de|da|do|das|dos|[A-ZÀ-Ú][A-Za-zÀ-ú]+)){1,5})(?=\s*(?:,|;|\.|e de \d|da Polícia|do Estado|todos\b|$))/gi,
+  )) {
+    const cargo = adicionar("", m[2]!.split(/\s+(?:da|do|de)\s+(?:Pol[íi]cia Civil|Estado)\b/i)[0]!);
+    if (cargo && !cargo.vagas) cargo.vagas = `${m[1]} vagas`;
+  }
+  // Taxa por cargo: "a) Agente de Polícia: R$ 250,00; b) Delegado...: R$ 350,00"
+  for (const cargo of cargos) {
+    const nomeRe = cargo.nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const taxa = texto.match(new RegExp(`${nomeRe}\\s*:\\s*R\\$\\s*([\\d.]+,\\d{2})`, "i"));
+    if (taxa) cargo.taxa = `R$ ${taxa[1]}`;
+    // Turno/duração por cargo (Cebraspe): "provas objetivas e a prova
+    // discursiva para o cargo de Agente de Polícia terão a duração de
+    // 4 horas e serão aplicadas ... no turno da tarde."
+    const prova = texto.match(
+      new RegExp(
+        `para o cargo de\\s+${nomeRe}[^.]{0,160}?dura[çc][ãa]o de\\s+(\\d+)\\s*horas?(?:\\s+e\\s+(\\d+)\\s*minutos?)?[^.]{0,160}?turno da\\s+(manh[ãa]|tarde|noite)`,
+        "i",
+      ),
+    );
+    if (prova) {
+      cargo.duracao = `${prova[1]}h${prova[2] ? String(prova[2]).padStart(2, "0") : ""}`;
+      cargo.turno = prova[3]!.toLowerCase();
+    }
+  }
+
   // Discursiva por cargo: estudo de caso costuma ser de um cargo só.
   const estudoCaso = texto.match(
-    /(?:cargo[^.]{0,40}?)?(\d{2})\s*[–—-][^.]{0,120}?estudo de caso/i,
+    /(?:cargo[^.]{0,40}?)?(\d{2})\s*[–—\-|][^.]{0,160}?estudo de caso/i,
   );
-  const temRedacao = /prova discursiva\s*[–—-]\s*reda[çc][ãa]o|discursiva[^.]{0,60}reda[çc][ãa]o/i.test(texto);
+  const temRedacao = /prova discursiva\s*[–—-]\s*reda[çc][ãa]o|discursiva[^.]{0,60}reda[çc][ãa]o|\(P3\)\s*Discursiva\s*Reda[çc][ãa]o/i.test(texto);
   const temEstudoCaso = /estudo de caso/i.test(texto);
   for (const cargo of cargos) {
     if (temEstudoCaso && estudoCaso && cargo.codigo === estudoCaso[1]) {
@@ -274,13 +368,19 @@ function extrairCargos(texto: string): CargoEdital[] {
     } else if (temEstudoCaso && cargos.length === 1) {
       cargo.discursiva = "estudo-de-caso";
     }
-    // Turno por cargo: "manhã: Técnico; tarde: Analista" e variações.
-    const nomeCurto = semAcento(cargo.nome.split(/[–—-]/)[0]!);
-    const textoSemAcento = semAcento(texto);
-    const manha = new RegExp(`manha[^.]{0,80}${nomeCurto.split(" ")[0]}`);
-    const tarde = new RegExp(`tarde[^.]{0,80}${nomeCurto.split(" ")[0]}`);
-    if (manha.test(textoSemAcento) && !tarde.test(textoSemAcento)) cargo.turno = "manhã";
-    else if (tarde.test(textoSemAcento) && !manha.test(textoSemAcento)) cargo.turno = "tarde";
+    if (!cargo.turno) {
+      // Turno por cargo: "manhã: Técnico; tarde: Analista" e variações.
+      const nomeCurto = semAcento(cargo.nome.split(/[–—-]/)[0]!);
+      const textoSemAcento = semAcento(texto);
+      const manha = new RegExp(`manha[^.]{0,80}${nomeCurto.split(" ")[0]}`);
+      const tarde = new RegExp(`tarde[^.]{0,80}${nomeCurto.split(" ")[0]}`);
+      if (manha.test(textoSemAcento) && !tarde.test(textoSemAcento)) cargo.turno = "manhã";
+      else if (tarde.test(textoSemAcento) && !manha.test(textoSemAcento)) cargo.turno = "tarde";
+    }
+  }
+  // Ordem do edital: pelo código, quando todos têm código numérico.
+  if (cargos.length > 1 && cargos.every((c) => /^\d+$/.test(c.codigo))) {
+    cargos.sort((a, b) => Number(a.codigo) - Number(b.codigo));
   }
   return cargos;
 }
@@ -412,15 +512,23 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
   const cadastroReserva = /cadastro de reserva/i.test(texto);
   const dataProva = extrairDataProva(texto);
   const turnoM = texto.match(/turno da (manh[ãa]|tarde|noite)/i);
-  const duracaoM = texto.match(
-    /dura[çc][ãa]o de\s+(\d+)\s*horas?(?:\s+e\s+(\d+)\s*minutos?)?|(\d+)h(\d{2})min/i,
+  // Duração: "duração de 4 horas e 30 minutos" ou tabela de provas FCC
+  // "... | 1 / 3 | 4h30min". "23h59min" é hora de encerramento das
+  // inscrições, nunca duração — sem contexto de prova, não vale.
+  const duracaoHoras = texto.match(
+    /dura[çc][ãa]o de\s+(\d+)\s*horas?(?:\s+e\s+(\d+)\s*minutos?)?/i,
   );
-  const duracao = duracaoM
-    ? duracaoM[3]
-      ? `${duracaoM[3]}h${duracaoM[4]}`
-      : `${duracaoM[1]}h${duracaoM[2] ? String(duracaoM[2]).padStart(2, "0") : ""}`
-    : null;
-  const cidadeM = texto.match(/provas? ser[ãa]o realizadas? na cidade de\s+([^.,;]{3,40})/i);
+  const duracaoTabela =
+    texto.match(/\|\s*(\d{1,2})h(\d{2})min\b/i) ??
+    texto.match(/dura[çc][ãa]o[^.]{0,40}?(\d{1,2})h(\d{2})min/i);
+  const duracao = duracaoHoras
+    ? `${duracaoHoras[1]}h${duracaoHoras[2] ? String(duracaoHoras[2]).padStart(2, "0") : ""}`
+    : duracaoTabela
+      ? `${duracaoTabela[1]}h${duracaoTabela[2]}`
+      : null;
+  const cidadeM = texto.match(
+    /provas? ser[ãa]o realizadas? na cidade de\s+([A-ZÀ-Ú][^.,;]{2,40}?)(?:\s+no dia\b|\s+nos seguintes\b|,|\.|$)/i,
+  );
   const questoes = extrairQuestoes(texto);
   const alternativasM = texto.match(/(cinco|quatro)\s+(?:op[çc][õo]es|alternativas)/i);
   const temEstudoCaso = /estudo de caso/i.test(texto);
@@ -441,7 +549,14 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
     edital: {
       concurso: concursoNome ?? cargos[0]?.nome ?? null,
       banca,
-      vagas: vagasM ? `${vagasM[1]} vagas` : cadastroReserva ? "Cadastro de reserva" : null,
+      vagas:
+        cargos.length > 1 && cargos.some((c) => c.vagas)
+          ? null
+          : vagasM
+            ? `${vagasM[1]} vagas`
+            : cadastroReserva
+              ? "Cadastro de reserva"
+              : null,
       dataProva,
       turno: turnoM ? turnoM[1]!.toLowerCase() : null,
       duracao,
@@ -450,7 +565,8 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
       alternativas: alternativasM ? (alternativasM[1]!.toLowerCase() === "cinco" ? 5 : 4) : null,
       discursiva: temEstudoCaso && !temRedacao ? "estudo-de-caso" : temRedacao ? "redacao" : null,
       inscricoesAte,
-      taxa: taxaM ? `R$ ${taxaM[1]}` : null,
+      taxa:
+        cargos.length > 1 && cargos.some((c) => c.taxa) ? null : taxaM ? `R$ ${taxaM[1]}` : null,
       taxaAte: extrairTaxaAte(texto),
       cargos,
       materias,
@@ -466,13 +582,19 @@ export function cartaoIdentidade(
   cargo?: CargoEdital | null,
 ): string[] {
   const nome = cargo?.nome ?? edital.concurso ?? "Concurso";
-  const linha1 = [nome, edital.banca ?? "banca a confirmar", edital.vagas ?? "vagas a confirmar"].join(" · ");
+  const linha1 = [
+    nome,
+    edital.banca ?? "banca a confirmar",
+    cargo?.vagas ?? edital.vagas ?? "vagas a confirmar",
+  ].join(" · ");
   const turno = cargo?.turno ?? edital.turno;
   const prova = [
-    edital.dataProva ? `Prova: ${edital.dataProva}` : "Prova: data a confirmar",
+    (cargo?.dataProva ?? edital.dataProva)
+      ? `Prova: ${cargo?.dataProva ?? edital.dataProva}`
+      : "Prova: data a confirmar",
     turno ? `à ${turno === "manhã" ? "manhã" : turno}` : null,
     edital.cidadeProva,
-    edital.duracao ? `${edital.duracao} de duração` : null,
+    (cargo?.duracao ?? edital.duracao) ? `${cargo?.duracao ?? edital.duracao} de duração` : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -488,11 +610,12 @@ export function cartaoIdentidade(
     .filter(Boolean)
     .join(" + ");
   const linhas = [linha1, prova, formato];
-  if (edital.inscricoesAte || edital.taxa) {
+  const taxa = cargo?.taxa ?? edital.taxa;
+  if (edital.inscricoesAte || taxa) {
     linhas.push(
       [
         edital.inscricoesAte ? `Inscrições até ${edital.inscricoesAte}` : null,
-        edital.taxa ? `Taxa ${edital.taxa}${edital.taxaAte ? ` até ${edital.taxaAte}` : ""}` : null,
+        taxa ? `Taxa ${taxa}${edital.taxaAte ? ` até ${edital.taxaAte}` : ""}` : null,
       ]
         .filter(Boolean)
         .join(" · "),
