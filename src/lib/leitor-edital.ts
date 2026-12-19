@@ -146,12 +146,93 @@ function tituloBonito(nome: string): string {
   return limpo;
 }
 
-function acharData(texto: string, padroes: RegExp[]): string | null {
-  for (const padrao of padroes) {
-    const m = texto.match(padrao);
-    if (m) return m[1] ?? m[0];
+
+/** Normaliza "4/1/2027" para "04/01/2027" (cronograma Cebraspe usa sem zero). */
+function normalizarData(data: string): string {
+  const m = data.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return data;
+  return `${m[1]!.padStart(2, "0")}/${m[2]!.padStart(2, "0")}/${m[3]}`;
+}
+
+const DATA_RE = /\d{1,2}\/\d{1,2}\/\d{4}/g;
+
+/**
+ * Data da prova: a data do cronograma associada à aplicação das provas,
+ * não a primeira data perto da palavra "prova" (divulgação dos locais,
+ * gabaritos e recursos também citam prova e vêm antes/depois no anexo).
+ */
+function extrairDataProva(texto: string): string | null {
+  const diretas = [
+    /aplica[çc][ãa]o das provas[^0-9]{0,60}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
+    /provas? (?:objetivas? e discursiva|objetiva e discursiva)[^.]{0,60}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
+    /realiza[çc][ãa]o das provas[^0-9]{0,60}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
+    /provas? ser[ãa]o realizadas?[^.]{0,80}?dia\s+(\d{1,2}\/\d{1,2}\/\d{4})/i,
+    /prova ser[áa] aplicada em\s+(\d{1,2}\/\d{1,2}\/\d{4})/i,
+  ];
+  for (const re of diretas) {
+    const m = texto.match(re);
+    if (m) return normalizarData(m[1]!);
   }
-  return null;
+  // Pontua cada data pelo contexto; divulgação/consulta/gabarito/recurso
+  // perto da data derruba, aplicação/realização das provas levanta.
+  let melhor: { data: string; pontos: number } | null = null;
+  for (const m of texto.matchAll(DATA_RE)) {
+    const antes = semAcento(texto.slice(Math.max(0, m.index! - 120), m.index));
+    const depois = semAcento(texto.slice(m.index! + m[0].length, m.index! + m[0].length + 80));
+    if (!/prova/.test(antes + depois)) continue;
+    let pontos = 0;
+    if (/aplicacao das provas|realizacao das provas/.test(antes)) pontos += 5;
+    if (/provas objetivas e discursiva/.test(antes)) pontos += 4;
+    if (/divulgacao|consulta|locais de prova|gabarito|recurso|resultado|inscri/.test(antes)) pontos -= 6;
+    if (/divulgacao|consulta|gabarito|recurso/.test(depois)) pontos -= 3;
+    if (!melhor || pontos > melhor.pontos) melhor = { data: m[0], pontos };
+  }
+  return melhor && melhor.pontos > 0 ? normalizarData(melhor.data) : null;
+}
+
+/**
+ * Total de questões: soma P1+P2 do quadro de etapas quando houver
+ * ("(P1) Objetiva Conhecimentos gerais 20 ... (P2) ... específicos 40"),
+ * senão o total declarado ("60 questões").
+ */
+function extrairQuestoes(texto: string): number | null {
+  // No PDF o quadro sai "( P 1 ) Objetiva Conhecimentos gerais 20" e o
+  // cabeçalho da página seguinte entra entre P1 e P2.
+  const p1 = texto.match(/\(\s*P\s*1\s*\)[^0-9]{0,90}?(\d{1,3})\b/i);
+  const p2 = texto.match(/\(\s*P\s*2\s*\)[^0-9]{0,90}?(\d{1,3})\b/i);
+  if (p1 && p2) return Number(p1[1]) + Number(p2[1]);
+  const basicos = texto.match(/conhecimentos (?:b[áa]sicos|gerais)\s+(\d{1,3})\b.{0,220}?conhecimentos espec[íi]ficos\s+(\d{1,3})\b/i);
+  if (basicos) return Number(basicos[1]) + Number(basicos[2]);
+  const total = texto.match(/(\d{2,3})\s+quest[õo]es/i);
+  return total ? Number(total[1]) : null;
+}
+
+/**
+ * Fim das inscrições: num período "12/11/2026 a 4/1/2027" vale a segunda
+ * data, esteja o período antes ou depois do rótulo no cronograma.
+ * Período de isenção não conta.
+ */
+function extrairInscricoesAte(texto: string): string | null {
+  for (const m of texto.matchAll(/(\d{1,2}\/\d{1,2}\/\d{4})\s+a\s+(\d{1,2}\/\d{1,2}\/\d{4})/g)) {
+    // Rótulo costuma vir logo depois do período; olhar antes pega a
+    // isenção da linha anterior do cronograma e derruba o período certo.
+    const contexto = semAcento(
+      texto.slice(Math.max(0, m.index! - 30), m.index! + m[0].length + 90),
+    );
+    if (/inscri/.test(contexto) && !/isencao/.test(contexto)) return normalizarData(m[2]!);
+  }
+  const ate = texto.match(
+    /inscri[çc][õo]es[^.]{0,100}?at[ée]\s+(?:as?\s+\d+h[^.]{0,30}?)?(\d{1,2}\/\d{1,2}\/\d{4})/i,
+  );
+  return ate ? normalizarData(ate[1]!) : null;
+}
+
+/** Data final do pagamento da taxa, quando o cronograma declara. */
+function extrairTaxaAte(texto: string): string | null {
+  const m =
+    texto.match(/data final para o pagamento da taxa[^0-9]{0,60}?(\d{1,2}\/\d{1,2}\/\d{4})/i) ??
+    texto.match(/pagamento da taxa[^.]{0,80}?at[ée]\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
+  return m ? normalizarData(m[1]!) : null;
 }
 
 /** Extrai os cargos listados no edital (código de opção + nome). */
@@ -329,11 +410,7 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
 
   const vagasM = texto.match(/(\d{1,3}(?:\.\d{3})*)\s+vagas/i);
   const cadastroReserva = /cadastro de reserva/i.test(texto);
-  const dataProva = acharData(texto, [
-    /provas?[^.]{0,120}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
-    /realizadas?[^.]{0,80}?dia\s+(\d{1,2}\/\d{1,2}\/\d{4})/i,
-    /(\d{1,2}\/\d{1,2}\/20\d{2})[^.]{0,60}?(?:prova|turno)/i,
-  ]);
+  const dataProva = extrairDataProva(texto);
   const turnoM = texto.match(/turno da (manh[ãa]|tarde|noite)/i);
   const duracaoM = texto.match(
     /dura[çc][ãa]o de\s+(\d+)\s*horas?(?:\s+e\s+(\d+)\s*minutos?)?|(\d+)h(\d{2})min/i,
@@ -344,35 +421,37 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
       : `${duracaoM[1]}h${duracaoM[2] ? String(duracaoM[2]).padStart(2, "0") : ""}`
     : null;
   const cidadeM = texto.match(/provas? ser[ãa]o realizadas? na cidade de\s+([^.,;]{3,40})/i);
-  const questoesM = texto.match(/(\d{2,3})\s+quest[õo]es/i);
+  const questoes = extrairQuestoes(texto);
   const alternativasM = texto.match(/(cinco|quatro)\s+(?:op[çc][õo]es|alternativas)/i);
   const temEstudoCaso = /estudo de caso/i.test(texto);
   const temRedacao = /reda[çc][ãa]o/i.test(texto);
-  const inscricoesAte = acharData(texto, [
-    /inscri[çc][õo]es[^.]{0,100}?at[ée]\s+(?:as?\s+\d+h[^.]{0,30}?)?(\d{1,2}\/\d{1,2}\/\d{4})/i,
-    /per[íi]odo de[^.]{0,40}?inscri[çc][õo]es[^.]{0,80}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
-  ]);
-  const taxaM = texto.match(/taxa de inscri[çc][ãa]o[^.]{0,80}?R\$\s*([\d.]+,\d{2})/i);
+  const inscricoesAte = extrairInscricoesAte(texto);
+  const taxaM =
+    texto.match(/taxa(?: de inscri[çc][ãa]o)?\s*:\s*R\$\s*([\d.]+,\d{2})/i) ??
+    texto.match(/taxa de inscri[çc][ãa]o[^.]{0,80}?R\$\s*([\d.]+,\d{2})/i);
   const concursoM = texto.match(
-    /(?:concurso p[úu]blico para[^.]{0,80}?cargo de|provimento de vagas no cargo de)\s+([^.,;]{3,60})/i,
+    /(?:concurso p[úu]blico[^.]{0,80}?cargo de|provimento de (?:\d[\d.]* )?vagas (?:para o|no) cargo de)\s+([^.,;]{3,60})/i,
   );
+  const concursoNome = concursoM
+    ? tituloBonito(concursoM[1]!.split(/\s+(?:é|constantes|conforme)\b/i)[0]!)
+    : null;
 
   return {
     ok: true,
     edital: {
-      concurso: concursoM ? tituloBonito(concursoM[1]!) : (cargos[0]?.nome ?? null),
+      concurso: concursoNome ?? cargos[0]?.nome ?? null,
       banca,
       vagas: vagasM ? `${vagasM[1]} vagas` : cadastroReserva ? "Cadastro de reserva" : null,
       dataProva,
       turno: turnoM ? turnoM[1]!.toLowerCase() : null,
       duracao,
       cidadeProva: cidadeM ? limpar(cidadeM[1]!) : null,
-      questoes: questoesM ? Number(questoesM[1]) : null,
+      questoes,
       alternativas: alternativasM ? (alternativasM[1]!.toLowerCase() === "cinco" ? 5 : 4) : null,
       discursiva: temEstudoCaso && !temRedacao ? "estudo-de-caso" : temRedacao ? "redacao" : null,
       inscricoesAte,
       taxa: taxaM ? `R$ ${taxaM[1]}` : null,
-      taxaAte: null,
+      taxaAte: extrairTaxaAte(texto),
       cargos,
       materias,
       semGaveta,

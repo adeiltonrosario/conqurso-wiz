@@ -144,3 +144,58 @@ describe("crie seu plano", () => {
     expect(b.feitos).toEqual({});
   });
 });
+
+describe("trechos reais do edital Policial Penal PE (cronograma Anexo I)", () => {
+  // Trechos literais do PDF, na ordem em que o pdf.js do app entrega
+  // (linha a linha: rótulo, depois a data). O defeito era "locais de
+  // provas 5/3/2027" casar antes de "Aplicação das provas ... 21/3/2027".
+  const REAL = `
+EDITAL Nº 1 – SAD-SEAP/PE, DE 3 DE NOVEMBRO DE 2026. Concurso público para o
+provimento de vagas no cargo de Policial Penal do Estado, 700 vagas, Cebraspe.
+6.1 TAXA: R$ 250,00.
+7.1 As etapas: ( P 1 ) Objetiva Conhecimentos gerais 20 ETAPA PROVA / TIPO ÁREA DE
+CONHECIMENTO NÚMERO DE QUESTÕES CARÁTER Primeira etapa ( P 2 ) Objetiva
+Conhecimentos específicos 40 Eliminatório e classificatório ( P 3 ) Discursiva.
+7.2 As provas objetivas e a prova discursiva terão a duração de 4 horas e 30
+minutos e serão aplicadas na data provável estabelecida no cronograma
+constante do Anexo I deste edital, no turno da tarde.
+8.2 As questões das provas objetivas serão do tipo múltipla escolha, com cinco
+opções (A, B, C, D e E), sendo uma única resposta correta.
+20 DOS OBJETOS DE AVALIAÇÃO
+20.2.3 CONHECIMENTOS GERAIS
+LÍNGUA PORTUGUESA: 1 Compreensão e interpretação de textos. 2 Reconhecimento de
+tipos textuais. 3 Domínio da ortografia oficial.
+20.2.4 CONHECIMENTOS ESPECÍFICOS
+EXECUÇÃO PENAL: 1 Lei nº 7.210/1984. 2 Lei nº 11.671/2008. 3 Saúde das pessoas
+privadas de liberdade.
+ANEXO I CRONOGRAMA PREVISTO Atividade Datas previstas
+Período de solicitação de inscrição com isenção de taxa de inscrição
+12 a 22/11/2026 Das 10 horas do primeiro dia às 18 horas do último dia
+Período de solicitação de inscrições 12/11/2026 a 4/1/2027 Das 10 horas do
+primeiro dia às 18 horas do último dia (horário oficial de Brasília/DF)
+Data final para o pagamento da taxa de inscrição 6/1/2027
+Relação provisória dos candidatos inscritos 26/1/2027
+Divulgação do edital que informará a disponibilização da consulta aos
+locais de provas 5/3/2027
+Aplicação das provas objetivas e discursiva 21/3/2027
+Consulta individual aos gabaritos oficiais preliminares das provas
+objetivas 23 a 25/3/2027
+`;
+  it("cartão certo: 21/03/2027, 60 questões, inscrições até 04/01/2027, taxa até 06/01/2027", () => {
+    const r = lerEdital(REAL, 78);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const e = r.edital;
+    expect(e.dataProva).toBe("21/03/2027");
+    expect(e.questoes).toBe(60);
+    expect(e.alternativas).toBe(5);
+    expect(e.inscricoesAte).toBe("04/01/2027");
+    expect(e.taxa).toBe("R$ 250,00");
+    expect(e.taxaAte).toBe("06/01/2027");
+    const cartao = cartaoIdentidade(e).join("\n");
+    expect(cartao).toContain("21/03/2027");
+    expect(cartao).toContain("60 questões");
+    expect(cartao).toContain("Inscrições até 04/01/2027");
+    expect(cartao).not.toContain("5/3/2027");
+  });
+});
