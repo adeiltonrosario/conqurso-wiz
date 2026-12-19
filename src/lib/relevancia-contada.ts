@@ -52,6 +52,14 @@ import {
   type ProvaContada,
 } from "./incidencia-provas";
 import { LEITURA_RESUMIDA } from "./leis-resumidas";
+import {
+  ANALISE_TRT_COMUNS,
+  ANALISE_TRT_ESPECIFICOS_01,
+  ANALISE_TRT_ESPECIFICOS_08,
+  ANALISE_TRT_ESPECIFICOS_09,
+  cargoFccDoAcervo,
+  type MateriaAnaliseTrt,
+} from "./analise-trt";
 
 /* ------------------------------------------------------------------ */
 /* Normalização                                                        */
@@ -657,16 +665,59 @@ export const MACROS_ESCREVENTE: MacroEstudo[] = [
 ];
 
 /**
- * Macros do concurso ativo. Hoje só há macros com contagem suficiente
- * para VUNESP + Escrevente; para outro concurso, volta lista vazia —
- * sem inventar macro.
+ * Macros FCC/TRT por cargo (08, 01 e 09), montados dos assuntos mais
+ * cobrados já contados na análise TRT/FCC: um macro por matéria do
+ * cargo (comuns juntas, específicos separados), com os dois assuntos
+ * líderes e a soma contada deles. Ordenados do maior para o menor —
+ * "Foque primeiro" no Detalhamento do edital, como na VUNESP.
+ */
+export function macrosFccDoCargo(cargo: "08" | "01" | "09"): MacroEstudo[] {
+  const especificos =
+    cargo === "01"
+      ? ANALISE_TRT_ESPECIFICOS_01
+      : cargo === "09"
+        ? ANALISE_TRT_ESPECIFICOS_09
+        : ANALISE_TRT_ESPECIFICOS_08;
+  const materias: MateriaAnaliseTrt[] = [...ANALISE_TRT_COMUNS, ...especificos];
+  return materias
+    .filter((m) => m.assuntos.length > 0)
+    .map((m) => {
+      const lideres = m.assuntos.slice(0, 2);
+      const questoes = lideres.reduce((soma, a) => soma + a.questoes, 0);
+      const provas = Math.max(...lideres.map((a) => a.provas ?? 0), 0);
+      return {
+        id: `fcc-${cargo}-${m.materia.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}`,
+        titulo: `${m.materia} — ${lideres.map((a) => a.assunto).join(" + ")}`,
+        materia: m.materia,
+        materias: [m.materia],
+        descricao: `Assuntos mais cobrados do edital nesta matéria, na contagem da FCC (${m.total}).`,
+        itens: lideres.map(
+          (a) => `${a.assunto} — ${a.questoes} questões${a.provas ? ` em ${a.provas} provas` : ""}`,
+        ),
+        questoes,
+        provas,
+        pesoTexto: `${questoes} questões contadas nos assuntos líderes (${m.total})`,
+      } satisfies MacroEstudo;
+    })
+    .sort((a, b) => (b.questoes ?? 0) - (a.questoes ?? 0));
+}
+
+/**
+ * Macros do concurso ativo: VUNESP + Escrevente e FCC/TRT cargos do
+ * acervo (08, 01 e 09), sempre de contagem verificada. Outro
+ * concurso volta lista vazia — sem inventar macro.
  */
 export function macrosDoConcurso(
   banca: string | undefined,
   cargo: string | undefined,
 ): MacroEstudo[] {
-  if (!ehEscopoEscrevente(banca, cargo)) return [];
-  return MACROS_ESCREVENTE;
+  if (ehEscopoEscrevente(banca, cargo)) return MACROS_ESCREVENTE;
+  const cargoFcc = cargoFccDoAcervo({
+    banca: banca ?? null,
+    cargo: { nome: cargo ?? "" },
+  });
+  if (cargoFcc) return macrosFccDoCargo(cargoFcc);
+  return [];
 }
 
 /* ------------------------------------------------------------------ */

@@ -62,6 +62,7 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
         treino={<QuestoesTrt estudoId={estudo.id} cargoInicial={cargoFcc === "01" ? "Analista Judiciário" : cargoFcc === "09" ? "Técnico TI" : "Técnico Administrativo"} />}
         hoje={hoje}
         banca={estudo.banca ?? "FCC"}
+        cargoNome={estudo.cargo.nome}
         estudoId={estudo.id}
         editalMaterias={estudo.materias.map((m) => ({ nome: m.nome, topicos: m.topicos.map((t) => t.titulo) }))}
         parteFixa={parteFixa}
@@ -89,6 +90,7 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
         treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
         hoje={hoje}
         banca={estudo.banca ?? "Cebraspe"}
+        cargoNome={estudo.cargo.nome}
         estudoId={estudo.id}
         editalMaterias={estudo.materias.map((m) => ({ nome: m.nome, topicos: m.topicos.map((t) => t.titulo) }))}
         parteFixa={parteFixa}

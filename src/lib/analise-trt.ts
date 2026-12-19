@@ -84,8 +84,10 @@ export const ANALISE_TRT_COMUNS: MateriaAnaliseTrt[] = [
   {
     materia: "Gestão de Pessoas",
     total: "8 questões · 2 cadernos",
-    nota: "Fraco nos básicos, sem Top 7. Temas de pessoas pesam dentro de Administração Pública do cargo 08.",
-    assuntos: [],
+    nota: "Fraco nos básicos, sem Top 7: nenhum assunto repetido (8 assuntos, 1 questão cada, 2 cadernos). Temas de pessoas pesam dentro de Administração Pública do cargo 08 (18 de 56).",
+    assuntos: [
+      { assunto: "Sem líder repetido — 8 assuntos, 1 questão cada", questoes: 1, provas: 2 },
+    ],
   },
 ];
 
@@ -216,6 +218,12 @@ export const ANALISE_TRT_ESPECIFICOS_01: MateriaAnaliseTrt[] = [
   ]},
   { materia: "Direito Processual Civil", total: "12 provas", assuntos: [
     { assunto: "Execução e cumprimento de sentença", questoes: 10, provas: 8 },
+  ]},
+  { materia: "Direito Previdenciário", total: "8 questões · 2 provas (fraco, sem Top 7)", assuntos: [
+    { assunto: "Normas constitucionais da previdência/RGPS e aposentadoria", questoes: 2, provas: 2 },
+    { assunto: "Assistência social/LOAS/BPC", questoes: 2, provas: 2 },
+    { assunto: "Custeio do RGPS", questoes: 1, provas: 1 },
+    { assunto: "Previdência complementar", questoes: 1, provas: 1 },
   ]},
 ];
 

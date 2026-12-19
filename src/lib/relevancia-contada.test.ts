@@ -236,6 +236,31 @@ describe("macros diretos — o que estudar primeiro", () => {
     expect(macrosDoConcurso(undefined, undefined)).toEqual([]);
   });
 
+  it("FCC: Foque primeiro com macros contados em todos os cargos e matérias", () => {
+    const casos = [
+      ["FCC", "Técnico Judiciário — Área Administrativa"],
+      ["FCC", "Analista Judiciário — Área Judiciária"],
+      ["FCC", "Técnico Judiciário — Área de Tecnologia da Informação"],
+    ] as const;
+    for (const [banca, cargo] of casos) {
+      const macros = macrosDoConcurso(banca, cargo);
+      expect(macros.length).toBeGreaterThanOrEqual(8);
+      // Ordenados do maior para o menor; Português lidera nos comuns.
+      const pesos = macros.map((m) => m.questoes ?? 0);
+      expect(pesos).toEqual([...pesos].sort((a, b) => b - a));
+      expect(macros.some((m) => m.materia === "Língua Portuguesa")).toBe(true);
+      expect(macros.every((m) => m.itens.length > 0 && m.pesoTexto.includes("contadas"))).toBe(true);
+    }
+    const tecnico = macrosDoConcurso("FCC", "Técnico Judiciário — Área Administrativa");
+    expect(tecnico[0]!.materia).toBe("Língua Portuguesa");
+    expect(tecnico[0]!.questoes).toBe(119); // interpretação 75 + reescrita 44
+    expect(tecnico.some((m) => m.materia === "Gestão de Pessoas")).toBe(true);
+    const analista = macrosDoConcurso("FCC", "Analista Judiciário — Área Judiciária");
+    expect(analista.some((m) => m.materia === "Direito Previdenciário")).toBe(true);
+    const ti = macrosDoConcurso("FCC", "Técnico Judiciário — Área de Tecnologia da Informação");
+    expect(ti.some((m) => m.titulo.includes("Programação"))).toBe(true);
+  });
+
   it("Ações constitucionais e Crase mascarada existem com os pesos contados", () => {
     const acoes = MACROS_ESCREVENTE.find((m) => m.id === "acoes-constitucionais")!;
     expect(acoes.questoes).toBe(8);

@@ -70,3 +70,18 @@ describe("FCC todos os cargos do acervo no padrão aprovado", () => {
     expect(assuntos.some((a) => a.assunto.includes("Backup"))).toBe(false);
   });
 });
+
+describe("assuntos mais cobrados do edital em todas as matérias FCC", () => {
+  it("nenhuma matéria comum ou específica sem assuntos", async () => {
+    const { ANALISE_TRT_COMUNS, ANALISE_TRT_ESPECIFICOS_01, ANALISE_TRT_ESPECIFICOS_08, ANALISE_TRT_ESPECIFICOS_09 } =
+      await import("./analise-trt");
+    for (const m of [
+      ...ANALISE_TRT_COMUNS,
+      ...ANALISE_TRT_ESPECIFICOS_01,
+      ...ANALISE_TRT_ESPECIFICOS_08,
+      ...ANALISE_TRT_ESPECIFICOS_09,
+    ]) {
+      expect(m.assuntos.length, m.materia).toBeGreaterThan(0);
+    }
+  });
+});

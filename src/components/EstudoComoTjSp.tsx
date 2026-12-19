@@ -44,6 +44,7 @@ import {
   type MateriaDoEditalCargo,
 } from "@/lib/conformidade-edital";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
+import { macrosDoConcurso } from "@/lib/relevancia-contada";
 import {
   ABAS_TREINAR_ESTUDO,
   nivelEstrelaAssunto,
@@ -798,6 +799,7 @@ export function EstudoComoTjSp({
   treino,
   hoje,
   banca,
+  cargoNome = "",
   estudoId,
   editalMaterias = [],
   parteFixa,
@@ -812,6 +814,8 @@ export function EstudoComoTjSp({
   treino: ReactNode;
   hoje: ReactNode;
   banca: string;
+  /** Nome do cargo do estudo ativo, para os macros contados da banca. */
+  cargoNome?: string;
   estudoId: string;
   /** Matérias/tópicos do edital DESTE cargo: o Top 7 só mostra o que está nele. */
   editalMaterias?: MateriaDoEditalCargo[];
@@ -850,7 +854,35 @@ export function EstudoComoTjSp({
 
   return (
     <div className="grid gap-3">
-      {parte === "hoje" && hoje}
+      {parte === "hoje" && (
+        <div className="grid gap-3">
+          {hoje}
+          {macrosDoConcurso(banca, cargoNome).length > 0 && (
+            <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+              <p className="font-display text-base font-bold">
+                Detalhamento do edital — Foque primeiro
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Macros contados das provas reais da {banca}, do maior para o menor: assuntos
+                mais cobrados do edital em todas as matérias deste cargo.
+              </p>
+              <ul className="mt-2 space-y-2">
+                {macrosDoConcurso(banca, cargoNome).map((macro) => (
+                  <li
+                    key={macro.id}
+                    className="rounded-md border border-border/70 px-2 py-1.5 text-xs"
+                  >
+                    <span className="font-semibold">{macro.titulo}</span>
+                    <span className="block text-muted-foreground">{macro.descricao}</span>
+                    <span className="block font-semibold">{macro.pesoTexto}</span>
+                    <span className="block text-muted-foreground">{macro.itens.join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
 
       {parte === "leis" && (
         <div className="grid gap-3">
