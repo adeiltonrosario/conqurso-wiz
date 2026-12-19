@@ -189,3 +189,45 @@ export function ehEstudoTrt08(estudo: {
     nome.includes("administrativa")
   );
 }
+
+/** Específicos separados: só cargo 01 Analista Judiciário (12 provas, 442 questões). */
+export const ANALISE_TRT_ESPECIFICOS_01: MateriaAnaliseTrt[] = [
+  { materia: "Direito do Trabalho", total: "12 provas", assuntos: [
+    { assunto: "Contrato de trabalho e vínculo", questoes: 17, provas: 11 },
+    { assunto: "Remuneração", questoes: 14, provas: 10 },
+    { assunto: "Extinção do contrato e FGTS", questoes: 13, provas: 8 },
+  ]},
+  { materia: "Direito Processual do Trabalho", total: "12 provas", assuntos: [
+    { assunto: "Recursos", questoes: 15, provas: 9 },
+    { assunto: "Execução trabalhista", questoes: 9, provas: 7 },
+    { assunto: "Competência", questoes: 8, provas: 7 },
+  ]},
+  { materia: "Direito Constitucional", total: "12 provas", assuntos: [
+    { assunto: "Nacionalidade", questoes: 9, provas: 9 },
+    { assunto: "Justiça do Trabalho", questoes: 9, provas: 8 },
+  ]},
+  { materia: "Direito Administrativo", total: "12 provas", assuntos: [
+    { assunto: "Servidores públicos — Lei nº 8.112/1990", questoes: 12, provas: 9 },
+    { assunto: "Improbidade administrativa", questoes: 8, provas: 8 },
+  ]},
+  { materia: "Direito Civil", total: "12 provas", assuntos: [
+    { assunto: "Direitos reais", questoes: 11, provas: 8 },
+    { assunto: "Contratos", questoes: 10, provas: 8 },
+  ]},
+  { materia: "Direito Processual Civil", total: "12 provas", assuntos: [
+    { assunto: "Execução e cumprimento de sentença", questoes: 10, provas: 8 },
+  ]},
+];
+
+/** Análise TRT também no estudo do cargo 01 Analista Judiciário FCC. */
+export function ehEstudoTrt01(estudo: {
+  banca: string | null;
+  cargo: { codigo?: string | null; nome: string };
+}): boolean {
+  const nome = estudo.cargo.nome.toLowerCase();
+  return (
+    (estudo.banca ?? "").toUpperCase().includes("FCC") &&
+    nome.includes("analista judiciário") &&
+    nome.includes("judiciária")
+  );
+}

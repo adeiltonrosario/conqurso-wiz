@@ -1,0 +1,408 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  BookOpen,
+  Brain,
+  Calculator,
+  CalendarDays,
+  ListChecks,
+  PenLine,
+  Star,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { classeBotaoMenu } from "@/components/AppShell";
+import { COR_ESTRELA } from "@/lib/leis-resumidas";
+import {
+  ABAS_TREINAR_ESTUDO,
+  PARTES_ESTUDO,
+  nivelEstrelaAssunto,
+  parteDaMateriaEstudo,
+  type AbaTreinarEstudo,
+  type ParteEstudo,
+} from "@/lib/estrutura-estudo";
+
+export type MateriaContada = {
+  materia: string;
+  total: string;
+  assuntos: { assunto: string; questoes: number; provas?: number }[];
+  nota?: string;
+};
+
+export type QuestaoEstudo = {
+  id: string;
+  prova: string;
+  ano: number;
+  cargo: string;
+  numero: number;
+  materia: string;
+  assunto: string | null;
+  enunciado: string;
+  alternativas: string[];
+  gabarito: string;
+  trocaBanca?: string | null;
+};
+
+export type ComoBancaCobra = {
+  titulo: string;
+  regra: string;
+  exemplo: { assunto: string; linhas: string[]; frase: string };
+  lacuna: string;
+};
+
+const ICONES: Record<ParteEstudo, typeof CalendarDays> = {
+  hoje: CalendarDays,
+  leis: BookOpen,
+  basicas: Calculator,
+  redacao: PenLine,
+  treinar: ListChecks,
+  revisar: Brain,
+};
+
+const LETRAS = ["A", "B", "C", "D", "E"];
+const POR_PAGINA = 10;
+
+function Top7Materia({ materia }: { materia: MateriaContada }) {
+  return (
+    <details className="rounded-lg border border-border px-3 py-2">
+      <summary className="cursor-pointer text-sm font-bold">
+        ▸ {materia.materia} — {materia.total}
+        {materia.assuntos[0]
+          ? ` · líder: ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes}q)`
+          : ""}
+      </summary>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
+      </p>
+      <ol className="mt-2 grid gap-1.5">
+        {materia.assuntos.map((a, i) => {
+          const nivel = nivelEstrelaAssunto(i, a.questoes);
+          return (
+            <li key={a.assunto} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
+              <span className="mr-1 inline-flex items-center gap-0.5" aria-label={`${nivel} estrelas`}>
+                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} aria-hidden />
+                {nivel}★
+              </span>
+              {i + 1}. <strong>{a.assunto}</strong>
+              {i < 7 && (
+                <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
+                  TOP 7
+                </span>
+              )}
+              <span className="block text-muted-foreground">
+                {a.questoes} questões{a.provas ? ` em ${a.provas} provas` : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {materia.nota && <p className="mt-1 text-sm text-muted-foreground">{materia.nota}</p>}
+    </details>
+  );
+}
+
+function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
+  const [materia, setMateria] = useState("Todas");
+  const materias = useMemo(() => ["Todas", ...new Set(questoes.map((q) => q.materia))], [questoes]);
+  const linhas = questoes
+    .filter((q) => materia === "Todas" || q.materia === materia)
+    .slice(0, 30);
+  return (
+    <div className="grid gap-2">
+      <p className="font-bold">Por prova</p>
+      <select
+        aria-label="Matéria da tabela Por prova"
+        className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+        value={materia}
+        onChange={(e) => setMateria(e.target.value)}
+      >
+        {materias.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="py-1 pr-2">Prova · Questão · Gab.</th>
+              <th className="py-1 pr-2">Assunto</th>
+              <th className="py-1 pr-2">Comando da questão</th>
+              <th className="py-1 pr-2">O que foi cobrado</th>
+              <th className="py-1">Alternativa correta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((q) => {
+              const idx = LETRAS.indexOf(q.gabarito);
+              return (
+                <tr key={q.id} className="border-b border-border/60 align-top">
+                  <td className="py-1 pr-2">
+                    {q.prova} {q.ano} · Q{q.numero} · <strong>{q.gabarito}</strong>
+                  </td>
+                  <td className="py-1 pr-2">{q.assunto ?? q.materia}</td>
+                  <td className="py-1 pr-2">{q.enunciado.slice(0, 140)}…</td>
+                  <td className="py-1 pr-2">
+                    {q.trocaBanca
+                      ? `Troca da banca: ${q.trocaBanca}`
+                      : "Procurar a alternativa que repete a regra do assunto; as erradas trocam um elemento."}
+                  </td>
+                  <td className="py-1">
+                    <strong>{q.gabarito})</strong> {idx >= 0 ? q.alternativas[idx] : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Mostrando {linhas.length} linhas; filtre pela matéria. Comando resumido do enunciado real.
+      </p>
+    </div>
+  );
+}
+
+function DiretoAoPonto({ questoes }: { questoes: QuestaoEstudo[] }) {
+  const [materia, setMateria] = useState("Todas");
+  const materias = useMemo(() => ["Todas", ...new Set(questoes.map((q) => q.materia))], [questoes]);
+  const linhas = questoes
+    .filter((q) => materia === "Todas" || q.materia === materia)
+    .slice(0, POR_PAGINA);
+  return (
+    <div className="grid gap-2">
+      <p className="font-bold">Direto ao ponto — matéria como prova em lista</p>
+      <p className="text-sm text-muted-foreground">
+        Correta em verde, com onde está a resposta. Comando sem pintura total: só o que decide.
+      </p>
+      <select
+        aria-label="Matéria do Direto ao ponto"
+        className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
+        value={materia}
+        onChange={(e) => setMateria(e.target.value)}
+      >
+        {materias.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+      {linhas.map((q) => (
+        <div key={q.id} className="grid gap-1 rounded-lg border border-border p-3">
+          <p className="text-sm font-bold">
+            {q.prova} {q.ano} · {q.cargo} · Questão {q.numero} · {q.materia}
+            {q.assunto ? ` · ${q.assunto}` : ""}
+          </p>
+          {q.trocaBanca && (
+            <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm text-[#713f12]">
+              Troca da banca: {q.trocaBanca}
+            </p>
+          )}
+          <p className="whitespace-pre-wrap text-sm">{q.enunciado}</p>
+          {q.alternativas.map((alt, i) => {
+            const letra = LETRAS[i]!;
+            const certa = letra === q.gabarito;
+            return (
+              <p
+                key={letra}
+                className={
+                  certa
+                    ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-sm text-[#14532d]"
+                    : "rounded-lg border border-border px-3 py-2 text-sm"
+                }
+              >
+                <strong>{letra})</strong> {alt}
+                {certa ? " ✓" : ""}
+              </p>
+            );
+          })}
+          <p className="text-sm">
+            <strong>Onde está a resposta:</strong> alternativa {q.gabarito}
+            {q.assunto ? ` — assunto ${q.assunto}` : ""}.
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Estudo novo na mesma estrutura do TJ SP: menu de 6 botões com os
+ * mesmos ícones e nomes, Leis/Áreas básicas separadas com Top 7 e
+ * estrelas, tabela Por prova, Treinar com Questões · Prova · Padrões ·
+ * Direto ao ponto, Redação e Revisar. Nada solto em Meus editais.
+ */
+export function EstudoComoTjSp({
+  tituloAnalise,
+  comuns,
+  especificos,
+  comoBancaCobra,
+  discursiva,
+  carregarQuestoes,
+  treino,
+  hoje,
+}: {
+  tituloAnalise: string;
+  comuns: MateriaContada[];
+  especificos: MateriaContada[];
+  comoBancaCobra: ComoBancaCobra;
+  discursiva: "redacao" | "estudo-de-caso" | null;
+  carregarQuestoes: () => Promise<QuestaoEstudo[]>;
+  treino: ReactNode;
+  hoje: ReactNode;
+}) {
+  const [parte, setParte] = useState<ParteEstudo>("hoje");
+  const [aba, setAba] = useState<AbaTreinarEstudo>("Questões");
+  const [questoes, setQuestoes] = useState<QuestaoEstudo[]>([]);
+
+  useEffect(() => {
+    let vivo = true;
+    carregarQuestoes().then((qs) => {
+      if (vivo) setQuestoes(qs);
+    });
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const todas = [...comuns, ...especificos];
+  const leis = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "leis");
+  const basicas = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "basicas");
+  const provas = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const q of questoes) mapa.set(`${q.prova} ${q.ano} · ${q.cargo}`, (mapa.get(`${q.prova} ${q.ano} · ${q.cargo}`) ?? 0) + 1);
+    return [...mapa.entries()].sort((a, b) => b[1] - a[1]);
+  }, [questoes]);
+
+  return (
+    <div className="grid gap-3">
+      <nav aria-label="Partes deste estudo" className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+        {PARTES_ESTUDO.map(({ parte: p, label }) => {
+          const Icone = ICONES[p];
+          return (
+            <button
+              key={p}
+              type="button"
+              aria-current={parte === p ? "page" : undefined}
+              onClick={() => setParte(p)}
+              className={classeBotaoMenu(parte === p)}
+            >
+              <Icone className="size-4 shrink-0" strokeWidth={1.9} />
+              {label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {parte === "hoje" && hoje}
+
+      {(parte === "leis" || parte === "basicas") && (
+        <div className="grid gap-3">
+          <div>
+            <p className="font-bold">
+              {parte === "leis" ? "Leis — artigos e assuntos cobrados" : "Áreas básicas — assuntos mais cobrados"}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {tituloAnalise}. Provas oficiais reais, nunca estimativa. Matéria comum conta junta,
+              sem recontar duplicado; específica separada por cargo.
+            </p>
+          </div>
+          {(parte === "leis" ? leis : basicas).map((m) => (
+            <Top7Materia key={m.materia} materia={m} />
+          ))}
+          <TabelaPorProva
+            questoes={questoes.filter(
+              (q) => parteDaMateriaEstudo(q.materia) === parte,
+            )}
+          />
+        </div>
+      )}
+
+      {parte === "redacao" && (
+        <div className="grid gap-2">
+          <p className="font-bold">
+            {discursiva === "estudo-de-caso" ? "Discursiva: estudo de caso" : "Redação"}
+          </p>
+          <p className="text-sm">
+            {discursiva === "estudo-de-caso"
+              ? "Neste cargo a discursiva é estudo de caso: use a roupa de tribunal do esqueleto."
+              : "Neste cargo a discursiva é redação: use o esqueleto universal."}{" "}
+            O modelo completo fica na parte Redação do aplicativo, igual ao TJ SP.
+          </p>
+          <Link to="/redacao" className="text-sm font-bold underline">
+            Abrir Redação — esqueleto e modelos
+          </Link>
+        </div>
+      )}
+
+      {parte === "treinar" && (
+        <div className="grid gap-3">
+          <div className="flex gap-2" role="tablist" aria-label="Seções de Treinar">
+            {ABAS_TREINAR_ESTUDO.map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="tab"
+                aria-selected={aba === a}
+                onClick={() => setAba(a)}
+                className={
+                  aba === a
+                    ? "flex-1 rounded-lg border border-primary bg-primary px-3 py-2 text-center text-sm font-semibold text-primary-foreground"
+                    : "flex-1 rounded-lg border border-border bg-card px-3 py-2 text-center text-sm text-muted-foreground"
+                }
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+          {aba === "Questões" && treino}
+          {aba === "Prova" && (
+            <div className="grid gap-2">
+              <p className="font-bold">Provas reais deste acervo</p>
+              {provas.map(([nome, n]) => (
+                <p key={nome} className="rounded-lg border border-border px-3 py-2 text-sm">
+                  {nome} — {n} questões com gabarito
+                </p>
+              ))}
+            </div>
+          )}
+          {aba === "Padrões" && (
+            <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
+              <p className="font-bold">{comoBancaCobra.titulo}</p>
+              <p className="text-sm">{comoBancaCobra.regra}</p>
+              <p className="text-sm font-bold">{comoBancaCobra.exemplo.assunto}</p>
+              {comoBancaCobra.exemplo.linhas.map((linha) => (
+                <p key={linha.slice(0, 40)} className="text-sm">
+                  {linha}
+                </p>
+              ))}
+              <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
+                Frase de gravar: {comoBancaCobra.exemplo.frase}
+              </p>
+              <p className="text-sm text-muted-foreground">{comoBancaCobra.lacuna}</p>
+            </div>
+          )}
+          {aba === "Direto ao ponto" && <DiretoAoPonto questoes={questoes} />}
+        </div>
+      )}
+
+      {parte === "revisar" && (
+        <div className="grid gap-2">
+          <p className="font-bold">Revisar — líderes do Top 7 por matéria</p>
+          {todas.map((m) =>
+            m.assuntos[0] ? (
+              <p key={m.materia} className="rounded-lg border border-border px-3 py-2 text-sm">
+                <strong>{m.materia}:</strong> {m.assuntos[0].assunto} ({m.assuntos[0].questoes}{" "}
+                questões) — 5★, estudar primeiro.
+              </p>
+            ) : null,
+          )}
+          <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
+            Frase de gravar: {comoBancaCobra.exemplo.frase}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

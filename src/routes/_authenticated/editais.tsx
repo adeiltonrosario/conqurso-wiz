@@ -5,6 +5,7 @@ import { ChevronDown, FileUp, Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { QuestoesTrt } from "@/components/QuestoesTrt";
 import { QuestoesCebraspe } from "@/components/QuestoesCebraspe";
+import { EstudoComoTjSp } from "@/components/EstudoComoTjSp";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { extrairTextoPdf } from "@/lib/pdf";
@@ -32,10 +33,11 @@ import {
 } from "@/lib/plano-edital";
 import {
   ANALISE_TRT_COMUNS,
+  ANALISE_TRT_ESPECIFICOS_01,
   ANALISE_TRT_ESPECIFICOS_08,
   COMO_BANCA_COBRA_TRT,
+  ehEstudoTrt01,
   ehEstudoTrt08,
-  type MateriaAnaliseTrt,
 } from "@/lib/analise-trt";
 import {
   ANALISE_CEBRASPE_COMUNS,
@@ -44,7 +46,6 @@ import {
   COMO_BANCA_COBRA_CEBRASPE,
   ehEstudoPcPeAgente,
   ehEstudoPolicialPenal,
-  type MateriaAnaliseCebraspe,
 } from "@/lib/analise-cebraspe";
 
 export const Route = createFileRoute("/_authenticated/editais")({
@@ -69,143 +70,6 @@ function Cartao({ linhas }: { linhas: string[] }) {
           {linha}
         </p>
       ))}
-    </div>
-  );
-}
-
-function ListaAnaliseTrt({ titulo, materias }: { titulo: string; materias: MateriaAnaliseTrt[] }) {
-  return (
-    <div className="grid gap-2">
-      <p className="font-bold">{titulo}</p>
-      {materias.map((m) => (
-        <details key={m.materia} className="rounded-lg border border-border px-3 py-2">
-          <summary className="cursor-pointer text-sm font-bold">
-            ▸ {m.materia} — {m.total}
-            {m.assuntos[0] ? ` · líder: ${m.assuntos[0].assunto} (${m.assuntos[0].questoes}q)` : ""}
-          </summary>
-          <ol className="mt-2 grid gap-1">
-            {m.assuntos.map((a, i) => (
-              <li key={a.assunto} className="text-sm">
-                {i + 1}º {a.assunto} — {a.questoes} questões
-                {a.provas ? ` em ${a.provas} provas` : ""}
-              </li>
-            ))}
-          </ol>
-          {m.nota && <p className="mt-1 text-sm text-muted-foreground">{m.nota}</p>}
-        </details>
-      ))}
-    </div>
-  );
-}
-
-function AnaliseTrt08() {
-  return (
-    <div className="grid gap-3 rounded-xl border-2 border-[#14532d] p-3">
-      <div>
-        <p className="font-bold">Análise contada TRT/FCC — assuntos mais cobrados</p>
-        <p className="text-sm text-muted-foreground">
-          Provas oficiais reais, nunca estimativa. Matéria comum conta junta, sem recontar
-          duplicado; específica separada por cargo.
-        </p>
-      </div>
-      <ListaAnaliseTrt
-        titulo="Básicos comuns — análise junta (482 questões distintas, 21 cadernos)"
-        materias={ANALISE_TRT_COMUNS}
-      />
-      <ListaAnaliseTrt
-        titulo="Específicos do cargo 08 — Técnico Administrativo (separados)"
-        materias={ANALISE_TRT_ESPECIFICOS_08}
-      />
-      <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
-        <p className="font-bold">{COMO_BANCA_COBRA_TRT.titulo}</p>
-        <p className="text-sm">{COMO_BANCA_COBRA_TRT.regra}</p>
-        <p className="text-sm font-bold">{COMO_BANCA_COBRA_TRT.exemplo.assunto}</p>
-        {COMO_BANCA_COBRA_TRT.exemplo.linhas.map((linha) => (
-          <p key={linha.slice(0, 40)} className="text-sm">
-            {linha}
-          </p>
-        ))}
-        <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
-          Frase de gravar: {COMO_BANCA_COBRA_TRT.exemplo.frase}
-        </p>
-        <p className="text-sm text-muted-foreground">{COMO_BANCA_COBRA_TRT.lacuna}</p>
-      </div>
-    </div>
-  );
-}
-
-function ListaAnaliseCebraspe({
-  titulo,
-  materias,
-}: {
-  titulo: string;
-  materias: MateriaAnaliseCebraspe[];
-}) {
-  return (
-    <div className="grid gap-2">
-      <p className="font-bold">{titulo}</p>
-      {materias.map((m) => (
-        <details key={m.materia} className="rounded-lg border border-border px-3 py-2">
-          <summary className="cursor-pointer text-sm font-bold">
-            ▸ {m.materia} — {m.total}
-            {m.assuntos[0] ? ` · líder: ${m.assuntos[0].assunto} (${m.assuntos[0].questoes}q)` : ""}
-          </summary>
-          <ol className="mt-2 grid gap-1">
-            {m.assuntos.map((a, i) => (
-              <li key={a.assunto} className="text-sm">
-                {i + 1}º {a.assunto} — {a.questoes} questões
-                {a.provas ? ` em ${a.provas} provas` : ""}
-              </li>
-            ))}
-          </ol>
-          {m.nota && <p className="mt-1 text-sm text-muted-foreground">{m.nota}</p>}
-        </details>
-      ))}
-    </div>
-  );
-}
-
-function AnaliseCebraspe({ tipo }: { tipo: "agente" | "penal" }) {
-  return (
-    <div className="grid gap-3 rounded-xl border-2 border-[#14532d] p-3">
-      <div>
-        <p className="font-bold">
-          Análise contada Cebraspe — assuntos mais cobrados (
-          {tipo === "agente" ? "Agente de Polícia" : "Policial Penal"})
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Provas oficiais reais, nunca estimativa. Matéria comum conta junta, sem recontar
-          duplicado; específica separada por cargo.
-        </p>
-      </div>
-      <ListaAnaliseCebraspe
-        titulo="Matérias comuns Agente + Penal — análise junta (4 provas, sem duplicado)"
-        materias={ANALISE_CEBRASPE_COMUNS}
-      />
-      <ListaAnaliseCebraspe
-        titulo={
-          tipo === "agente"
-            ? "Específicas do Agente — Contabilidade, Estatística e Raciocínio Lógico (separadas)"
-            : "Específicas do Penal — Execução Penal, Legislação Especial, Direitos Humanos e Ética (separadas)"
-        }
-        materias={
-          tipo === "agente" ? ANALISE_CEBRASPE_ESPECIFICOS_AGENTE : ANALISE_CEBRASPE_ESPECIFICOS_PENAL
-        }
-      />
-      <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
-        <p className="font-bold">{COMO_BANCA_COBRA_CEBRASPE.titulo}</p>
-        <p className="text-sm">{COMO_BANCA_COBRA_CEBRASPE.regra}</p>
-        <p className="text-sm font-bold">{COMO_BANCA_COBRA_CEBRASPE.exemplo.assunto}</p>
-        {COMO_BANCA_COBRA_CEBRASPE.exemplo.linhas.map((linha) => (
-          <p key={linha.slice(0, 40)} className="text-sm">
-            {linha}
-          </p>
-        ))}
-        <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
-          Frase de gravar: {COMO_BANCA_COBRA_CEBRASPE.exemplo.frase}
-        </p>
-        <p className="text-sm text-muted-foreground">{COMO_BANCA_COBRA_CEBRASPE.lacuna}</p>
-      </div>
     </div>
   );
 }
@@ -377,23 +241,35 @@ function Pagina() {
                       </p>
                     ))}
                   </div>
-                  {ehEstudoTrt08(estudo) && (
-                    <>
-                      <AnaliseTrt08 />
-                      <QuestoesTrt />
-                    </>
+                  {(ehEstudoTrt08(estudo) || ehEstudoTrt01(estudo)) && (
+                    <EstudoComoTjSp
+                      tituloAnalise="Análise contada TRT/FCC — assuntos mais cobrados"
+                      comuns={ANALISE_TRT_COMUNS}
+                      especificos={ehEstudoTrt01(estudo) ? ANALISE_TRT_ESPECIFICOS_01 : ANALISE_TRT_ESPECIFICOS_08}
+                      comoBancaCobra={COMO_BANCA_COBRA_TRT}
+                      discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
+                      carregarQuestoes={async () =>
+                        (await import("@/lib/questoes-trt.json")).default as never
+                      }
+                      treino={<QuestoesTrt />}
+                      hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
+                    />
                   )}
-                  {ehEstudoPcPeAgente(estudo) && (
-                    <>
-                      <AnaliseCebraspe tipo="agente" />
-                      <QuestoesCebraspe tipo="agente" />
-                    </>
-                  )}
-                  {ehEstudoPolicialPenal(estudo) && (
-                    <>
-                      <AnaliseCebraspe tipo="penal" />
-                      <QuestoesCebraspe tipo="penal" />
-                    </>
+                  {(ehEstudoPcPeAgente(estudo) || ehEstudoPolicialPenal(estudo)) && (
+                    <EstudoComoTjSp
+                      tituloAnalise="Análise contada Cebraspe — assuntos mais cobrados"
+                      comuns={ANALISE_CEBRASPE_COMUNS}
+                      especificos={ehEstudoPcPeAgente(estudo) ? ANALISE_CEBRASPE_ESPECIFICOS_AGENTE : ANALISE_CEBRASPE_ESPECIFICOS_PENAL}
+                      comoBancaCobra={COMO_BANCA_COBRA_CEBRASPE}
+                      discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
+                      carregarQuestoes={async () =>
+                        (ehEstudoPcPeAgente(estudo)
+                          ? (await import("@/lib/questoes-cebraspe-agente.json")).default
+                          : (await import("@/lib/questoes-cebraspe-penal.json")).default) as never
+                      }
+                      treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} />}
+                      hoje={<p className="text-sm">Blocos de hoje acima, como na tela Hoje do TJ SP. Leis, Áreas básicas, Redação, Treinar e Revisar deste cargo nos botões acima.</p>}
+                    />
                   )}
                 </div>
               )}
