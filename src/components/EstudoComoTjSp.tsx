@@ -13,6 +13,7 @@ import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
 import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import {
   ABAS_TREINAR_ESTUDO,
@@ -53,7 +54,18 @@ export type ComoBancaCobra = {
 const LETRAS = ["A", "B", "C", "D", "E"];
 const POR_PAGINA = 10;
 
-function Top7Materia({ materia }: { materia: MateriaContada }) {
+function Top7Materia({
+  materia,
+  banca,
+  questoes,
+  mostrarArtigos,
+}: {
+  materia: MateriaContada;
+  banca: string;
+  questoes: QuestaoEstudo[];
+  mostrarArtigos: boolean;
+}) {
+  const artigos = mostrarArtigos ? artigosCobradosDaMateria(questoes, materia.materia) : [];
   return (
     <details className="rounded-lg border border-border px-3 py-2">
       <summary className="cursor-pointer text-sm font-bold">
@@ -63,7 +75,9 @@ function Top7Materia({ materia }: { materia: MateriaContada }) {
           : ""}
       </summary>
       <p className="mt-1 text-xs text-muted-foreground">
-        Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
+        Top 7 da {banca} — classificação própria desta banca, contada das provas dela. O mesmo
+        assunto/artigo pode ser 1º numa banca e 5º em outra: quem classifica é a contagem de cada
+        banca. Só o que caiu em prova, do mais para o menos cobrado.
       </p>
       <ol className="mt-2 grid gap-1.5">
         {materia.assuntos.map((a, i) => {
@@ -88,6 +102,34 @@ function Top7Materia({ materia }: { materia: MateriaContada }) {
         })}
       </ol>
       {materia.nota && <p className="mt-1 text-sm text-muted-foreground">{materia.nota}</p>}
+      {mostrarArtigos && (
+        <div className="mt-2 grid gap-1.5">
+          <p className="text-sm font-bold">Artigos cobrados nesta banca — {materia.materia}</p>
+          {artigos.length > 0 ? (
+            <ol className="grid gap-1.5">
+              {artigos.slice(0, 7).map((a, i) => (
+                <li key={a.rotulo} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
+                  {i + 1}. <strong>{a.rotulo}</strong>
+                  {i < 7 && (
+                    <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
+                      TOP 7
+                    </span>
+                  )}
+                  <span className="block text-muted-foreground">
+                    {a.questoes} questão(ões) em {a.provas} prova(s) da {banca} ·{" "}
+                    {a.referencias.join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Artigo ainda não identificado nas questões contadas desta matéria — vale o assunto
+              do Top 7 acima; leia o artigo dele na lei. Nada inventado.
+            </p>
+          )}
+        </div>
+      )}
     </details>
   );
 }
@@ -463,7 +505,9 @@ export function EstudoComoTjSp({
         <div className="grid gap-3">
           <div>
             <p className="font-bold">
-              {parte === "leis" ? "Leis — artigos e assuntos cobrados" : "Áreas básicas — assuntos mais cobrados"}
+              {parte === "leis"
+                ? `Leis — Top 7 da ${banca}: assuntos e artigos de cada lei`
+                : `Áreas básicas — Top 7 da ${banca}: assuntos mais cobrados`}
             </p>
             <p className="text-sm text-muted-foreground">
               {tituloAnalise}. Provas oficiais reais, nunca estimativa. Matéria comum conta junta,
@@ -472,7 +516,13 @@ export function EstudoComoTjSp({
           </div>
           {parte === "leis" && <LeisParaLer materias={leis.map((m) => m.materia)} />}
           {(parte === "leis" ? leis : basicas).map((m) => (
-            <Top7Materia key={m.materia} materia={m} />
+            <Top7Materia
+              key={m.materia}
+              materia={m}
+              banca={banca}
+              questoes={questoes}
+              mostrarArtigos={parte === "leis"}
+            />
           ))}
           <TabelaPorProva
             questoes={questoes.filter(
