@@ -12,7 +12,7 @@ const q = (over: Partial<Parameters<typeof artigosCobradosDaMateria>[0][number]>
 });
 
 describe("artigos cobrados por banca", () => {
-  it("classifica pela contagem da banca, só citação explícita", () => {
+  it("classifica pela contagem da banca, citação explícita e artigo identificado", () => {
     const artigos = artigosCobradosDaMateria(
       [
         q({ numero: 30, assunto: "Progressão de regime (art. 112, LEP)" }),
@@ -27,7 +27,52 @@ describe("artigos cobrados por banca", () => {
       questoes: 2,
       provas: 2,
     });
-    expect(artigos).toHaveLength(2);
+    // "Falta grave" sem citação: artigo identificado pelo conteúdo
+    // conferido (art. 50 da LEP) também entra na classificação.
+    expect(artigos).toHaveLength(3);
+    expect(artigos.map((a) => a.rotulo)).toContain("Art. 50 — Lei de Execução Penal");
+  });
+
+  it("artigo identificado pelo conteúdo da certa, sem citação na questão (print Q31/Q32)", () => {
+    const q31 = q({
+      materia: "Noções de Direito Constitucional",
+      enunciado:
+        "De acordo com o que estabelece a Constituição Federal acerca das disposições gerais do Poder Judiciário,",
+      alternativas: [
+        "x",
+        "y",
+        "a promoção de magistrados por merecimento pressupõe dois anos de exercício na respectiva entrância e integrar o juiz a primeira quinta parte da lista de antiguidade desta, salvo se não houver com tais requisitos quem aceite o lugar vago.",
+        "z",
+        "w",
+      ],
+      gabarito: "C",
+    });
+    expect(artigoDaQuestao(q31)).toBe("art. 93, inciso II — Constituição Federal");
+    const q32 = q({
+      materia: "Noções de Direito Constitucional",
+      enunciado:
+        "De acordo com o que estabelece a Constituição Federal acerca dos direitos e garantias fundamentais,",
+      alternativas: [
+        "x",
+        "y",
+        "z",
+        "w",
+        "é assegurado a todos o acesso à informação e resguardado o sigilo da fonte, quando necessário ao exercício profissional.",
+      ],
+      gabarito: "E",
+    });
+    expect(artigoDaQuestao(q32)).toBe("art. 5º, inciso XIV — Constituição Federal");
+    // Sem frase conferida que identifique, nada inventado.
+    expect(
+      artigoDaQuestao(
+        q({
+          materia: "Noções de Direito Constitucional",
+          enunciado: "Sobre o tema, assinale a alternativa correta.",
+          alternativas: ["a", "b", "c", "d", "e"],
+          gabarito: "A",
+        }),
+      ),
+    ).toBeNull();
   });
 
   it("artigo com inciso/parágrafo citado, forma Constitucional VUNESP", () => {
@@ -47,7 +92,7 @@ describe("artigos cobrados por banca", () => {
         q({ materia: "Direito Penal", enunciado: "O art. 344, parágrafo único, do Código Penal aumenta a pena." }),
       ),
     ).toBe("art. 344, parágrafo único — Código Penal");
-    // Sem citação explícita, nada inventado.
+    // Sem citação nem frase conferida, nada inventado.
     expect(cons("Sobre nacionalidade, assinale a alternativa correta.")).toBeNull();
   });
 

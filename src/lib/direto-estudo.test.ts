@@ -53,8 +53,20 @@ describe("Direto ao ponto Cebraspe/FCC na forma do print da VUNESP", () => {
     expect(onde).toContain("O comando pede:");
   });
 
-  it("sem artigo citado, não inventa artigo", () => {
-    const onde = ondeRespostaEstudo({ ...lei, enunciado: "A progressão de regime exige o cumprimento de" });
+  it("sem citação, artigo identificado pelo conteúdo; sem frase conferida, não inventa", () => {
+    // Progressão de regime sem citar o artigo: identificado conferido.
+    const identificado = ondeRespostaEstudo({
+      ...lei,
+      enunciado: "A progressão de regime exige o cumprimento de",
+    });
+    expect(identificado).toContain("art. 112 — Lei de Execução Penal ★");
+    const onde = ondeRespostaEstudo({
+      ...lei,
+      assunto: null,
+      enunciado: "Sobre o tema, assinale a alternativa correta.",
+      alternativas: ["a", "b", "c", "d", "e"],
+      gabarito: "A",
+    });
     expect(onde).not.toContain("art. 112");
     expect(onde).toContain("Onde está a resposta:");
   });

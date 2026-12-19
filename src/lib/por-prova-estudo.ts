@@ -58,10 +58,13 @@ export function rotuloProvaQuestaoEstudo(q: QuestaoPorProvaEstudo): string {
 }
 
 /**
- * Coluna Artigo/Assunto: em Leis, artigo citado explicitamente com
- * ★; nas Áreas básicas, o subassunto classificado. Sem artigo nem
- * assunto classificado, lacuna honesta "—" — nunca repetir o título
- * da matéria (pedido do dono, 14/12/2026).
+ * Coluna Artigo/Assunto: em Leis, o ARTIGO cobrado primeiro, com ★
+ * — citado explicitamente ou identificado pelo conteúdo conferido
+ * da alternativa certa (ordem de Adeilton, 19/12/2026: o artigo
+ * cobrado era para estar nesta coluna, mesmo sem citação na
+ * questão) — seguido do assunto cobrado. Nas Áreas básicas, o
+ * subassunto classificado. Sem artigo nem assunto, lacuna honesta
+ * "—" — nunca repetir o título da matéria (14/12/2026).
  */
 export function artigoAssuntoPorProvaEstudo(q: QuestaoPorProvaEstudo): {
   texto: string;
@@ -70,11 +73,14 @@ export function artigoAssuntoPorProvaEstudo(q: QuestaoPorProvaEstudo): {
   const assunto = assuntoCobradoPorProvaEstudo(q);
   if (parteDaMateriaEstudo(q.materia) === "leis") {
     const artigo = artigoDaQuestao(q);
-    // Artigo citado continua com ★, mas acompanhado do assunto
-    // cobrado naquela questão — nunca só o nome genérico da lei
-    // ("Constituição Federal (artigo não citado)", print 19/12).
+    // Artigo cobrado primeiro, com ★, acompanhado do assunto —
+    // nunca só o nome genérico da lei ("Constituição Federal
+    // (artigo não citado)", print 19/12).
     if (artigo)
-      return { texto: assunto ? `${assunto} — ${artigo}` : artigo, estrela: true };
+      return {
+        texto: assunto && !assunto.includes(artigo) ? `${artigo} · ${assunto}` : artigo,
+        estrela: true,
+      };
     return { texto: assunto ?? "—", estrela: false };
   }
   if (parteDaMateriaEstudo(q.materia) === "basicas") {

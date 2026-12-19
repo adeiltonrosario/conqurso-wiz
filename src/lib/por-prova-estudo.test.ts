@@ -95,6 +95,14 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
   it("print 19/12: assunto específico e explicação direta, sem genérico nem repetição", () => {
     const q31 = todas.find((q) => q.id === "TRT11-2024-Q31")!;
     const assunto = artigoAssuntoPorProvaEstudo(q31).texto;
+    // Artigo cobrado na coluna, primeiro e com estrela, mesmo sem
+    // citação na questão (ordem dele, 19/12/2026): art. 93, II, CF.
+    expect(assunto.startsWith("art. 93, inciso II — Constituição Federal")).toBe(true);
+    expect(artigoAssuntoPorProvaEstudo(q31).estrela).toBe(true);
+    const q32 = todas.find((q) => q.id === "TRT11-2024-Q32")!;
+    expect(artigoAssuntoPorProvaEstudo(q32).texto.startsWith(
+      "art. 5º, inciso XIV — Constituição Federal",
+    )).toBe(true);
     expect(assunto).toContain("Disposições gerais do Poder Judiciário");
     expect(assunto).toContain("promoção de magistrados por merecimento");
     expect(assunto).not.toContain("artigo não citado");
@@ -131,6 +139,13 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
       // na maioria das linhas de lei de cada cargo, sem inventar artigo.
       const preenchidas = leis.filter((q) => artigoAssuntoPorProvaEstudo(q).texto !== "—");
       expect(preenchidas.length).toBeGreaterThan(leis.length / 4);
+      // Artigo cobrado identificado (citação ou conteúdo conferido)
+      // em parte relevante das linhas de lei de cada cargo.
+      const comArtigo = leis.filter((q) => artigoAssuntoPorProvaEstudo(q).estrela);
+      // TI: leis são quase só legislação/regimento local, sem artigo
+      // federal identificável — cobertura cobrada nos cargos de lei.
+      if (cargo !== "Técnico TI")
+        expect(comArtigo.length).toBeGreaterThan(leis.length / 10);
     }
   });
 });
