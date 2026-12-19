@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
+import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
+import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 
 export type QuestaoCebraspe = {
@@ -99,6 +101,7 @@ export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal";
               {q.prova} · {q.cargo} · Questão {q.numero} · {q.materia}
               {q.assunto ? ` · ${q.assunto}` : ""}
             </p>
+            <AlertaErroAcima chave={chaveAlertaQuestao(`${estudoId}:${q.id}`)} />
             <p className="whitespace-pre-wrap text-sm">{q.enunciado}</p>
             <div className="grid gap-1">
               {q.alternativas.map((alt, i) => {
@@ -137,6 +140,10 @@ export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal";
                 <p className="text-sm">
                   <strong>Explicação completa:</strong> {fundamentoQuestao(q)}
                 </p>
+                <AnotarAlertaErro
+                  chave={chaveAlertaQuestao(`${estudoId}:${q.id}`)}
+                  errou={escolhida !== q.gabarito}
+                />
               </div>
             )}
           </div>

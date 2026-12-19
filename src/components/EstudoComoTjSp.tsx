@@ -45,6 +45,15 @@ import {
 } from "@/lib/conformidade-edital";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { macrosDoConcurso } from "@/lib/relevancia-contada";
+import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
+import { chaveAlertaQuestao } from "@/lib/alertas-erro";
+import {
+  finalizarDiaEstudo,
+  lerEstudos,
+  progressoDiaEstudo,
+  salvarEstudos,
+  type EstudoEdital,
+} from "@/lib/plano-edital";
 import {
   ABAS_TREINAR_ESTUDO,
   nivelEstrelaAssunto,
@@ -681,6 +690,7 @@ function ProvaDoEstudo({
                 Troca da banca: {q.trocaBanca}
               </p>
             )}
+            <AlertaErroAcima chave={chaveAlertaQuestao(`${estudoId}:${q.id}`)} />
             <p className="whitespace-pre-wrap text-sm">{q.enunciado}</p>
             {q.alternativas.map((alt, i) => {
               const letra = LETRAS[i]!;
@@ -713,6 +723,12 @@ function ProvaDoEstudo({
                 <strong>{escolhida === q.gabarito ? "Acertou." : `Errou — gabarito ${q.gabarito}.`}</strong>{" "}
                 Explicação completa: {fundamentoQuestao(q)}
               </p>
+            )}
+            {escolhida && (
+              <AnotarAlertaErro
+                chave={chaveAlertaQuestao(`${estudoId}:${q.id}`)}
+                errou={escolhida !== q.gabarito}
+              />
             )}
           </div>
         );
@@ -800,6 +816,7 @@ export function EstudoComoTjSp({
   hoje,
   banca,
   cargoNome = "",
+  estudoEdital,
   estudoId,
   editalMaterias = [],
   parteFixa,
@@ -816,6 +833,8 @@ export function EstudoComoTjSp({
   banca: string;
   /** Nome do cargo do estudo ativo, para os macros contados da banca. */
   cargoNome?: string;
+  /** Estudo salvo deste cargo: Finalizar estudo marca o dia dele. */
+  estudoEdital?: EstudoEdital;
   estudoId: string;
   /** Matérias/tópicos do edital DESTE cargo: o Top 7 só mostra o que está nele. */
   editalMaterias?: MateriaDoEditalCargo[];
@@ -989,6 +1008,59 @@ export function EstudoComoTjSp({
           <PainelRevisarEstudo banca={banca} estudoId={estudoId} />
         </div>
       )}
+
+      {estudoEdital && <BotaoFinalizarEstudoAtivo estudo={estudoEdital} />}
     </div>
+  );
+}
+
+/**
+ * "Finalizar estudo" vermelho no fim da página, como na VUNESP:
+ * marca os blocos de hoje DESTE estudo (FCC/Cebraspe), sem tocar no
+ * plano do TJ SP nem no de outro cargo.
+ */
+function BotaoFinalizarEstudoAtivo({ estudo }: { estudo: EstudoEdital }) {
+  const hojeIso = new Date().toISOString().slice(0, 10);
+  const [atual, setAtual] = useState(estudo);
+  useEffect(() => setAtual(estudo), [estudo]);
+  const { feitas, total, concluido } = progressoDiaEstudo(atual, hojeIso);
+  if (total === 0) {
+    return (
+      <section aria-label="Finalizar estudo">
+        <button
+          type="button"
+          disabled
+          className="w-full cursor-not-allowed rounded-xl border border-border bg-muted px-4 py-3 text-sm font-semibold text-muted-foreground opacity-70"
+        >
+          Hoje não tem bloco de estudo para finalizar neste plano
+        </button>
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Finalizar estudo" className="space-y-1">
+      <button
+        type="button"
+        aria-pressed={concluido}
+        onClick={() => {
+          const novo = finalizarDiaEstudo(atual, hojeIso);
+          setAtual(novo);
+          salvarEstudos(lerEstudos().map((e) => (e.id === novo.id ? novo : e)));
+        }}
+        className="w-full rounded-xl px-4 py-3 text-sm font-semibold"
+        style={
+          concluido
+            ? { backgroundColor: "#dcfce7", color: "#14532d" }
+            : { backgroundColor: "#dc2626", color: "#ffffff" }
+        }
+      >
+        {concluido ? "✓ Realizado — toca de novo para desmarcar" : "Finalizar estudo"}
+      </button>
+      {!concluido && (
+        <p className="text-center text-xs text-muted-foreground">
+          Hoje: {feitas} de {total} blocos feitos — toque quando terminar o estudo de hoje.
+        </p>
+      )}
+    </section>
   );
 }

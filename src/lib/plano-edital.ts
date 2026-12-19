@@ -160,6 +160,36 @@ export function alternarFeito(estudo: EstudoEdital, data: string, indice: number
   return { ...estudo, feitos: { ...estudo.feitos, [chave]: !estudo.feitos[chave] } };
 }
 
+/** Blocos do dia do plano deste estudo (vazio fora do período/descanso). */
+export function blocosDoDiaEstudo(estudo: EstudoEdital, dataIso: string) {
+  return estudo.plano.find((d) => d.data === dataIso)?.blocos ?? [];
+}
+
+export function progressoDiaEstudo(
+  estudo: EstudoEdital,
+  dataIso: string,
+): { feitas: number; total: number; concluido: boolean } {
+  const blocos = blocosDoDiaEstudo(estudo, dataIso);
+  const feitas = blocos.filter((_, i) => estudo.feitos[chaveBloco(dataIso, i)]).length;
+  return { feitas, total: blocos.length, concluido: blocos.length > 0 && feitas === blocos.length };
+}
+
+/**
+ * "Finalizar estudo" do estudo ativo (FCC/Cebraspe, como na VUNESP):
+ * marca todos os blocos de hoje DESTE estudo; tocar de novo desmarca
+ * o dia inteiro. Nunca marca o plano de outra banca/cargo.
+ */
+export function finalizarDiaEstudo(estudo: EstudoEdital, dataIso: string): EstudoEdital {
+  const blocos = blocosDoDiaEstudo(estudo, dataIso);
+  if (blocos.length === 0) return estudo;
+  const marcar = !progressoDiaEstudo(estudo, dataIso).concluido;
+  const feitos = { ...estudo.feitos };
+  blocos.forEach((_, i) => {
+    feitos[chaveBloco(dataIso, i)] = marcar;
+  });
+  return { ...estudo, feitos };
+}
+
 /* ---------- Guardado no aparelho + nuvem da conta (estado_estudo) ---------- */
 
 const KEY = "concurseiro:estudos-edital";

@@ -63,6 +63,7 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
         hoje={hoje}
         banca={estudo.banca ?? "FCC"}
         cargoNome={estudo.cargo.nome}
+        estudoEdital={estudo}
         estudoId={estudo.id}
         editalMaterias={estudo.materias.map((m) => ({ nome: m.nome, topicos: m.topicos.map((t) => t.titulo) }))}
         parteFixa={parteFixa}
@@ -91,6 +92,7 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
         hoje={hoje}
         banca={estudo.banca ?? "Cebraspe"}
         cargoNome={estudo.cargo.nome}
+        estudoEdital={estudo}
         estudoId={estudo.id}
         editalMaterias={estudo.materias.map((m) => ({ nome: m.nome, topicos: m.topicos.map((t) => t.titulo) }))}
         parteFixa={parteFixa}
