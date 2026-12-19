@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, FileUp, Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { QuestoesTrt } from "@/components/QuestoesTrt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { extrairTextoPdf } from "@/lib/pdf";
@@ -28,6 +29,13 @@ import {
   type EstudoEdital,
   type HorasLiquidas,
 } from "@/lib/plano-edital";
+import {
+  ANALISE_TRT_COMUNS,
+  ANALISE_TRT_ESPECIFICOS_08,
+  COMO_BANCA_COBRA_TRT,
+  ehEstudoTrt08,
+  type MateriaAnaliseTrt,
+} from "@/lib/analise-trt";
 
 export const Route = createFileRoute("/_authenticated/editais")({
   head: () => ({
@@ -51,6 +59,67 @@ function Cartao({ linhas }: { linhas: string[] }) {
           {linha}
         </p>
       ))}
+    </div>
+  );
+}
+
+function ListaAnaliseTrt({ titulo, materias }: { titulo: string; materias: MateriaAnaliseTrt[] }) {
+  return (
+    <div className="grid gap-2">
+      <p className="font-bold">{titulo}</p>
+      {materias.map((m) => (
+        <details key={m.materia} className="rounded-lg border border-border px-3 py-2">
+          <summary className="cursor-pointer text-sm font-bold">
+            ▸ {m.materia} — {m.total}
+            {m.assuntos[0] ? ` · líder: ${m.assuntos[0].assunto} (${m.assuntos[0].questoes}q)` : ""}
+          </summary>
+          <ol className="mt-2 grid gap-1">
+            {m.assuntos.map((a, i) => (
+              <li key={a.assunto} className="text-sm">
+                {i + 1}º {a.assunto} — {a.questoes} questões
+                {a.provas ? ` em ${a.provas} provas` : ""}
+              </li>
+            ))}
+          </ol>
+          {m.nota && <p className="mt-1 text-sm text-muted-foreground">{m.nota}</p>}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function AnaliseTrt08() {
+  return (
+    <div className="grid gap-3 rounded-xl border-2 border-[#14532d] p-3">
+      <div>
+        <p className="font-bold">Análise contada TRT/FCC — assuntos mais cobrados</p>
+        <p className="text-sm text-muted-foreground">
+          Provas oficiais reais, nunca estimativa. Matéria comum conta junta, sem recontar
+          duplicado; específica separada por cargo.
+        </p>
+      </div>
+      <ListaAnaliseTrt
+        titulo="Básicos comuns — análise junta (482 questões distintas, 21 cadernos)"
+        materias={ANALISE_TRT_COMUNS}
+      />
+      <ListaAnaliseTrt
+        titulo="Específicos do cargo 08 — Técnico Administrativo (separados)"
+        materias={ANALISE_TRT_ESPECIFICOS_08}
+      />
+      <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
+        <p className="font-bold">{COMO_BANCA_COBRA_TRT.titulo}</p>
+        <p className="text-sm">{COMO_BANCA_COBRA_TRT.regra}</p>
+        <p className="text-sm font-bold">{COMO_BANCA_COBRA_TRT.exemplo.assunto}</p>
+        {COMO_BANCA_COBRA_TRT.exemplo.linhas.map((linha) => (
+          <p key={linha.slice(0, 40)} className="text-sm">
+            {linha}
+          </p>
+        ))}
+        <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
+          Frase de gravar: {COMO_BANCA_COBRA_TRT.exemplo.frase}
+        </p>
+        <p className="text-sm text-muted-foreground">{COMO_BANCA_COBRA_TRT.lacuna}</p>
+      </div>
     </div>
   );
 }
@@ -222,6 +291,12 @@ function Pagina() {
                       </p>
                     ))}
                   </div>
+                  {ehEstudoTrt08(estudo) && (
+                    <>
+                      <AnaliseTrt08 />
+                      <QuestoesTrt />
+                    </>
+                  )}
                 </div>
               )}
             </div>
