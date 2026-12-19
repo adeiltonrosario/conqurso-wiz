@@ -6,6 +6,7 @@ import {
   anosPorProvaEstudo,
   artigoAssuntoPorProvaEstudo,
   filtrarOrdenarPorProvaEstudo,
+  oQueFoiCobradoDiretoPorProvaEstudo,
   rotuloProvaQuestaoEstudo,
   type QuestaoPorProvaEstudo,
 } from "./por-prova-estudo";
@@ -53,10 +54,13 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
     expect(rotulo).toContain("Técnico Administrativo");
     expect(rotulo).toContain(`Q${q.numero}`);
     expect(rotulo.split(String(q.ano))).toHaveLength(2);
-    // Sem assunto classificado nem termo explícito: lacuna "—", não o título.
-    expect(
-      artigoAssuntoPorProvaEstudo({ ...q, assunto: null, enunciado: "Assinale a alternativa." }),
-    ).toEqual({ texto: "—", estrela: false });
+    // Sem assunto classificado nem termo explícito: assunto específico
+    // tirado da alternativa certa, nunca o título da matéria.
+    const derivado = artigoAssuntoPorProvaEstudo({
+      ...q, assunto: null, enunciado: "Assinale a alternativa.",
+    }).texto;
+    expect(derivado).not.toBe("—");
+    expect(derivado).not.toBe(q.materia);
     // Com termo explícito no enunciado, subassunto dentro do título.
     expect(
       artigoAssuntoPorProvaEstudo({
@@ -85,6 +89,25 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
       const mat = basicas.filter((q) => /Matemática|Raciocínio/.test(q.materia));
       expect(mat.length).toBeGreaterThan(0);
       expect(mat.some((q) => artigoAssuntoPorProvaEstudo(q).texto !== "—")).toBe(true);
+    }
+  });
+
+  it("print 19/12: assunto específico e explicação direta, sem genérico nem repetição", () => {
+    const q31 = todas.find((q) => q.id === "TRT11-2024-Q31")!;
+    const assunto = artigoAssuntoPorProvaEstudo(q31).texto;
+    expect(assunto).toContain("Disposições gerais do Poder Judiciário");
+    expect(assunto).toContain("promoção de magistrados por merecimento");
+    expect(assunto).not.toContain("artigo não citado");
+    const cobrado = oQueFoiCobradoDiretoPorProvaEstudo(q31);
+    expect(cobrado).toContain("Certa C:");
+    expect(cobrado).toContain("dois anos de exercício");
+    expect(cobrado).not.toContain("O comando pede");
+    expect(cobrado).not.toContain("Método:");
+    expect(cobrado.length).toBeLessThan(260);
+    // Nenhuma linha de lei volta ao nome genérico da lei.
+    for (const q of todas.filter((x) => parteDaMateriaEstudo(x.materia) === "leis")) {
+      expect(artigoAssuntoPorProvaEstudo(q).texto).not.toContain("artigo não citado");
+      expect(oQueFoiCobradoDiretoPorProvaEstudo(q).length).toBeLessThan(300);
     }
   });
 

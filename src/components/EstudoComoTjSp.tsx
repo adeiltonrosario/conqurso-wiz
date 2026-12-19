@@ -20,6 +20,7 @@ import {
   anosPorProvaEstudo,
   artigoAssuntoPorProvaEstudo,
   filtrarOrdenarPorProvaEstudo,
+  oQueFoiCobradoDiretoPorProvaEstudo,
   rotuloProvaQuestaoEstudo,
   type OrdemPorProvaEstudo,
 } from "@/lib/por-prova-estudo";
@@ -343,7 +344,7 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
                     )}
                   </td>
                   <td className="py-1 pr-2">{comandoDaQuestao(q.enunciado)}</td>
-                  <td className="py-1 pr-2 text-muted-foreground">{fundamentoQuestao(q)}</td>
+                  <td className="py-1 pr-2 text-muted-foreground">{oQueFoiCobradoDiretoPorProvaEstudo(q)}</td>
                   <td className="break-words py-1">
                     <CelulaAlternativaEstudo q={q} />
                   </td>

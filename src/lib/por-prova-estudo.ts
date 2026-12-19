@@ -67,17 +67,112 @@ export function artigoAssuntoPorProvaEstudo(q: QuestaoPorProvaEstudo): {
   texto: string;
   estrela: boolean;
 } {
+  const assunto = assuntoCobradoPorProvaEstudo(q);
   if (parteDaMateriaEstudo(q.materia) === "leis") {
     const artigo = artigoDaQuestao(q);
-    if (artigo) return { texto: artigo, estrela: true };
-    if (q.assunto) return { texto: q.assunto, estrela: false };
-    const lei = leiCitadaPorProvaEstudo(q);
-    if (lei) return { texto: `${lei} (artigo não citado na questão)`, estrela: false };
+    // Artigo citado continua com ★, mas acompanhado do assunto
+    // cobrado naquela questão — nunca só o nome genérico da lei
+    // ("Constituição Federal (artigo não citado)", print 19/12).
+    if (artigo)
+      return { texto: assunto ? `${assunto} — ${artigo}` : artigo, estrela: true };
+    return { texto: assunto ?? "—", estrela: false };
   }
   if (parteDaMateriaEstudo(q.materia) === "basicas") {
-    return { texto: subassuntoBasicaPorProvaEstudo(q) ?? "—", estrela: false };
+    return { texto: subassuntoBasicaPorProvaEstudo(q) ?? assunto ?? "—", estrela: false };
   }
-  return { texto: q.assunto ?? "—", estrela: false };
+  return { texto: assunto ?? "—", estrela: false };
+}
+
+const LETRAS_POR_PROVA = ["A", "B", "C", "D", "E"];
+
+function limparTexto(t: string): string {
+  return t.replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
+}
+function cortarTexto(t: string, max: number): string {
+  const s = limparTexto(t);
+  return s.length <= max ? s : `${s.slice(0, max - 1).trim()}…`;
+}
+function capitalizar(t: string): string {
+  return t ? t[0]!.toUpperCase() + t.slice(1) : t;
+}
+function alternativaCerta(q: QuestaoPorProvaEstudo): string {
+  const i = LETRAS_POR_PROVA.indexOf(q.gabarito);
+  return i >= 0 ? limparTexto(q.alternativas[i] ?? "") : "";
+}
+
+/** Tema nomeado no comando: "acerca das disposições gerais do Poder Judiciário". */
+function temaDoComando(enunciado: string): string | null {
+  const texto = limparTexto(enunciado);
+  const m = texto.match(
+    /(?:acerca|a respeito|no tocante|relativamente)\s+d[aeo]s?\s+(.+?)(?:,|\s+é correto|\s+assinale|\s+considere|$)/i,
+  ) ?? texto.match(/\bsobre\s+(.+?)(?:,|\s+é correto|\s+assinale|$)/i);
+  if (!m) return null;
+  const tema = limparTexto(m[1]!)
+    .replace(/^(a|o|as|os)\s+/i, "")
+    .replace(/\s+(previst[ao]s?|dispost[ao]s?)\s+(na|no|em)\s+.+$/i, "");
+  return tema.length >= 8 && tema.length <= 90 ? tema : null;
+}
+
+/**
+ * Detalhe cobrado, tirado da alternativa certa da própria questão:
+ * o núcleo dela (primeira oração), sem copiar a alternativa inteira.
+ */
+function detalheDaCerta(q: QuestaoPorProvaEstudo): string | null {
+  const certa = alternativaCerta(q);
+  if (!certa) return null;
+  const nucleo = limparTexto(certa.split(/[,;]/)[0]!)
+    .replace(/^(a|o|as|os|um|uma)\s+/i, "");
+  return nucleo.length >= 10 ? cortarTexto(nucleo, 72) : null;
+}
+
+const GENERICOS = /^(constituição federal|clt|código (civil|penal|de processo civil|de processo penal)|lei nº [\d.]+(?:\/\d{4})?|regimento interno)$/i;
+
+/**
+ * Assunto cobrado ESPECÍFICO de cada questão (print 19/12: a coluna
+ * mostrava só "Constituição Federal (artigo não citado)"). Sai do
+ * assunto classificado quando ele é específico; senão, do tema
+ * nomeado no comando + o núcleo da alternativa certa. Nada
+ * inventado: só palavras da própria questão real.
+ */
+export function assuntoCobradoPorProvaEstudo(q: QuestaoPorProvaEstudo): string | null {
+  const classificado = q.assunto ? limparTexto(q.assunto) : null;
+  if (classificado && !GENERICOS.test(classificado) && classificado !== q.materia)
+    return classificado;
+  const tema = temaDoComando(q.enunciado);
+  const detalhe = detalheDaCerta(q);
+  if (tema && detalhe && !tema.toLowerCase().includes(detalhe.slice(0, 24).toLowerCase()))
+    return capitalizar(cortarTexto(`${tema} — ${detalhe}`, 118));
+  if (tema) return capitalizar(tema);
+  if (detalhe) return capitalizar(detalhe);
+  return classificado;
+}
+
+/**
+ * "O que foi cobrado" DIRETO para a tabela Por prova: a regra da
+ * certa em uma frase curta + a troca a conferir nas erradas.
+ * Não repete o comando (coluna ao lado), não copia a alternativa
+ * inteira (coluna ao lado) e não traz o método genérico — a
+ * explicação completa continua em Questões/Direto ao ponto.
+ */
+export function oQueFoiCobradoDiretoPorProvaEstudo(q: QuestaoPorProvaEstudo): string {
+  const certa = alternativaCerta(q);
+  if (!certa) return "— gabarito sem alternativa legível nesta questão.";
+  const regra = cortarTexto(certa.replace(/^(a|o|as|os)\s+/i, ""), 130);
+  const erradas = q.alternativas.filter((_, i) => i !== LETRAS_POR_PROVA.indexOf(q.gabarito));
+  const trocas: string[] = [];
+  const numsCerta = new Set(certa.match(/\d+(?:[.,]\d+)?%?/g) ?? []);
+  const numsErradas = [
+    ...new Set(erradas.flatMap((a) => a.match(/\d+(?:[.,]\d+)?%?/g) ?? [])),
+  ].filter((n) => !numsCerta.has(n));
+  if (numsErradas.length) trocas.push(`número/prazo (${numsErradas.slice(0, 3).join(", ")})`);
+  for (const marcador of ["somente", "apenas", "nunca", "sempre", "vedado", "facultativo"]) {
+    const re = new RegExp(`\\b${marcador}\\b`, "i");
+    if (!re.test(certa) && erradas.some((a) => re.test(a))) trocas.push(`“${marcador}”`);
+  }
+  const conferir = trocas.length
+    ? ` Nas erradas, confira a troca de ${trocas.slice(0, 3).join(" e ")}.`
+    : " Nas erradas, confira o elemento trocado (órgão, prazo ou palavra).";
+  return `Certa ${q.gabarito}: ${regra}.${conferir}`;
 }
 
 /**
