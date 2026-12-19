@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { mensagemAudioBanca } from "@/lib/estudo-ativo";
 import {
   alternarFeito,
   chaveBloco,
@@ -78,6 +79,9 @@ export function PlanoEstudoAtivo({
           </p>
         ))}
       </div>
+      <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+        {mensagemAudioBanca(estudo.banca)}
+      </p>
       <Link to="/editais" className="text-sm font-semibold text-primary">
         Abrir este estudo em Meus editais — Leis, Áreas básicas, Redação, Treinar e Revisar
       </Link>

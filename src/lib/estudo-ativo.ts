@@ -98,3 +98,13 @@ export function telaBloqueadaParaEstudoAtivo(pathname: string, modo: ModoHoje): 
   if (modo === "tj-sp") return false;
   return pathname !== "/trilha" && pathname !== "/editais" && pathname !== "/";
 }
+
+/**
+ * Áudio é da banca (19/12/2026): explicação/aula VUNESP só no TJ SP.
+ * Estudo Cebraspe/FCC sem áudio próprio mostra o aviso honesto —
+ * nunca reutiliza áudio de outra banca. Criar é etapa seguinte,
+ * com aprovação dele por aula.
+ */
+export function mensagemAudioBanca(banca: string | null): string {
+  return `Aulas volante — áudio desta banca (${banca ?? "banca a confirmar"}) ainda não criado. Áudio VUNESP é só do TJ SP e não é reutilizado aqui.`;
+}
