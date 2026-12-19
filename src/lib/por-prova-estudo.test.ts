@@ -107,20 +107,32 @@ describe("Por prova FCC completa, mesma forma da VUNESP", () => {
     expect(assunto).toContain("promoção de magistrados por merecimento");
     expect(assunto).not.toContain("artigo não citado");
     const cobrado = oQueFoiCobradoDiretoPorProvaEstudo(q31);
-    expect(cobrado).toContain("Certa C:");
-    expect(cobrado).toContain("dois anos de exercício");
+    // Print 19/12 17:33: assunto é NOME DO TEMA, sem repetir a
+    // alternativa; cobrado é só regra curta + troca, sem "Certa C".
+    expect(assunto).toBe(
+      "art. 93, inciso II — Constituição Federal · Disposições gerais do Poder Judiciário — promoção de magistrados por merecimento",
+    );
+    expect(assunto).not.toContain("dois anos");
+    expect(cobrado).toBe(
+      "Regra: dois anos de exercício na respectiva entrância e integrar o juiz a primeira quinta parte da lista de antiguidade desta. Confira nas erradas a troca de “somente”.",
+    );
+    expect(cobrado).not.toContain("Certa C");
+    expect(cobrado).not.toContain("promoção de magistrados");
     expect(cobrado).not.toContain("O comando pede");
     expect(cobrado).not.toContain("Método:");
-    // Texto inteiro, sem corte com "…" (auditoria 19/12/2026).
     expect(assunto).not.toContain("…");
-    expect(assunto).toContain("dois anos de exercício na respectiva entrância");
     expect(cobrado).not.toContain("…");
-    expect(cobrado).toContain("primeira quinta parte da lista de antiguidade");
-    // Nenhuma linha de lei volta ao nome genérico da lei.
+    // Nenhuma linha de lei volta ao nome genérico, nem assunto/
+    // cobrado longos repetindo a alternativa inteira.
     for (const q of todas.filter((x) => parteDaMateriaEstudo(x.materia) === "leis")) {
-      expect(artigoAssuntoPorProvaEstudo(q).texto).not.toContain("artigo não citado");
-      expect(oQueFoiCobradoDiretoPorProvaEstudo(q)).not.toContain("…");
-      expect(artigoAssuntoPorProvaEstudo(q).texto).not.toContain("…");
+      const a = artigoAssuntoPorProvaEstudo(q).texto;
+      const c = oQueFoiCobradoDiretoPorProvaEstudo(q);
+      expect(a).not.toContain("artigo não citado");
+      expect(a).not.toContain("…");
+      expect(c).not.toContain("…");
+      expect(a.length).toBeLessThanOrEqual(130);
+      expect(c.length).toBeLessThanOrEqual(240);
+      expect(c.startsWith("Regra: ")).toBe(true);
     }
   });
 
