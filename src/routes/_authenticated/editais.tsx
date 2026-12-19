@@ -278,7 +278,8 @@ function Pagina() {
         </section>
 
         <section className="grid gap-3 rounded-xl border border-border p-4">
-          <h2 className="text-lg font-bold">Novo edital</h2>
+          <h2 className="text-lg font-bold">Criar plano de estudo — anexar edital</h2>
+          <ol className="grid gap-1 text-sm font-bold"><li>1. Anexar o edital</li><li>2. Conferir as gavetas</li><li>3. Escolher cargo e horas líquidas</li><li>4. Salvar e iniciar o plano</li></ol>
           <p className="text-sm text-muted-foreground">
             Anexe o edital por inteiro (PDF) ou cole o texto. Nada é salvo na leitura: primeiro
             você confere matéria por matéria.
@@ -316,7 +317,7 @@ function Pagina() {
 
         {edital && (
           <section className="grid gap-3 rounded-xl border-2 border-[#14532d] p-4">
-            <h2 className="text-lg font-bold">Confira antes de salvar</h2>
+            <h2 className="text-lg font-bold">Plano selecionado: {(edital.cargos.find((c) => c.id === cargoId) ?? edital.cargos[0])?.nome ?? "cargo a escolher"}{edital.banca ? ` — ${edital.banca}` : ""}</h2><p className="text-sm font-bold">2. Confira as gavetas · 3. Cargo e horas · 4. Salvar e iniciar</p>
             <Cartao
               linhas={cartaoIdentidade(
                 edital,
@@ -451,7 +452,7 @@ function Pagina() {
                 Corrigir
               </Button>
               <Button onClick={salvar} disabled={semGaveta.length > 0 || edital.cargos.length === 0}>
-                Aprovado, salvar
+                Salvar e iniciar meu plano
               </Button>
             </div>
           </section>

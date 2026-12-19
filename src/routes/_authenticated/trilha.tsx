@@ -258,7 +258,7 @@ function Pagina() {
         to="/editais"
         className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#14532d] bg-[#dcfce7] px-4 py-3 text-center font-bold text-[#14532d]"
       >
-        <FilePlus2 className="size-5" /> Meus editais — anexar edital e criar seu plano
+        <FilePlus2 className="size-5" /> Criar plano de estudo — anexar edital
       </Link>
       <div className="grid grid-cols-2 gap-3">
         <RelogioEstudo variante="resumo" />
