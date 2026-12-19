@@ -26,6 +26,7 @@ import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { registrarLeitura } from "@/lib/leituras";
+import { ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 
@@ -98,9 +99,11 @@ export function LeisEstudoEsboco({
   const [soFavoritos, setSoFavoritos] = useState(false);
   const [soTop7, setSoTop7] = useState(false);
   const [faixa, setFaixa] = useState("");
+  const [limparPdf, setLimparPdf] = useState(true);
+  const [soCapitulo, setSoCapitulo] = useState(false);
   const [mostrar, setMostrar] = useState(50);
   /** Marcas do senhor por artigo, como na VUNESP: estrelas, olho, favorito, explicação. */
-  const [marcas, setMarcas] = useState<Record<string, { estrelas?: number; oculto?: boolean; favorito?: boolean; explicacao?: string }>>({});
+  const [marcas, setMarcas] = useState<Record<string, { estrelas?: number; oculto?: boolean; favorito?: boolean; explicacao?: string; marcado?: boolean }>>({});
   const [explicando, setExplicando] = useState<string | null>(null);
   /** Sumário em árvore (título → capítulo → artigo), igual ao da VUNESP. */
   const [abertosSumario, setAbertosSumario] = useState<string[]>([]);
@@ -113,7 +116,7 @@ export function LeisEstudoEsboco({
   useEffect(() => {
     try { setMarcas(JSON.parse(localStorage.getItem(chaveMarcas) ?? "{}")); } catch { setMarcas({}); }
   }, [chaveMarcas]);
-  const marcar = (chave: string, patch: Partial<{ estrelas: number; oculto: boolean; favorito: boolean; explicacao: string }>) =>
+  const marcar = (chave: string, patch: Partial<{ estrelas: number; oculto: boolean; favorito: boolean; explicacao: string; marcado: boolean }>) =>
     setMarcas((atual) => {
       const novo = { ...atual, [chave]: { ...atual[chave], ...patch } };
       try { localStorage.setItem(chaveMarcas, JSON.stringify(novo)); } catch { /* aparelho sem espaço */ }
@@ -225,8 +228,29 @@ export function LeisEstudoEsboco({
   const numeroDoArtigo = (a: ArtigoIntegral) =>
     a.referencia.match(/art\.?\s*(\d+)/i)?.[1] ?? "";
   const visiveisIndexados = artigos
-    .map((artigo, indice) => ({ artigo, indice }))
+    .map((artigo, indice) => ({
+      artigo: limparPdf
+        ? {
+            ...artigo,
+            texto: limparRuidoLei(artigo.texto),
+            paragrafos: (artigo.paragrafos ?? [])
+              .filter((par) => !ehRevogado(par))
+              .map(limparRuidoLei),
+          }
+        : artigo,
+      indice,
+    }))
     .filter(({ artigo: a }) => {
+    if (limparPdf && ehRevogado(a.texto)) return false;
+    if (soCapitulo && capitulo.trim().length > 2) {
+      const alvo = capitulo.trim().toLowerCase();
+      const num = alvo.match(/art\.?\s*(\d+)/i)?.[1];
+      const noCapitulo =
+        (a.capitulo_lei ?? "").toLowerCase().includes(alvo) ||
+        (a.titulo ?? "").toLowerCase().includes(alvo) ||
+        (num ? numeroDoArtigo(a) === num : false);
+      if (!noCapitulo) return false;
+    }
     if (busca.trim() && !`${a.referencia} ${a.texto}`.toLowerCase().includes(busca.trim().toLowerCase()))
       return false;
     const faixaNums = faixa.match(/(\d+)\s*-\s*(\d+)/);
@@ -235,7 +259,7 @@ export function LeisEstudoEsboco({
       if (!n || n < Number(faixaNums[1]) || n > Number(faixaNums[2])) return false;
     }
     if (soTop7 && !numerosTop7.has(numeroDoArtigo(a))) return false;
-    if (soMarcados && !((marcas[chaveArtigo(a)]?.estrelas ?? 0) > 0)) return false;
+    if (soMarcados && !marcas[chaveArtigo(a)]?.marcado) return false;
     if (soFavoritos && !marcas[chaveArtigo(a)]?.favorito) return false;
     if (soAssuntos || filtro === "alta") return numerosCobrados.has(numeroDoArtigo(a));
     if (filtro === "estrelas")
@@ -677,6 +701,32 @@ export function LeisEstudoEsboco({
           placeholder="Faixa de artigos (ex.: 312-327)"
           aria-label="Filtrar por faixa de artigos"
         />
+        {capitulo.trim().length > 2 && (
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={soCapitulo}
+              onChange={(e) => setSoCapitulo(e.target.checked)}
+              className="size-3.5 accent-primary"
+            />
+            Restringir ao capítulo “{capitulo}”
+          </label>
+        )}
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={limparPdf}
+            onChange={(e) => setLimparPdf(e.target.checked)}
+            className="size-3.5 accent-primary"
+          />
+          Esconder revogados e rodapés do PDF
+        </label>
+        {leiAtiva && (
+          <p className="text-xs text-muted-foreground">
+            Legislação anexada
+            <span className="block">Fonte: texto oficial{leiAtiva.url ? " (Planalto)" : ""} — {leiAtiva.titulo}</span>
+          </p>
+        )}
         {leiAtiva?.nota && <p className="text-xs text-muted-foreground">{leiAtiva.nota}</p>}
         {erro && (
           <p role="alert" className="text-sm text-destructive">
@@ -692,7 +742,14 @@ export function LeisEstudoEsboco({
           <>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                {visiveis.length} de {artigos.length} artigo(s) — mostrando{" "}
+                {visiveis.length} de {artigos.length} artigo(s)
+                {Object.values(marcas).filter((m) => m.marcado).length > 0
+                  ? ` · ${Object.values(marcas).filter((m) => m.marcado).length} marcado(s)`
+                  : ""}
+                {Object.values(marcas).filter((m) => m.favorito).length > 0
+                  ? ` · ${Object.values(marcas).filter((m) => m.favorito).length} favorito(s)`
+                  : ""}{" "}
+                — mostrando{" "}
                 {Math.min(mostrar, visiveis.length)}.
                 {filtro === "explicacoes" && visiveis.length === 0
                   ? " Nenhum artigo com explicação sua neste estudo ainda."
@@ -830,10 +887,16 @@ export function LeisEstudoEsboco({
               </ul>
             </nav>
             <ol className="grid gap-1.5">
-              {visiveisIndexados.slice(0, mostrar).map(({ artigo: a, indice: i }) => {
+              {visiveisIndexados.slice(0, mostrar).map(({ artigo: a, indice: i }, pos) => {
                 const cobrado = numerosCobrados.has(numeroDoArtigo(a));
                 const chave = chaveArtigo(a);
                 const marca = marcas[chave] ?? {};
+                const anterior = visiveisIndexados[pos - 1]?.artigo;
+                const tituloNovo = a.titulo && a.titulo !== anterior?.titulo ? a.titulo : null;
+                const capituloNovo =
+                  a.capitulo_lei && a.capitulo_lei !== anterior?.capitulo_lei
+                    ? a.capitulo_lei
+                    : null;
                 return (
                   <li
                     key={idArtigoEstudo(a, i)}
@@ -844,7 +907,24 @@ export function LeisEstudoEsboco({
                         : "border-border"
                     }`}
                   >
+                    {tituloNovo && (
+                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-amber-600">
+                        {tituloNovo}
+                      </p>
+                    )}
+                    {capituloNovo && (
+                      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        {capituloNovo}
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Marcar ${a.referencia} para treinar`}
+                        checked={!!marca.marcado}
+                        onChange={(e) => marcar(chave, { marcado: e.target.checked })}
+                        className="size-3.5 accent-primary"
+                      />
                       <strong className="text-primary">{a.referencia}</strong>
                       {cobrado &&
                         (() => {

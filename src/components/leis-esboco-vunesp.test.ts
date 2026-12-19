@@ -124,3 +124,25 @@ describe("Sumário da Cebraspe/FCC funcionando como o da VUNESP (19/12/2026 15:2
     expect(esboco).not.toContain("setBusca(`Art. ${num}`)");
   });
 });
+
+describe("Vade Mecum completo FCC/Cebraspe, mesma forma da VUNESP", () => {
+  it("tem busca, faixa, revogados, capítulo, marcados/favoritos/Top 7 e fonte", () => {
+    for (const trecho of [
+      "Filtrar por palavra-chave (ex.: funcionário público)",
+      "Faixa de artigos (ex.: 312-327)",
+      "Esconder revogados e rodapés do PDF",
+      "Restringir ao capítulo",
+      "Ver só os marcados",
+      "Ver só os favoritos (★)",
+      "Ver só o Top 7 (★)",
+      "Legislação anexada",
+      "Fonte: texto oficial",
+      "Sumário — Top 7 da",
+      "Mostrar mais artigos",
+      "Minha explicação",
+      "para treinar",
+    ]) {
+      expect(esboco).toContain(trecho);
+    }
+  });
+});
