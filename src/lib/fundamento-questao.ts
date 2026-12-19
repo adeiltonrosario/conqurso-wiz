@@ -144,6 +144,18 @@ function errosGramaticais(alt: string): string[] {
     /^\s*Caberiam\s+\w+r\b/.test(alt),
     "concordância: “caberiam” no plural sem sujeito no plural que o sustente",
   );
+  add(/\bassisti[ur]\s+(o|a|os|as)\s+\w+/i.test(t) && /assistir/i.test(t),
+    "regência: “assistir” no sentido de presenciar pede “a” (assistir ao/à)");
+  add(/\bchegou\s+em\b|\bchegar\s+em\b/i.test(t),
+    "regência: “chegar” pede “a”, não “em”");
+  add(/\b(mal|mau)\s+(humor|caráter|carater|comportamento)\b/i.test(t) && /\bmal\s+(humor|caráter|carater)/i.test(t),
+    "grafia: antes de substantivo é “mau” (contrário de bom), não “mal”");
+  add(/\ba\s+\d+\s+(anos|meses|dias)\b/i.test(t),
+    "emprego de “a” por “há” indicando tempo passado");
+  add(/\bentre\s+(eu|tu)\b/i.test(t),
+    "pronome: depois de preposição usa-se “mim/ti”, não “eu/tu”");
+  add(/\bpara\s+eu\s+\w+r\b/i.test(t),
+    "pronome: “para eu” + infinitivo só quando “eu” é sujeito do infinitivo; confira quem faz a ação");
   // Grafia com dígito/símbolo no meio da palavra (OCR da prova não é erro
   // do candidato): não nomear como erro gramatical.
   return erros;
@@ -204,7 +216,21 @@ export function fundamentoQuestao(q: QuestaoFundamento): string {
     geral: `O comando pede: “${comando}”${assunto ? ` (${assunto})` : ""}. A certa é ${q.gabarito}) “${cortar(certa)}” — é a que responde exatamente a esse pedido.`,
   };
 
-  const partes: string[] = [abertura[tipo]];
+  const ondeOlhar: Record<TipoCobranca, string> = {
+    gramatica:
+      "Método: ache o elemento central da frase (sujeito/verbo), veja o termo que concorda com ele e elimine a alternativa em que esse par quebra.",
+    reescrita:
+      "Método: compare a reescrita com o trecho original elemento por elemento — sujeito, verbo que concorda com ele, pontuação e sentido; a que quebrar um deles cai.",
+    significacao:
+      "Método: volte à palavra no trecho, veja com o que ela se relaciona na frase e só aceite o sentido que cabe ali.",
+    interpretacao:
+      "Método: procure a conclusão do autor (depois do “mas/embora/ao contrário”); a ideia predominante que ele derruba não é a tese.",
+    incorreta:
+      "Método: confira alternativa por alternativa contra a regra; quatro obedecem, uma quebra — é a que o comando pede.",
+    geral:
+      "Método: sublinhe o elemento central do comando, ache onde ele está na alternativa e confira o termo que se relaciona com ele; a banca troca um elemento só.",
+  };
+  const partes: string[] = [abertura[tipo], ondeOlhar[tipo]];
   if (q.trocaBanca?.trim())
     partes.push(`Troca da banca: ${limpar(q.trocaBanca)}.`);
 

@@ -72,3 +72,16 @@ describe("print 19/12 — redação alternativa correção gramatical", () => {
     expect(f).not.toContain("muda o elemento que decide");
   });
 });
+
+describe("método completo todas as bancas", () => {
+  it("traz método do elemento central em questão geral Cebraspe/FCC", () => {
+    const f = fundamentoQuestao({
+      materia: "Direito Penal", assunto: "Peculato",
+      enunciado: "Segundo o Código Penal, o funcionário público que se apropria de bem público de que tem a posse em razão do cargo comete",
+      alternativas: ["peculato.", "concussão.", "corrupção passiva.", "prevaricação.", "advocacia administrativa."],
+      gabarito: "A",
+    });
+    expect(f).toContain("elemento central");
+    expect(f).toContain("Elimine uma a uma");
+  });
+});
