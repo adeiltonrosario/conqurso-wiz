@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Brain,
@@ -8,9 +7,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
+import { LeisParaLer } from "@/components/LeisParaLer";
+import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
-import { filaDeHoje, proximaData, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
+import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import {
@@ -279,6 +280,121 @@ function PainelRevisarEstudo({ banca, estudoId }: { banca: string; estudoId: str
   );
 }
 
+
+/**
+ * Aba Prova no mesmo esboço do TJ SP: escolher a prova real e responder
+ * questão por questão, verde/vermelha ao toque, placar no fim — só
+ * questões desta banca e deste cargo.
+ */
+function ProvaDoEstudo({
+  questoes,
+  provas,
+  estudoId,
+  banca,
+}: {
+  questoes: QuestaoEstudo[];
+  provas: [string, number][];
+  estudoId: string;
+  banca: string;
+}) {
+  const [provaSel, setProvaSel] = useState<string | null>(null);
+  const [respostas, setRespostas] = useState<Record<string, string>>({});
+  const daProva = questoes.filter(
+    (q) => `${q.prova} ${q.ano} · ${q.cargo}` === provaSel,
+  );
+  const respondidas = daProva.filter((q) => respostas[q.id]);
+  const acertos = respondidas.filter((q) => respostas[q.id] === q.gabarito).length;
+  if (!provaSel) {
+    return (
+      <div className="grid gap-2">
+        <p className="font-bold">Provas reais deste acervo — toque para fazer a prova</p>
+        {provas.map(([nome, n]) => (
+          <button
+            key={nome}
+            type="button"
+            onClick={() => {
+              setProvaSel(nome);
+              setRespostas({});
+            }}
+            className="rounded-lg border border-border px-3 py-2 text-left text-sm"
+          >
+            {nome} — {n} questões com gabarito
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-bold">{provaSel}</p>
+        <button
+          type="button"
+          onClick={() => setProvaSel(null)}
+          className="rounded-lg border border-border px-3 py-1.5 text-sm"
+        >
+          Trocar de prova
+        </button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {respondidas.length} de {daProva.length} respondidas · {acertos} acertos
+        {daProva.length && respondidas.length === daProva.length
+          ? ` · prova concluída: ${acertos}/${daProva.length}`
+          : ""}
+      </p>
+      {daProva.map((q) => {
+        const escolhida = respostas[q.id];
+        return (
+          <div key={q.id} className="grid gap-1.5 rounded-lg border border-border p-3">
+            <p className="text-sm font-bold">
+              Questão {q.numero} · {q.materia}
+              {q.assunto ? ` · ${q.assunto}` : ""}
+            </p>
+            {q.trocaBanca && (
+              <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm text-[#713f12]">
+                Troca da banca: {q.trocaBanca}
+              </p>
+            )}
+            <p className="whitespace-pre-wrap text-sm">{q.enunciado}</p>
+            {q.alternativas.map((alt, i) => {
+              const letra = LETRAS[i]!;
+              const certa = letra === q.gabarito;
+              const marcada = escolhida === letra;
+              return (
+                <button
+                  key={letra}
+                  type="button"
+                  disabled={!!escolhida}
+                  onClick={() => {
+                    setRespostas((r) => ({ ...r, [q.id]: letra }));
+                    registrarResposta(questaoRealParaRevisao(q, banca, estudoId), certa);
+                  }}
+                  className={
+                    escolhida && certa
+                      ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-left text-sm text-[#14532d]"
+                      : escolhida && marcada
+                        ? "rounded-lg border border-[#7f1d1d] bg-[#fee2e2] px-3 py-2 text-left text-sm text-[#7f1d1d]"
+                        : "rounded-lg border border-border px-3 py-2 text-left text-sm"
+                  }
+                >
+                  <strong>{letra})</strong> {alt}
+                  {escolhida && certa ? " ✓" : escolhida && marcada ? " ✗" : ""}
+                </button>
+              );
+            })}
+            {escolhida && (
+              <p className="text-sm">
+                <strong>{escolhida === q.gabarito ? "Acertou." : `Errou — gabarito ${q.gabarito}.`}</strong>{" "}
+                Onde olhar: {fundamentoQuestao(q)}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Estudo novo na mesma estrutura do TJ SP: menu de 6 botões com os
  * mesmos ícones e nomes, Leis/Áreas básicas separadas com Top 7 e
@@ -354,6 +470,7 @@ export function EstudoComoTjSp({
               sem recontar duplicado; específica separada por cargo.
             </p>
           </div>
+          {parte === "leis" && <LeisParaLer materias={leis.map((m) => m.materia)} />}
           {(parte === "leis" ? leis : basicas).map((m) => (
             <Top7Materia key={m.materia} materia={m} />
           ))}
@@ -374,11 +491,9 @@ export function EstudoComoTjSp({
             {discursiva === "estudo-de-caso"
               ? "Neste cargo a discursiva é estudo de caso: use a roupa de tribunal do esqueleto."
               : "Neste cargo a discursiva é redação: use o esqueleto universal."}{" "}
-            O modelo completo fica na parte Redação do aplicativo, igual ao TJ SP.
+            Mesmo esboço do TJ SP, aqui dentro — sem sair deste estudo.
           </p>
-          <Link to="/redacao" className="text-sm font-bold underline">
-            Abrir Redação — esqueleto e modelos
-          </Link>
+          <AulaEsqueletoUniversal />
         </div>
       )}
 
@@ -405,16 +520,7 @@ export function EstudoComoTjSp({
           </div>
           )}
           {aba === "Questões" && treino}
-          {aba === "Prova" && (
-            <div className="grid gap-2">
-              <p className="font-bold">Provas reais deste acervo</p>
-              {provas.map(([nome, n]) => (
-                <p key={nome} className="rounded-lg border border-border px-3 py-2 text-sm">
-                  {nome} — {n} questões com gabarito
-                </p>
-              ))}
-            </div>
-          )}
+          {aba === "Prova" && <ProvaDoEstudo questoes={questoes} provas={provas} estudoId={estudoId} banca={banca} />}
           {aba === "Padrões" && (
             <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
               <p className="font-bold">{comoBancaCobra.titulo}</p>
@@ -429,6 +535,19 @@ export function EstudoComoTjSp({
                 Frase de gravar: {comoBancaCobra.exemplo.frase}
               </p>
               <p className="text-sm text-muted-foreground">{comoBancaCobra.lacuna}</p>
+              {questoes.filter((q) => q.trocaBanca).length > 0 && (
+                <div className="grid gap-1.5">
+                  <p className="font-bold">Trocas da banca em questões reais deste acervo</p>
+                  {questoes
+                    .filter((q) => q.trocaBanca)
+                    .slice(0, 10)
+                    .map((q) => (
+                      <p key={q.id} className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm text-[#713f12]">
+                        {q.prova} {q.ano} · Q{q.numero} · {q.materia} — Troca da banca: {q.trocaBanca}
+                      </p>
+                    ))}
+                </div>
+              )}
             </div>
           )}
           {aba === "Direto ao ponto" && <DiretoAoPonto questoes={questoes} />}

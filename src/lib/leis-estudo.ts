@@ -1,0 +1,208 @@
+/**
+ * Leis para ler dos estudos de outras bancas (ordem de Adeilton,
+ * 19/12/2026): "Quando acessa o menu leis no curso da VUNESP de
+ * escrevente mostra as leis para eu ler, mas nas outras bancas não
+ * mostra" + "pegue mesmo esboço VUNESP e aplique outras bancas e
+ * matérias — todas telas/matérias".
+ *
+ * Mesmo esboço do TJ SP: matéria de lei → lista de leis dela → tocar
+ * abre os artigos para ler dentro do aplicativo (texto oficial do
+ * Planalto, lido pelo mesmo caminho da tela Leis do TJ SP).
+ * Lei estadual/local sem endereço oficial conferido entra só com o
+ * título e o aviso honesto — link nunca é inventado.
+ */
+
+export type LeiParaLer = {
+  titulo: string;
+  /** Texto oficial para ler dentro do app; null = sem endereço conferido. */
+  url: string | null;
+  nota?: string;
+};
+
+const P = "https://www.planalto.gov.br/ccivil_03";
+const lei = (arquivo: string) => `${P}/leis/${arquivo}.htm`;
+const del = (arquivo: string) => `${P}/decreto-lei/${arquivo}.htm`;
+
+const CF: LeiParaLer = {
+  titulo: "Constituição da República Federativa do Brasil de 1988",
+  url: `${P}/constituicao/constituicao.htm`,
+};
+const CP: LeiParaLer = {
+  titulo: "Código Penal — Decreto-Lei nº 2.848/1940",
+  url: del("del2848compilado"),
+};
+const CPP: LeiParaLer = {
+  titulo: "Código de Processo Penal — Decreto-Lei nº 3.689/1941",
+  url: del("del3689"),
+};
+const LEP: LeiParaLer = {
+  titulo: "Lei de Execução Penal — Lei nº 7.210/1984",
+  url: lei("l7210"),
+};
+const CLT: LeiParaLer = {
+  titulo: "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+  url: del("del5452compilado"),
+};
+const CC: LeiParaLer = {
+  titulo: "Código Civil — Lei nº 10.406/2002",
+  url: lei("l10406compilada"),
+};
+const CPC: LeiParaLer = {
+  titulo: "Código de Processo Civil — Lei nº 13.105/2015",
+  url: `${P}/_ato2015-2018/2015/lei/l13105.htm`,
+};
+const LEI_8112: LeiParaLer = {
+  titulo: "Estatuto dos Servidores Públicos Federais — Lei nº 8.112/1990",
+  url: lei("l8112cons"),
+};
+const LICITACOES: LeiParaLer = {
+  titulo: "Lei de Licitações e Contratos — Lei nº 14.133/2021",
+  url: `${P}/_ato2019-2022/2021/lei/l14133.htm`,
+};
+const IMPROBIDADE: LeiParaLer = {
+  titulo: "Lei de Improbidade Administrativa — Lei nº 8.429/1992",
+  url: lei("l8429"),
+};
+const PROCESSO_ADM: LeiParaLer = {
+  titulo: "Processo Administrativo Federal — Lei nº 9.784/1999",
+  url: lei("l9784"),
+};
+const DROGAS: LeiParaLer = { titulo: "Lei de Drogas — Lei nº 11.343/2006", url: lei("l11343") };
+const ARMAS: LeiParaLer = {
+  titulo: "Estatuto do Desarmamento — Lei nº 10.826/2003",
+  url: lei("l10826"),
+};
+const ORG_CRIMINOSA: LeiParaLer = {
+  titulo: "Organizações Criminosas — Lei nº 12.850/2013",
+  url: lei("l12850"),
+};
+const ABUSO: LeiParaLer = {
+  titulo: "Lei de Abuso de Autoridade — Lei nº 13.869/2019",
+  url: lei("l13869"),
+};
+const HEDIONDOS: LeiParaLer = {
+  titulo: "Lei dos Crimes Hediondos — Lei nº 8.072/1990",
+  url: lei("l8072"),
+};
+const MARIA_PENHA: LeiParaLer = {
+  titulo: "Lei Maria da Penha — Lei nº 11.340/2006",
+  url: lei("l11340"),
+};
+const TORTURA: LeiParaLer = { titulo: "Crimes de Tortura — Lei nº 9.455/1997", url: lei("l9455") };
+const ANTICORRUPCAO: LeiParaLer = {
+  titulo: "Lei Anticorrupção — Lei nº 12.846/2013",
+  url: lei("l12846"),
+};
+const LBI: LeiParaLer = {
+  titulo: "Lei Brasileira de Inclusão — Lei nº 13.146/2015",
+  url: lei("l13146"),
+};
+const ACESSIBILIDADE: LeiParaLer = {
+  titulo: "Acessibilidade — Lei nº 10.098/2000",
+  url: lei("l10098"),
+};
+const PACTO_SAO_JOSE: LeiParaLer = {
+  titulo: "Pacto de São José da Costa Rica — Decreto nº 678/1992",
+  url: `${P}/decreto/d0678.htm`,
+};
+const PREVIDENCIA: LeiParaLer = {
+  titulo: "Planos de Benefícios da Previdência Social — Lei nº 8.213/1991",
+  url: lei("l8213cons"),
+};
+const CTN: LeiParaLer = {
+  titulo: "Código Tributário Nacional — Lei nº 5.172/1966",
+  url: lei("l5172compilado"),
+};
+const JUIZADOS: LeiParaLer = {
+  titulo: "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
+  url: lei("l9099"),
+};
+const PRISAO_TEMPORARIA: LeiParaLer = {
+  titulo: "Prisão Temporária — Lei nº 7.960/1989",
+  url: lei("l7960"),
+};
+const INTERCEPTACAO: LeiParaLer = {
+  titulo: "Interceptação Telefônica — Lei nº 9.296/1996",
+  url: lei("l9296"),
+};
+const ESTAB_FEDERAL: LeiParaLer = {
+  titulo: "Estabelecimentos Penais Federais — Lei nº 11.671/2008",
+  url: lei("l11671"),
+};
+
+function semLink(titulo: string, nota: string): LeiParaLer {
+  return { titulo, url: null, nota };
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+/**
+ * Leis para ler de uma matéria jurídica, pelo nome dela — o mesmo
+ * esboço em qualquer banca/cargo. Matéria sem lei catalogada devolve
+ * lista vazia e a tela mostra o aviso honesto, sem inventar.
+ */
+export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
+  const m = norm(materia);
+  if (m.includes("execucao penal")) return [LEP, ESTAB_FEDERAL, CP];
+  if (m.includes("processual penal") || m.includes("processo penal"))
+    return [CPP, PRISAO_TEMPORARIA, INTERCEPTACAO, JUIZADOS];
+  if (m.includes("legislacao especial"))
+    return [ANTICORRUPCAO, ORG_CRIMINOSA, ARMAS, DROGAS, ABUSO, HEDIONDOS];
+  if (m.includes("direito penal") || m === "penal")
+    return [CP, DROGAS, ARMAS, ORG_CRIMINOSA, ABUSO, HEDIONDOS, MARIA_PENHA, TORTURA];
+  if (m.includes("processual do trabalho") || m.includes("processo do trabalho"))
+    return [CLT, CPC];
+  if (m.includes("direito do trabalho") || m.includes("trabalhista")) return [CLT, CF];
+  if (m.includes("processual civil") || m.includes("processo civil")) return [CPC];
+  if (m.includes("direito civil")) return [CC];
+  if (m.includes("constitucional")) return [CF];
+  if (m.includes("administrativo"))
+    return [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM];
+  if (m.includes("legislacao estadual") || m.includes("legislacao de pernambuco"))
+    return [
+      semLink(
+        "Constituição do Estado de Pernambuco",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa de PE.",
+      ),
+      semLink(
+        "Estatuto do Servidor de PE — Lei nº 6.123/1968",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa de PE.",
+      ),
+      semLink(
+        "Estatuto do Policial Civil de PE — Lei nº 6.425/1972",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa de PE.",
+      ),
+      semLink(
+        "Código Penitenciário de PE e PCCV — Lei Complementar nº 150/2009",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa de PE.",
+      ),
+    ];
+  if (m.includes("etica"))
+    return [
+      semLink(
+        "Código de Ética dos Servidores de PE — Decreto nº 46.852/2018",
+        "Texto estadual: leia pelo site oficial do Governo de Pernambuco.",
+      ),
+      CF,
+    ];
+  if (m.includes("pessoa com deficiencia") || m.includes("deficiencia"))
+    return [LBI, ACESSIBILIDADE, CF];
+  if (m.includes("direitos humanos")) return [CF, PACTO_SAO_JOSE];
+  if (m.includes("previdenciario") || m.includes("previdencia")) return [PREVIDENCIA, CF];
+  if (m.includes("tributario")) return [CTN, CF];
+  if (m.includes("regimento interno") || m === "legislacao" || m.includes("legislacao"))
+    return [
+      LEI_8112,
+      CF,
+      semLink(
+        "Regimento Interno do tribunal deste edital",
+        "Norma local do tribunal: leia pelo site oficial do TRT do seu edital.",
+      ),
+    ];
+  if (m.includes("direito")) return [CF];
+  return [];
+}

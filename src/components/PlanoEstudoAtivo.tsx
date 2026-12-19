@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { mensagemAudioBanca } from "@/lib/estudo-ativo";
 import { AULA_CEBRASPE_1, ehBancaCebraspe } from "@/lib/aulas-cebraspe";
+import { parteDaMateriaEstudo } from "@/lib/estrutura-estudo";
 import {
   alternarFeito,
   chaveBloco,
@@ -53,8 +54,8 @@ export function PlanoEstudoAtivo({
           {dia.blocos.map((bloco, i) => {
             const feito = !!estudo.feitos[chaveBloco(dia.data, i)];
             return (
+              <div key={i} className="grid gap-1">
               <button
-                key={i}
                 type="button"
                 onClick={() => alternar(i)}
                 className={
@@ -66,6 +67,14 @@ export function PlanoEstudoAtivo({
                 {feito ? "✓ " : ""}
                 <strong>{bloco.tipo}</strong> — {bloco.materia} · {bloco.minutos} min
               </button>
+              <Link
+                to="/leis"
+                search={{ parte: parteDaMateriaEstudo(bloco.materia), materia: undefined }}
+                className="text-sm font-semibold text-primary"
+              >
+                Abrir {bloco.materia} — {parteDaMateriaEstudo(bloco.materia) === "leis" ? "leis para ler e artigos cobrados" : "assuntos mais cobrados"}
+              </Link>
+              </div>
             );
           })}
         </div>
