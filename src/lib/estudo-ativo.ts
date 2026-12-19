@@ -1,0 +1,88 @@
+/**
+ * Estudo ativo da tela Hoje (falha relatada em 19/12/2026): trocar
+ * banca/cargo no cartão "Meu objetivo" tem que trocar TODO o conteúdo
+ * — plano, blocos, matérias, aulas e contagem — para o estudo salvo
+ * correspondente em Meus editais, sem misturar o material do TJ SP
+ * (VUNESP). Voltar para VUNESP/Escrevente restaura o TJ SP.
+ */
+import type { EstudoEdital } from "./plano-edital";
+
+export function normalizarNome(texto: string | null | undefined): string {
+  return (texto ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function bancaCombina(bancaEstudo: string | null, bancaSel: string): boolean {
+  const a = normalizarNome(bancaEstudo);
+  const b = normalizarNome(bancaSel);
+  if (!a || !b) return false;
+  // "CESPE/CEBRASPE" e "CEBRASPE" são a mesma banca.
+  if (a.includes("cebraspe") && b.includes("cebraspe")) return true;
+  return a.includes(b) || b.includes(a);
+}
+
+function cargoCombina(nomeEstudo: string, cargoSel: string): boolean {
+  const a = normalizarNome(nomeEstudo);
+  const b = normalizarNome(cargoSel);
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  // Apelidos do seletor × nome gravado no estudo.
+  const chaves = [
+    "agente de policia",
+    "policial penal",
+    "tecnico judiciario",
+    "analista judiciario",
+    "escrevente",
+    "oficial de justica",
+  ];
+  return chaves.some((c) => a.includes(c) && b.includes(c));
+}
+
+/** TJ SP é o estudo padrão: banca VUNESP (ou nada escolhido). */
+export function ehSelecaoTjSp(bancaSel: string, cargoSel: string): boolean {
+  const banca = normalizarNome(bancaSel);
+  if (!banca) return true;
+  if (banca.includes("vunesp")) return true;
+  const cargo = normalizarNome(cargoSel);
+  return cargo.includes("escrevente") && banca.includes("vunesp");
+}
+
+/**
+ * Estudo salvo que corresponde à banca/cargo do seletor.
+ * Com cargo escolhido, casa banca+cargo; só com banca, casa apenas
+ * se houver um único estudo daquela banca (Cebraspe tem dois:
+ * Agente e Policial Penal — sem cargo não dá para adivinhar).
+ */
+export function estudoDoSeletor(
+  estudos: EstudoEdital[],
+  bancaSel: string,
+  cargoSel: string,
+): EstudoEdital | null {
+  if (ehSelecaoTjSp(bancaSel, cargoSel)) return null;
+  const daBanca = estudos.filter((e) => bancaCombina(e.banca, bancaSel));
+  if (cargoSel) {
+    return daBanca.find((e) => cargoCombina(e.cargo.nome, cargoSel)) ?? null;
+  }
+  return daBanca.length === 1 ? daBanca[0]! : null;
+}
+
+export type ModoHoje = "tj-sp" | "estudo" | "sem-estudo";
+
+/**
+ * O que a tela Hoje mostra: TJ SP só quando a seleção é do TJ SP;
+ * estudo salvo quando banca/cargo casam com um; senão aviso para
+ * abrir Meus editais — nunca o plano VUNESP disfarçado de outro cargo.
+ */
+export function modoHoje(
+  estudos: EstudoEdital[],
+  bancaSel: string,
+  cargoSel: string,
+): { modo: ModoHoje; estudo: EstudoEdital | null } {
+  if (ehSelecaoTjSp(bancaSel, cargoSel)) return { modo: "tj-sp", estudo: null };
+  const estudo = estudoDoSeletor(estudos, bancaSel, cargoSel);
+  return estudo ? { modo: "estudo", estudo } : { modo: "sem-estudo", estudo: null };
+}

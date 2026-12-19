@@ -16,11 +16,14 @@ import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DashboardTrilha } from "@/components/DashboardTrilha";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { EditalRelevancia } from "@/components/EditalRelevancia";
+import { PlanoEstudoAtivo } from "@/components/PlanoEstudoAtivo";
 import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
+import { modoHoje } from "@/lib/estudo-ativo";
+import { dataProvaIso, useEstudos } from "@/lib/plano-edital";
 import {
   cargoPlanoDoCargoAtivo,
   destinoDoRecurso,
@@ -161,9 +164,26 @@ function Pagina() {
     }
   }, [calendarioAberto]);
   const { edital, definirFiltro } = useEdital();
-  const BANCAS_EDITAL = bancasComMaterias(edital);
+  const estudos = useEstudos();
   const bancaSel = edital.bancaAtiva ?? "";
-  const CARGOS = cargosDaBanca(edital, bancaSel);
+  // Seletor ligado aos estudos salvos (19/12/2026): banca/cargo de
+  // Meus editais entram nas opções e comandam a tela Hoje inteira.
+  const BANCAS_EDITAL = [
+    ...new Set([
+      ...bancasComMaterias(edital),
+      ...estudos.map((e) => e.banca).filter((b): b is string => !!b),
+    ]),
+  ];
+  const CARGOS = [
+    ...new Set([
+      ...cargosDaBanca(edital, bancaSel),
+      ...estudos
+        .filter((e) => (e.banca ?? "").toUpperCase().includes(bancaSel.toUpperCase()) && bancaSel)
+        .map((e) => e.cargo.nome),
+    ]),
+  ];
+  const { modo, estudo: estudoAtivo } = modoHoje(estudos, bancaSel, edital.cargoAtivo ?? "");
+  const ehTjSp = modo === "tj-sp";
   useEffect(() => {
     if (trilha.banca !== bancaSel || trilha.cargo !== (edital.cargoAtivo ?? ""))
       aplicar({ banca: bancaSel, cargo: edital.cargoAtivo ?? "" });
@@ -204,8 +224,9 @@ function Pagina() {
         }
       : null;
   const retomarAntigo = pontoDeRetomada(trilha);
-  const retomar =
-    retomarPlano ??
+  const retomar = !ehTjSp
+    ? null
+    : retomarPlano ??
     (retomarAntigo
       ? {
           data: retomarAntigo.data,
@@ -215,7 +236,13 @@ function Pagina() {
           irParaDetalhamento: false,
         }
       : null);
-  const restantes = diasAte(trilha.dataProva);
+  const dataProvaAtiva =
+    modo === "estudo" && estudoAtivo
+      ? (dataProvaIso(estudoAtivo.dataProva) ?? "")
+      : modo === "sem-estudo"
+        ? ""
+        : trilha.dataProva;
+  const restantes = dataProvaAtiva ? diasAte(dataProvaAtiva) : null;
   const progresso = progressoGeral(trilha);
   const nomeMes = mesBase.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   /** O dia do plano exibido — o dia tocado no calendário comanda o plano. */
@@ -226,7 +253,7 @@ function Pagina() {
       titulo="Hoje"
       descricao="Cargo, data da prova e o plano de cada dia — sem perder o direcionamento."
     >
-      <DirecaoPlano tela="hoje" dia={diaSelecionado} dataIso={selecionado} />
+      {ehTjSp && <DirecaoPlano tela="hoje" dia={diaSelecionado} dataIso={selecionado} />}
       <Link
         to="/editais"
         className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#14532d] bg-[#dcfce7] px-4 py-3 text-center font-bold text-[#14532d]"
@@ -286,7 +313,15 @@ function Pagina() {
               ) : (
                 <select
                   value={BANCAS_EDITAL.includes(bancaSel) ? bancaSel : ""}
-                  onChange={(e) => definirFiltro({ banca: e.target.value, cargo: "" })}
+                  onChange={(e) => {
+                    const daBanca = estudos.filter(
+                      (x) => (x.banca ?? "").toUpperCase() === e.target.value.toUpperCase(),
+                    );
+                    definirFiltro({
+                      banca: e.target.value,
+                      cargo: daBanca.length === 1 ? daBanca[0]!.cargo.nome : "",
+                    });
+                  }}
                   className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">Selecione a banca</option>
@@ -302,7 +337,8 @@ function Pagina() {
               <span className="text-muted-foreground">Data prevista da prova</span>
               <input
                 type="date"
-                value={trilha.dataProva}
+                value={dataProvaAtiva}
+                disabled={!ehTjSp}
                 onChange={(e) => aplicar({ dataProva: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
               />
@@ -316,8 +352,8 @@ function Pagina() {
                     {restantes > 0 ? `${restantes} dias` : restantes === 0 ? "É hoje!" : "Prova passou"}
                   </strong>
                   <span className="block text-muted-foreground">
-                    até {formatarData(trilha.dataProva)}
-                    {trilha.cargo ? ` — ${trilha.cargo}` : ""}
+                    até {formatarData(dataProvaAtiva)}
+                    {modo === "estudo" && estudoAtivo ? ` — ${estudoAtivo.cargo.nome}` : trilha.cargo ? ` — ${trilha.cargo}` : ""}
                   </span>
                 </>
               )}
@@ -357,13 +393,33 @@ function Pagina() {
         </section>
       )}
 
-      <DashboardTrilha aberto={painelAberto} onAlternar={() => setPainelAberto((v) => !v)} />
+      {ehTjSp && (
+        <DashboardTrilha aberto={painelAberto} onAlternar={() => setPainelAberto((v) => !v)} />
+      )}
 
-      <PlanoVunesp
-        onAbrirDetalhamento={abrirDetalhamento}
-        data={selecionado}
-        onVoltarParaHoje={() => setSelecionado(hojeIso())}
-      />
+      {modo === "estudo" && estudoAtivo ? (
+        <PlanoEstudoAtivo estudo={estudoAtivo} dataSelecionada={selecionado} />
+      ) : modo === "sem-estudo" ? (
+        <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+          <h2 className="font-display text-base font-bold">
+            {bancaSel}
+            {edital.cargoAtivo ? ` · ${edital.cargoAtivo}` : ""} — estudo não encontrado
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Não há estudo salvo para esta banca/cargo em Meus editais, por isso o plano do TJ SP
+            não aparece aqui. Escolha o cargo do estudo ou abra Meus editais.
+          </p>
+          <Link to="/editais" className="mt-2 block text-sm font-semibold text-primary">
+            Abrir Meus editais
+          </Link>
+        </section>
+      ) : (
+        <PlanoVunesp
+          onAbrirDetalhamento={abrirDetalhamento}
+          data={selecionado}
+          onVoltarParaHoje={() => setSelecionado(hojeIso())}
+        />
+      )}
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -420,7 +476,7 @@ function Pagina() {
                     const tarefas = tarefasDoDia(trilha, dia);
                     const feitas = tarefas.filter((t) => t.concluida).length;
                     const ehHoje = dia === hojeIso();
-                    const ehProva = dia === trilha.dataProva;
+                    const ehProva = dia === dataProvaAtiva;
                     return (
                       <button
                         key={dia}
@@ -462,12 +518,14 @@ function Pagina() {
         )}
       </section>
 
+      {ehTjSp && (
       <div id="detalhamento-edital" className="scroll-mt-4">
         <EditalRelevancia
           aberto={detalhamentoAberto}
           onAlternar={() => setDetalhamentoAberto((v) => !v)}
         />
       </div>
+      )}
 
 
       <section className="rounded-xl border border-border bg-card p-4 shadow-card">
@@ -516,9 +574,11 @@ function Pagina() {
           </a>
         </div>
       </section>
-      <div id="finalizar-estudo" className="scroll-mt-4">
-        <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
-      </div>
+      {ehTjSp && (
+        <div id="finalizar-estudo" className="scroll-mt-4">
+          <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
+        </div>
+      )}
     </AppShell>
   );
 }

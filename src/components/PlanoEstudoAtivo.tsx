@@ -1,0 +1,86 @@
+import { Link } from "@tanstack/react-router";
+import {
+  alternarFeito,
+  chaveBloco,
+  lerEstudos,
+  salvarEstudos,
+  type EstudoEdital,
+} from "@/lib/plano-edital";
+
+/**
+ * Tela Hoje de um estudo salvo (Meus editais): cartão do concurso,
+ * blocos do dia e matérias SÓ deste cargo — nada do plano VUNESP.
+ * Trocar banca/cargo no "Meu objetivo" troca este conteúdo inteiro;
+ * voltar para VUNESP restaura o TJ SP (19/12/2026).
+ */
+export function PlanoEstudoAtivo({
+  estudo,
+  dataSelecionada,
+}: {
+  estudo: EstudoEdital;
+  dataSelecionada: string;
+}) {
+  const dia =
+    estudo.plano.find((d) => d.data === dataSelecionada) ??
+    estudo.plano.find((d) => d.data >= dataSelecionada) ??
+    estudo.plano[0];
+  const alternar = (indice: number) => {
+    if (!dia) return;
+    salvarEstudos(
+      lerEstudos().map((e) => (e.id === estudo.id ? alternarFeito(e, dia.data, indice) : e)),
+    );
+  };
+  return (
+    <section className="grid gap-3 rounded-xl border border-border bg-card p-4 shadow-card">
+      <h2 className="font-display text-base font-bold">
+        Plano {estudo.banca ?? ""} · {estudo.cargo.codigo ? `${estudo.cargo.codigo} · ` : ""}
+        {estudo.cargo.nome}
+        {estudo.dataProva ? ` · prova ${estudo.dataProva}` : ""}
+        {estudo.turno ? `, ${estudo.turno}` : ""}
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        {estudo.horasLiquidas}h líquidas/dia · plano com {estudo.plano.length} dias, até a véspera
+        da prova. Progresso só deste estudo.
+      </p>
+      {dia ? (
+        <div className="grid gap-2">
+          <p className="font-bold">
+            Blocos de {dia.data.split("-").reverse().join("/")}
+            {dia.revisaoCurta ? " — revisão curta" : ""}
+          </p>
+          {dia.blocos.map((bloco, i) => {
+            const feito = !!estudo.feitos[chaveBloco(dia.data, i)];
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => alternar(i)}
+                className={
+                  feito
+                    ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-left text-[#14532d]"
+                    : "rounded-lg border border-border px-3 py-2 text-left"
+                }
+              >
+                {feito ? "✓ " : ""}
+                <strong>{bloco.tipo}</strong> — {bloco.materia} · {bloco.minutos} min
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-sm">Sem dias de plano: confira a data da prova em Meus editais.</p>
+      )}
+      <div className="grid gap-1">
+        <p className="font-bold">Matérias deste cargo</p>
+        {estudo.materias.map((m) => (
+          <p key={m.id} className="text-sm">
+            ▸ {m.nome} — {m.topicos.length} tópicos{m.grupo ? ` (${m.grupo})` : ""}
+          </p>
+        ))}
+      </div>
+      <Link to="/editais" className="text-sm font-semibold text-primary">
+        Abrir este estudo em Meus editais — Leis, Áreas básicas, Redação, Treinar e Revisar
+      </Link>
+    </section>
+  );
+}

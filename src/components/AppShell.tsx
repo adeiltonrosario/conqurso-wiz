@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
 import { useRastreadorTempoEstudo } from "@/lib/tempo-estudo";
 import { AvisoVersaoNova } from "@/components/AvisoVersaoNova";
+import { FaixaEstudoAtivo } from "@/components/FaixaEstudoAtivo";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { PARTE_DA_TELA, ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
 import { parteDaMateria } from "@/lib/leis-resumidas";
@@ -135,7 +136,8 @@ export function AppShell({
         <AvisoVersaoNova />
         <h1 className="text-2xl font-bold sm:text-3xl">{titulo}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>
-        <div className="mt-5 space-y-5">{children}</div>
+        <div className="mt-5"><FaixaEstudoAtivo /></div>
+        <div className="space-y-5">{children}</div>
       </main>
     </div>
   );
