@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ChevronDown, FileUp, Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { QuestoesTrt } from "@/components/QuestoesTrt";
+import { QuestoesCebraspe } from "@/components/QuestoesCebraspe";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { extrairTextoPdf } from "@/lib/pdf";
@@ -36,6 +37,15 @@ import {
   ehEstudoTrt08,
   type MateriaAnaliseTrt,
 } from "@/lib/analise-trt";
+import {
+  ANALISE_CEBRASPE_COMUNS,
+  ANALISE_CEBRASPE_ESPECIFICOS_AGENTE,
+  ANALISE_CEBRASPE_ESPECIFICOS_PENAL,
+  COMO_BANCA_COBRA_CEBRASPE,
+  ehEstudoPcPeAgente,
+  ehEstudoPolicialPenal,
+  type MateriaAnaliseCebraspe,
+} from "@/lib/analise-cebraspe";
 
 export const Route = createFileRoute("/_authenticated/editais")({
   head: () => ({
@@ -119,6 +129,82 @@ function AnaliseTrt08() {
           Frase de gravar: {COMO_BANCA_COBRA_TRT.exemplo.frase}
         </p>
         <p className="text-sm text-muted-foreground">{COMO_BANCA_COBRA_TRT.lacuna}</p>
+      </div>
+    </div>
+  );
+}
+
+function ListaAnaliseCebraspe({
+  titulo,
+  materias,
+}: {
+  titulo: string;
+  materias: MateriaAnaliseCebraspe[];
+}) {
+  return (
+    <div className="grid gap-2">
+      <p className="font-bold">{titulo}</p>
+      {materias.map((m) => (
+        <details key={m.materia} className="rounded-lg border border-border px-3 py-2">
+          <summary className="cursor-pointer text-sm font-bold">
+            ▸ {m.materia} — {m.total}
+            {m.assuntos[0] ? ` · líder: ${m.assuntos[0].assunto} (${m.assuntos[0].questoes}q)` : ""}
+          </summary>
+          <ol className="mt-2 grid gap-1">
+            {m.assuntos.map((a, i) => (
+              <li key={a.assunto} className="text-sm">
+                {i + 1}º {a.assunto} — {a.questoes} questões
+                {a.provas ? ` em ${a.provas} provas` : ""}
+              </li>
+            ))}
+          </ol>
+          {m.nota && <p className="mt-1 text-sm text-muted-foreground">{m.nota}</p>}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function AnaliseCebraspe({ tipo }: { tipo: "agente" | "penal" }) {
+  return (
+    <div className="grid gap-3 rounded-xl border-2 border-[#14532d] p-3">
+      <div>
+        <p className="font-bold">
+          Análise contada Cebraspe — assuntos mais cobrados (
+          {tipo === "agente" ? "Agente de Polícia" : "Policial Penal"})
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Provas oficiais reais, nunca estimativa. Matéria comum conta junta, sem recontar
+          duplicado; específica separada por cargo.
+        </p>
+      </div>
+      <ListaAnaliseCebraspe
+        titulo="Matérias comuns Agente + Penal — análise junta (4 provas, sem duplicado)"
+        materias={ANALISE_CEBRASPE_COMUNS}
+      />
+      <ListaAnaliseCebraspe
+        titulo={
+          tipo === "agente"
+            ? "Específicas do Agente — Contabilidade, Estatística e Raciocínio Lógico (separadas)"
+            : "Específicas do Penal — Execução Penal, Legislação Especial, Direitos Humanos e Ética (separadas)"
+        }
+        materias={
+          tipo === "agente" ? ANALISE_CEBRASPE_ESPECIFICOS_AGENTE : ANALISE_CEBRASPE_ESPECIFICOS_PENAL
+        }
+      />
+      <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
+        <p className="font-bold">{COMO_BANCA_COBRA_CEBRASPE.titulo}</p>
+        <p className="text-sm">{COMO_BANCA_COBRA_CEBRASPE.regra}</p>
+        <p className="text-sm font-bold">{COMO_BANCA_COBRA_CEBRASPE.exemplo.assunto}</p>
+        {COMO_BANCA_COBRA_CEBRASPE.exemplo.linhas.map((linha) => (
+          <p key={linha.slice(0, 40)} className="text-sm">
+            {linha}
+          </p>
+        ))}
+        <p className="rounded-lg border border-[#713f12] bg-[#fef9c3] px-3 py-2 text-sm font-bold text-[#713f12]">
+          Frase de gravar: {COMO_BANCA_COBRA_CEBRASPE.exemplo.frase}
+        </p>
+        <p className="text-sm text-muted-foreground">{COMO_BANCA_COBRA_CEBRASPE.lacuna}</p>
       </div>
     </div>
   );
@@ -295,6 +381,18 @@ function Pagina() {
                     <>
                       <AnaliseTrt08 />
                       <QuestoesTrt />
+                    </>
+                  )}
+                  {ehEstudoPcPeAgente(estudo) && (
+                    <>
+                      <AnaliseCebraspe tipo="agente" />
+                      <QuestoesCebraspe tipo="agente" />
+                    </>
+                  )}
+                  {ehEstudoPolicialPenal(estudo) && (
+                    <>
+                      <AnaliseCebraspe tipo="penal" />
+                      <QuestoesCebraspe tipo="penal" />
                     </>
                   )}
                 </div>
