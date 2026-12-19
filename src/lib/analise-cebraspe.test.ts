@@ -43,15 +43,15 @@ describe("análise contada Cebraspe Agente + Penal", () => {
     expect(COMO_BANCA_COBRA_CEBRASPE.lacuna).toContain("uma prova só");
   });
 
-  it("bancos de treino: 177 Agente e 56 Penal, sem anulada nem RL no Penal", () => {
-    expect(questoesAgente).toHaveLength(177);
-    expect(questoesPenal).toHaveLength(56);
+  it("bancos de treino: 280 Agente e 153 Penal (ampliação filtro Cebraspe 2022–2026), sem anulada nem RL no Penal", () => {
+    expect(questoesAgente).toHaveLength(280);
+    expect(questoesPenal).toHaveLength(153);
     for (const q of [...questoesAgente, ...questoesPenal]) {
       expect(["A", "B", "C", "D", "E"]).toContain(q.gabarito);
       expect(q.alternativas).toHaveLength(5);
     }
     expect(questoesPenal.some((q) => q.materia.includes("Raciocínio"))).toBe(false);
-    expect(questoesPenal.some((q) => [18, 19, 41].includes(q.numero))).toBe(false);
+    expect(questoesPenal.some((q) => q.prova.includes("SERES") && [18, 19, 41].includes(q.numero))).toBe(false);
   });
 
   it("só aparece nos estudos Cebraspe certos", () => {

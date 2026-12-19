@@ -20,8 +20,8 @@ const POR_PAGINA = 10;
 /**
  * Treino com questões Cebraspe reais (gabarito definitivo conferido).
  * Verde/vermelha ao toque, letra escura sobre fundo claro.
- * Agente: 177 questões (PC PE 2024, PC PB 2022, PC RO 2022).
- * Penal: 56 questões (SERES/PE 2022, anuladas e RL fora do edital excluídos).
+ * Agente: 280 questões (base PC PE/PB/RO + ampliação Escrivão PC PE 2024, PM PA 2023, PC CE 2025).
+ * Penal: 153 questões (SERES/PE 2022 + ampliação, sem Estatística/RL do Agente).
  */
 export function QuestoesCebraspe({ tipo }: { tipo: "agente" | "penal" }) {
   const [questoes, setQuestoes] = useState<QuestaoCebraspe[] | null>(null);
