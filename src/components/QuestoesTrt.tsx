@@ -4,6 +4,8 @@ import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
 import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
 import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import { useSearch } from "@tanstack/react-router";
+import { resolverNomeMateria } from "@/lib/resolver-materia";
 
 export type QuestaoTrt = {
   id: string;
@@ -29,6 +31,10 @@ const POR_PAGINA = 10;
 export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo" }: { estudoId: string; cargoInicial?: string }) {
   const [questoes, setQuestoes] = useState<QuestaoTrt[] | null>(null);
   const [cargo, setCargo] = useState(cargoInicial);
+  // "Ir para questões" do Foque primeiro chega com ?materia= — abre
+  // já filtrado na matéria do macro (nome resolvido na lista real).
+  const busca = useSearch({ strict: false }) as { materia?: string };
+  const [materiaPedida, setMateriaPedida] = useState<string | undefined>(busca.materia);
   const [materia, setMateria] = useState("Todas");
   const [pagina, setPagina] = useState(0);
   const [respostas, setRespostas] = useState<Record<string, string>>({});
@@ -54,12 +60,14 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
     ],
     [questoes, cargo],
   );
+  const materiaEfetiva =
+    materia !== "Todas" ? materia : (resolverNomeMateria(materias, materiaPedida) ?? "Todas");
   const filtradas = useMemo(
     () =>
       (questoes ?? []).filter(
-        (q) => q.cargo === cargo && (materia === "Todas" || q.materia === materia),
+        (q) => q.cargo === cargo && (materiaEfetiva === "Todas" || q.materia === materiaEfetiva),
       ),
-    [questoes, cargo, materia],
+    [questoes, cargo, materiaEfetiva],
   );
   const visiveis = filtradas.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA);
 
@@ -83,6 +91,7 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
             onClick={() => {
               setCargo(c);
               setMateria("Todas");
+              setMateriaPedida(undefined);
               setPagina(0);
             }}
           >
@@ -93,9 +102,10 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
       <select
         aria-label="Matéria das questões"
         className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-        value={materia}
+        value={materiaEfetiva}
         onChange={(e) => {
           setMateria(e.target.value);
+          setMateriaPedida(undefined);
           setPagina(0);
         }}
       >
@@ -104,7 +114,7 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
             {m}
             {m === "Todas"
               ? ""
-              : ` (${filtradas.length && materia === m ? filtradas.length : questoes.filter((q) => q.cargo === cargo && q.materia === m).length})`}
+              : ` (${filtradas.length && materiaEfetiva === m ? filtradas.length : questoes.filter((q) => q.cargo === cargo && q.materia === m).length})`}
           </option>
         ))}
       </select>

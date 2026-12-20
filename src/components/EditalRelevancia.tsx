@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
-  LineChart,
   Loader2,
   Pencil,
   Plus,
@@ -32,6 +31,7 @@ import {
   type MateriaEdital,
 } from "@/lib/edital";
 import { calcularRelevanciaContada, macrosDoConcurso } from "@/lib/relevancia-contada";
+import { IrParaQuestoes, MacrosFoquePrimeiro } from "@/components/FoquePrimeiro";
 import {
   LEITURA_RESUMIDA,
   NUNCA_COBRADOS,
@@ -87,18 +87,6 @@ function desempenho(historico: HistoricoRevisao, materia: string, assunto?: stri
     total += card.acertos + card.erros;
   }
   return { acertos, total, taxa: total ? Math.round((acertos / total) * 100) : 0 };
-}
-
-function IrParaQuestoes({ materia, assunto }: { materia: string; assunto?: string }) {
-  return (
-    <Link
-      to="/questoes"
-      search={{ materia, assunto, par: undefined, rodada: undefined, secao: undefined }}
-      className="flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
-    >
-      <LineChart className="size-3.5" /> Ir para questões
-    </Link>
-  );
 }
 
 /** Campo de % editável manualmente. */
@@ -689,32 +677,7 @@ export function EditalRelevancia({
             branco e continua na lista, para estudar do zero.
           </p>
 
-      {macros.length > 0 && (
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-sm font-semibold">Foque primeiro — macros contados das provas</p>
-          <p className="text-xs text-muted-foreground">
-            O que estudar primeiro, direto ao ponto, só com contagem verificada de provas reais.
-          </p>
-          <ul className="mt-2 space-y-2">
-            {macros.map((macro) => (
-              <li
-                key={macro.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 px-2 py-1.5 text-xs"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="font-semibold">{macro.titulo}</span>
-                  <span className="block text-muted-foreground">{macro.descricao}</span>
-                  <span className="block font-semibold">{macro.pesoTexto}</span>
-                  {macro.observacao && (
-                    <span className="block text-muted-foreground">{macro.observacao}</span>
-                  )}
-                </span>
-                <IrParaQuestoes materia={macro.materia} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <MacrosFoquePrimeiro macros={macros} />
 
       <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
         {materiasPorRelevancia(edital).map((m) => (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolverMateria } from "./resolver-materia";
+import { resolverMateria, resolverNomeMateria } from "./resolver-materia";
 import type { EditalEstado, MateriaEdital } from "./edital";
 
 const materia = (nome: string, grupo: "Conhecimento Geral" | "Conhecimento Específico"): MateriaEdital => ({
@@ -90,5 +90,39 @@ describe("resolverMateria", () => {
     expect(resolverMateria(edital, "")).toBeUndefined();
     expect(resolverMateria(edital, undefined)).toBeUndefined();
     expect(resolverMateria(edital, null)).toBeUndefined();
+  });
+});
+
+describe("resolverNomeMateria (link do Foque primeiro FCC/Cebraspe)", () => {
+  it("macro Gestão de Pessoas → Noções de Gestão de Pessoas das questões", () => {
+    expect(
+      resolverNomeMateria(["Todas", "Noções de Gestão de Pessoas"], "Gestão de Pessoas"),
+    ).toBe("Noções de Gestão de Pessoas");
+  });
+
+  it("macro Legislação Estadual PE → Legislação Estadual de Pernambuco", () => {
+    expect(
+      resolverNomeMateria(["Legislação Estadual de Pernambuco"], "Legislação Estadual PE"),
+    ).toBe("Legislação Estadual de Pernambuco");
+  });
+
+  it("variantes FCC: PcD e Gestão de Pessoas do Analista", () => {
+    expect(
+      resolverNomeMateria(
+        ["Noções sobre Direitos das Pessoas com Deficiência"],
+        "Direitos da Pessoa com Deficiência",
+      ),
+    ).toBe("Noções sobre Direitos das Pessoas com Deficiência");
+    expect(
+      resolverNomeMateria(["Gestão / Administração Pública"], "Gestão de Pessoas"),
+    ).toBe("Gestão / Administração Pública");
+  });
+
+  it("exato vence e nada casa → undefined (fica em Todas)", () => {
+    expect(resolverNomeMateria(["Direito Penal", "Direito Processual Penal"], "Direito Penal")).toBe(
+      "Direito Penal",
+    );
+    expect(resolverNomeMateria(["Língua Portuguesa"], "Física")).toBeUndefined();
+    expect(resolverNomeMateria(["Língua Portuguesa"], undefined)).toBeUndefined();
   });
 });

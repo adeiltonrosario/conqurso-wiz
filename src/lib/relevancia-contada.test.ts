@@ -255,10 +255,37 @@ describe("macros diretos — o que estudar primeiro", () => {
     expect(tecnico[0]!.materia).toBe("Língua Portuguesa");
     expect(tecnico[0]!.questoes).toBe(119); // interpretação 75 + reescrita 44
     expect(tecnico.some((m) => m.materia === "Gestão de Pessoas")).toBe(true);
+    // Formato curto da VUNESP: descrição sem repetir título/total.
+    const portugues = tecnico[0]!;
+    expect(portugues.descricao).not.toContain("247");
+    expect(portugues.descricao.length).toBeLessThan(90);
+    expect(portugues.pesoTexto).toBe("119 das 247 questões contadas da matéria — 48%");
     const analista = macrosDoConcurso("FCC", "Analista Judiciário — Área Judiciária");
     expect(analista.some((m) => m.materia === "Direito Previdenciário")).toBe(true);
     const ti = macrosDoConcurso("FCC", "Técnico Judiciário — Área de Tecnologia da Informação");
     expect(ti.some((m) => m.titulo.includes("Programação"))).toBe(true);
+  });
+
+  it("Cebraspe: Foque primeiro contado nos dois cargos, sem assunto do outro cargo", () => {
+    const agente = macrosDoConcurso("Cebraspe", "Agente de Polícia");
+    const penal = macrosDoConcurso("Cebraspe", "Policial Penal do Estado");
+    expect(agente.length).toBeGreaterThanOrEqual(8);
+    expect(penal.length).toBeGreaterThanOrEqual(8);
+    expect(agente[0]!.materia).toBe("Língua Portuguesa");
+    expect(agente[0]!.questoes).toBe(26); // interpretação 13 + reescrita 13
+    expect(agente.some((m) => m.materia === "Contabilidade Geral")).toBe(true);
+    expect(agente.some((m) => m.materia === "Execução Penal")).toBe(false);
+    expect(penal.some((m) => m.materia === "Execução Penal")).toBe(true);
+    expect(penal.some((m) => m.materia === "Contabilidade Geral")).toBe(false);
+    // Conformidade: assunto só do outro cargo não lidera aqui.
+    expect(penal.every((m) => !m.titulo.includes("Inquérito policial"))).toBe(true);
+    expect(penal.every((m) => !m.titulo.includes("Legislação penal especial"))).toBe(true);
+    expect(agente.every((m) => !m.titulo.includes("Código Penitenciário"))).toBe(true);
+    for (const macros of [agente, penal]) {
+      const pesos = macros.map((m) => m.questoes ?? 0);
+      expect(pesos).toEqual([...pesos].sort((a, b) => b - a));
+      expect(macros.every((m) => m.descricao.length < 120 && m.pesoTexto.includes("contadas"))).toBe(true);
+    }
   });
 
   it("Ações constitucionais e Crase mascarada existem com os pesos contados", () => {

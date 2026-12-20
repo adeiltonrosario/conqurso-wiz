@@ -4,6 +4,8 @@ import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
 import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
 import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
+import { useSearch } from "@tanstack/react-router";
+import { resolverNomeMateria } from "@/lib/resolver-materia";
 
 export type QuestaoCebraspe = {
   id: string;
@@ -29,6 +31,10 @@ const POR_PAGINA = 10;
  */
 export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal"; estudoId: string }) {
   const [questoes, setQuestoes] = useState<QuestaoCebraspe[] | null>(null);
+  // "Ir para questões" do Foque primeiro chega com ?materia= — abre
+  // já filtrado na matéria do macro (nome resolvido na lista real).
+  const busca = useSearch({ strict: false }) as { materia?: string };
+  const [materiaPedida, setMateriaPedida] = useState<string | undefined>(busca.materia);
   const [materia, setMateria] = useState("Todas");
   const [pagina, setPagina] = useState(0);
   const [respostas, setRespostas] = useState<Record<string, string>>({});
@@ -51,9 +57,12 @@ export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal";
     () => ["Todas", ...new Set((questoes ?? []).map((q) => q.materia))],
     [questoes],
   );
+  const materiaEfetiva =
+    materia !== "Todas" ? materia : (resolverNomeMateria(materias, materiaPedida) ?? "Todas");
   const filtradas = useMemo(
-    () => (questoes ?? []).filter((q) => materia === "Todas" || q.materia === materia),
-    [questoes, materia],
+    () =>
+      (questoes ?? []).filter((q) => materiaEfetiva === "Todas" || q.materia === materiaEfetiva),
+    [questoes, materiaEfetiva],
   );
   const visiveis = filtradas.slice(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA);
 
@@ -74,9 +83,10 @@ export function QuestoesCebraspe({ tipo, estudoId }: { tipo: "agente" | "penal";
       <select
         aria-label="Matéria das questões"
         className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
-        value={materia}
+        value={materiaEfetiva}
         onChange={(e) => {
           setMateria(e.target.value);
+          setMateriaPedida(undefined);
           setPagina(0);
         }}
       >

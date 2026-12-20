@@ -36,3 +36,48 @@ export function resolverMateria(
     return mN.includes(alvoN) || alvoN.includes(mN);
   });
 }
+
+/**
+ * Resolve o nome de matéria vindo do link "Ir para questões" para um
+ * nome da lista de matérias das questões do estudo ativo (FCC/
+ * Cebraspe): o macro fala "Gestão de Pessoas" e a questão guarda
+ * "Noções de Gestão de Pessoas"; o macro fala "Legislação Estadual
+ * PE" e a questão guarda "Legislação Estadual de Pernambuco".
+ * Exato primeiro, depois um nome contido no outro. Não achou →
+ * undefined (a tela fica em "Todas", nunca numa matéria vazia).
+ */
+const normalizaLista = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\bpe\b/g, "pernambuco")
+    .replace(/\bde\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export function resolverNomeMateria(
+  lista: string[],
+  nome: string | undefined | null,
+): string | undefined {
+  if (!nome?.trim()) return undefined;
+  const alvo = normalizaLista(nome);
+  const exata = lista.find((m) => normalizaLista(m) === alvo);
+  if (exata) return exata;
+  const contida = lista.find((m) => {
+    const mN = normalizaLista(m);
+    return mN.includes(alvo) || alvo.includes(mN);
+  });
+  if (contida) return contida;
+  // Variantes de rótulo conhecidas das questões FCC: o macro fala
+  // "Direitos da Pessoa com Deficiência" e a questão guarda "Noções
+  // sobre Direitos das Pessoas com Deficiência"; "Gestão de Pessoas"
+  // no Analista vem como "Gestão / Administração Pública".
+  if (alvo.includes("deficiencia")) {
+    return lista.find((m) => normalizaLista(m).includes("deficiencia"));
+  }
+  if (alvo === "gestao pessoas") {
+    return lista.find((m) => normalizaLista(m).startsWith("gestao"));
+  }
+  return undefined;
+}

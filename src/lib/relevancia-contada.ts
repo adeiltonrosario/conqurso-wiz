@@ -53,6 +53,12 @@ import {
 } from "./incidencia-provas";
 import { LEITURA_RESUMIDA } from "./leis-resumidas";
 import {
+  ANALISE_CEBRASPE_COMUNS,
+  ANALISE_CEBRASPE_ESPECIFICOS_AGENTE,
+  ANALISE_CEBRASPE_ESPECIFICOS_PENAL,
+  type MateriaAnaliseCebraspe,
+} from "./analise-cebraspe";
+import {
   ANALISE_TRT_COMUNS,
   ANALISE_TRT_ESPECIFICOS_01,
   ANALISE_TRT_ESPECIFICOS_08,
@@ -665,6 +671,65 @@ export const MACROS_ESCREVENTE: MacroEstudo[] = [
 ];
 
 /**
+ * Macro de uma matéria contada, no formato curto da VUNESP
+ * (20/12/2026): título com os assuntos líderes, descrição curta sem
+ * repetir o título nem o total, e peso contado em uma linha. Antes a
+ * FCC repetia o total na descrição, no peso e nos itens.
+ */
+function macroDaMateriaContada(
+  prefixo: string,
+  m: { materia: string; total: string; assuntos: { assunto: string; questoes: number; provas?: number }[]; nota?: string },
+): MacroEstudo | null {
+  const lideres = m.assuntos.slice(0, 2);
+  if (lideres.length === 0) return null;
+  const questoes = lideres.reduce((soma, a) => soma + a.questoes, 0);
+  const provas = Math.max(...lideres.map((a) => a.provas ?? 0), 0);
+  const totalMateria = Number(m.total.match(/\d+/)?.[0] ?? NaN);
+  const pct =
+    Number.isFinite(totalMateria) && totalMateria > questoes
+      ? Math.round((questoes / totalMateria) * 100)
+      : null;
+  // Nota longa não vira descrição: descrição é curta como na
+  // VUNESP, e a nota vai inteira na observação, sem corte.
+  const descricao =
+    (m.nota && m.nota.length <= 90 ? m.nota : undefined) ??
+    (lideres.length === 1
+      ? "É o assunto líder da matéria nas provas contadas — comece por ele."
+      : pct != null && pct >= 60
+        ? "Os dois líderes são mais de metade da matéria — comece por eles."
+        : pct != null && pct >= 40
+          ? "Os dois líderes são quase metade da matéria — comece por eles."
+          : "Os dois assuntos que mais caem nesta matéria — comece por eles.");
+  return {
+    id: `${prefixo}-${m.materia.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}`,
+    titulo: `${m.materia} — ${lideres.map((a) => a.assunto).join(" + ")}`,
+    materia: m.materia,
+    materias: [m.materia],
+    descricao,
+    itens: lideres.map(
+      (a) => `${a.assunto} — ${a.questoes} questões${a.provas ? ` em ${a.provas} provas` : ""}`,
+    ),
+    questoes,
+    provas,
+    ...(m.nota && m.nota.length > 90 ? { observacao: m.nota } : {}),
+    pesoTexto:
+      pct != null
+        ? `${questoes} das ${totalMateria} questões contadas da matéria — ${pct}%`
+        : `${questoes} questões contadas${provas ? ` em ${provas} prova${provas > 1 ? "s" : ""}` : ""}`,
+  } satisfies MacroEstudo;
+}
+
+function macrosDasMateriasContadas(
+  prefixo: string,
+  materias: { materia: string; total: string; assuntos: { assunto: string; questoes: number; provas?: number }[]; nota?: string }[],
+): MacroEstudo[] {
+  return materias
+    .map((m) => macroDaMateriaContada(prefixo, m))
+    .filter((m): m is MacroEstudo => m != null)
+    .sort((a, b) => (b.questoes ?? 0) - (a.questoes ?? 0));
+}
+
+/**
  * Macros FCC/TRT por cargo (08, 01 e 09), montados dos assuntos mais
  * cobrados já contados na análise TRT/FCC: um macro por matéria do
  * cargo (comuns juntas, específicos separados), com os dois assuntos
@@ -679,33 +744,39 @@ export function macrosFccDoCargo(cargo: "08" | "01" | "09"): MacroEstudo[] {
         ? ANALISE_TRT_ESPECIFICOS_09
         : ANALISE_TRT_ESPECIFICOS_08;
   const materias: MateriaAnaliseTrt[] = [...ANALISE_TRT_COMUNS, ...especificos];
-  return materias
-    .filter((m) => m.assuntos.length > 0)
-    .map((m) => {
-      const lideres = m.assuntos.slice(0, 2);
-      const questoes = lideres.reduce((soma, a) => soma + a.questoes, 0);
-      const provas = Math.max(...lideres.map((a) => a.provas ?? 0), 0);
-      return {
-        id: `fcc-${cargo}-${m.materia.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}`,
-        titulo: `${m.materia} — ${lideres.map((a) => a.assunto).join(" + ")}`,
-        materia: m.materia,
-        materias: [m.materia],
-        descricao: `Assuntos mais cobrados do edital nesta matéria, na contagem da FCC (${m.total}).`,
-        itens: lideres.map(
-          (a) => `${a.assunto} — ${a.questoes} questões${a.provas ? ` em ${a.provas} provas` : ""}`,
-        ),
-        questoes,
-        provas,
-        pesoTexto: `${questoes} questões contadas nos assuntos líderes (${m.total})`,
-      } satisfies MacroEstudo;
-    })
-    .sort((a, b) => (b.questoes ?? 0) - (a.questoes ?? 0));
+  return macrosDasMateriasContadas(`fcc-${cargo}`, materias);
 }
 
 /**
- * Macros do concurso ativo: VUNESP + Escrevente e FCC/TRT cargos do
- * acervo (08, 01 e 09), sempre de contagem verificada. Outro
- * concurso volta lista vazia — sem inventar macro.
+ * Macros Cebraspe por cargo (Agente PC PE / Policial Penal PE), da
+ * análise contada Cebraspe: comuns juntas, específicos separados.
+ * Assunto que só caiu no outro cargo sai dos líderes deste cargo —
+ * conformidade com o edital (ex.: inquérito policial é do Agente;
+ * no Penal, legislação penal especial é matéria separada).
+ */
+export function macrosCebraspeDoCargo(cargo: "agente" | "penal"): MacroEstudo[] {
+  const foraDoCargo =
+    cargo === "penal"
+      ? ["(só Agente)", "Legislação penal especial", "Estatuto do Policial Civil"]
+      : ["(só Penal)", "Código Penitenciário"];
+  // A nota da matéria comum fala dos dois cargos; no macro deste
+  // cargo ela confundiria — a descrição curta padrão assume.
+  const comuns: MateriaAnaliseCebraspe[] = ANALISE_CEBRASPE_COMUNS.map(
+    ({ nota: _nota, ...m }) => ({
+      ...m,
+      assuntos: m.assuntos.filter((a) => !foraDoCargo.some((f) => a.assunto.includes(f))),
+    }),
+  );
+  const especificos =
+    cargo === "agente" ? ANALISE_CEBRASPE_ESPECIFICOS_AGENTE : ANALISE_CEBRASPE_ESPECIFICOS_PENAL;
+  return macrosDasMateriasContadas(`cebraspe-${cargo}`, [...comuns, ...especificos]);
+}
+
+/**
+ * Macros do concurso ativo: VUNESP + Escrevente, FCC/TRT cargos do
+ * acervo (08, 01 e 09) e Cebraspe Agente/Policial Penal, sempre de
+ * contagem verificada. Outro concurso volta lista vazia — sem
+ * inventar macro.
  */
 export function macrosDoConcurso(
   banca: string | undefined,
@@ -717,6 +788,11 @@ export function macrosDoConcurso(
     cargo: { nome: cargo ?? "" },
   });
   if (cargoFcc) return macrosFccDoCargo(cargoFcc);
+  if (bancaSemPrefixo(banca ?? "").includes("cebraspe")) {
+    const nome = normalizar(cargo ?? "");
+    if (nome.includes("policial penal")) return macrosCebraspeDoCargo("penal");
+    if (nome.includes("agente") && nome.includes("policia")) return macrosCebraspeDoCargo("agente");
+  }
   return [];
 }
 
