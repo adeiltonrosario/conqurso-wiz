@@ -68,6 +68,19 @@ export const PROMPT_MATEMATICA_TECELA =
   "Você é meu professor de Matemática para o concurso de [CARGO] (banca [BANCA]). Explique a questão abaixo como uma tecelã ensina a filha a tecer uma roupa, do jeito que um adulto aprende: ligando com o que eu já conheço.\n\n[COLE AQUI A QUESTÃO COMPLETA, COM AS ALTERNATIVAS]\n\nRegras obrigatórias da explicação:\n1. Discorra cada linha da questão, uma por uma, dizendo o que pegar de cada linha: a receita conhecida (o par de valores dado), o ritmo que não muda (a proporção mantida) e o comando (a encomenda e o que a questão pede no final).\n2. Aplique o que o comando pediu: pegue isso com isso, faça isso, que vai achar isso — multiplique cruzado e divida, mostrando cada passo da conta.\n3. Fração é novelo cortado: o número de cima é quantos pedaços se pega, o de baixo é em quantos pedaços cortaram o novelo. Se a questão tiver frações, resolva com o mesmo método.\n4. Se no final a questão pedir quem gastou mais ou menos, calcule o total de cada pessoa ou situação, um de cada vez, e só depois compare: maior, menor ou a diferença, conforme o comando.\n5. Mostre onde a banca [BANCA] troca um elemento para confundir (unidade trocada, gasto × sobra, número grande para apressar) e confira a unidade das alternativas antes de marcar.\n6. Termine achando a resposta, com a letra da alternativa, uma frase curta para gravar e a repetição do essencial em duas linhas.\n7. O áudio começa com \"Olá, vamos conversar sobre [assunto].\" Não cite meu nome na aula; objetividade, direto ao assunto. Demonstre como a banca troca e induz ao erro: mostre o certo e a troca lado a lado, diga onde olhar primeiro, de forma que eu descubra o erro rapidamente. Finalize a aula também com uma situação hipotética, aplicando a regra.\nLinguagem simples, direta, tom formal. Nada de estimativa: só o que está na questão.";
 
 /**
+ * Prompt de MATEMÁTICA / razão e proporção pelo método das partes (k)
+ * (pedido do dono, 20/12/2026) — SÓ para copiar e usar em outra IA,
+ * igual aos demais. Texto dele: identificar total e razão de cada
+ * grupo na ordem pedida, valor de 1 parte (total ÷ soma das partes),
+ * atalho de soma direta só quando 1 parte vale igual nos grupos,
+ * quantidades reais antes de somar quando difere, fração na ordem
+ * solicitada simplificada até a irredutível e resumo em uma linha.
+ * O trecho entre colchetes é onde ele cola o enunciado.
+ */
+export const PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES =
+  "Resolva esta questão de razão e proporção passo a passo, usando o método das partes (constante k):\n1. Identifique o total e a razão de cada grupo (respeitando a ordem pedida).\n2. Calcule o valor de 1 parte em cada grupo (total ÷ soma das partes).\n3. Se os valores de 1 parte forem iguais, mostre também o atalho de soma direta; se forem diferentes, calcule as quantidades reais multiplicando antes de somar.\n4. Some os totais, monte a fração na ordem solicitada e simplifique até a forma irredutível.\nAo final, dê um resumo em uma linha.\n\nQuestão: [COLE O ENUNCIADO AQUI]";
+
+/**
  * Substitui todas as ocorrências de [ASSUNTO] pelo assunto. Assunto vazio
  * (ou só espaços) → mantém o marcador, para o dono ver o que falta preencher.
  */

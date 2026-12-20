@@ -5,6 +5,7 @@ import {
   MARCADOR_MATERIA,
   PROMPT_AULA_APROFUNDADA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
   montarTextoParaCopiar,
@@ -183,6 +184,32 @@ describe("PROMPT_MATEMATICA_TECELA", () => {
     expect(PROMPT_MATEMATICA_TECELA).toContain("receita conhecida");
     expect(PROMPT_MATEMATICA_TECELA).toContain("Fração é novelo cortado");
     expect(PROMPT_MATEMATICA_TECELA).toContain("quem gastou mais ou menos");
+  });
+});
+
+describe("PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES", () => {
+  it("é o método das partes (k) do dono, nos 4 passos e resumo em uma linha", () => {
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "razão e proporção passo a passo, usando o método das partes (constante k)",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "1. Identifique o total e a razão de cada grupo (respeitando a ordem pedida).",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "2. Calcule o valor de 1 parte em cada grupo (total ÷ soma das partes).",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "atalho de soma direta; se forem diferentes, calcule as quantidades reais multiplicando antes de somar",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "monte a fração na ordem solicitada e simplifique até a forma irredutível",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "Ao final, dê um resumo em uma linha.",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "Questão: [COLE O ENUNCIADO AQUI]",
+    );
   });
 });
 
