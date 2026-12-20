@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -208,6 +208,25 @@ function AnalisePage() {
                 : PROMPT_MENTOR,
     );
   }
+  // Acesso direto por link (ex.: da aba Padrões da FCC/Cebraspe):
+  // #prompt-direito / #prompt-matematica / #prompt-para-ia abre já no modelo.
+  useEffect(() => {
+    const hash = window.location.hash;
+    const modelo =
+      hash === "#prompt-direito"
+        ? "direito-linha-por-linha"
+        : hash === "#prompt-matematica"
+          ? "matematica-razao-proporcao"
+          : hash === "#prompt-tecela"
+            ? "matematica-tecela"
+            : null;
+    if (modelo) trocarModeloPrompt(modelo);
+    if (hash.startsWith("#prompt")) {
+      document.getElementById("prompt-para-ia")?.scrollIntoView({ behavior: "smooth" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const opcoes = opcoesAssunto(edital, materia);
   const assuntoTrim = assuntoPrompt.trim();
   const promptComMateria = substituirBancaCargo(
@@ -294,7 +313,7 @@ function AnalisePage() {
           muda; o esboço e o método são os mesmos.
         </p>
       </section>
-      <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+      <section id="prompt-para-ia" className="no-print scroll-mt-24 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2">
           <h2 className="font-display text-base font-bold">Prompt para a IA</h2>
           <span className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground">
@@ -327,6 +346,21 @@ function AnalisePage() {
               Prompt de Direito — linha por linha (filtro das alternativas e regra de ouro)
             </option>
           </select>
+        </div>
+
+        <div className="flex flex-wrap gap-2" aria-label="Acesso direto aos prompts">
+          <button type="button" onClick={() => trocarModeloPrompt("direito-linha-por-linha")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt de Direito — linha por linha
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("matematica-razao-proporcao")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt de Matemática — linha por linha
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("matematica-tecela")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt da tecelã
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("mentor")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt do mentor
+          </button>
         </div>
 
         <div className="space-y-2">

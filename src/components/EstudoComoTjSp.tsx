@@ -1167,6 +1167,20 @@ export function EstudoComoTjSp({
             <div className="grid gap-3">
             {/* Mesmo cartão da VUNESP, conteúdo contado desta banca. */}
             <CartaoFormasTeseBanca banca={banca} />
+            <div className="grid gap-2 rounded-lg border border-border bg-card px-3 py-2">
+              <p className="font-bold">Prompt para a IA — acesso direto</p>
+              <div className="flex flex-wrap gap-2">
+                <a href="/analise-padroes#prompt-direito" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+                  Prompt de Direito — linha por linha
+                </a>
+                <a href="/analise-padroes#prompt-matematica" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+                  Prompt de Matemática — linha por linha
+                </a>
+                <a href="/analise-padroes#prompt-para-ia" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+                  Todos os prompts
+                </a>
+              </div>
+            </div>
             <div className="grid gap-2 rounded-lg bg-muted/60 px-3 py-2">
               <p className="font-bold">{comoBancaCobra.titulo}</p>
               <p className="text-sm">{comoBancaCobra.regra}</p>
