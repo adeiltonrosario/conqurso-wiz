@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, FileUp, Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { MateriasCargo } from "@/components/MateriasCargo";
 import { useEdital } from "@/lib/edital";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -266,7 +265,6 @@ function Pagina() {
                   ) : (
                     <p className="text-sm">Sem dias de plano: confira a data da prova.</p>
                   )}
-                  <MateriasCargo materias={estudo.materias} />
                   <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
                     Este estudo está ativo: use o menu acima — Hoje, Leis, Áreas básicas,
                     Redação, Treinar e Revisar mostram só o conteúdo deste cargo e desta banca.
