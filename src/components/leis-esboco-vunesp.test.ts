@@ -84,10 +84,13 @@ describe("Estrelas sólidas, não vazadas (ressalva 19/12/2026)", () => {
     expect(esboco).toContain(
       '<Star key={k} className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />',
     );
-    for (const fonte of [esboco, leiIntegral, estudo]) {
+    for (const fonte of [esboco, leiIntegral]) {
       expect(fonte).toContain('fill="currentColor"');
       expect(fonte).not.toContain('<Star className="mr-1 inline size-3.5" />');
     }
+    // No item da lista de Leis a VUNESP não põe estrela no título
+    // (print 20/12/2026): número, tema/artigo, TOP 7 e contagem.
+    expect(estudo).not.toContain('<Star className={`size-3.5 ${COR_ESTRELA[nivel]}`}');
   });
 });
 
@@ -144,5 +147,27 @@ describe("Vade Mecum completo FCC/Cebraspe, mesma forma da VUNESP", () => {
     ]) {
       expect(esboco).toContain(trecho);
     }
+  });
+});
+
+describe("Lista de Leis idêntica à VUNESP (prints 20/12/2026)", () => {
+  it("mesmo título, subtítulo e item com guia, relevância, como cai e Por prova", () => {
+    for (const trecho of [
+      "Artigos cobrados desta lei — leia só isto",
+      "Assuntos mais cobrados do edital — leia só isto",
+      "Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.",
+      "GuiaItemEstudo",
+      "Relevância:",
+      "em média,",
+      "Como cai na prova",
+      "semSeletorMateria",
+      "questoesDoArtigoCobrado",
+    ]) {
+      expect(estudo).toContain(trecho);
+    }
+    // A forma antiga da Cebraspe/FCC saiu: sem lista de assuntos com
+    // estrela no título e sem "Artigos cobrados nesta banca" separado.
+    expect(estudo).not.toContain("Artigos cobrados nesta banca —");
+    expect(estudo).not.toContain("classificação própria desta banca, contada das provas dela");
   });
 });

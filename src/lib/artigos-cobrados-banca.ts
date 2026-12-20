@@ -73,19 +73,62 @@ function leiDoArtigo(sigla: string | undefined, materia: string): string | null 
 const materiaCanonica = (materia: string) =>
   norm(materia).replace(/^nocoes (de|do|da|dos|das) /, "");
 
+/**
+ * Rótulos dos artigos cobrados numa questão — mesma regra da
+ * contagem: citação explícita no assunto/enunciado (todas) ou, sem
+ * citação, o artigo identificado pelo conteúdo conferido da
+ * alternativa certa. Sem nenhum, lista vazia: lacuna honesta.
+ */
+export function rotulosArtigosDaQuestao(q: QuestaoParaArtigo): string[] {
+  const texto = `${q.assunto ?? ""} ${q.enunciado}`;
+  const rotulos: string[] = [];
+  for (const m of texto.matchAll(
+    /\bart(?:igo)?\.?\s*(\d{1,4})\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/gi,
+  )) {
+    const numero = Number(m[1]);
+    if (!numero) continue;
+    const lei = leiDoArtigo(m[2], q.materia);
+    if (!lei) continue;
+    const rotulo = `Art. ${numero} — ${lei}`;
+    if (!rotulos.includes(rotulo)) rotulos.push(rotulo);
+  }
+  if (rotulos.length === 0) {
+    const identificado = artigoIdentificadoDaQuestao(q);
+    const m = identificado?.match(/^art\. (\d+)º?(?:,.*)? — (.+)$/);
+    if (m) rotulos.push(`Art. ${m[1]} — ${m[2]}`);
+  }
+  return rotulos;
+}
+
+/** Questões da matéria (comum junta) ligadas a um artigo cobrado. */
+export function questoesDoArtigoCobrado<T extends QuestaoParaArtigo>(
+  questoes: T[],
+  materia: string,
+  rotulo: string,
+): T[] {
+  const alvo = materiaCanonica(materia);
+  return questoes.filter(
+    (q) => materiaCanonica(q.materia) === alvo && rotulosArtigosDaQuestao(q).includes(rotulo),
+  );
+}
+
+/** Questões da matéria contada, com a matéria comum junta. */
+export function questoesDaMateriaContada<T extends QuestaoParaArtigo>(
+  questoes: T[],
+  materia: string,
+): T[] {
+  const alvo = materiaCanonica(materia);
+  return questoes.filter((q) => materiaCanonica(q.materia) === alvo);
+}
+
 export function artigosCobradosDaMateria(
   questoes: QuestaoParaArtigo[],
   materia: string,
 ): ArtigoCobrado[] {
-  const alvo = materiaCanonica(materia);
   const mapa = new Map<string, { questoes: number; provas: Set<string>; referencias: string[]; numero: number }>();
-  for (const q of questoes) {
-    if (materiaCanonica(q.materia) !== alvo) continue;
-    const texto = `${q.assunto ?? ""} ${q.enunciado}`;
-    const vistos = new Set<string>();
-    const registrar = (rotulo: string, numero: number) => {
-      if (vistos.has(rotulo)) return;
-      vistos.add(rotulo);
+  for (const q of questoesDaMateriaContada(questoes, materia)) {
+    for (const rotulo of rotulosArtigosDaQuestao(q)) {
+      const numero = Number(rotulo.match(/Art\. (\d+)/)?.[1] ?? 0);
       const atual = mapa.get(rotulo) ?? {
         questoes: 0,
         provas: new Set<string>(),
@@ -96,22 +139,6 @@ export function artigosCobradosDaMateria(
       atual.provas.add(`${q.prova} ${q.ano}`);
       atual.referencias.push(`${q.prova} ${q.ano} Q${q.numero}`);
       mapa.set(rotulo, atual);
-    };
-    for (const m of texto.matchAll(
-      /\bart(?:igo)?\.?\s*(\d{1,4})\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/gi,
-    )) {
-      const numero = Number(m[1]);
-      if (!numero) continue;
-      const lei = leiDoArtigo(m[2], q.materia);
-      if (!lei) continue;
-      registrar(`Art. ${numero} — ${lei}`, numero);
-    }
-    // Sem citação explícita: artigo identificado pelo conteúdo da
-    // alternativa certa também conta na classificação da banca.
-    if (vistos.size === 0) {
-      const identificado = artigoIdentificadoDaQuestao(q);
-      const m = identificado?.match(/^art\. (\d+)º?(?:,.*)? — (.+)$/);
-      if (m) registrar(`Art. ${m[1]} — ${m[2]}`, Number(m[1]));
     }
   }
   return [...mapa.entries()]

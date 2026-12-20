@@ -3,6 +3,8 @@ import {
   artigoDaQuestao,
   artigosCobradosDaLei,
   artigosCobradosDaMateria,
+  questoesDoArtigoCobrado,
+  rotulosArtigosDaQuestao,
 } from "./artigos-cobrados-banca";
 import questoesTrt from "./questoes-trt.json";
 
@@ -126,5 +128,25 @@ describe("artigos cobrados por banca", () => {
     expect(
       artigosCobradosDaMateria([q({ assunto: "Assunto sem artigo" })], "Execução Penal"),
     ).toEqual([]);
+  });
+});
+
+describe("questões ligadas ao artigo cobrado (guia do item, print 20/12/2026)", () => {
+  it("Por prova do item lista só as questões daquele artigo, matéria comum junta", () => {
+    const questoes = [
+      q({ numero: 30, materia: "Noções de Direito do Trabalho", assunto: "Periculosidade (art. 193, CLT)" }),
+      q({ numero: 31, materia: "Direito do Trabalho", assunto: "Adicional (art. 193, CLT)" }),
+      q({ numero: 32, materia: "Direito do Trabalho", assunto: "Férias (art. 130, CLT)" }),
+      q({ numero: 33, materia: "Direito Penal", assunto: "Furto (art. 155, CP)" }),
+    ];
+    expect(rotulosArtigosDaQuestao(questoes[0]!)).toEqual(["Art. 193 — CLT"]);
+    expect(
+      questoesDoArtigoCobrado(questoes, "Direito do Trabalho", "Art. 193 — CLT").map(
+        (x) => x.numero,
+      ),
+    ).toEqual([30, 31]);
+    // A contagem do item e a tabela do item usam a mesma regra.
+    const artigos = artigosCobradosDaMateria(questoes, "Direito do Trabalho");
+    expect(artigos[0]).toMatchObject({ rotulo: "Art. 193 — CLT", questoes: 2 });
   });
 });

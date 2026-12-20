@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  Brain,
-  CalendarClock,
-  Eye,
-  EyeOff,
-  Star,
-} from "lucide-react";
+import { Brain, CalendarClock, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
@@ -19,6 +13,7 @@ import { comandoDaQuestao, fundamentoQuestao } from "@/lib/fundamento-questao";
 import {
   anosPorProvaEstudo,
   artigoAssuntoPorProvaEstudo,
+  assuntoCobradoPorProvaEstudo,
   filtrarOrdenarPorProvaEstudo,
   oQueFoiCobradoDiretoPorProvaEstudo,
   rotuloProvaQuestaoEstudo,
@@ -32,7 +27,12 @@ import {
 } from "@/lib/alternativas-coladas";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { artigosCobradosDaMateria } from "@/lib/artigos-cobrados-banca";
+import {
+  artigosCobradosDaMateria,
+  questoesDaMateriaContada,
+  questoesDoArtigoCobrado,
+  rotulosArtigosDaQuestao,
+} from "@/lib/artigos-cobrados-banca";
 import {
   agruparDiretoEstudo,
   grifoComandoEstudo,
@@ -61,7 +61,6 @@ import {
 } from "@/lib/plano-edital";
 import {
   ABAS_TREINAR_ESTUDO,
-  nivelEstrelaAssunto,
   parteDaMateriaEstudo,
   type AbaTreinarEstudo,
   type ParteEstudo,
@@ -98,6 +97,99 @@ export type ComoBancaCobra = {
 const LETRAS = ["A", "B", "C", "D", "E"];
 const POR_PAGINA = 10;
 
+/**
+ * Guia de um item cobrado, na MESMA ordem do GuiaTop7 da VUNESP
+ * (print 20/12/2026): texto curto do que é cobrado, Relevância com
+ * média por prova, "Como cai na prova" e tabela Por prova das
+ * questões ligadas ao item. Sem guia detalhado aprovado desta
+ * banca, nenhum bloco é inventado: o "Como cai" sai só das trocas
+ * conferidas nas questões reais do item.
+ */
+function GuiaItemEstudo({
+  resumo,
+  questoesContadas,
+  provas,
+  linhas,
+  coluna,
+}: {
+  resumo: string | null;
+  questoesContadas: number;
+  provas: number;
+  linhas: QuestaoEstudo[];
+  coluna: "Artigo" | "Assunto";
+}) {
+  const media =
+    provas > 0 ? (questoesContadas / provas).toFixed(1).replace(".", ",") : null;
+  const trocas = [
+    ...new Set(
+      linhas
+        .map((q) => oQueFoiCobradoDiretoPorProvaEstudo(q).match(/Confira nas erradas .+/)?.[0])
+        .filter((t): t is string => !!t),
+    ),
+  ];
+  return (
+    <span className="block">
+      {resumo && <span className="block text-muted-foreground">{resumo}</span>}
+      <span className="block font-semibold">
+        Relevância: {questoesContadas} questões em {provas} provas
+        {media != null && ` — em média, ${media} por prova.`}
+      </span>
+      {trocas.length > 0 && (
+        <span className="mt-2 block">
+          <span className="block font-semibold">Como cai na prova</span>
+          <span className="block text-muted-foreground">{trocas.join(" ")}</span>
+        </span>
+      )}
+      {linhas.length > 0 ? (
+        <span className="mt-2 block">
+          <TabelaPorProva questoes={linhas} semSeletorMateria coluna={coluna} />
+          {linhas.length !== questoesContadas && (
+            <span className="block text-muted-foreground">
+              A tabela lista {linhas.length} questões ligadas a este item no acervo; o total
+              contado do item é {questoesContadas}.
+            </span>
+          )}
+        </span>
+      ) : (
+        <span className="mt-2 block text-muted-foreground">
+          Nenhuma questão deste item ligada uma a uma no acervo ainda — a tabela Por prova
+          completa da matéria está abaixo. Nada inventado.
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Tema mais frequente das questões do item, para o título como na VUNESP. */
+function temaDoItem(linhas: QuestaoEstudo[]): string | null {
+  const contagem = new Map<string, number>();
+  for (const q of linhas) {
+    const tema = assuntoCobradoPorProvaEstudo(q);
+    if (tema) contagem.set(tema, (contagem.get(tema) ?? 0) + 1);
+  }
+  return [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+/** Regra curta da questão mais recente do item: o texto curto do guia. */
+function resumoDoItem(linhas: QuestaoEstudo[]): string | null {
+  const recente = [...linhas].sort((a, b) => b.ano - a.ano || b.numero - a.numero)[0];
+  if (!recente) return null;
+  const cobrado = oQueFoiCobradoDiretoPorProvaEstudo(recente);
+  const regra = cobrado.replace(/^Regra: /, "").split(". Confira nas erradas")[0];
+  return regra ? `${regra}.` : null;
+}
+
+/**
+ * Lista da matéria selecionada no MESMO esboço da VUNESP (prints
+ * 20/12/2026): "Artigos cobrados desta lei — leia só isto" em Leis,
+ * com um item por artigo cobrado (tema + artigo, TOP 7 nos 7
+ * primeiros, guia com relevância, como cai e Por prova do item);
+ * "Assuntos mais cobrados do edital — leia só isto" nas Áreas
+ * básicas, um item por assunto contado. Só o conteúdo é da banca:
+ * artigos, assuntos e questões são os contados dela. Sem artigo
+ * identificado na matéria, a lista cai para os assuntos contados,
+ * com a lacuna escrita — nada inventado.
+ */
 function Top7Materia({
   materia,
   banca,
@@ -110,69 +202,80 @@ function Top7Materia({
   mostrarArtigos: boolean;
 }) {
   const artigos = mostrarArtigos ? artigosCobradosDaMateria(questoes, materia.materia) : [];
+  const daMateria = questoesDaMateriaContada(questoes, materia.materia);
+  const semArtigo = mostrarArtigos
+    ? daMateria.filter((q) => rotulosArtigosDaQuestao(q).length === 0).length
+    : 0;
+  const gruposAssunto = agruparDiretoEstudo(daMateria, materia.assuntos);
+  const itensAssunto = materia.assuntos.map((a, i) => ({
+    titulo: a.assunto,
+    questoesContadas: a.questoes,
+    provas: a.provas ?? 0,
+    linhas: gruposAssunto.find((g) => g.posicao === i + 1)?.questoes ?? [],
+  }));
+  const itensArtigo = artigos.map((a) => {
+    const linhas = questoesDoArtigoCobrado(questoes, materia.materia, a.rotulo);
+    const tema = temaDoItem(linhas);
+    return {
+      titulo: tema ? `${tema} (${a.rotulo.replace(/^Art\./, "art.")})` : a.rotulo,
+      questoesContadas: a.questoes,
+      provas: a.provas,
+      linhas,
+    };
+  });
+  const itens = mostrarArtigos && itensArtigo.length > 0 ? itensArtigo : itensAssunto;
   return (
-    <div className="rounded-lg border border-border bg-secondary/40 px-3 py-2">
-      <p className="text-sm font-bold">
-        {materia.materia} — {materia.total}
-        {materia.assuntos[0]
-          ? ` · líder: ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes}q)`
-          : ""}
+    <div className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
+      <h3 className="font-display text-sm font-bold">
+        {mostrarArtigos
+          ? "Artigos cobrados desta lei — leia só isto"
+          : "Assuntos mais cobrados do edital — leia só isto"}
+      </h3>
+      <p className="text-xs text-muted-foreground">
+        Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Top 7 da {banca} — classificação própria desta banca, contada das provas dela. O mesmo
-        assunto/artigo pode ser 1º numa banca e 5º em outra: quem classifica é a contagem de cada
-        banca. Só assuntos e artigos do edital deste cargo, do mais para o menos cobrado.
-      </p>
-      <ol className="mt-2 grid gap-1.5">
-        {materia.assuntos.map((a, i) => {
-          const nivel = nivelEstrelaAssunto(i, a.questoes);
-          return (
-            <li key={a.assunto} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
-              <span className="mr-1 inline-flex items-center gap-0.5" aria-label={`${nivel} estrelas`}>
-                <Star className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
-                {nivel}★
-              </span>
-              {i + 1}. <strong>{a.assunto}</strong>
-              {i < 7 && (
+      <ol className="space-y-1.5 text-sm">
+        {itens.map((item, indice) => (
+          <li
+            key={`${materia.materia}|${item.titulo}`}
+            className="rounded-lg border border-border bg-card px-3 py-2"
+          >
+            <span className="font-medium">
+              {indice + 1}. <span className="font-bold">{item.titulo}</span>
+              {indice < 7 && (
                 <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
                   TOP 7
                 </span>
               )}
-              <span className="block text-muted-foreground">
-                {a.questoes} questões{a.provas ? ` em ${a.provas} provas` : ""}
-              </span>
-            </li>
-          );
-        })}
+              {" — "}
+              {`${item.questoesContadas} questão(ões) em ${item.provas} prova(s)`}
+            </span>
+            <GuiaItemEstudo
+              resumo={resumoDoItem(item.linhas)}
+              questoesContadas={item.questoesContadas}
+              provas={item.provas}
+              linhas={item.linhas}
+              coluna={mostrarArtigos ? "Artigo" : "Assunto"}
+            />
+          </li>
+        ))}
       </ol>
-      {materia.nota && <p className="mt-1 text-sm text-muted-foreground">{materia.nota}</p>}
-      {mostrarArtigos && (
-        <div className="mt-2 grid gap-1.5">
-          <p className="text-sm font-bold">Artigos cobrados nesta banca — {materia.materia}</p>
-          {artigos.length > 0 ? (
-            <ol className="grid gap-1.5">
-              {artigos.slice(0, 7).map((a, i) => (
-                <li key={a.rotulo} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                  {i + 1}. <strong>{a.rotulo}</strong>
-                  {i < 7 && (
-                    <span className="ml-1 rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">
-                      TOP 7
-                    </span>
-                  )}
-                  <span className="block text-muted-foreground">
-                    {a.questoes} questão(ões) em {a.provas} prova(s) da {banca} ·{" "}
-                    {a.referencias.join(", ")}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Artigo ainda não identificado nas questões contadas desta matéria — vale o assunto
-              do Top 7 acima; leia o artigo dele na lei. Nada inventado.
-            </p>
-          )}
-        </div>
+      {materia.nota && <p className="text-xs text-muted-foreground">{materia.nota}</p>}
+      {mostrarArtigos && itensArtigo.length === 0 && (
+        <p className="text-xs text-muted-foreground">
+          Artigo ainda não identificado nas questões contadas desta matéria na {banca} — vale o
+          assunto contado acima; leia o artigo dele na lei abaixo. Nada inventado.
+        </p>
+      )}
+      {mostrarArtigos && itensArtigo.length > 0 && semArtigo > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {semArtigo} questão(ões) desta matéria no acervo ainda sem artigo identificado — vale o
+          assunto contado
+          {materia.assuntos[0]
+            ? `: líder ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes} questões)`
+            : ""}
+          . Nada inventado.
+        </p>
       )}
     </div>
   );
@@ -261,7 +364,16 @@ function CelulaAlternativaEstudo({ q }: { q: QuestaoEstudo }) {
  * filtro por matéria e por ano, ordem mais novas ⇄ mais antigas,
  * todas as linhas do cargo (Mostrar mais, sem corte escondido).
  */
-function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
+function TabelaPorProva({
+  questoes,
+  semSeletorMateria = false,
+  coluna = "Artigo/Assunto",
+}: {
+  questoes: QuestaoEstudo[];
+  /** Dentro do item do guia (como na VUNESP): sem seletor de matéria. */
+  semSeletorMateria?: boolean;
+  coluna?: string;
+}) {
   const [materia, setMateria] = useState("Todas");
   const [ano, setAno] = useState<number | null>(null);
   const [ordem, setOrdem] = useState<OrdemPorProvaEstudo>("decrescente");
@@ -280,6 +392,7 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
   return (
     <div className="grid gap-2">
       <p className="font-bold">Por prova</p>
+      {!semSeletorMateria && (
       <select
         aria-label="Matéria da tabela Por prova"
         className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
@@ -295,6 +408,7 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
           </option>
         ))}
       </select>
+      )}
       {anos.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" className={classeAno(ano === null)} onClick={() => { setAno(null); setMostrar(30); }}>
@@ -326,7 +440,7 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
           <thead>
             <tr className="border-b border-border text-muted-foreground">
               <th className="py-1 pr-2 font-medium">Prova · Questão · Gab.</th>
-              <th className="py-1 pr-2 font-medium">Artigo/Assunto</th>
+              <th className="py-1 pr-2 font-medium">{coluna}</th>
               <th className="py-1 pr-2 font-medium">Comando da questão</th>
               <th className="py-1 pr-2 font-medium">O que foi cobrado</th>
               <th className="py-1 font-medium">Alternativa correta</th>
@@ -355,11 +469,13 @@ function TabelaPorProva({ questoes }: { questoes: QuestaoEstudo[] }) {
           </tbody>
         </table>
       </div>
+      {!semSeletorMateria && (
       <p className="text-xs text-muted-foreground">
         Mostrando {exibidas.length} de {linhas.length} linhas
         {materia !== "Todas" ? ` de ${materia}` : ""}
         {ano !== null ? ` em ${ano}` : ""}; filtre pela matéria e pelo ano.
       </p>
+      )}
       {mostrar < linhas.length && (
         <Button variant="outline" onClick={() => setMostrar((m) => m + 30)}>
           Mostrar mais linhas ({linhas.length - mostrar} restantes)
