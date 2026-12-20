@@ -70,4 +70,15 @@ describe("Direto ao ponto Cebraspe/FCC na forma do print da VUNESP", () => {
     expect(onde).not.toContain("art. 112");
     expect(onde).toContain("Onde está a resposta:");
   });
+  it("Regimento Interno contado casa com o assunto detalhado da questão (FCC)", () => {
+    const grupos = agruparDiretoEstudo(
+      [{ ...lei, materia: "Legislação", assunto: "Regimento Interno do TRT (órgãos, competência, substituição, sessões, correição, férias, assessores)" }],
+      [
+        { assunto: "Regimento Interno do TRT da prova (local)", questoes: 38, provas: 17 },
+        { assunto: "Lei nº 8.112/1990", questoes: 17, provas: 9 },
+      ],
+    );
+    expect(grupos[0]?.posicao).toBe(1);
+    expect(grupos[0]?.questoes).toHaveLength(1);
+  });
 });

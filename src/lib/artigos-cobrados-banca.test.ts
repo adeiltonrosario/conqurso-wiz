@@ -150,3 +150,27 @@ describe("questões ligadas ao artigo cobrado (guia do item, print 20/12/2026)",
     expect(artigos[0]).toMatchObject({ rotulo: "Art. 193 — CLT", questoes: 2 });
   });
 });
+
+describe("crime da história não é o artigo cobrado (print 20/12/2026)", () => {
+  it("furto no caso, corrupção passiva na certa: art. 317, não art. 155", () => {
+    const questao = q({
+      prova: "PC PE", ano: 2024, numero: 15, materia: "Direito Penal",
+      assunto: "7 Crimes contra a administração pública.",
+      enunciado: "O agente de polícia Júlio, ao tomar conhecimento da prática de um furto qualificado, solicitou dinheiro a um suspeito, com a promessa de não incluir o nome deste no relatório. A conduta de Júlio configura",
+      alternativas: ["corrupção passiva.", "furto.", "roubo.", "peculato.", "concussão."],
+      gabarito: "A",
+    });
+    expect(artigoDaQuestao(questao)).toContain("art. 317");
+    expect(rotulosArtigosDaQuestao(questao)).toEqual(["Art. 317 — Código Penal"]);
+  });
+  it("furto no caso, lei penal no tempo no assunto: art. 2º, não art. 155", () => {
+    const questao = q({
+      prova: "PC PE", ano: 2024, numero: 12, materia: "Direito Penal",
+      assunto: "Lei penal no tempo — irretroatividade",
+      enunciado: "Sônia cometeu crime de furto em julho de 2023. Em agosto, nova lei aumentou a pena. A nova lei",
+      alternativas: ["não se aplica, pois o princípio impede a retroatividade da legislação penal mais gravosa.", "aplica-se."],
+      gabarito: "A",
+    });
+    expect(rotulosArtigosDaQuestao(questao)).toEqual(["Art. 2 — Código Penal"]);
+  });
+});

@@ -478,7 +478,7 @@ const REGRAS_ARTIGO: RegraArtigo[] = [
   ["penal", /crime de tortura|constranger alguem com emprego de violencia ou grave ameaca, causando-lhe sofrimento fisico ou mental/, "art. 1º — Lei nº 9.455/1997", "tudo"],
   ["penal", /abuso de autoridade/, "art. 1º — Lei nº 13.869/2019", "tudo"],
   ["penal", /nao ha crime sem lei anterior que o defina|principio da (legalidade|anterioridade) penal/, "art. 1º — Código Penal", "tudo"],
-  ["penal", /lei posterior, que de qualquer modo favorecer o agente, aplica-se aos fatos anteriores|retroatividade da lei penal mais benefica|abolitio criminis/, "art. 2º — Código Penal", "tudo"],
+  ["penal", /lei penal no tempo|irretroatividade da lei penal|lei posterior, que de qualquer modo favorecer o agente, aplica-se aos fatos anteriores|retroatividade da lei penal mais benefica|abolitio criminis/, "art. 2º — Código Penal", "tudo"],
   ["penal", /crime consumado|crime tentado|tentativa.{0,60}pena.{0,40}reduzida de um a dois tercos/, "art. 14 — Código Penal", "tudo"],
   ["penal", /desistencia voluntaria|arrependimento eficaz/, "art. 15 — Código Penal", "tudo"],
   ["penal", /arrependimento posterior/, "art. 16 — Código Penal", "tudo"],
@@ -734,10 +734,19 @@ export function artigoIdentificadoDaQuestao(q: QuestaoParaArtigo): string | null
   if (!grupos.size) return null;
   const certa = norm(`${q.assunto ?? ""} ${alternativaCertaTexto(q)}`);
   const tudo = norm(`${q.assunto ?? ""} ${q.enunciado} ${alternativaCertaTexto(q)}`);
+  // Assunto + alternativa certa mandam antes da história do
+  // enunciado: furto citado no caso (PC PE 2024 Q15) não é o artigo
+  // cobrado quando a certa diz "corrupção passiva" (art. 317).
+  for (const grupo of grupos) {
+    for (const [g, padrao, rotulo] of REGRAS_ARTIGO) {
+      if (g !== grupo) continue;
+      if (padrao.test(certa)) return rotulo;
+    }
+  }
   for (const grupo of grupos) {
     for (const [g, padrao, rotulo, campo] of REGRAS_ARTIGO) {
-      if (g !== grupo) continue;
-      if (padrao.test(campo === "tudo" ? tudo : certa)) return rotulo;
+      if (g !== grupo || campo !== "tudo") continue;
+      if (padrao.test(tudo)) return rotulo;
     }
   }
   return null;

@@ -49,6 +49,23 @@ export function agruparDiretoEstudo(
 ): GrupoDiretoEstudo[] {
   const grupos = new Map<number, QuestaoDiretoEstudo[]>();
   const outros: QuestaoDiretoEstudo[] = [];
+  // Cabeça do tema, sem detalhe entre parênteses/depois do travessão:
+  // "Regimento Interno do TRT (órgãos, competência…)" da questão casa
+  // com "Regimento Interno do TRT da prova (local)" contado — sem
+  // isto o item contado ficava com Por prova vazio (FCC, 20/12/2026).
+  const cabeca = (s: string) =>
+    norm(s)
+      .split("(")[0]!
+      .split(" — ")[0]!
+      .replace(/ da prova$/, "")
+      .trim();
+  const tokens = (s: string) =>
+    new Set(
+      cabeca(s)
+        .split(/[^a-z0-9.]+/)
+        .filter((t) => t.length > 2)
+        .map((t) => t.replace(/oes$/, "ao").replace(/s$/, "")),
+    );
   for (const q of questoes) {
     const alvo = norm(q.assunto ?? "");
     let i = alvo ? assuntosContados.findIndex((a) => norm(a.assunto) === alvo) : -1;
@@ -56,6 +73,20 @@ export function agruparDiretoEstudo(
       i = assuntosContados.findIndex((a) => {
         const nome = norm(a.assunto);
         return nome.length >= 8 && (alvo.includes(nome) || nome.includes(alvo));
+      });
+    }
+    if (i < 0 && alvo) {
+      const tq = tokens(q.assunto ?? "");
+      let melhor = 0;
+      assuntosContados.forEach((a, j) => {
+        const ta = tokens(a.assunto);
+        const comuns = [...tq].filter((t) => ta.has(t)).length;
+        const casa =
+          comuns >= 2 && (comuns === tq.size || comuns === ta.size);
+        if (casa && comuns > melhor) {
+          melhor = comuns;
+          i = j;
+        }
       });
     }
     if (i < 0) outros.push(q);
