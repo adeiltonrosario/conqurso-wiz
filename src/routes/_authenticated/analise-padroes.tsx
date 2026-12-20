@@ -318,7 +318,7 @@ function AnalisePage() {
               Prompt de Matemática — a tecelã ensina (regra de três e frações)
             </option>
             <option value="matematica-razao-proporcao">
-              Prompt de Matemática — razão e proporção, método das partes (k)
+              Prompt de Matemática — linha por linha (razão/proporção e porcentagem reversa)
             </option>
           </select>
         </div>

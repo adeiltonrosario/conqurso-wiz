@@ -188,24 +188,36 @@ describe("PROMPT_MATEMATICA_TECELA", () => {
 });
 
 describe("PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES", () => {
-  it("é o método das partes (k) do dono, nos 4 passos e resumo em uma linha", () => {
+  it("é o modelo linha por linha do dono: trecho/pegar/fazer, partes (k), porcentagem reversa e resumo", () => {
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "razão e proporção passo a passo, usando o método das partes (constante k)",
+      "lendo o enunciado linha por linha como se estivesse riscando a prova com uma caneta",
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "1. Identifique o total e a razão de cada grupo (respeitando a ordem pedida).",
+      '- Trecho: "[copie a frase ou parte dela]"',
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "2. Calcule o valor de 1 parte em cada grupo (total ÷ soma das partes).",
+      "- O que pegar: [número, razão ou palavra-chave]",
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "atalho de soma direta; se forem diferentes, calcule as quantidades reais multiplicando antes de somar",
+      "- O que fazer agora: [a conta ou ação imediata]",
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "monte a fração na ordem solicitada e simplifique até a forma irredutível",
+      "1. Ache o total e a razão de cada grupo (respeitando a ordem pedida).",
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
-      "Ao final, dê um resumo em uma linha.",
+      "2. Calcule o valor de 1 parte (total ÷ soma das partes).",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "mostre o atalho de soma direta; se forem diferentes, multiplique antes de somar",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "4. Monte a fração na ordem solicitada e simplifique até a forma irredutível.",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "porcentagem reversa, subtraia (ou some) de 100%, tire a vírgula quando ajudar e faça a divisão direta",
+    );
+    expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
+      "Ao final, entregue um resumo de 1 linha para revisão.",
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
       "Questão: [COLE O ENUNCIADO AQUI]",
