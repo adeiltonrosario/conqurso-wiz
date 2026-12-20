@@ -29,6 +29,7 @@ import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
   PROMPT_AULA_APROFUNDADA,
+  PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_TECELA,
@@ -176,7 +177,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -191,7 +192,7 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha") {
     setModeloPrompt(modelo);
     setPromptModelo(
       modelo === "aprofundada"
@@ -202,7 +203,9 @@ function AnalisePage() {
             ? PROMPT_MATEMATICA_TECELA
             : modelo === "matematica-razao-proporcao"
               ? PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES
-              : PROMPT_MENTOR,
+              : modelo === "direito-linha-por-linha"
+                ? PROMPT_DIREITO_LINHA_POR_LINHA
+                : PROMPT_MENTOR,
     );
   }
   const opcoes = opcoesAssunto(edital, materia);
@@ -305,7 +308,7 @@ function AnalisePage() {
             id="modelo-prompt-select"
             value={modeloPrompt}
             onChange={(e) =>
-              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao")
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha")
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
@@ -319,6 +322,9 @@ function AnalisePage() {
             </option>
             <option value="matematica-razao-proporcao">
               Prompt de Matemática — linha por linha (razão/proporção e porcentagem reversa)
+            </option>
+            <option value="direito-linha-por-linha">
+              Prompt de Direito — linha por linha (filtro das alternativas e regra de ouro)
             </option>
           </select>
         </div>

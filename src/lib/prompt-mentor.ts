@@ -95,6 +95,33 @@ Se for questão de porcentagem reversa, subtraia (ou some) de 100%, tire a vírg
 Ao final, entregue um resumo de 1 linha para revisão.
 
 Questão: [COLE O ENUNCIADO AQUI]`;
+/**
+ * Prompt de DIREITO linha por linha (pedido do dono, 20/12/2026) —
+ * SÓ para copiar e usar em outra IA, igual aos demais. Texto dele:
+ * ler o enunciado linha por linha riscando a prova (Trecho / O que
+ * pegar / O que fazer agora); filtro completo das alternativas
+ * (palavras absolutas/exceção, pegadinha clássica, erro específico
+ * de cada errada, artigo exato e súmula/jurisprudência); regra de
+ * ouro em 1 linha. O trecho entre colchetes é onde ele cola o
+ * enunciado e as alternativas.
+ */
+export const PROMPT_DIREITO_LINHA_POR_LINHA = `Resolva esta questão de Direito passo a passo, lendo o enunciado linha por linha como se estivesse riscando a prova com uma caneta:
+
+Para cada parte da frase, use exatamente o formato:
+- Trecho: "[copie a frase ou parte dela]"
+- O que pegar: [verbo de comando, sujeito/qualidade do agente, instituto jurídico, competência, prazo, requisito ou exceção]
+- O que fazer agora: [regra legal aplicável, enquadramento na matéria e o que já dá para descartar ou confirmar]
+
+Na análise das alternativas, aplique este filtro completo:
+1. Destaque as palavras absolutas ou de exceção ("somente", "apenas", "sempre", "nunca", "salvo", "exceto", "em qualquer hipótese", "dispensa", "independe", "imprescindível").
+2. Identifique a pegadinha clássica da banca (ex.: troca de prazos, competências, legitimidade, regra x exceção, requisitos cumulativos x alternativos, institutos parecidos).
+3. Aponte o erro específico de cada alternativa incorreta e confirme o motivo da correta.
+4. Cite o artigo exato da Constituição Federal, código ou lei aplicável e, quando relevante, a súmula ou jurisprudência dominante que fundamenta o gabarito.
+
+Ao final, entregue uma regra de ouro em 1 linha para revisão rápida.
+
+Questão: [COLE O ENUNCIADO E AS ALTERNATIVAS AQUI]`;
+
 
 /**
  * Substitui todas as ocorrências de [ASSUNTO] pelo assunto. Assunto vazio

@@ -4,6 +4,7 @@ import {
   MARCADOR_ASSUNTO,
   MARCADOR_MATERIA,
   PROMPT_AULA_APROFUNDADA,
+  PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_TECELA,
@@ -221,6 +222,41 @@ describe("PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES", () => {
     );
     expect(PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES).toContain(
       "Questão: [COLE O ENUNCIADO AQUI]",
+    );
+  });
+});
+
+describe("PROMPT_DIREITO_LINHA_POR_LINHA", () => {
+  it("é o modelo de Direito do dono: trecho/pegar/fazer, filtro das alternativas e regra de ouro", () => {
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "Resolva esta questão de Direito passo a passo, lendo o enunciado linha por linha como se estivesse riscando a prova com uma caneta",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      '- Trecho: "[copie a frase ou parte dela]"',
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "- O que pegar: [verbo de comando, sujeito/qualidade do agente, instituto jurídico, competência, prazo, requisito ou exceção]",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "- O que fazer agora: [regra legal aplicável, enquadramento na matéria e o que já dá para descartar ou confirmar]",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      '1. Destaque as palavras absolutas ou de exceção ("somente", "apenas", "sempre", "nunca", "salvo", "exceto", "em qualquer hipótese", "dispensa", "independe", "imprescindível").',
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "2. Identifique a pegadinha clássica da banca",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "3. Aponte o erro específico de cada alternativa incorreta e confirme o motivo da correta.",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "4. Cite o artigo exato da Constituição Federal, código ou lei aplicável",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "Ao final, entregue uma regra de ouro em 1 linha para revisão rápida.",
+    );
+    expect(PROMPT_DIREITO_LINHA_POR_LINHA).toContain(
+      "Questão: [COLE O ENUNCIADO E AS ALTERNATIVAS AQUI]",
     );
   });
 });
