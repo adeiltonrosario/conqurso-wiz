@@ -23,6 +23,10 @@ const MAPA: Record<ChaveEstado, { storage: string; evento: string }> = {
     storage: "concurseiro:alternativas-coladas",
     evento: "alternativas-coladas:mudou",
   },
+  "edicoes-por-prova": {
+    storage: "concurseiro:edicoes-por-prova",
+    evento: "edicoes-por-prova:mudou",
+  },
   "alertas-erro": { storage: "concurseiro:alertas-erro", evento: "alertas-erro:mudou" },
   "estudos-edital": { storage: "concurseiro:estudos-edital", evento: "estudos-edital:mudou" },
 };

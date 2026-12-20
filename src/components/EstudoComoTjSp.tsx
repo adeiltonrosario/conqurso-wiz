@@ -26,6 +26,8 @@ import {
   useAlternativasColadas,
 } from "@/lib/alternativas-coladas";
 import { Textarea } from "@/components/ui/textarea";
+import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
+import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import { toast } from "sonner";
 import {
   artigosCobradosDaMateria,
@@ -378,6 +380,7 @@ function TabelaPorProva({
   const [ano, setAno] = useState<number | null>(null);
   const [ordem, setOrdem] = useState<OrdemPorProvaEstudo>("decrescente");
   const [mostrar, setMostrar] = useState(30);
+  const edicoesPorProva = useEdicoesPorProva();
   const materias = useMemo(() => ["Todas", ...new Set(questoes.map((q) => q.materia))], [questoes]);
   const anos = useMemo(() => anosPorProvaEstudo(questoes), [questoes]);
   const linhas = useMemo(
@@ -449,17 +452,45 @@ function TabelaPorProva({
           <tbody>
             {exibidas.map((q) => {
               const artigoAssunto = artigoAssuntoPorProvaEstudo(q);
+              const chaveLinha = chaveAlternativaColada(
+                { materia: q.materia, lei: q.cargo, artigo: q.id },
+                { prova: q.prova, questao: `Q${q.numero}` },
+              );
               return (
                 <tr key={q.id} className="border-b border-border/60 align-top">
                   <td className="whitespace-normal break-words py-1 pr-2">{rotuloProvaQuestaoEstudo(q)}</td>
                   <td className="whitespace-normal break-words py-1 pr-2">
-                    {artigoAssunto.texto}
-                    {artigoAssunto.estrela && (
-                      <span className="text-amber-600" title="Artigo que decide"> ★</span>
-                    )}
+                    <CelulaEditavelPorProva
+                      chaveLinha={chaveLinha}
+                      campo="artigo-assunto"
+                      rotulo={coluna}
+                      textoOriginal={artigoAssunto.texto}
+                      edicao={edicoesPorProva[chaveEdicaoPorProva(chaveLinha, "artigo-assunto")]}
+                    >
+                      {artigoAssunto.texto}
+                      {artigoAssunto.estrela && (
+                        <span className="text-amber-600" title="Artigo que decide"> ★</span>
+                      )}
+                    </CelulaEditavelPorProva>
                   </td>
-                  <td className="whitespace-normal break-words py-1 pr-2">{comandoDaQuestao(q.enunciado)}</td>
-                  <td className="whitespace-normal break-words py-1 pr-2 text-muted-foreground">{oQueFoiCobradoDiretoPorProvaEstudo(q)}</td>
+                  <td className="whitespace-normal break-words py-1 pr-2">
+                    <CelulaEditavelPorProva
+                      chaveLinha={chaveLinha}
+                      campo="comando"
+                      rotulo="Comando da questão"
+                      textoOriginal={comandoDaQuestao(q.enunciado)}
+                      edicao={edicoesPorProva[chaveEdicaoPorProva(chaveLinha, "comando")]}
+                    />
+                  </td>
+                  <td className="whitespace-normal break-words py-1 pr-2 text-muted-foreground">
+                    <CelulaEditavelPorProva
+                      chaveLinha={chaveLinha}
+                      campo="o-que-foi-cobrado"
+                      rotulo="O que foi cobrado"
+                      textoOriginal={oQueFoiCobradoDiretoPorProvaEstudo(q)}
+                      edicao={edicoesPorProva[chaveEdicaoPorProva(chaveLinha, "o-que-foi-cobrado")]}
+                    />
+                  </td>
                   <td className="break-words py-1">
                     <CelulaAlternativaEstudo q={q} />
                   </td>

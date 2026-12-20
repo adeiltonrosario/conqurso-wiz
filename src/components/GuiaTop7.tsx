@@ -48,6 +48,8 @@ import {
   useAlternativasColadas,
   type AlternativaColada,
 } from "@/lib/alternativas-coladas";
+import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
+import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import {
   ehMateriaJuridica,
   rotulosSecaoLeitura,
@@ -181,6 +183,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
   const [anoFiltro, setAnoFiltro] = useState<number | null>(null);
   const [ordem, setOrdem] = useState<OrdemTabelaPorProva>("decrescente");
   const alternativasColadas = useAlternativasColadas();
+  const edicoesPorProva = useEdicoesPorProva();
   const anos = anosDasLinhas(linhas);
   const linhasExibidas = filtrarOrdenarLinhas(linhas, anoFiltro, ordem);
   const media =
@@ -292,6 +295,21 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                         <span className="font-semibold">{l.gabarito ?? "—"}</span>
                       </td>
                       <td className="py-1 pr-2">
+                        <CelulaEditavelPorProva
+                          chaveLinha={chaveAlternativaColada(item, l)}
+                          campo="artigo-assunto"
+                          rotulo={rotulosSecaoLeitura(item.materia).coluna}
+                          textoOriginal={
+                            ehMateriaJuridica(item.materia)
+                              ? artigo.texto
+                              : subassuntoDaQuestao(item, l)
+                          }
+                          edicao={
+                            edicoesPorProva[
+                              chaveEdicaoPorProva(chaveAlternativaColada(item, l), "artigo-assunto")
+                            ]
+                          }
+                        >
                         {ehMateriaJuridica(item.materia) ? (
                           <>
                             <span className="block">
@@ -312,10 +330,36 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
                         ) : (
                           subassuntoDaQuestao(item, l) ?? "—"
                         )}
+                        </CelulaEditavelPorProva>
                       </td>
-                      <td className="py-1 pr-2">{comandoDaQuestao(item, l) ?? "—"}</td>
+                      <td className="py-1 pr-2">
+                        <CelulaEditavelPorProva
+                          chaveLinha={chaveAlternativaColada(item, l)}
+                          campo="comando"
+                          rotulo="Comando da questão"
+                          textoOriginal={comandoDaQuestao(item, l)}
+                          edicao={
+                            edicoesPorProva[
+                              chaveEdicaoPorProva(chaveAlternativaColada(item, l), "comando")
+                            ]
+                          }
+                        />
+                      </td>
                       <td className="py-1 pr-2 text-muted-foreground">
-                        {comoAcertarQuestao(item, l) ?? "—"}
+                        <CelulaEditavelPorProva
+                          chaveLinha={chaveAlternativaColada(item, l)}
+                          campo="o-que-foi-cobrado"
+                          rotulo="O que foi cobrado"
+                          textoOriginal={comoAcertarQuestao(item, l)}
+                          edicao={
+                            edicoesPorProva[
+                              chaveEdicaoPorProva(
+                                chaveAlternativaColada(item, l),
+                                "o-que-foi-cobrado",
+                              )
+                            ]
+                          }
+                        />
                       </td>
                       <td className="break-words py-1">
                         <CelulaAlternativaCorreta
