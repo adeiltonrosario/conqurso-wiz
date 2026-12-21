@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { Calculator, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, PenLine } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, PenLine, Pencil, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
@@ -15,6 +15,11 @@ import { useEstudos } from "@/lib/plano-edital";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { PARTE_DA_TELA, ROTA_DA_TELA, telaDaRota, type Tela } from "@/lib/navegacao";
 import { parteDaMateria } from "@/lib/leis-resumidas";
+import {
+  definirModeloTela,
+  EVENTO_SUMARIO_FILTROS,
+  useModeloTela,
+} from "@/lib/modelo-tela";
 
 /**
  * Botões do cabeçalho: 6 — Hoje, Leis, Áreas básicas, Redação, Treinar,
@@ -79,6 +84,9 @@ export function AppShell({
     edital.cargoAtivo ?? "",
   );
   const bloqueada = telaBloqueadaParaEstudoAtivo(pathname, modo);
+  const modelo = useModeloTela();
+  const [engrenagemAberta, setEngrenagemAberta] = useState(false);
+  const novo = modelo === "novo";
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -89,7 +97,7 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen pb-8">
+    <div className={novo ? "min-h-screen pb-24" : "min-h-screen pb-8"}>
       <header className="no-print sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 font-display text-sm font-bold tracking-tight">
@@ -102,6 +110,21 @@ export function AppShell({
             />
             Concurseiro <span className="text-accent">Inteligente</span>
           </Link>
+          <span className="flex items-center gap-1.5">
+            {novo && (
+              <>
+                <button type="button" aria-label="Sumário e filtros" title="Sumário e filtros"
+                  onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_SUMARIO_FILTROS))}
+                  className="rounded-full border border-border p-2 text-foreground">
+                  <Menu className="size-4" />
+                </button>
+                <button type="button" aria-label="Configurações e inclusão de conteúdo" title="Configurações"
+                  onClick={() => setEngrenagemAberta((v) => !v)}
+                  className="rounded-full border border-border p-2 text-foreground">
+                  <Settings className="size-4" />
+                </button>
+              </>
+            )}
           {user ? (
             <button
               type="button"
@@ -120,7 +143,35 @@ export function AppShell({
               entrar
             </Link>
           )}
+          </span>
         </div>
+        {novo && engrenagemAberta && (
+          <div className="mx-auto max-w-3xl px-4 pb-3">
+            <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm shadow">
+              <p className="font-bold">⚙️ Configurações</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Inclusão de conteúdo</p>
+              <Link to="/editais" onClick={() => setEngrenagemAberta(false)} className="block rounded-lg border border-border px-3 py-2">
+                Incluir edital e vincular leis às matérias
+              </Link>
+              <Link to="/inclusao" onClick={() => setEngrenagemAberta(false)} className="block rounded-lg border border-border px-3 py-2">
+                Incluir questões e provas
+              </Link>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Modelo da tela</p>
+              <button type="button" onClick={() => { definirModeloTela("atual"); setEngrenagemAberta(false); }}
+                className="block w-full rounded-lg border border-border px-3 py-2 text-left">
+                Voltar ao modelo atual
+              </button>
+            </div>
+          </div>
+        )}
+        {!novo && (
+          <div className="mx-auto max-w-3xl px-4 pb-2">
+            <button type="button" onClick={() => definirModeloTela("novo")}
+              className="rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground">
+              ⚙️ Usar o modelo novo (menu, rodapé de ícones e ☰)
+            </button>
+          </div>
+        )}
         <nav aria-label="Menu" className="mx-auto max-w-3xl px-4 pb-2">
           {/* Celular: duas fileiras de 3 botões grandes; tela maior: 6 numa fileira. */}
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
@@ -162,6 +213,20 @@ export function AppShell({
           )}
         </div>
       </main>
+      {novo && (
+        <footer aria-label="Comandos" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-border/70 bg-background/95 backdrop-blur">
+          <div className="mx-auto flex max-w-3xl items-center justify-around px-4 py-2">
+            <Link to="/" aria-label="Início" title="Início" className="rounded-full p-2.5"><Home className="size-6" /></Link>
+            <button type="button" aria-label="Voltar" title="Voltar" onClick={() => window.history.back()} className="rounded-full p-2.5"><ChevronLeft className="size-6" /></button>
+            <button type="button" aria-label="Avançar" title="Avançar" onClick={() => window.history.forward()} className="rounded-full p-2.5"><ChevronRight className="size-6" /></button>
+            <Link to="/trilha" aria-label="Aulas volante" title="Aulas volante" className="rounded-full p-2.5"><Headphones className="size-6" /></Link>
+            <Link to="/inclusao" aria-label="Incluir e editar conteúdo" title="Incluir e editar conteúdo" className="rounded-full p-2.5"><Pencil className="size-6" /></Link>
+            <button type="button" aria-label="Finalizar estudo" title="Finalizar estudo"
+              onClick={() => document.querySelector('[aria-label="Finalizar estudo"]')?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              className="rounded-full p-2.5"><Check className="size-6" /></button>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

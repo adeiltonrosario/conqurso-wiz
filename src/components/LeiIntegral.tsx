@@ -34,6 +34,7 @@ import { OrigemCobranca, SeloIncidencia, useIncidenciaDaNorma } from "@/componen
 import { AnotacaoArtigo } from "@/components/AnotacaoArtigo";
 import { estrelasDoArtigo, salvarEstrelas, useAnotacoes } from "@/lib/anotacoes-lei";
 import { definirLeiAtual } from "@/lib/tempo-estudo";
+import { EVENTO_SUMARIO_FILTROS, useModeloTela } from "@/lib/modelo-tela";
 import {
   artigosDoCapitulo,
   artigosDosAssuntos,
@@ -411,6 +412,13 @@ export function LeiIntegralPainel({
   onAlternarMarcado: (trecho: string) => void;
   onCarregado?: (lei: LeiIntegralTipo) => void;
 }) {
+  const modeloTela = useModeloTela();
+  const [sumarioAberto, setSumarioAberto] = useState(false);
+  useEffect(() => {
+    const alternar = () => setSumarioAberto((v) => !v);
+    window.addEventListener(EVENTO_SUMARIO_FILTROS, alternar);
+    return () => window.removeEventListener(EVENTO_SUMARIO_FILTROS, alternar);
+  }, []);
   const [termo, setTermo] = useState("");
   const [faixa, setFaixa] = useState("");
   const [soMarcados, setSoMarcados] = useState(false);
@@ -945,7 +953,14 @@ export function LeiIntegralPainel({
 
       {carregado && (
         <>
-          <div className="space-y-2">
+          {modeloTela === "novo" && (
+            <button type="button" aria-expanded={sumarioAberto}
+              onClick={() => setSumarioAberto((v) => !v)}
+              className="flex w-full items-center justify-between rounded-lg border border-border bg-secondary/40 px-3 py-2 text-sm font-bold">
+              <span>☰ Sumário e filtros</span><span>{sumarioAberto ? "▴" : "▾"}</span>
+            </button>
+          )}
+          <div className={modeloTela === "novo" && !sumarioAberto ? "hidden" : "space-y-2"}>
             <div role="group" aria-label="Modo de leitura" className="flex flex-wrap gap-1.5">
               {([
                 ["todos", "Todos os artigos"],
@@ -1096,7 +1111,7 @@ export function LeiIntegralPainel({
             )}
           </div>
 
-          {artigos.length > 0 && (
+          {artigos.length > 0 && (modeloTela !== "novo" || sumarioAberto) && (
             <Sumario
               arvore={arvore}
               marcados={marcados}
