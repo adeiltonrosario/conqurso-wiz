@@ -34,7 +34,19 @@ export function lerLeituras(): Leitura[] {
 
 function salvar(leituras: Leitura[]) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(KEY, JSON.stringify(leituras.slice(0, 40)));
+  // Resumo enxuto e teto menor: leituras pesadas estouravam a cota
+  // do aparelho e o aviso de armazenamento cheio aparecia na tela.
+  const enxutas = leituras
+    .slice(0, 20)
+    .map((l) => ({ ...l, resumo: (l.resumo ?? "").slice(0, 1500) }));
+  for (const teto of [20, 10, 5, 1]) {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(enxutas.slice(0, teto)));
+      break;
+    } catch {
+      // aparelho cheio: tenta guardar menos, nunca quebra a tela
+    }
+  }
   window.dispatchEvent(new Event("leituras:mudou"));
 }
 

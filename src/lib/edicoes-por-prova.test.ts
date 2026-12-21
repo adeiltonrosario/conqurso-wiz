@@ -3,6 +3,7 @@ import {
   chaveEdicaoPorProva,
   definirEdicaoPorProva,
   parseEdicoesPorProva,
+  mesclarEdicoesPorProva,
   removerEdicaoPorProva,
   textoExibidoPorProva,
   validarEdicaoPorProva,
@@ -25,12 +26,30 @@ describe("edições das colunas Por prova (pedido 20/12/2026)", () => {
       texto: "comando dele",
       editado: true,
     });
-    mapa = removerEdicaoPorProva(mapa, "linha|comando");
+    mapa = removerEdicaoPorProva(mapa, "linha|comando", 2);
     expect(textoExibidoPorProva(mapa["linha|comando"], "automático")).toEqual({
       texto: "automático",
       editado: false,
     });
     expect(textoExibidoPorProva(undefined, null)).toBeNull();
+  });
+
+  it("apagar não ressuscita da nuvem: lápide mais nova manda na fusão", () => {
+    const nuvem = definirEdicaoPorProva({}, "linha|comando", "texto dele", 1);
+    const aparelho = removerEdicaoPorProva(nuvem, "linha|comando", 5);
+    const fundido = mesclarEdicoesPorProva(aparelho, nuvem);
+    expect(textoExibidoPorProva(fundido["linha|comando"], "automático")).toEqual({
+      texto: "automático",
+      editado: false,
+    });
+    // E edição mais nova na nuvem continua mandando.
+    const nuvemNova = definirEdicaoPorProva({}, "linha|comando", "novo", 9);
+    expect(mesclarEdicoesPorProva(aparelho, nuvemNova)["linha|comando"]?.texto).toBe("novo");
+    const sync = readFileSync("src/lib/sync.ts", "utf8");
+    expect(sync).toContain("mesclarEdicoesPorProva");
+    expect(sync).toContain("liberarEspacoLocal");
+    const leituras = readFileSync("src/lib/leituras.ts", "utf8");
+    expect(leituras).toContain("slice(0, 1500)");
   });
 
   it("valida vazio e descarta registro malformado da nuvem", () => {

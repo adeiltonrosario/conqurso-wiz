@@ -3,6 +3,7 @@ import { CHAVES, carregarEstado, salvarEstado, type ChaveEstado } from "./sync.f
 import { migrarAnexosParaNuvem } from "./anexos-store";
 import { limparAcervoLocal, limparAcervoNaNuvem } from "./limpeza-acervo";
 import { compactarEstudosJson } from "./plano-edital";
+import { mesclarEdicoesPorProva, parseEdicoesPorProva } from "./edicoes-por-prova";
 
 /**
  * Sincroniza o estado de estudo (acervo, revisão, leituras e trilha) entre o
@@ -113,8 +114,30 @@ export function SincronizaEstado() {
                 ? compactarEstudosJson(remotoBruto)
                 : remotoBruto;
             const local = window.localStorage.getItem(MAPA[chave].storage);
-            if (!vazio(remoto)) {
-              window.localStorage.setItem(MAPA[chave].storage, remoto!);
+            if (chave === "edicoes-por-prova" && (remoto || local)) {
+              // Registro a registro, o mais novo manda — apagar no
+              // aparelho não pode ser desfeito pela cópia da nuvem.
+              const fundido = JSON.stringify(
+                mesclarEdicoesPorProva(
+                  parseEdicoesPorProva(local),
+                  parseEdicoesPorProva(remoto),
+                ),
+              );
+              try {
+                window.localStorage.setItem(MAPA[chave].storage, fundido);
+              } catch {
+                liberarEspacoLocal();
+                window.localStorage.setItem(MAPA[chave].storage, fundido);
+              }
+              window.dispatchEvent(new Event(MAPA[chave].evento));
+              if (fundido !== remoto) await salvarEstado({ data: { chave, json: fundido } });
+            } else if (!vazio(remoto)) {
+              try {
+                window.localStorage.setItem(MAPA[chave].storage, remoto!);
+              } catch {
+                liberarEspacoLocal();
+                window.localStorage.setItem(MAPA[chave].storage, remoto!);
+              }
               window.dispatchEvent(new Event(MAPA[chave].evento));
             } else if (!vazio(local)) {
               // Primeira entrada: migra o que já existia no aparelho para a conta.
@@ -145,6 +168,21 @@ export function SincronizaEstado() {
   }, []);
 
   return null;
+}
+
+/**
+ * Libera espaço no aparelho soltando cópias locais pesadas que já
+ * estão na nuvem da conta (respostas da IA e incidência): voltam
+ * na próxima sincronização. Nunca apaga plano, edição ou alerta.
+ */
+export function liberarEspacoLocal() {
+  for (const storage of ["concurseiro:respostas-ia", "concurseiro:incidencia"]) {
+    try {
+      window.localStorage.removeItem(storage);
+    } catch {
+      // sem espaço nem para apagar: segue
+    }
+  }
 }
 
 export function limparEstadoLocal() {

@@ -19,6 +19,8 @@ export type CampoPorProva = "artigo-assunto" | "comando" | "o-que-foi-cobrado";
 export type EdicaoPorProva = {
   texto: string;
   atualizadoEm: number;
+  /** Lápide: apagada pelo dono — impede a nuvem de ressuscitar. */
+  apagado?: boolean;
 };
 
 /** Mapa "chave da linha|campo" → texto alterado pelo dono. */
@@ -46,9 +48,27 @@ export function definirEdicaoPorProva(
   return { ...mapa, [chave]: { texto: texto.trim(), atualizadoEm: agora } };
 }
 
-export function removerEdicaoPorProva(mapa: EdicoesPorProva, chave: string): EdicoesPorProva {
-  const { [chave]: _removida, ...resto } = mapa;
-  return resto;
+export function removerEdicaoPorProva(
+  mapa: EdicoesPorProva,
+  chave: string,
+  agora: number = Date.now(),
+): EdicoesPorProva {
+  // Lápide com hora: sem ela, a sincronização trazia a alteração de
+  // volta da nuvem e o "Apagar alteração" não restaurava o original.
+  return { ...mapa, [chave]: { texto: "", atualizadoEm: agora, apagado: true } };
+}
+
+/** Funde aparelho e nuvem registro a registro: o mais novo manda. */
+export function mesclarEdicoesPorProva(
+  local: EdicoesPorProva,
+  remoto: EdicoesPorProva,
+): EdicoesPorProva {
+  const fundido: EdicoesPorProva = { ...remoto };
+  for (const [chave, registro] of Object.entries(local)) {
+    const daNuvem = fundido[chave];
+    if (!daNuvem || registro.atualizadoEm >= daNuvem.atualizadoEm) fundido[chave] = registro;
+  }
+  return fundido;
 }
 
 /** Lê o mapa gravado (JSON), descartando registros malformados. */
@@ -63,7 +83,8 @@ export function parseEdicoesPorProva(json: string | null): EdicoesPorProva {
         registro &&
         typeof registro === "object" &&
         typeof (registro as EdicaoPorProva).texto === "string" &&
-        (registro as EdicaoPorProva).texto.trim() &&
+        ((registro as EdicaoPorProva).texto.trim() ||
+          (registro as EdicaoPorProva).apagado === true) &&
         typeof (registro as EdicaoPorProva).atualizadoEm === "number"
       ) {
         mapa[chave] = registro as EdicaoPorProva;
@@ -80,23 +101,29 @@ export function lerEdicoesPorProva(): EdicoesPorProva {
   return parseEdicoesPorProva(window.localStorage.getItem(KEY));
 }
 
-function gravarEdicoesPorProva(mapa: EdicoesPorProva) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(KEY, JSON.stringify(mapa));
+function gravarEdicoesPorProva(mapa: EdicoesPorProva): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(mapa));
+  } catch {
+    return false;
+  }
   window.dispatchEvent(new Event(EVENTO));
+  return true;
 }
 
 /** Salva a alteração da coluna. Retorna null, ou o problema. */
 export function salvarEdicaoPorProva(chave: string, texto: string): string | null {
   const problema = validarEdicaoPorProva(texto);
   if (problema) return problema;
-  gravarEdicoesPorProva(definirEdicaoPorProva(lerEdicoesPorProva(), chave, texto));
+  if (!gravarEdicoesPorProva(definirEdicaoPorProva(lerEdicoesPorProva(), chave, texto)))
+    return "Armazenamento do aparelho cheio — não salvou. Apague algo e tente de novo.";
   return null;
 }
 
 /** Apaga a alteração (volta o conteúdo original da coluna). */
-export function apagarEdicaoPorProva(chave: string) {
-  gravarEdicoesPorProva(removerEdicaoPorProva(lerEdicoesPorProva(), chave));
+export function apagarEdicaoPorProva(chave: string): boolean {
+  return gravarEdicoesPorProva(removerEdicaoPorProva(lerEdicoesPorProva(), chave));
 }
 
 /**
@@ -115,7 +142,12 @@ export function textoExibidoPorProva(
 export function useEdicoesPorProva() {
   const [mapa, setMapa] = useState<EdicoesPorProva>({});
   useEffect(() => {
-    const ler = () => setMapa(lerEdicoesPorProva());
+    const ler = () =>
+      setMapa(
+        Object.fromEntries(
+          Object.entries(lerEdicoesPorProva()).filter(([, r]) => !r.apagado && r.texto.trim()),
+        ),
+      );
     ler();
     window.addEventListener(EVENTO, ler);
     window.addEventListener("storage", ler);

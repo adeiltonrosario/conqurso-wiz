@@ -56,7 +56,10 @@ export function CelulaEditavelPorProva({
   function apagar() {
     if (!window.confirm(`Apagar a sua alteração de "${rotulo}" e voltar o conteúdo original?`))
       return;
-    apagarEdicaoPorProva(chave);
+    if (!apagarEdicaoPorProva(chave)) {
+      toast.error("Armazenamento do aparelho cheio — não apagou.");
+      return;
+    }
     setEditando(false);
     toast.success("Alteração apagada — voltou o conteúdo original.");
   }
