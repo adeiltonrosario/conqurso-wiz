@@ -845,6 +845,15 @@ function QuestoesPage() {
       <AbasGrupo abas={ABAS_TREINAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
       <FiltroConcurso compacto />
+      {/* Treinar simples e direta (21/12/2026): "Para onde ir", buscar por
+          link e o banco de questões ficam ocultos nos bastidores, fechados.
+          Nada é apagado: abrir "Bastidores" mostra os três blocos, inclusive
+          os botões de importar os Cadernos Muse para a nuvem. */}
+      <details className="rounded-xl border border-border bg-card px-4 py-3 shadow-card">
+        <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
+          Bastidores — para onde ir, buscar questões por link e banco de questões
+        </summary>
+        <div className="space-y-3 pt-3">
       <DirecaoPlano tela="treinar" dia={diaHoje} />
 
       <QuestoesPorLink
@@ -987,26 +996,30 @@ function QuestoesPage() {
           </div>
         )}
       </section>
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
-        <div className="flex gap-2">
-          {GRUPOS.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => {
-                setGrupo(g);
-                setMateria(materiasPorGrupo(edital, g)[0] ?? "");
-              }}
-              className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-                grupo === g
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground"
-              }`}
-            >
-              {g}
-            </button>
-          ))}
         </div>
+      </details>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+        {/* Único botão seletor (21/12/2026): Geral e Específico num seletor
+            só, no lugar dos dois botões lado a lado. */}
+        <label className="block">
+          <span className="text-xs font-semibold text-muted-foreground">Conhecimento</span>
+          <select
+            aria-label="Conhecimento"
+            value={grupo}
+            onChange={(e) => {
+              const g = e.target.value as (typeof GRUPOS)[number];
+              setGrupo(g);
+              setMateria(materiasPorGrupo(edital, g)[0] ?? "");
+            }}
+            className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm font-semibold"
+          >
+            {GRUPOS.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </label>
 
         {semMaterias ? (
           <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
