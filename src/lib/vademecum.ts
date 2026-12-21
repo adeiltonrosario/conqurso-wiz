@@ -80,8 +80,18 @@ function partirCorpo(corpo: string) {
  * após TÍTULO/CAPÍTULO/Seção ou tudo em maiúsculas) e referência cruzada
  * ("Aplica-se o disposto no Art. ..." termina em artigo/preposição).
  */
+// No texto salvo da lei o título pode vir colado no ponto final do artigo
+// anterior, sem espaço ("sexta parte.Falso reconhecimento de firma ou letra
+// Art. 300"), por isso o espaço após a pontuação (e antes do "Art.") é
+// opcional aqui.
 const RE_CANDIDATA_RUBRICA =
-  /(^|\n|(?<=[.;:)\]])\s+)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\n\s*Art(?:igo)?\.?\s*\d|\s+Art(?:igo)?\.?\s*\d)/g;
+  /(^|\n|(?<=[.;:)\]])\s*)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\n\s*Art(?:igo)?\.?\s*\d|\s*Art(?:igo)?\.?\s*\d)/g;
+// Anotação da fonte que chega sem parênteses grudada na rubrica
+// ("...de 2012) Vigência Falsidade ideológica Art. 299"): descarta a
+// anotação quando a rubrica vem logo depois, com maiúscula. Título legítimo
+// como "Vigência da lei" não é tocado (depois vem minúscula).
+const RE_ANOTACAO_DA_FONTE =
+  /^(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/;
 const RE_HIERARQUIA_SOZINHA =
   /^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|SUBSE[ÇC][ÃA]O|LIVRO|PARTE)\s+([IVXLCDM]+|[ÚU]NIC[OA])\s*$/i;
 const FIM_QUE_NAO_E_RUBRICA =
@@ -107,7 +117,7 @@ function ehRubrica(frase: string, antes: string) {
 
 function extrairRubricas(texto: string) {
   return texto.replace(RE_CANDIDATA_RUBRICA, (inteiro, prefixo: string, frase: string, offset: number) => {
-    const limpa = limpar(frase);
+    const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
     if (!ehRubrica(limpa, texto.slice(0, offset))) return inteiro;
     return `${prefixo}[[rubrica:${limpa}]]`;
   });

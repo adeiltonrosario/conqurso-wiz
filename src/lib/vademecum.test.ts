@@ -37,6 +37,32 @@ describe("lerVadeMecum — título do artigo (rubrica) vai para o artigo dele", 
     expect(artigos[2]!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
   });
 
+  it("formato salvo do CP arts. 298 a 301: título colado no ponto final e anotação Vigência grudada", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "Art. 298 Falsificar, no todo ou em parte, documento particular: Pena - reclusão, de um a cinco anos, e multa. (Redação dada pela Lei nº 12.737, de 2012) Vigência Falsidade ideológica Art. 299 Omitir, em documento público ou particular, declaração que dele devia constar: Pena - reclusão, de um a cinco anos, e multa. Parágrafo único - Se o agente é funcionário público, aumenta-se a pena de sexta parte.Falso reconhecimento de firma ou letra Art. 300 Reconhecer, como verdadeira, no exercício de função pública, firma ou letra que não seja: Pena - reclusão, de um a cinco anos, e multa, se o documento é público ou particular.Certidão ou atestado ideologicamente falso Art. 301 Atestar ou certificar falsamente, em razão de função pública, fato ou circunstância: Pena - detenção, de dois meses a um ano.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos.map((a) => a.referencia)).toEqual(["Art. 298", "Art. 299", "Art. 300", "Art. 301"]);
+    expect(artigos[0]!.rubrica).toBeUndefined();
+    expect(artigos[0]!.texto).not.toContain("Vigência");
+    expect(artigos[0]!.texto).not.toContain("Falsidade ideológica");
+    expect(artigos[1]!.rubrica).toBe("Falsidade ideológica");
+    expect(artigos[1]!.paragrafos!.join(" ")).not.toContain("Falso reconhecimento");
+    expect(artigos[2]!.rubrica).toBe("Falso reconhecimento de firma ou letra");
+    expect(artigos[2]!.texto).not.toContain("Certidão ou atestado");
+    expect(artigos[3]!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
+  });
+
+  it("título legítimo Vigência da lei não perde a primeira palavra", () => {
+    const texto = [
+      "LEI Nº 9.999, DE 1 DE JANEIRO DE 2020",
+      "Art. 1º Esta Lei dispõe sobre o assunto. Vigência da lei Art. 2º Esta Lei entra em vigor na data de sua publicação.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos[1]!.rubrica).toBe("Vigência da lei");
+  });
+
   it("formato com linhas: rubrica do primeiro artigo após capítulo e subtítulo", () => {
     const texto = [
       "CÓDIGO PENAL",
