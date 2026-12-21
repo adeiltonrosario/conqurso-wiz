@@ -252,6 +252,8 @@ ${data.contexto ? `Conteúdo cadastrado pelo candidato (edital/leis):\n${data.co
 
 export type ArtigoIntegral = {
   referencia: string;
+  /** Título do artigo (rubrica) que vem antes dele na lei, ex.: "Falso reconhecimento de firma ou letra" (CP, art. 300). */
+  rubrica?: string;
   texto: string;
   paragrafos?: string[];
   /** Hierarquia do dispositivo, para o sumário em árvore. */

@@ -1008,6 +1008,9 @@ export function LeisEstudoEsboco({
                     </div>
                     {!marca.oculto && (
                       <>
+                        {a.rubrica && (
+                          <span className="block text-center font-bold">{a.rubrica}</span>
+                        )}
                         <span className="whitespace-pre-wrap">{a.texto}</span>
                         {(a.paragrafos ?? []).map((p, j) => (
                           <span key={j} className="block whitespace-pre-wrap">

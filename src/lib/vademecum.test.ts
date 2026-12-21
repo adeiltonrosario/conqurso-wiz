@@ -19,3 +19,65 @@ describe("lerVadeMecum — incisos romanos longos separam", () => {
     ]);
   });
 });
+
+describe("lerVadeMecum — título do artigo (rubrica) vai para o artigo dele", () => {
+  it("CP arts. 299 a 301 achatados: título não fica grudado no artigo anterior", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "Art. 299 Omitir, em documento público ou particular, declaração que dele devia constar, com o fim de prejudicar direito: Pena - reclusão, de um a cinco anos, e multa, se o documento é público. Parágrafo único - Se o agente é funcionário público, aumenta-se a pena de sexta parte. Falso reconhecimento de firma ou letra Art. 300 Reconhecer, como verdadeira, no exercício de função pública, firma ou letra que não seja: Pena - reclusão, de um a cinco anos, e multa, se o documento é público. Certidão ou atestado ideologicamente falso Art. 301 Atestar ou certificar falsamente, em razão de função pública, fato ou circunstância: Pena - detenção, de dois meses a um ano.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos.map((a) => a.referencia)).toEqual(["Art. 299", "Art. 300", "Art. 301"]);
+    expect(artigos[0]!.rubrica).toBeUndefined();
+    expect(artigos[0]!.texto).not.toContain("Falso reconhecimento");
+    expect(artigos[0]!.paragrafos!.join(" ")).not.toContain("Falso reconhecimento");
+    expect(artigos[1]!.rubrica).toBe("Falso reconhecimento de firma ou letra");
+    expect(artigos[1]!.texto).toContain("Reconhecer, como verdadeira");
+    expect(artigos[1]!.texto).not.toContain("Certidão ou atestado");
+    expect(artigos[2]!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
+  });
+
+  it("formato com linhas: rubrica do primeiro artigo após capítulo e subtítulo", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "TÍTULO X",
+      "DOS CRIMES CONTRA A FÉ PÚBLICA",
+      "CAPÍTULO III",
+      "DA FALSIDADE DOCUMENTAL",
+      "Falsificação de documento público",
+      "Art. 297 Falsificar, no todo ou em parte, documento público: Pena - reclusão, de dois a seis anos, e multa.",
+      "Falsificação de documento particular",
+      "Art. 298 Falsificar, no todo ou em parte, documento particular: Pena - reclusão, de um a cinco anos, e multa.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos[0]!.rubrica).toBe("Falsificação de documento público");
+    expect(artigos[0]!.capitulo_lei).toContain("FALSIDADE DOCUMENTAL");
+    expect(artigos[0]!.texto).not.toContain("Falsificação de documento particular");
+    expect(artigos[1]!.rubrica).toBe("Falsificação de documento particular");
+  });
+
+  it("capítulo sem rubrica: subtítulo não é roubado como título do artigo", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "CAPÍTULO I",
+      "DOS CRIMES CONTRA A VIDA",
+      "Art. 121 Matar alguem: Pena - reclusão, de seis a vinte anos.",
+      "Art. 122 Induzir ou instigar alguém a suicidar-se: Pena - reclusão, de dois a seis anos.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos[0]!.rubrica).toBeUndefined();
+    expect(artigos[0]!.capitulo_lei).toContain("CRIMES CONTRA A VIDA");
+    expect(artigos[1]!.rubrica).toBeUndefined();
+  });
+
+  it("referência cruzada dentro do artigo não vira título", () => {
+    const texto = [
+      "LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990",
+      "Art. 1º Esta Lei institui o regime jurídico dos servidores. Aplica-se o disposto no Art. 2º desta Lei aos casos omissos.",
+      "Art. 2º Para os efeitos desta Lei, servidor é a pessoa legalmente investida em cargo público.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos[0]!.texto).toContain("Aplica-se o disposto no");
+    expect(artigos[1]!.rubrica).toBeUndefined();
+  });
+});

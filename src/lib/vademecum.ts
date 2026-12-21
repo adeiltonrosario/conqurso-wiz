@@ -11,12 +11,14 @@ export type LeiDoPdf = {
 
 const RE_MARCADOR = new RegExp(
   [
+    // título do artigo (rubrica), marcado por extrairRubricas
+    "(?<rubrica>\\[\\[rubrica:[^\\]]+\\]\\])",
     // lei / código / constituição
     "(?<lei>CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4})?)",
     // hierarquia
-    "(?<titulo>T[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Se[çc][ãa]o|Art)|$))",
-    "(?<capitulo>CAP[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:Se[çc][ãa]o|Art|T[ÍI]TULO)|$))",
-    "(?<secao>Se[çc][ãa]o\\s+(?:[IVXLCDM]+|[ÚU]NICA)\\b[^§]{0,100}?(?=\\s+(?:Art|CAP[ÍI]TULO|T[ÍI]TULO)|$))",
+    "(?<titulo>T[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Se[çc][ãa]o|Art|\\[\\[rubrica:)|$))",
+    "(?<capitulo>CAP[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:Se[çc][ãa]o|Art|T[ÍI]TULO|\\[\\[rubrica:)|$))",
+    "(?<secao>Se[çc][ãa]o\\s+(?:[IVXLCDM]+|[ÚU]NICA)\\b[^§]{0,100}?(?=\\s+(?:Art|CAP[ÍI]TULO|T[ÍI]TULO|\\[\\[rubrica:)|$))",
     // artigo
     "(?<artigo>Art(?:igo)?\\.?\\s*\\d+[º°]?(?:-[A-Z])?)",
   ].join("|"),
@@ -69,17 +71,61 @@ function partirCorpo(corpo: string) {
   return { texto: caput, paragrafos: resto };
 }
 
+/**
+ * Título do artigo (rubrica): frase curta que a lei põe ANTES do "Art. N"
+ * (ex.: "Falso reconhecimento de firma ou letra" antes do art. 300 do CP).
+ * Sem separar, ela fica grudada no fim do artigo anterior. Aqui ela vira
+ * marca [[rubrica:...]] para o parser ligá-la ao artigo seguinte.
+ * Guardas para não roubar texto: subtítulo de capítulo/seção (linha logo
+ * após TÍTULO/CAPÍTULO/Seção ou tudo em maiúsculas) e referência cruzada
+ * ("Aplica-se o disposto no Art. ..." termina em artigo/preposição).
+ */
+const RE_CANDIDATA_RUBRICA =
+  /(^|\n|(?<=[.;:)\]])\s+)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\n\s*Art(?:igo)?\.?\s*\d|\s+Art(?:igo)?\.?\s*\d)/g;
+const RE_HIERARQUIA_SOZINHA =
+  /^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|SUBSE[ÇC][ÃA]O|LIVRO|PARTE)\s+([IVXLCDM]+|[ÚU]NIC[OA])\s*$/i;
+const FIM_QUE_NAO_E_RUBRICA =
+  /\b(o|a|os|as|um|uma|do|da|dos|das|no|na|nos|nas|ao|à|aos|às|pelo|pela|de|em|que|se|e)$/i;
+
+function ehRubrica(frase: string, antes: string) {
+  const palavras = frase.split(/\s+/);
+  if (palavras.length > 9) return false;
+  if (/\d/.test(frase)) return false;
+  if (FIM_QUE_NAO_E_RUBRICA.test(frase)) return false;
+  if (/^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|PARTE|LIVRO|Art|Pena|Par[áa]grafo|Vide|Cap[íi]tulo|T[íi]tulo)\b/.test(frase))
+    return false;
+  // Subtítulo de hierarquia costuma vir todo em maiúsculas; rubrica, não.
+  const letras = frase.replace(/[^A-Za-zÀ-ú]/g, "");
+  const maiusculas = frase.replace(/[^A-ZÀ-Ú]/g, "").length;
+  if (letras.length > 3 && maiusculas / letras.length > 0.8) return false;
+  // Linha logo depois de "CAPÍTULO III" sozinho é o subtítulo do capítulo.
+  const linhasAntes = antes.split("\n").map((l) => l.trim()).filter(Boolean);
+  const ultima = linhasAntes[linhasAntes.length - 1] ?? "";
+  if (RE_HIERARQUIA_SOZINHA.test(ultima)) return false;
+  return true;
+}
+
+function extrairRubricas(texto: string) {
+  return texto.replace(RE_CANDIDATA_RUBRICA, (inteiro, prefixo: string, frase: string, offset: number) => {
+    const limpa = limpar(frase);
+    if (!ehRubrica(limpa, texto.slice(0, offset))) return inteiro;
+    return `${prefixo}[[rubrica:${limpa}]]`;
+  });
+}
+
 export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
-  const texto = semMarcasDePagina(textoBruto.replace(/\r/g, ""));
+  const texto = extrairRubricas(semMarcasDePagina(textoBruto.replace(/\r/g, "")));
   const leis: LeiDoPdf[] = [];
 
   let leiAtual = "";
   let titulo = "";
   let capitulo = "";
   let secao = "";
+  let rubrica = "";
 
   type Bruto = {
     referencia: string;
+    rubrica: string;
     inicio: number;
     lei: string;
     titulo: string;
@@ -93,11 +139,14 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   let m: RegExpExecArray | null;
   while ((m = RE_MARCADOR.exec(texto))) {
     const g = m.groups ?? {};
-    if (g["lei"]) {
+    if (g["rubrica"]) {
+      rubrica = limpar(g["rubrica"].replace(/^\[\[rubrica:|\]\]$/g, ""));
+    } else if (g["lei"]) {
       leiAtual = limpar(g["lei"]);
       titulo = "";
       capitulo = "";
       secao = "";
+      rubrica = "";
     } else if (g["titulo"]) {
       titulo = limpar(g["titulo"]);
       capitulo = "";
@@ -112,12 +161,14 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
         referencia: limpar(g["artigo"])
           .replace(/^Artigo/i, "Art.")
           .replace(/^Art\s/i, "Art. "),
+        rubrica,
         inicio: m.index,
         lei: leiAtual || "Legislação anexada",
         titulo,
         capitulo,
         secao,
       });
+      rubrica = "";
     }
     cortes.push(m.index);
   }
@@ -141,6 +192,7 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     }
     lei.artigos.push({
       referencia: b.referencia,
+      ...(b.rubrica ? { rubrica: b.rubrica } : {}),
       texto: caput,
       paragrafos,
       titulo: b.titulo,
@@ -266,7 +318,7 @@ export function artigosDosAssuntos(
   const casados = new Set<number>();
   const encontrados = artigos.filter((a) => {
     const alvo = semAcento(
-      `${a.titulo ?? ""} ${a.capitulo_lei ?? ""} ${a.secao ?? ""} ${a.texto} ${(a.paragrafos ?? []).join(" ")}`,
+      `${a.titulo ?? ""} ${a.capitulo_lei ?? ""} ${a.secao ?? ""} ${a.rubrica ?? ""} ${a.texto} ${(a.paragrafos ?? []).join(" ")}`,
     );
     let bate = false;
     listas.forEach((termos, i) => {

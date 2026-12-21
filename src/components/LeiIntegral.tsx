@@ -196,7 +196,7 @@ function TextoOcultavel({
 function combina(a: ArtigoIntegral, termo: string) {
   const t = termo.trim().toLowerCase();
   if (t.length < 2) return true;
-  return `${a.referencia} ${a.texto} ${(a.paragrafos ?? []).join(" ")}`.toLowerCase().includes(t);
+  return `${a.referencia} ${a.rubrica ?? ""} ${a.texto} ${(a.paragrafos ?? []).join(" ")}`.toLowerCase().includes(t);
 }
 
 const idArtigo = (a: ArtigoIntegral, i: number) =>
@@ -1277,6 +1277,11 @@ export function LeiIntegralPainel({
                                   </p>
                                 ) : (
                                   <>
+                                    {a.rubrica && (
+                                      <p className="mt-1.5 text-center text-sm font-bold">
+                                        {a.rubrica}
+                                      </p>
+                                    )}
                                     <p className="mt-1.5 text-sm leading-relaxed">
                                       <TextoOcultavel
                                         texto={a.texto}

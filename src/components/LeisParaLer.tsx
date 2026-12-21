@@ -174,6 +174,9 @@ export function LeisParaLer({ materias }: { materias: string[] }) {
                                         key={`${a.referencia}-${i}`}
                                         className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
                                       >
+                                        {a.rubrica && (
+                                          <span className="block text-center font-bold">{a.rubrica}</span>
+                                        )}
                                         <strong className="text-primary">{a.referencia}</strong>{" "}
                                         <span className="whitespace-pre-wrap">{a.texto}</span>
                                         {(a.paragrafos ?? []).map((p, j) => (
