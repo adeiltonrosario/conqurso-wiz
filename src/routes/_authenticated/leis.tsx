@@ -403,12 +403,16 @@ function LeisPage() {
    * Lista de artigos (Leis) ou assuntos (Áreas básicas) da matéria
    * selecionada — só aparece dentro da parte dela, quando selecionada.
    */
-  const listaDaMateriaSelecionada = (parte: ParteLeitura) =>
-    materiaSelecionada && parteSelecionada === parte && artigosCobrados.length > 0 ? (
-      <div className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
-        <h3 className="font-display text-sm font-bold">
-          {rotulosSecaoLeitura(materiaSelecionada).titulo}
-        </h3>
+  const listaDaMateriaSelecionada = (parte: ParteLeitura) => {
+    if (!(materiaSelecionada && parteSelecionada === parte && artigosCobrados.length > 0))
+      return null;
+    const conteudo = (
+      <div className="space-y-2">
+        {parte !== "leis" && (
+          <h3 className="font-display text-sm font-bold">
+            {rotulosSecaoLeitura(materiaSelecionada).titulo}
+          </h3>
+        )}
         <p className="text-xs text-muted-foreground">
           Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
         </p>
@@ -471,7 +475,20 @@ function LeisPage() {
           </p>
         )}
       </div>
-    ) : null;
+    );
+    // Artigos cobrados em colapso fechado (21/12/2026): ocupa menos
+    // espaço; toque no título abre e fecha. Áreas básicas seguem abertas.
+    return parte === "leis" ? (
+      <details className="rounded-lg border border-border bg-secondary/40">
+        <summary className="cursor-pointer p-3 font-display text-sm font-bold">
+          {rotulosSecaoLeitura(materiaSelecionada).titulo} — toque para abrir e fechar
+        </summary>
+        <div className="px-3 pb-3">{conteudo}</div>
+      </details>
+    ) : (
+      <div className="rounded-lg border border-border bg-secondary/40 p-3">{conteudo}</div>
+    );
+  };
 
   return (
     <AppShell
@@ -499,7 +516,13 @@ function LeisPage() {
       >
         {cabecalhoDaParte("leis")}
         {materiasPorParte.leis.length > 0 && botoesDeMaterias("leis")}
-        <div className="space-y-2">
+        {/* Oculta atrás de bastidores (21/12/2026): é só onde as leis
+            estão anexadas com os links — nada apagado. */}
+        <details className="rounded-lg border border-border">
+          <summary className="cursor-pointer p-3 text-sm font-semibold">
+            Bastidores — matérias com leis no edital (links das leis)
+          </summary>
+          <div className="space-y-2 px-3 pb-3">
           <Label>Matérias com leis no edital</Label>
           {comLeis.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
@@ -592,7 +615,8 @@ function LeisPage() {
               })}
             </ul>
           )}
-        </div>
+          </div>
+        </details>
 
         {listaDaMateriaSelecionada("leis")}
 

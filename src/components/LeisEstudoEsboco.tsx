@@ -377,7 +377,13 @@ export function LeisEstudoEsboco({
           })}
         </div>
 
-        <div className="space-y-2">
+        {/* Oculta atrás de bastidores (21/12/2026), igual à VUNESP:
+            é só onde as leis estão anexadas com os links. */}
+        <details className="rounded-lg border border-border">
+          <summary className="cursor-pointer p-3 text-sm font-semibold">
+            Bastidores — matérias com leis no edital (links das leis)
+          </summary>
+          <div className="space-y-2 px-3 pb-3">
           <Label>Matérias com leis no edital</Label>
           <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
             {materias.map((m) => {
@@ -455,7 +461,8 @@ export function LeisEstudoEsboco({
               );
             })}
           </ul>
-        </div>
+          </div>
+        </details>
 
         {listaMateria(materia)}
 

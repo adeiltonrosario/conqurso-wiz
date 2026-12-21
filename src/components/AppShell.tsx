@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, PenLine, Pencil, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +20,13 @@ import {
   EVENTO_SUMARIO_FILTROS,
   useModeloTela,
 } from "@/lib/modelo-tela";
+import { useAnotacoes } from "@/lib/anotacoes-lei";
+import {
+  chaveAnotacaoTela,
+  salvarAnotacaoTela,
+} from "@/lib/anotacoes-tela";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 /**
  * Botões do cabeçalho: 6 — Hoje, Leis, Áreas básicas, Redação, Treinar,
@@ -87,6 +94,36 @@ export function AppShell({
   const modelo = useModeloTela();
   const [engrenagemAberta, setEngrenagemAberta] = useState(false);
   const novo = modelo === "novo";
+  // Lápis do rodapé (21/12/2026): anotação da tela aberta, salva na
+  // conta — inclusão de conteúdo fica só na engrenagem.
+  const anotacoes = useAnotacoes();
+  const chaveTela = chaveAnotacaoTela(
+    pathname,
+    busca as Record<string, unknown>,
+  );
+  const anotacaoTela = anotacoes[chaveTela]?.texto ?? "";
+  const [anotacaoAberta, setAnotacaoAberta] = useState(false);
+  const [rascunhoAnotacao, setRascunhoAnotacao] = useState("");
+  const [avisoAnotacao, setAvisoAnotacao] = useState<string | null>(null);
+  useEffect(() => {
+    // Trocou de tela com o painel aberto: fecha, sem misturar notas.
+    setAnotacaoAberta(false);
+    setAvisoAnotacao(null);
+  }, [chaveTela]);
+  function abrirAnotacao() {
+    setRascunhoAnotacao(anotacaoTela);
+    setAvisoAnotacao(null);
+    setAnotacaoAberta((v) => !v);
+  }
+  function salvarAnotacaoDaTela() {
+    const problema = salvarAnotacaoTela(chaveTela, rascunhoAnotacao, titulo);
+    setAvisoAnotacao(
+      problema ??
+        (rascunhoAnotacao.trim()
+          ? "Anotação salva na sua conta — aparece em qualquer aparelho."
+          : "Anotação apagada."),
+    );
+  }
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -215,12 +252,56 @@ export function AppShell({
       </main>
       {novo && (
         <footer aria-label="Comandos" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-border/70 bg-background/95 backdrop-blur">
+          {anotacaoAberta && (
+            <div className="mx-auto max-w-3xl space-y-2 px-4 pt-3">
+              <p className="text-sm font-bold">✏️ Anotação desta tela</p>
+              <Textarea
+                rows={4}
+                value={rascunhoAnotacao}
+                onChange={(e) => setRascunhoAnotacao(e.target.value)}
+                placeholder="Escreva sua anotação desta tela…"
+                aria-label="Anotação desta tela"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={salvarAnotacaoDaTela}>
+                  Salvar anotação
+                </Button>
+                {anotacaoTela && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setRascunhoAnotacao("");
+                      const problema = salvarAnotacaoTela(chaveTela, "", titulo);
+                      setAvisoAnotacao(problema ?? "Anotação apagada.");
+                    }}
+                  >
+                    Apagar anotação
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={() => setAnotacaoAberta(false)}>
+                  Fechar
+                </Button>
+                {avisoAnotacao && (
+                  <span className="text-xs text-muted-foreground">{avisoAnotacao}</span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Fica salva na sua conta, nesta tela, em qualquer aparelho.
+              </p>
+            </div>
+          )}
           <div className="mx-auto flex max-w-3xl items-center justify-around px-4 py-2">
             <Link to="/" aria-label="Início" title="Início" className="rounded-full p-2.5"><Home className="size-6" /></Link>
             <button type="button" aria-label="Voltar" title="Voltar" onClick={() => window.history.back()} className="rounded-full p-2.5"><ChevronLeft className="size-6" /></button>
             <button type="button" aria-label="Avançar" title="Avançar" onClick={() => window.history.forward()} className="rounded-full p-2.5"><ChevronRight className="size-6" /></button>
             <Link to="/trilha" aria-label="Aulas volante" title="Aulas volante" className="rounded-full p-2.5"><Headphones className="size-6" /></Link>
-            <Link to="/inclusao" aria-label="Incluir e editar conteúdo" title="Incluir e editar conteúdo" className="rounded-full p-2.5"><Pencil className="size-6" /></Link>
+            <button type="button" aria-label="Anotação desta tela" title="Anotação desta tela" aria-expanded={anotacaoAberta} onClick={abrirAnotacao} className="relative rounded-full p-2.5">
+              <Pencil className="size-6" />
+              {anotacaoTela && (
+                <span aria-hidden className="absolute right-1 top-1 size-2 rounded-full bg-primary" />
+              )}
+            </button>
             <button type="button" aria-label="Finalizar estudo" title="Finalizar estudo"
               onClick={() => document.querySelector('[aria-label="Finalizar estudo"]')?.scrollIntoView({ behavior: "smooth", block: "center" })}
               className="rounded-full p-2.5"><Check className="size-6" /></button>

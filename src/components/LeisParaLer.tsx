@@ -71,7 +71,11 @@ export function LeisParaLer({ materias }: { materias: string[] }) {
   );
 
   return (
-    <section className="grid gap-2 rounded-xl border border-border bg-card p-4 shadow-card">
+    <details className="rounded-xl border border-border bg-card shadow-card">
+      <summary className="cursor-pointer p-4 text-sm font-semibold">
+        Bastidores — matérias com leis no edital (links das leis)
+      </summary>
+      <section className="grid gap-2 px-4 pb-4">
       <p className="font-display text-sm font-bold">
         <BookOpen className="mr-1 inline size-4" /> Matérias com leis no edital — leis para ler
       </p>
@@ -203,6 +207,7 @@ export function LeisParaLer({ materias }: { materias: string[] }) {
           })}
         </ul>
       )}
-    </section>
+      </section>
+    </details>
   );
 }

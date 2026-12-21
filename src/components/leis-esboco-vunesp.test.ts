@@ -36,7 +36,9 @@ describe("Leis das outras bancas no esboço da VUNESP (print 19/12/2026)", () =>
   it("conteúdo é da banca: Top 7 e artigos cobrados contados, sem área nova de lista", () => {
     expect(estudo).toContain("LeisEstudoEsboco");
     expect(estudo).not.toContain("LeisParaLer");
-    expect(estudo).not.toContain("<details");
+    // Colapso fechado dos artigos cobrados, aprovado em 21/12/2026.
+    expect(estudo).toContain("<details");
+    expect(estudo).not.toContain("<details open");
     expect(esboco).toContain("artigosCobradosDaLei");
     expect(esboco).toContain("cobrado na {banca}");
     for (const trecho of ["Sumário — Top 7", "Minha importância", "Ocultar", "Favoritar", "Minha explicação", "Eye", "Heart"]) {

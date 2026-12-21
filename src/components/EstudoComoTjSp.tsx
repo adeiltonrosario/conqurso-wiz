@@ -226,13 +226,13 @@ function Top7Materia({
     };
   });
   const itens = mostrarArtigos && itensArtigo.length > 0 ? itensArtigo : itensAssunto;
-  return (
-    <div className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
-      <h3 className="font-display text-sm font-bold">
-        {mostrarArtigos
-          ? "Artigos cobrados desta lei — leia só isto"
-          : "Assuntos mais cobrados do edital — leia só isto"}
-      </h3>
+  const conteudo = (
+    <div className="space-y-2">
+      {!mostrarArtigos && (
+        <h3 className="font-display text-sm font-bold">
+          Assuntos mais cobrados do edital — leia só isto
+        </h3>
+      )}
       <p className="text-xs text-muted-foreground">
         Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
       </p>
@@ -280,6 +280,18 @@ function Top7Materia({
         </p>
       )}
     </div>
+  );
+  // Artigos cobrados em colapso fechado (21/12/2026), igual à VUNESP:
+  // ocupa menos espaço; toque no título abre e fecha.
+  return mostrarArtigos ? (
+    <details className="rounded-lg border border-border bg-secondary/40">
+      <summary className="cursor-pointer p-3 font-display text-sm font-bold">
+        Artigos cobrados desta lei — leia só isto — toque para abrir e fechar
+      </summary>
+      <div className="px-3 pb-3">{conteudo}</div>
+    </details>
+  ) : (
+    <div className="rounded-lg border border-border bg-secondary/40 p-3">{conteudo}</div>
   );
 }
 
