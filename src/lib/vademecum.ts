@@ -85,7 +85,7 @@ function partirCorpo(corpo: string) {
 // Art. 300"), por isso o espaço após a pontuação (e antes do "Art.") é
 // opcional aqui.
 const RE_CANDIDATA_RUBRICA =
-  /(^|\n|(?<=[.;:)\]])\s*)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\n\s*Art(?:igo)?\.?\s*\d|\s*Art(?:igo)?\.?\s*\d)/g;
+  /(^|\n|(?<=[.;:)\]])\s*)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\.?\s*(?:\([^)]*\)\s*)?(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)?\s*(?:\n\s*)?Art(?:igo)?\.?\s*\d)/g;
 // Anotação da fonte que chega sem parênteses grudada na rubrica
 // ("...de 2012) Vigência Falsidade ideológica Art. 299"): descarta a
 // anotação quando a rubrica vem logo depois, com maiúscula. Título legítimo
@@ -99,7 +99,10 @@ const FIM_QUE_NAO_E_RUBRICA =
 
 function ehRubrica(frase: string, antes: string) {
   const palavras = frase.split(/\s+/);
-  if (palavras.length > 9) return false;
+  if (palavras.length > 16) return false;
+  // Anotação da fonte sozinha nunca é título ("... (Redação dada ...) Vigência"
+  // antes do Art. 298 do CP virava rubrica "Vigência").
+  if (/^(Vigência|Regulamento|Produção de efeito|Mensagem de veto)$/.test(frase)) return false;
   if (/\d/.test(frase)) return false;
   if (FIM_QUE_NAO_E_RUBRICA.test(frase)) return false;
   if (/^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|PARTE|LIVRO|Art|Pena|Par[áa]grafo|Vide|Cap[íi]tulo|T[íi]tulo)\b/.test(frase))
@@ -115,12 +118,85 @@ function ehRubrica(frase: string, antes: string) {
   return true;
 }
 
+const RE_LINHA_ARTIGO = /^\s*Art(?:igo)?\.?\s*(?:\d|$)/;
+const RE_ANOTACAO_SOZINHA =
+  /^(?:\([^)]*\)\s*)?(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)?$/;
+const RE_ANOTACAO_NO_FIM =
+  /\s*(?:\([^)]*\)\s*)?(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)\s*$|\s*\([^)]*\)\s*$/;
+
+/**
+ * No texto do Planalto o título quebra em linhas e a anotação da fonte vem
+ * DEPOIS dele, na mesma linha:
+ *   Falsificação
+ *   de documento particular (Redação dada pela Lei nº 12.737, de 2012) Vigência
+ *   Art. 298 -
+ *   Falso reconhecimento de
+ *   firma ou letra
+ *   Art. 300 - ...
+ * A frase achatada não alcança esse formato (e pegava só o "Vigência").
+ * Aqui, olhando as linhas logo acima do "Art. N", as linhas curtas sem
+ * pontuação de frase viram a rubrica; linha de capítulo/subtítulo (toda em
+ * maiúsculas), fragmento do artigo anterior (termina em ponto) e anotação
+ * sozinha param a coleta.
+ */
+function extrairRubricasEmLinhas(texto: string) {
+  const linhas = texto.split("\n");
+  const saida = [...linhas];
+  for (let i = 0; i < linhas.length; i++) {
+    if (!RE_LINHA_ARTIGO.test(linhas[i]!)) continue;
+    const coletadas: { indice: number; texto: string }[] = [];
+    let j = i - 1;
+    for (; j >= 0 && coletadas.length < 3; j--) {
+      const bruta = linhas[j]!.trim();
+      if (!bruta) continue;
+      if (RE_ANOTACAO_SOZINHA.test(bruta)) continue;
+      const limpa = limpar(bruta.replace(RE_ANOTACAO_NO_FIM, ""));
+      if (!limpa) continue;
+      // Fragmento do artigo anterior termina em pontuação de frase; título
+      // com ponto final só entra se for curto e sem vírgula.
+      if (/[.;:]$/.test(limpa)) {
+        if (
+          coletadas.length === 0 &&
+          limpa.endsWith(".") &&
+          !limpa.includes(",") &&
+          limpa.split(/\s+/).length <= 9 &&
+          /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(limpa)
+        ) {
+          coletadas.unshift({ indice: j, texto: limpa.replace(/\.$/, "") });
+        }
+        break;
+      }
+      if (limpa.length > 90 || /\d/.test(limpa)) break;
+      if (/^(§|Pena\b|Par[áa]grafo\b|[IVXLCDM]{1,8}\s*[-–—]|[a-z]\))/.test(limpa)) break;
+      if (RE_HIERARQUIA_SOZINHA.test(limpa)) break;
+      const letras = limpa.replace(/[^A-Za-zÀ-ú]/g, "");
+      const maiusculas = limpa.replace(/[^A-ZÀ-Ú]/g, "").length;
+      if (letras.length > 3 && maiusculas / letras.length > 0.8) break;
+      coletadas.unshift({ indice: j, texto: limpa });
+    }
+    if (!coletadas.length) continue;
+    const frase = limpar(coletadas.map((c) => c.texto).join(" ")).replace(
+      RE_ANOTACAO_DA_FONTE,
+      "",
+    );
+    if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(frase)) continue;
+    if (!ehRubrica(frase, linhas.slice(0, coletadas[0]!.indice).join("\n"))) continue;
+    saida[coletadas[0]!.indice] = `[[rubrica:${frase}]]`;
+    for (const c of coletadas.slice(1)) saida[c.indice] = "";
+  }
+  return saida.join("\n");
+}
+
 function extrairRubricas(texto: string) {
-  return texto.replace(RE_CANDIDATA_RUBRICA, (inteiro, prefixo: string, frase: string, offset: number) => {
-    const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
-    if (!ehRubrica(limpa, texto.slice(0, offset))) return inteiro;
-    return `${prefixo}[[rubrica:${limpa}]]`;
-  });
+  const emLinhas = extrairRubricasEmLinhas(texto);
+  return emLinhas.replace(
+    RE_CANDIDATA_RUBRICA,
+    (inteiro, prefixo: string, frase: string, offset: number) => {
+      const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
+      if (!ehRubrica(limpa, emLinhas.slice(0, offset))) return inteiro;
+      return `${prefixo}[[rubrica:${limpa}]]`;
+    },
+  );
 }
 
 export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {

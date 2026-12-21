@@ -54,6 +54,53 @@ describe("lerVadeMecum — título do artigo (rubrica) vai para o artigo dele", 
     expect(artigos[3]!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
   });
 
+  it("formato real do Planalto CP arts. 297 a 301: título quebrado em linhas e anotação depois do título", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "Art. 296 - Falsificar, fabricando-os ou alterando-os:",
+      "Pena - reclusão, de dois a seis anos, e multa.",
+      "§ 2º - Se o agente é funcionário público, aumenta-se a pena de sexta parte.",
+      "Falsificação de",
+      "documento público",
+      "Art. 297 - Falsificar, no todo ou em parte, documento público, ou alterar documento público verdadeiro:",
+      "Pena - reclusão, de dois a seis anos, e multa.",
+      "§ 4o Nas mesmas penas incorre quem omite, nos documentos mencionados no § 3o, nome do segurado e seus dados pessoais, a remuneração, a vigência do contrato de trabalho ou de prestação de serviços. (Incluído pela Lei nº 9.983, de 2000)",
+      "Falsificação",
+      "de documento particular (Redação dada pela Lei nº 12.737, de 2012) Vigência",
+      "Art. 298 -",
+      "Falsificar, no todo ou em parte, documento particular ou alterar documento particular verdadeiro:",
+      "Pena - reclusão, de um a cinco anos, e multa.",
+      "Falsificação de cartão (Incluído pela Lei nº 12.737, de 2012) Vigência",
+      "Parágrafo único. Para fins do disposto no caput, equipara-se a documento particular o cartão de crédito ou débito. (Incluído pela Lei nº 12.737, de 2012) Vigência",
+      "Falsidade ideológica",
+      "Art.",
+      "299 - Omitir, em documento público ou particular, declaração que dele devia constar:",
+      "Pena - reclusão, de um a cinco anos, e multa.",
+      "Parágrafo único - Se o agente é funcionário público, aumenta-se a pena de sexta parte.",
+      "Falso reconhecimento de",
+      "firma ou letra",
+      "Art. 300 - Reconhecer, como verdadeira, no exercício de função pública, firma ou letra que o não seja:",
+      "Pena - reclusão, de um a cinco anos, e multa, se o documento é público; e de um a três anos, e multa, se o documento é particular.",
+      "Certidão ou atestado",
+      "ideologicamente falso",
+      "Art. 301 - Atestar ou certificar falsamente, em razão de função pública, fato ou circunstância:",
+      "Pena - detenção, de dois meses a um ano.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    const porNumero = new Map(artigos.map((a) => [a.referencia, a]));
+    expect(porNumero.get("Art. 297")!.rubrica).toBe("Falsificação de documento público");
+    expect(porNumero.get("Art. 298")!.rubrica).toBe("Falsificação de documento particular");
+    expect(porNumero.get("Art. 299")!.rubrica).toBe("Falsidade ideológica");
+    expect(porNumero.get("Art. 300")!.rubrica).toBe("Falso reconhecimento de firma ou letra");
+    expect(porNumero.get("Art. 301")!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
+    for (const a of artigos) {
+      expect(a.rubrica).not.toBe("Vigência");
+      expect(a.texto).not.toContain("Falso reconhecimento");
+      expect(a.texto).not.toContain("Certidão ou atestado");
+      expect((a.paragrafos ?? []).join(" ")).not.toContain("Falsificação de documento particular");
+    }
+  });
+
   it("título legítimo Vigência da lei não perde a primeira palavra", () => {
     const texto = [
       "LEI Nº 9.999, DE 1 DE JANEIRO DE 2020",
