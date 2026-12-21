@@ -107,6 +107,14 @@ function ehRubrica(frase: string, antes: string) {
   if (FIM_QUE_NAO_E_RUBRICA.test(frase)) return false;
   if (/^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|PARTE|LIVRO|Art|Pena|Par[áa]grafo|Vide|Cap[íi]tulo|T[íi]tulo)\b/.test(frase))
     return false;
+  // Frase do artigo anterior, com verbo, não é título do seguinte
+  // ("Aplica-se o disposto neste artigo aos servidores públicos").
+  if (
+    /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se)\b/i.test(
+      frase,
+    )
+  )
+    return false;
   // Subtítulo de hierarquia costuma vir todo em maiúsculas; rubrica, não.
   const letras = frase.replace(/[^A-Za-zÀ-ú]/g, "");
   const maiusculas = frase.replace(/[^A-ZÀ-Ú]/g, "").length;
@@ -199,6 +207,151 @@ function extrairRubricas(texto: string) {
   );
 }
 
+/**
+ * Reparo no artigo já parseado: no texto salvo na conta (CP, arts. 297 a
+ * 301) o título do artigo seguinte continuava grudado no fim do artigo
+ * anterior mesmo depois das correções no texto bruto — o formato salvo
+ * (sem pontuação antes do título, com nota de rodapé, anotação da fonte
+ * depois do título ou hierarquia colada) escapava das regexes acima.
+ * Aqui a prova é o próprio artigo parseado: se o artigo seguinte está sem
+ * rubrica (ou só com anotação da fonte, ex.: "Vigência") e o artigo atual
+ * termina com uma frase curta de título, sem ponto final, ela muda de
+ * lugar e vira a rubrica do seguinte. Artigo que termina em frase
+ * completa (ponto final) nunca perde texto.
+ */
+const RE_ANOTACAO_SO_TITULO =
+  /^(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)$/;
+const INICIO_QUE_NAO_E_TITULO =
+  /^(?:Pena|Par[áa]grafo|Vide|Artigo|Cap[íi]tulo|T[íi]tulo|Se[çc][ãa]o|Lei|Decreto|Constitui[çc][ãa]o|C[óo]digo|Rep[úu]blica|Uni[ãa]o|Estado|Munic[íi]pio|Poder|Supremo|Tribunal|Minist[ée]rio|Congresso|Senado|C[âa]mara|Presidente|Governador|O|A|Os|As|Um|Uma|Este|Esta|Estes|Estas|Isso|Quando|Se|Para|No|Na|Nos|Nas|Em|Do|Da|De|Ao|À|Pelo|Pela|Com|Sem|Ap[óo]s|Antes|Durante|Conforme|Segundo|Mediante)\b/;
+const PALAVRA_DE_INSTITUICAO =
+  /\b(?:Supremo|Tribunal|Rep[úu]blica|Uni[ãa]o|Munic[íi]pio|Minist[ée]rio|Congresso|Senado|C[âa]mara|Presidente|Governador|Constitui[çc][ãa]o|Decreto)\b/;
+const VERBO_DE_FRASE =
+  /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se)\b/i;
+const RE_TITULO_NO_FIM =
+  /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+(?:de|do|da|dos|das|e|ou|em|no|na|nos|nas|ao|à|aos|às|para|por|pelo|pela|com|sem|[a-záéíóúâêôãõç]+|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)){1,11})\d*$/;
+
+function tituloValido(frase: string) {
+  const palavras = frase.split(/\s+/);
+  if (palavras.length < 1 || palavras.length > 12) return false;
+  if (frase.length > 90 || /\d/.test(frase) || frase.includes(" - ")) return false;
+  if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(frase)) return false;
+  if (INICIO_QUE_NAO_E_TITULO.test(frase)) return false;
+  if (PALAVRA_DE_INSTITUICAO.test(frase) || VERBO_DE_FRASE.test(frase)) return false;
+  return ehRubrica(frase, "");
+}
+
+/** Título colado no fim de uma frase maior, sem pontuação antes dele. */
+function tituloNoFimDaFrase(texto: string) {
+  const m = RE_TITULO_NO_FIM.exec(texto);
+  if (!m) return null;
+  const titulo = limpar(m[1]!);
+  const palavras = titulo.split(/\s+/);
+  // Duas palavras só com a segunda minúscula ("Falsidade ideológica");
+  // três ou mais pedem preposição/conjunção ("Falsificação de documento
+  // público", "Certidão ou atestado ideologicamente falso").
+  if (palavras.length === 2 && !/^[a-záéíóúâêôãõç]/.test(palavras[1]!)) return null;
+  if (
+    palavras.length >= 3 &&
+    !/\b(?:de|do|da|dos|das|ou|e|em|no|na|ao|à)\b/.test(titulo)
+  )
+    return null;
+  if (!tituloValido(titulo)) return null;
+  const restante = limpar(texto.slice(0, m.index));
+  if (restante.length < 15) return null;
+  return { restante, titulo };
+}
+
+type TituloDoFim = { restante: string; titulo: string; hierarquia?: string };
+
+/** Separa hierarquia colada ("CAPÍTULO III DA FALSIDADE DOCUMENTAL …"). */
+function separarHierarquia(candidato: string, restante: string): TituloDoFim | null {
+  const m =
+    /^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o)\s+(?:[IVXLCDM]+|ÚNIC[OA])\b\s*(.*)$/i.exec(
+      candidato,
+    );
+  if (!m) return null;
+  const achado = tituloNoFimDaFrase(` ${m[2]!}`);
+  if (!achado) return null;
+  const hierarquia = limpar(candidato.slice(0, candidato.length - achado.titulo.length));
+  return { restante, titulo: achado.titulo, hierarquia };
+}
+
+function tituloDoFimDoSegmento(segmento: string, segmentoInteiro: boolean): TituloDoFim | null {
+  // Anotação da fonte depois do título sai junto:
+  // "Falsificação de documento particular (Redação dada …) Vigência".
+  const s = limpar(segmento)
+    .replace(/\s*\([^)]*\)\s*(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)?\s*$/, "")
+    .replace(/\s+(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)\s*$/, "");
+  // Frase completa, com ponto final, é texto do artigo — nunca título.
+  if (!s || /[.;:]$/.test(s)) return null;
+
+  // Título depois do ponto final da última frase do artigo anterior.
+  const fronteiras = [...s.matchAll(/[.;]\s+|\)\s+/g)];
+  const ultima = fronteiras[fronteiras.length - 1];
+  if (ultima) {
+    const candidato = limpar(s.slice(ultima.index + ultima[0].length)).replace(/\d+$/, "");
+    const restante = limpar(s.slice(0, ultima.index + 1));
+    const comHierarquia = separarHierarquia(candidato, restante);
+    if (comHierarquia) return comHierarquia;
+    if (tituloValido(candidato)) return { restante, titulo: candidato };
+    // A última frase inteira não é título, mas o título pode vir colado
+    // no fim dela, sem pontuação: "… é particular Falso reconhecimento …".
+    const noFim = tituloNoFimDaFrase(s);
+    if (noFim) return noFim;
+    return null;
+  }
+
+  // Segmento inteiro é o título (parágrafo só com o título).
+  if (segmentoInteiro && tituloValido(s.replace(/\d+$/, ""))) {
+    return { restante: "", titulo: s.replace(/\d+$/, "") };
+  }
+  return tituloNoFimDaFrase(s);
+}
+
+function repararRubricas(leis: LeiDoPdf[]) {
+  for (const lei of leis) {
+    for (const a of lei.artigos) {
+      if (a.rubrica && RE_ANOTACAO_SO_TITULO.test(a.rubrica.trim())) delete a.rubrica;
+    }
+    for (let i = 0; i + 1 < lei.artigos.length; i++) {
+      const atual = lei.artigos[i]!;
+      const proximo = lei.artigos[i + 1]!;
+      // Título engolido pela hierarquia do artigo seguinte.
+      if (!proximo.rubrica) {
+        for (const campo of ["capitulo_lei", "secao", "titulo"] as const) {
+          const valor = proximo[campo]?.trim();
+          if (!valor) continue;
+          const achado = separarHierarquia(valor, "");
+          if (achado?.hierarquia) {
+            proximo[campo] = achado.hierarquia;
+            proximo.rubrica = achado.titulo;
+            break;
+          }
+        }
+      }
+      const paragrafos = atual.paragrafos ?? [];
+      const doParagrafo = paragrafos.length > 0;
+      const segmento = doParagrafo ? paragrafos[paragrafos.length - 1]! : atual.texto;
+      const achado = tituloDoFimDoSegmento(segmento, doParagrafo);
+      if (!achado) continue;
+      // Com rubrica própria já certa, só limpa título duplicado no anterior.
+      if (proximo.rubrica && proximo.rubrica !== achado.titulo) continue;
+      if (doParagrafo) {
+        atual.paragrafos = achado.restante
+          ? [...paragrafos.slice(0, -1), achado.restante]
+          : paragrafos.slice(0, -1);
+      } else {
+        if (!achado.restante) continue;
+        atual.texto = achado.restante;
+      }
+      proximo.rubrica = achado.titulo;
+      if (achado.hierarquia && !proximo.capitulo_lei) {
+        proximo.capitulo_lei = achado.hierarquia;
+      }
+    }
+  }
+}
+
 export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   const texto = extrairRubricas(semMarcasDePagina(textoBruto.replace(/\r/g, "")));
   const leis: LeiDoPdf[] = [];
@@ -287,7 +440,9 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     });
   }
 
-  return leis.filter((l) => l.artigos.length > 0);
+  const comArtigos = leis.filter((l) => l.artigos.length > 0);
+  repararRubricas(comArtigos);
+  return comArtigos;
 }
 
 /** Número do artigo (para filtro por faixa, ex.: 312-327). */

@@ -154,3 +154,59 @@ describe("lerVadeMecum — título do artigo (rubrica) vai para o artigo dele", 
     expect(artigos[1]!.rubrica).toBeUndefined();
   });
 });
+
+describe("lerVadeMecum — reparo do título grudado no artigo anterior (texto salvo na conta)", () => {
+  it("CP arts. 297 a 301 salvos: sem pontuação antes do título, nota de rodapé e anotação depois do título", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "Art. 296 Falsificar, fabricando-os ou alterando-os, selo público: Pena - reclusão, de dois a seis anos, e multa. § 2º Se o agente é funcionário público, aumenta-se a pena de sexta parte Falsificação de documento público1 Art. 297 Falsificar, no todo ou em parte, documento público, ou alterar documento público verdadeiro: Pena - reclusão, de dois a seis anos, e multa. § 4º Nas mesmas penas incorre quem omite, nos documentos mencionados, nome do segurado e seus dados pessoais Falsificação de documento particular (Redação dada pela Lei nº 12.737, de 2012) Vigência Art. 298 Falsificar, no todo ou em parte, documento particular ou alterar documento particular verdadeiro: Pena - reclusão, de um a cinco anos, e multa. Parágrafo único. Para fins do disposto no caput, equipara-se a documento particular o cartão de crédito ou débito Falsidade ideológica Art. 299 Omitir, em documento público ou particular, declaração que dele devia constar: Pena - reclusão, de um a cinco anos, e multa. Parágrafo único - Se o agente é funcionário público, aumenta-se a pena de sexta parte Falso reconhecimento de firma ou letra Art. 300 Reconhecer, como verdadeira, no exercício de função pública, firma ou letra que o não seja: Pena - reclusão, de um a cinco anos, e multa, se o documento é público ou particular Certidão ou atestado ideologicamente falso Art. 301 Atestar ou certificar falsamente, em razão de função pública, fato ou circunstância: Pena - detenção, de dois meses a um ano.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    const porNumero = new Map(artigos.map((a) => [a.referencia, a]));
+    expect(porNumero.get("Art. 297")!.rubrica).toBe("Falsificação de documento público");
+    expect(porNumero.get("Art. 298")!.rubrica).toBe("Falsificação de documento particular");
+    expect(porNumero.get("Art. 299")!.rubrica).toBe("Falsidade ideológica");
+    expect(porNumero.get("Art. 300")!.rubrica).toBe("Falso reconhecimento de firma ou letra");
+    expect(porNumero.get("Art. 301")!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
+    for (const a of artigos) {
+      const corpo = `${a.texto} ${(a.paragrafos ?? []).join(" ")}`;
+      expect(a.rubrica).not.toBe("Vigência");
+      expect(corpo).not.toContain("Falsificação de documento público");
+      expect(corpo).not.toContain("Falsificação de documento particular");
+      expect(corpo).not.toContain("Falso reconhecimento");
+      expect(corpo).not.toContain("Certidão ou atestado");
+    }
+    // O texto do artigo anterior fica inteiro, só sem o título do seguinte.
+    expect(porNumero.get("Art. 296")!.paragrafos!.join(" ")).toContain("sexta parte");
+    expect(porNumero.get("Art. 297")!.paragrafos!.join(" ")).toContain("dados pessoais");
+    expect(porNumero.get("Art. 299")!.paragrafos!.join(" ")).toContain("sexta parte");
+  });
+
+  it("hierarquia colada no título: capítulo fica no capítulo e título vai para o artigo", () => {
+    const texto = [
+      "CÓDIGO PENAL",
+      "Art. 296 Falsificar selo público: Pena - reclusão, de dois a seis anos, e multa. CAPÍTULO III DA FALSIDADE DOCUMENTAL Falsificação de documento público Art. 297 Falsificar, no todo ou em parte, documento público: Pena - reclusão, de dois a seis anos, e multa.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    const art297 = artigos.find((a) => a.referencia === "Art. 297")!;
+    expect(art297.rubrica).toBe("Falsificação de documento público");
+    expect(art297.capitulo_lei).toContain("FALSIDADE DOCUMENTAL");
+    expect(art297.capitulo_lei).not.toContain("Falsificação de documento público");
+    const art296 = artigos.find((a) => a.referencia === "Art. 296")!;
+    expect(`${art296.texto} ${(art296.paragrafos ?? []).join(" ")}`).not.toContain(
+      "Falsificação de documento público",
+    );
+  });
+
+  it("artigo sem rubrica não rouba frase completa nem nome de instituição do anterior", () => {
+    const texto = [
+      "LEI Nº 9.999, DE 1 DE JANEIRO DE 2020",
+      "Art. 1º Esta Lei dispõe sobre o assunto. Aplica-se o disposto neste artigo aos servidores públicos. Art. 2º O regulamento disporá sobre a forma de execução desta Lei, na forma da Lei Complementar Art. 3º Esta Lei entra em vigor na data de sua publicação.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos[1]!.rubrica).toBeUndefined();
+    expect(artigos[2]!.rubrica).toBeUndefined();
+    expect(artigos[0]!.texto).toContain("Aplica-se o disposto neste artigo aos servidores públicos.");
+    expect(artigos[1]!.texto).toContain("Lei Complementar");
+  });
+});
