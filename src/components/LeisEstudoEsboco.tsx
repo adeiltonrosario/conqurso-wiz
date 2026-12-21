@@ -523,7 +523,8 @@ export function LeisEstudoEsboco({
         <Button
           className="w-full"
           onClick={() => {
-            if (capitulo.trim().length < 3) {
+            if (capitulo.trim().length < 3 && chips[0]) setCapitulo(chips[0]);
+            if (capitulo.trim().length < 3 && !chips[0]) {
               setAviso("Informe o capítulo cobrado no edital.");
               return;
             }
@@ -535,7 +536,11 @@ export function LeisEstudoEsboco({
         </Button>
 
         {resumoAberto && (
-          <article className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3">
+          <article
+            id="capitulo-resumido"
+            ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3"
+          >
             <p className="text-xs font-semibold uppercase tracking-wide text-accent">
               {materia.materia} · {banca}
             </p>

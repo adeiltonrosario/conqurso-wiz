@@ -339,10 +339,14 @@ function LeisPage() {
   });
 
   const ler = (cap: string) => {
-    if (cap.trim().length < 3) {
+    // Sem capítulo escolhido, lê o primeiro capítulo sugerido da
+    // matéria em vez de só avisar (21/12/2026: botão parecia morto).
+    const capituloEfetivo = cap.trim().length >= 3 ? cap : (sugestoes[0] ?? cap);
+    if (capituloEfetivo.trim().length < 3) {
       toast.error("Informe o capítulo cobrado no edital.");
       return;
     }
+    cap = capituloEfetivo;
     if (!materiaPermitida(edital, materiaAtiva)) {
       toast.error("Esta matéria não pertence ao edital/banca/cargo selecionados.");
       return;
@@ -849,7 +853,11 @@ function LeisPage() {
       )}
 
       {resumo && (
-        <article className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card">
+        <article
+          id="capitulo-resumido"
+          ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card"
+        >
           <header className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent">
               {resumo.materia || materia}
