@@ -55,10 +55,13 @@ export function classeBotaoMenu(ativo: boolean): string {
 export function AppShell({
   titulo,
   descricao,
+  tituloPequeno,
   children,
 }: {
   titulo: string;
   descricao: string;
+  /** Título menor, para ocupar menos espaço (Leis, 21/12/2026). */
+  tituloPequeno?: boolean | undefined;
   children: ReactNode;
 }) {
   const { user } = useAuth();
@@ -236,7 +239,7 @@ export function AppShell({
 
       <main className="mx-auto max-w-3xl px-4 pt-5">
         <AvisoVersaoNova />
-        <h1 className="text-2xl font-bold sm:text-3xl">{titulo}</h1>
+        <h1 className={tituloPequeno ? "text-lg font-bold sm:text-xl" : "text-2xl font-bold sm:text-3xl"}>{titulo}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{descricao}</p>
         <div className="mt-5"><FaixaEstudoAtivo /></div>
         <div className="space-y-5">

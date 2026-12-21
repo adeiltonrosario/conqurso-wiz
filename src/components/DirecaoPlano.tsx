@@ -19,8 +19,11 @@ export function DirecaoPlano({
   tela,
   dia,
   dataIso,
+  parteLeitura,
 }: {
   tela: TelaDirecao;
+  /** Parte aberta da tela de leitura: Leis, Áreas básicas ou Redação. */
+  parteLeitura?: "leis" | "basicas" | "redacao" | undefined;
   /** O dia do plano da página (Hoje: o dia tocado no calendário). */
   dia?: DiaPlano | undefined;
   /** A data exibida, quando o dia pode não existir (Hoje). */
@@ -30,7 +33,7 @@ export function DirecaoPlano({
     tela === "hoje"
       ? direcaoHoje(dia, dataIso ?? dia?.data ?? "")
       : tela === "leis"
-        ? direcaoLeis(dia)
+        ? direcaoLeis(dia, parteLeitura)
         : tela === "treinar"
           ? direcaoTreinar(dia)
           : direcaoRevisar();

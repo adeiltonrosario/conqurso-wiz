@@ -41,16 +41,25 @@ describe("direcao-plano — Hoje", () => {
 });
 
 describe("direcao-plano — Leis, Treinar e Revisar", () => {
-  it("Leis e Treinar trazem a matéria do dia", () => {
+  it("em Leis, matéria básica do dia não entra no texto (21/12/2026)", () => {
     const dia = planoDia("2026-12-14")!;
-    expect(direcaoLeis(dia)).toContain("Língua Portuguesa");
-    expect(direcaoLeis(dia)).toContain("só o artigo cobrado");
+    expect(direcaoLeis(dia, "leis")).not.toContain("Língua Portuguesa");
+    expect(direcaoLeis(dia, "leis")).toContain("matéria de lei que escolher");
+    expect(direcaoLeis(dia, "leis")).toContain("só o artigo cobrado");
+    // Nas Áreas básicas, o assunto do dia entra; no Treinar, também.
+    expect(direcaoLeis(dia, "basicas")).toContain("Língua Portuguesa");
     expect(direcaoTreinar(dia)).toContain("Língua Portuguesa");
     expect(direcaoTreinar(dia)).toContain("verde ou o vermelho");
   });
 
+  it("em Leis, matéria de lei do dia entra no texto", () => {
+    const dia = planoDia("2026-12-11")!;
+    expect(dia.materia).toContain("Direito");
+    expect(direcaoLeis(dia, "leis")).toContain(dia.materia!);
+  });
+
   it("sem dia, Leis e Treinar usam o texto aprovado sem a matéria", () => {
-    expect(direcaoLeis(undefined)).toContain("assunto de hoje");
+    expect(direcaoLeis(undefined)).toContain("matéria de lei que escolher");
     expect(direcaoTreinar(undefined)).toContain("assunto de hoje");
   });
 

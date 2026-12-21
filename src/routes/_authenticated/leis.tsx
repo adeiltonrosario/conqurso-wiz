@@ -492,6 +492,7 @@ function LeisPage() {
 
   return (
     <AppShell
+      tituloPequeno={parteAtiva === "leis"}
       titulo={
         parteAtiva === "leis"
           ? "Leis do edital, em resumo"
@@ -507,7 +508,7 @@ function LeisPage() {
             : "Critérios da banca e treino de escrever: a redação treina escrevendo, sem artigo nem assunto."
       }
     >
-      <DirecaoPlano tela="leis" dia={diaHoje} />
+      <DirecaoPlano tela="leis" dia={diaHoje} parteLeitura={parteAtiva} />
       <FiltroConcurso compacto />
       {parteAtiva === "leis" && (
       <section

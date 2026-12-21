@@ -22,6 +22,7 @@ import {
   type ParRef,
 } from "./plano-vunesp";
 import { formatarData } from "./trilha";
+import { parteDaMateriaEstudo } from "./estrutura-estudo";
 
 /** "Você está no dia N do plano — ..." (Hoje). */
 export function direcaoHoje(dia: DiaPlano | undefined, dataIso: string): string {
@@ -41,10 +42,31 @@ export function direcaoHoje(dia: DiaPlano | undefined, dataIso: string): string 
   return `${cabecalho}. Hoje, siga os blocos do dia e comece pelo botão "Continuar de onde parou".`;
 }
 
-/** "Aqui você lê a lei do assunto de hoje..." (Leis). */
-export function direcaoLeis(dia: DiaPlano | undefined): string {
-  const assunto = dia?.materia ? ` (${dia.materia})` : "";
-  return `Aqui você lê a lei do assunto de hoje${assunto}, só o artigo cobrado. Leia, marque o que é mais cobrado e volte para o treino.`;
+/**
+ * "Aqui você lê a lei..." (tela de leitura, nas três partes).
+ * Correção de 21/12/2026: em Leis, o texto citava a matéria do dia
+ * mesmo quando ela é básica (Língua Portuguesa na Semana 2) — lei não
+ * tem Língua Portuguesa. Em Leis, só nomeia a matéria do dia quando
+ * ela é matéria de lei; nas Áreas básicas, nomeia o assunto do dia;
+ * na Redação, fala de escrever.
+ */
+export function direcaoLeis(
+  dia: DiaPlano | undefined,
+  parte: "leis" | "basicas" | "redacao" = "leis",
+): string {
+  if (parte === "basicas") {
+    const assunto = dia?.materia ? ` (${dia.materia})` : "";
+    return `Aqui você lê os assuntos mais cobrados da matéria básica de hoje${assunto}, do mais para o menos cobrado. Leia, marque o que é mais cobrado e volte para o treino.`;
+  }
+  if (parte === "redacao") {
+    return "Aqui você treina a redação no esqueleto aprovado: comandos em negrito, preenchimento normal. Monte, leia em voz alta e volte para o treino.";
+  }
+  const materiaLei =
+    dia?.materia && parteDaMateriaEstudo(dia.materia) === "leis" ? dia.materia : null;
+  if (materiaLei) {
+    return `Aqui você lê a lei do assunto de hoje (${materiaLei}), só o artigo cobrado. Leia, marque o que é mais cobrado e volte para o treino.`;
+  }
+  return "Aqui você lê a lei da matéria de lei que escolher, só o artigo cobrado. Leia, marque o que é mais cobrado e volte para o treino.";
 }
 
 /** "Aqui você pratica com questões do assunto de hoje..." (Treinar). */

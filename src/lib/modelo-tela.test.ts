@@ -29,4 +29,12 @@ describe("Modelo novo da tela, reversível (21/12/2026)", () => {
     expect(lei).toContain("Sumário e filtros");
     expect(lei).toContain("sumarioAberto");
   });
+  it("título de Leis menor, para ocupar menos espaço (21/12/2026)", () => {
+    const shell = ler("src/components/AppShell.tsx");
+    expect(shell).toContain("tituloPequeno");
+    expect(shell).toContain("text-lg font-bold sm:text-xl");
+    const leis = ler("src/routes/_authenticated/leis.tsx");
+    expect(leis).toContain('tituloPequeno={parteAtiva === "leis"}');
+    expect(leis).toContain("parteLeitura={parteAtiva}");
+  });
 });
