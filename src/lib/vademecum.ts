@@ -94,8 +94,11 @@ const RE_ANOTACAO_DA_FONTE =
   /^(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/;
 const RE_HIERARQUIA_SOZINHA =
   /^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|SUBSE[ÇC][ÃA]O|LIVRO|PARTE)\s+([IVXLCDM]+|[ÚU]NIC[OA])\s*$/i;
+// Sem \b: em regex ASCII, "certidão" tem fronteira antes do "o" final
+// (ã é \W) e o título "Falsidade material de atestado ou certidão" era
+// rejeitado como se terminasse no artigo "o".
 const FIM_QUE_NAO_E_RUBRICA =
-  /\b(o|a|os|as|um|uma|do|da|dos|das|no|na|nos|nas|ao|à|aos|às|pelo|pela|de|em|que|se|e)$/i;
+  /(?:^|\s)(o|a|os|as|um|uma|do|da|dos|das|no|na|nos|nas|ao|à|aos|às|pelo|pela|de|em|que|se|e)$/i;
 
 function ehRubrica(frase: string, antes: string) {
   const palavras = frase.split(/\s+/);
@@ -313,11 +316,19 @@ function repararRubricas(leis: LeiDoPdf[]) {
     for (const a of lei.artigos) {
       if (a.rubrica && RE_ANOTACAO_SO_TITULO.test(a.rubrica.trim())) delete a.rubrica;
     }
+    const rubricasVistas = new Set<string>();
     for (let i = 0; i + 1 < lei.artigos.length; i++) {
       const atual = lei.artigos[i]!;
       const proximo = lei.artigos[i + 1]!;
+      if (atual.rubrica) rubricasVistas.add(atual.rubrica.trim());
+      // Rubrica repetida de um artigo anterior é título errado herdado
+      // (no CP salvo, arts. 297, 298, 300 e 301 exibiam o título do art.
+      // 296, "Falsificação do selo ou sinal público"): o título grudado
+      // no fim do artigo anterior é a prova mais forte e vence a repetida.
+      const rubricaRepetida =
+        !!proximo.rubrica && rubricasVistas.has(proximo.rubrica.trim());
       // Título engolido pela hierarquia do artigo seguinte.
-      if (!proximo.rubrica) {
+      if (!proximo.rubrica || rubricaRepetida) {
         for (const campo of ["capitulo_lei", "secao", "titulo"] as const) {
           const valor = proximo[campo]?.trim();
           if (!valor) continue;
@@ -329,19 +340,35 @@ function repararRubricas(leis: LeiDoPdf[]) {
           }
         }
       }
+      // O título grudado pode estar no fim do caput, antes dos parágrafos
+      // (ordem das colunas do PDF salvo: art. 301 com o título do 302 no
+      // fim do caput), não só no último parágrafo. Varre do último
+      // segmento para o primeiro.
       const paragrafos = atual.paragrafos ?? [];
-      const doParagrafo = paragrafos.length > 0;
-      const segmento = doParagrafo ? paragrafos[paragrafos.length - 1]! : atual.texto;
-      const achado = tituloDoFimDoSegmento(segmento, doParagrafo);
-      if (!achado) continue;
-      // Com rubrica própria já certa, só limpa título duplicado no anterior.
-      if (proximo.rubrica && proximo.rubrica !== achado.titulo) continue;
-      if (doParagrafo) {
+      const segmentos: { indice: number; achado: TituloDoFim }[] = [];
+      for (let s = paragrafos.length; s >= 0; s--) {
+        const segmento = s === 0 ? atual.texto : paragrafos[s - 1]!;
+        const achado = tituloDoFimDoSegmento(segmento, s > 0);
+        if (achado && (s > 0 || achado.restante)) segmentos.push({ indice: s, achado });
+      }
+      if (!segmentos.length) continue;
+      const repetidaAgora =
+        !!proximo.rubrica && rubricasVistas.has(proximo.rubrica.trim());
+      // Com rubrica própria já certa (única), só limpa o mesmo título
+      // duplicado no anterior; subtítulo interno do artigo atual (ex.:
+      // "Falsificação de cartão de crédito ou débito" no art. 298) não
+      // vira título do seguinte.
+      const escolhido =
+        !proximo.rubrica || repetidaAgora
+          ? segmentos[0]!
+          : segmentos.find((s) => s.achado.titulo === proximo.rubrica);
+      if (!escolhido) continue;
+      const { indice, achado } = escolhido;
+      if (indice > 0) {
         atual.paragrafos = achado.restante
-          ? [...paragrafos.slice(0, -1), achado.restante]
-          : paragrafos.slice(0, -1);
+          ? paragrafos.map((p, j) => (j === indice - 1 ? achado.restante : p))
+          : paragrafos.filter((_, j) => j !== indice - 1);
       } else {
-        if (!achado.restante) continue;
         atual.texto = achado.restante;
       }
       proximo.rubrica = achado.titulo;
@@ -443,6 +470,54 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   const comArtigos = leis.filter((l) => l.artigos.length > 0);
   repararRubricas(comArtigos);
   return comArtigos;
+}
+
+export type ArtigoIndexado = { artigo: ArtigoIntegral; indice: number };
+export type NoSecaoLei<T extends ArtigoIndexado = ArtigoIndexado> = {
+  nome: string;
+  artigos: T[];
+};
+export type NoCapituloLei<T extends ArtigoIndexado = ArtigoIndexado> = {
+  nome: string;
+  secoes: NoSecaoLei<T>[];
+};
+export type NoTituloLei<T extends ArtigoIndexado = ArtigoIndexado> = {
+  nome: string;
+  capitulos: NoCapituloLei<T>[];
+};
+
+/**
+ * Agrupa em título → capítulo → seção só artigos CONSECUTIVOS, preservando
+ * a ordem legal. Reaproveitar um nó de mesmo nome criado antes tirava o
+ * artigo da ordem: no CP salvo, o art. 299 (único com o capítulo lido de
+ * outro jeito) caía depois do art. 311-A, sob capítulo repetido. Nome
+ * repetido em trecho não consecutivo abre nó novo, na posição dele.
+ */
+export function montarArvoreLei<T extends ArtigoIndexado>(itens: T[]): NoTituloLei<T>[] {
+  const titulos: NoTituloLei<T>[] = [];
+  for (const item of itens) {
+    const nomeTitulo = item.artigo.titulo?.trim() || "Dispositivos";
+    const nomeCapitulo = item.artigo.capitulo_lei?.trim() || "";
+    const nomeSecao = item.artigo.secao?.trim() || "";
+
+    let titulo = titulos[titulos.length - 1];
+    if (!titulo || titulo.nome !== nomeTitulo) {
+      titulo = { nome: nomeTitulo, capitulos: [] };
+      titulos.push(titulo);
+    }
+    let capitulo = titulo.capitulos[titulo.capitulos.length - 1];
+    if (!capitulo || capitulo.nome !== nomeCapitulo) {
+      capitulo = { nome: nomeCapitulo, secoes: [] };
+      titulo.capitulos.push(capitulo);
+    }
+    let secao = capitulo.secoes[capitulo.secoes.length - 1];
+    if (!secao || secao.nome !== nomeSecao) {
+      secao = { nome: nomeSecao, artigos: [] };
+      capitulo.secoes.push(secao);
+    }
+    secao.artigos.push(item);
+  }
+  return titulos;
 }
 
 /** Número do artigo (para filtro por faixa, ex.: 312-327). */

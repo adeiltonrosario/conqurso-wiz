@@ -41,7 +41,9 @@ import {
   fatiarPorPaginas,
   lerFaixa,
   lerVadeMecum,
+  montarArvoreLei,
   numeroArtigo,
+  type NoTituloLei,
   type LeiDoPdf,
 } from "@/lib/vademecum";
 import {
@@ -203,37 +205,10 @@ const idArtigo = (a: ArtigoIntegral, i: number) =>
   `art-${i}-${a.referencia.replace(/[^\w]+/g, "-").toLowerCase()}`;
 
 type Indexado = { artigo: ArtigoIntegral; indice: number };
-type NoSecao = { nome: string; artigos: Indexado[] };
-type NoCapitulo = { nome: string; secoes: NoSecao[] };
-type NoTitulo = { nome: string; capitulos: NoCapitulo[] };
+type NoTitulo = NoTituloLei<Indexado>;
 
-/** Agrupa os artigos filtrados em título → capítulo → seção, preservando a ordem legal. */
-function montarArvore(itens: Indexado[]): NoTitulo[] {
-  const titulos: NoTitulo[] = [];
-  for (const item of itens) {
-    const nomeTitulo = item.artigo.titulo?.trim() || "Dispositivos";
-    const nomeCapitulo = item.artigo.capitulo_lei?.trim() || "";
-    const nomeSecao = item.artigo.secao?.trim() || "";
-
-    let titulo = titulos.find((t) => t.nome === nomeTitulo);
-    if (!titulo) {
-      titulo = { nome: nomeTitulo, capitulos: [] };
-      titulos.push(titulo);
-    }
-    let capitulo = titulo.capitulos.find((c) => c.nome === nomeCapitulo);
-    if (!capitulo) {
-      capitulo = { nome: nomeCapitulo, secoes: [] };
-      titulo.capitulos.push(capitulo);
-    }
-    let secao = capitulo.secoes.find((s) => s.nome === nomeSecao);
-    if (!secao) {
-      secao = { nome: nomeSecao, artigos: [] };
-      capitulo.secoes.push(secao);
-    }
-    secao.artigos.push(item);
-  }
-  return titulos;
-}
+/** Agrupa só consecutivos, na ordem legal (montarArvoreLei). */
+const montarArvore = montarArvoreLei;
 
 function Sumario({
   arvore,

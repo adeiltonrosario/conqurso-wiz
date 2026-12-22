@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerVadeMecum } from "./vademecum";
+import { lerVadeMecum, montarArvoreLei } from "./vademecum";
 
 describe("lerVadeMecum — incisos romanos longos separam", () => {
   it("CF art. 5º: XXXVIII, LXVIII e LXXVII viram parágrafos próprios (não ficam grudados no inciso anterior)", () => {
@@ -208,5 +208,98 @@ describe("lerVadeMecum — reparo do título grudado no artigo anterior (texto s
     expect(artigos[2]!.rubrica).toBeUndefined();
     expect(artigos[0]!.texto).toContain("Aplica-se o disposto neste artigo aos servidores públicos.");
     expect(artigos[1]!.texto).toContain("Lei Complementar");
+  });
+});
+
+describe("CP salvo conferido no publicado — título do 296 repetido e ordem", () => {
+  it("rubrica repetida do art. 296 perde para o título grudado no fim do anterior", () => {
+    // Formato conferido em Leis: 297, 298, 300 e 301 exibiam
+    // "Falsificação do selo ou sinal público" (título do 296) e o título
+    // certo continuava grudado no fim do artigo anterior.
+    const selo = "Falsificação do selo ou sinal público";
+    const texto = [
+      "CÓDIGO PENAL",
+      selo,
+      "Art. 296 Falsificar, fabricando-os ou alterando-os, selo público: Pena - reclusão, de dois a seis anos, e multa. § 2º Se o agente é funcionário público, aumenta-se a pena de sexta parte. Falsificação de documento público",
+      selo,
+      "Art. 297 Falsificar, no todo ou em parte, documento público: Pena - reclusão, de dois a seis anos, e multa. § 4º Nas mesmas penas incorre quem omite nome do segurado em documento de prestação de serviços. (Incluído pela Lei nº 9.983, de 2000) Falsificação de documento particular (Redação dada pela Lei nº 12.737, de 2012) Vigência",
+      selo,
+      "Art. 298 Falsificar, no todo ou em parte, documento particular: Pena - reclusão, de um a cinco anos, e multa. Falsificação de cartão de crédito ou débito (Incluído pela Lei nº 12.737, de 2012) Vigência Parágrafo único. Para fins do disposto no caput, equipara-se a documento particular o cartão de crédito ou débito.",
+      "Falsidade ideológica",
+      "Art. 299 Omitir, em documento público ou particular, declaração que dele devia constar: Pena - reclusão, de um a cinco anos, e multa. Parágrafo único - Se o agente é funcionário público, aumenta-se a pena de sexta parte. Falso reconhecimento de firma ou letra",
+      selo,
+      "Art. 300 Reconhecer, como verdadeira, no exercício de função pública, firma ou letra que o não seja: Pena - reclusão, de um a cinco anos, e multa, se o documento é público ou particular. Certidão ou atestado ideologicamente falso",
+      selo,
+      "Art. 301 Atestar ou certificar falsamente, em razão de função pública, fato ou circunstância: Pena - detenção, de dois meses a um ano. Falsidade material de atestado ou certidão § 1º Se o agente é médico, a pena é de detenção, de um mês a um ano. § 2º Se o crime é praticado com o fim de lucro, aplica-se também a multa.",
+      selo,
+      "Art. 302 Dar o médico, no exercício da sua profissão, atestado falso: Pena - detenção, de um mês a um ano. Fraudes em certames de interesse público",
+      selo,
+      "Art. 311-A Utilizar ou divulgar, indevidamente, conteúdo sigiloso de processo seletivo: Pena - detenção, de um a quatro anos, e multa. Peculato",
+      selo,
+      "Art. 312 Apropriar-se o funcionário público de dinheiro, valor ou qualquer outro bem móvel, público ou particular, de que tem a posse em razão do cargo: Pena - reclusão, de dois a doze anos, e multa. Peculato mediante erro de outrem",
+      selo,
+      "Art. 313 Apropriar-se de dinheiro ou qualquer utilidade que, no exercício do cargo, recebeu por erro de outrem: Pena - reclusão, de um a quatro anos, e multa.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    const porNumero = new Map(artigos.map((a) => [a.referencia, a]));
+    expect(porNumero.get("Art. 296")!.rubrica).toBe(selo);
+    expect(porNumero.get("Art. 297")!.rubrica).toBe("Falsificação de documento público");
+    expect(porNumero.get("Art. 298")!.rubrica).toBe("Falsificação de documento particular");
+    // Subtítulo interno do 298 não rouba o título certo do 299.
+    expect(porNumero.get("Art. 299")!.rubrica).toBe("Falsidade ideológica");
+    expect(porNumero.get("Art. 300")!.rubrica).toBe("Falso reconhecimento de firma ou letra");
+    expect(porNumero.get("Art. 301")!.rubrica).toBe("Certidão ou atestado ideologicamente falso");
+    // Título do 302 grudado no fim do caput do 301, antes dos parágrafos.
+    expect(porNumero.get("Art. 302")!.rubrica).toBe("Falsidade material de atestado ou certidão");
+    expect(porNumero.get("Art. 311-A")!.rubrica).toBe(
+      "Fraudes em certames de interesse público",
+    );
+    expect(porNumero.get("Art. 312")!.rubrica).toBe("Peculato");
+    expect(porNumero.get("Art. 313")!.rubrica).toBe("Peculato mediante erro de outrem");
+    for (const a of artigos.slice(1)) {
+      const corpo = `${a.texto} ${(a.paragrafos ?? []).join(" ")}`;
+      expect(corpo).not.toContain("Falsificação de documento particular");
+      expect(corpo).not.toContain("Falso reconhecimento");
+      expect(corpo).not.toContain("Certidão ou atestado");
+      expect(corpo).not.toContain("Falsidade material de atestado");
+    }
+    expect(artigos.map((a) => a.referencia)).toEqual([
+      "Art. 296",
+      "Art. 297",
+      "Art. 298",
+      "Art. 299",
+      "Art. 300",
+      "Art. 301",
+      "Art. 302",
+      "Art. 311-A",
+      "Art. 312",
+      "Art. 313",
+    ]);
+  });
+
+  it("árvore preserva a ordem legal mesmo com capítulo lido diferente no meio", () => {
+    const mk = (n: number, capitulo: string) => ({
+      artigo: {
+        referencia: `Art. ${n}`,
+        texto: "texto",
+        paragrafos: [],
+        titulo: "TÍTULO X",
+        capitulo_lei: capitulo,
+        secao: "",
+      },
+      indice: n,
+    });
+    const itens = [
+      mk(297, "CAPÍTULO II"),
+      mk(298, "CAPÍTULO II"),
+      mk(299, "CAPÍTULO III DA FALSIDADE DOCUMENTAL"),
+      mk(300, "CAPÍTULO II"),
+      mk(301, "CAPÍTULO II"),
+      mk(311, "CAPÍTULO II"),
+    ];
+    const ordem = montarArvoreLei(itens).flatMap((t) =>
+      t.capitulos.flatMap((c) => c.secoes.flatMap((s) => s.artigos.map((a) => a.artigo.referencia))),
+    );
+    expect(ordem).toEqual(["Art. 297", "Art. 298", "Art. 299", "Art. 300", "Art. 301", "Art. 311"]);
   });
 });

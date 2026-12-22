@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { leisDaMateriaEstudo, type LeiParaLer } from "@/lib/leis-estudo";
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
-import { lerVadeMecum } from "@/lib/vademecum";
+import { lerVadeMecum, montarArvoreLei } from "@/lib/vademecum";
 import { artigosCobradosDaLei } from "@/lib/artigos-cobrados-banca";
 import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
@@ -30,31 +30,11 @@ import { ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 
-type Indexado = { artigo: ArtigoIntegral; indice: number };
-type NoSecao = { nome: string; artigos: Indexado[] };
-type NoCapitulo = { nome: string; secoes: NoSecao[] };
-type NoTitulo = { nome: string; capitulos: NoCapitulo[] };
-
 const idArtigoEstudo = (a: ArtigoIntegral, i: number) =>
   `art-estudo-${i}-${a.referencia.replace(/[^\w]+/g, "-").toLowerCase()}`;
 
-/** Agrupa em título → capítulo → seção, como o Sumário da VUNESP. */
-function montarArvoreEstudo(itens: Indexado[]): NoTitulo[] {
-  const titulos: NoTitulo[] = [];
-  for (const item of itens) {
-    const nomeTitulo = item.artigo.titulo?.trim() || "Dispositivos";
-    const nomeCapitulo = item.artigo.capitulo_lei?.trim() || "";
-    const nomeSecao = item.artigo.secao?.trim() || "";
-    let titulo = titulos.find((t) => t.nome === nomeTitulo);
-    if (!titulo) { titulo = { nome: nomeTitulo, capitulos: [] }; titulos.push(titulo); }
-    let capitulo = titulo.capitulos.find((c) => c.nome === nomeCapitulo);
-    if (!capitulo) { capitulo = { nome: nomeCapitulo, secoes: [] }; titulo.capitulos.push(capitulo); }
-    let secao = capitulo.secoes.find((x) => x.nome === nomeSecao);
-    if (!secao) { secao = { nome: nomeSecao, artigos: [] }; capitulo.secoes.push(secao); }
-    secao.artigos.push(item);
-  }
-  return titulos;
-}
+/** Agrupa só consecutivos, na ordem legal, como o Sumário da VUNESP. */
+const montarArvoreEstudo = montarArvoreLei;
 
 /**
  * Leis das outras bancas no MESMO esboço da VUNESP Escrevente
