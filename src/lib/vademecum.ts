@@ -85,7 +85,7 @@ function partirCorpo(corpo: string) {
 // Art. 300"), por isso o espaço após a pontuação (e antes do "Art.") é
 // opcional aqui.
 const RE_CANDIDATA_RUBRICA =
-  /(^|\n|(?<=[.;:)\]])\s*)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,70}?)(?=\s*\.?\s*(?:\([^)]*\)\s*)?(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)?\s*(?:\n\s*)?Art(?:igo)?\.?\s*\d)/g;
+  /(^|\n|(?<=[.;:)\]])\s*)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n.;:§()[\]]{2,130}?)(?=\s*\.?\s*(?:\([^)]*\)\s*)?(?:Vigência|Regulamento|Produção de efeito|Mensagem de veto)?\s*(?:\n\s*)?Art(?:igo)?\.?\s*\d)/g;
 // Anotação da fonte que chega sem parênteses grudada na rubrica
 // ("...de 2012) Vigência Falsidade ideológica Art. 299"): descarta a
 // anotação quando a rubrica vem logo depois, com maiúscula. Título legítimo
@@ -102,7 +102,7 @@ const FIM_QUE_NAO_E_RUBRICA =
 
 function ehRubrica(frase: string, antes: string) {
   const palavras = frase.split(/\s+/);
-  if (palavras.length > 16) return false;
+  if (palavras.length > 20) return false;
   // Anotação da fonte sozinha nunca é título ("... (Redação dada ...) Vigência"
   // antes do Art. 298 do CP virava rubrica "Vigência").
   if (/^(Vigência|Regulamento|Produção de efeito|Mensagem de veto)$/.test(frase)) return false;
@@ -113,7 +113,7 @@ function ehRubrica(frase: string, antes: string) {
   // Frase do artigo anterior, com verbo, não é título do seguinte
   // ("Aplica-se o disposto neste artigo aos servidores públicos").
   if (
-    /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se)\b/i.test(
+    /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i.test(
       frase,
     )
   )
@@ -229,14 +229,14 @@ const INICIO_QUE_NAO_E_TITULO =
 const PALAVRA_DE_INSTITUICAO =
   /\b(?:Supremo|Tribunal|Rep[úu]blica|Uni[ãa]o|Munic[íi]pio|Minist[ée]rio|Congresso|Senado|C[âa]mara|Presidente|Governador|Constitui[çc][ãa]o|Decreto)\b/;
 const VERBO_DE_FRASE =
-  /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se)\b/i;
+  /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i;
 const RE_TITULO_NO_FIM =
-  /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+(?:de|do|da|dos|das|e|ou|em|no|na|nos|nas|ao|à|aos|às|para|por|pelo|pela|com|sem|[a-záéíóúâêôãõç]+|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)){1,11})\d*$/;
+  /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:,?\s+(?:de|do|da|dos|das|e|ou|em|no|na|nos|nas|ao|à|aos|às|para|por|pelo|pela|com|sem|[a-záéíóúâêôãõç]+|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)){1,19})\d*$/;
 
 function tituloValido(frase: string) {
   const palavras = frase.split(/\s+/);
-  if (palavras.length < 1 || palavras.length > 12) return false;
-  if (frase.length > 90 || /\d/.test(frase) || frase.includes(" - ")) return false;
+  if (palavras.length < 1 || palavras.length > 20) return false;
+  if (frase.length > 140 || /\d/.test(frase) || frase.includes(" - ")) return false;
   if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(frase)) return false;
   if (INICIO_QUE_NAO_E_TITULO.test(frase)) return false;
   if (PALAVRA_DE_INSTITUICAO.test(frase) || VERBO_DE_FRASE.test(frase)) return false;
@@ -245,23 +245,32 @@ function tituloValido(frase: string) {
 
 /** Título colado no fim de uma frase maior, sem pontuação antes dele. */
 function tituloNoFimDaFrase(texto: string) {
-  const m = RE_TITULO_NO_FIM.exec(texto);
-  if (!m) return null;
-  const titulo = limpar(m[1]!);
-  const palavras = titulo.split(/\s+/);
-  // Duas palavras só com a segunda minúscula ("Falsidade ideológica");
-  // três ou mais pedem preposição/conjunção ("Falsificação de documento
-  // público", "Certidão ou atestado ideologicamente falso").
-  if (palavras.length === 2 && !/^[a-záéíóúâêôãõç]/.test(palavras[1]!)) return null;
-  if (
-    palavras.length >= 3 &&
-    !/\b(?:de|do|da|dos|das|ou|e|em|no|na|ao|à)\b/.test(titulo)
-  )
-    return null;
-  if (!tituloValido(titulo)) return null;
-  const restante = limpar(texto.slice(0, m.index));
-  if (restante.length < 15) return null;
-  return { restante, titulo };
+  // Tenta cada começo com maiúscula, do primeiro ao último: a frase
+  // inteira pode não ser título ("Nas mesmas penas incorre quem omite...
+  // Falsificação de documento particular") e o título é só o rabo dela.
+  const inicios = [...texto.matchAll(/\s(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\s)/g)].map(
+    (m) => m.index,
+  );
+  for (const inicio of inicios) {
+    const m = RE_TITULO_NO_FIM.exec(texto.slice(inicio));
+    if (!m || m.index !== 0) continue;
+    const titulo = limpar(m[1]!);
+    const palavras = titulo.split(/\s+/);
+    // Duas palavras só com a segunda minúscula ("Falsidade ideológica");
+    // três ou mais pedem preposição/conjunção ("Falsificação de documento
+    // público", "Certidão ou atestado ideologicamente falso").
+    if (palavras.length === 2 && !/^[a-záéíóúâêôãõç]/.test(palavras[1]!)) continue;
+    if (
+      palavras.length >= 3 &&
+      !/\b(?:de|do|da|dos|das|ou|e|em|no|na|ao|à)\b/.test(titulo)
+    )
+      continue;
+    if (!tituloValido(titulo)) continue;
+    const restante = limpar(texto.slice(0, inicio));
+    if (restante.length < 15) continue;
+    return { restante, titulo };
+  }
+  return null;
 }
 
 type TituloDoFim = { restante: string; titulo: string; hierarquia?: string };
@@ -274,7 +283,18 @@ function separarHierarquia(candidato: string, restante: string): TituloDoFim | n
     );
   if (!m) return null;
   const achado = tituloNoFimDaFrase(` ${m[2]!}`);
-  if (!achado) return null;
+  if (!achado) {
+    // Título de uma palavra só colado no fim da hierarquia em maiúsculas
+    // ("... CONTRA A ADMINISTRAÇÃO EM GERAL Peculato", art. 312 do CP).
+    const unica = /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{3,})$/.exec(candidato);
+    if (unica && tituloValido(unica[1]!)) {
+      const hierarquia = limpar(candidato.slice(0, unica.index));
+      if (/[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3}/.test(hierarquia)) {
+        return { restante, titulo: unica[1]!, hierarquia };
+      }
+    }
+    return null;
+  }
   const hierarquia = limpar(candidato.slice(0, candidato.length - achado.titulo.length));
   return { restante, titulo: achado.titulo, hierarquia };
 }
@@ -313,6 +333,24 @@ function tituloDoFimDoSegmento(segmento: string, segmentoInteiro: boolean): Titu
 
 function repararRubricas(leis: LeiDoPdf[]) {
   for (const lei of leis) {
+    // Cabeçalho de capítulo com título de artigo grudado no fim
+    // ("CAPÍTULO III DA FALSIDADE DOCUMENTAL Falsificação do selo...")
+    // repetia o cabeçalho intercalado entre os artigos.
+    const rubricasDaLei = [
+      ...new Set(lei.artigos.map((a) => a.rubrica?.trim()).filter(Boolean) as string[]),
+    ].sort((a, b) => b.length - a.length);
+    for (const a of lei.artigos) {
+      for (const campo of ["titulo", "capitulo_lei", "secao"] as const) {
+        const valor = a[campo]?.trim();
+        if (!valor) continue;
+        for (const r of rubricasDaLei) {
+          if (valor.length > r.length && valor.endsWith(` ${r}`)) {
+            a[campo] = limpar(valor.slice(0, valor.length - r.length));
+            break;
+          }
+        }
+      }
+    }
     for (const a of lei.artigos) {
       if (a.rubrica && RE_ANOTACAO_SO_TITULO.test(a.rubrica.trim())) delete a.rubrica;
     }
@@ -351,7 +389,12 @@ function repararRubricas(leis: LeiDoPdf[]) {
         const achado = tituloDoFimDoSegmento(segmento, s > 0);
         if (achado && (s > 0 || achado.restante)) segmentos.push({ indice: s, achado });
       }
-      if (!segmentos.length) continue;
+      if (!segmentos.length) {
+        // Artigo sem título na lei (CP arts. 308 e 310): a rubrica
+        // repetida de um artigo anterior não fica exibida como dele.
+        if (proximo.rubrica && rubricasVistas.has(proximo.rubrica.trim())) delete proximo.rubrica;
+        continue;
+      }
       const repetidaAgora =
         !!proximo.rubrica && rubricasVistas.has(proximo.rubrica.trim());
       // Com rubrica própria já certa (única), só limpa o mesmo título
@@ -362,7 +405,10 @@ function repararRubricas(leis: LeiDoPdf[]) {
         !proximo.rubrica || repetidaAgora
           ? segmentos[0]!
           : segmentos.find((s) => s.achado.titulo === proximo.rubrica);
-      if (!escolhido) continue;
+      if (!escolhido) {
+        if (proximo.rubrica && rubricasVistas.has(proximo.rubrica.trim())) delete proximo.rubrica;
+        continue;
+      }
       const { indice, achado } = escolhido;
       if (indice > 0) {
         atual.paragrafos = achado.restante
@@ -468,6 +514,33 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   }
 
   const comArtigos = leis.filter((l) => l.artigos.length > 0);
+  // Bloco repetido no arquivo salvo (mesmo artigo, mesmo começo de texto)
+  // duplicava a lista, inclusive no filtro Top 7. Fica uma ocorrência,
+  // a mais completa, na posição da primeira.
+  for (const lei of comArtigos) {
+    const vistos = new Map<string, number>();
+    const unicos: ArtigoIntegral[] = [];
+    for (const a of lei.artigos) {
+      const chave = `${a.referencia.replace(/[º°]/g, "")}|${limpar(a.texto).slice(0, 60).toLowerCase()}`;
+      const anterior = vistos.get(chave);
+      if (anterior === undefined) {
+        vistos.set(chave, unicos.length);
+        unicos.push(a);
+        continue;
+      }
+      const guardado = unicos[anterior]!;
+      const tamanho = (x: ArtigoIntegral) =>
+        x.texto.length + (x.paragrafos ?? []).join(" ").length;
+      if (tamanho(a) > tamanho(guardado)) {
+        const completo = { ...a };
+        if (!completo.rubrica && guardado.rubrica) completo.rubrica = guardado.rubrica;
+        unicos[anterior] = completo;
+      } else if (!guardado.rubrica && a.rubrica) {
+        guardado.rubrica = a.rubrica;
+      }
+    }
+    lei.artigos = unicos;
+  }
   repararRubricas(comArtigos);
   return comArtigos;
 }
@@ -493,6 +566,22 @@ export type NoTituloLei<T extends ArtigoIndexado = ArtigoIndexado> = {
  * outro jeito) caía depois do art. 311-A, sob capítulo repetido. Nome
  * repetido em trecho não consecutivo abre nó novo, na posição dele.
  */
+const RE_CHAVE_HIERARQUIA =
+  /^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|SUBSE[ÇC][ÃA]O)\s+([IVXLCDM]+|[ÚU]NIC[OA])\b/i;
+function mesmaHierarquia(a: string, b: string) {
+  if (a === b) return true;
+  const ma = RE_CHAVE_HIERARQUIA.exec(a);
+  const mb = RE_CHAVE_HIERARQUIA.exec(b);
+  return !!ma && !!mb && ma[0].toUpperCase() === mb[0].toUpperCase();
+}
+function nomeMaisCompleto(atual: string, novo: string) {
+  // Subtítulo em maiúsculas é o nome completo; título de artigo grudado
+  // no fim (caixa mista) não entra no cabeçalho.
+  const limpo = novo.replace(/\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:\s+\S+)*$/, "");
+  const candidato = limpo.length >= 12 ? limpo : novo;
+  return candidato.length > atual.length ? candidato : atual;
+}
+
 export function montarArvoreLei<T extends ArtigoIndexado>(itens: T[]): NoTituloLei<T>[] {
   const titulos: NoTituloLei<T>[] = [];
   for (const item of itens) {
@@ -501,19 +590,25 @@ export function montarArvoreLei<T extends ArtigoIndexado>(itens: T[]): NoTituloL
     const nomeSecao = item.artigo.secao?.trim() || "";
 
     let titulo = titulos[titulos.length - 1];
-    if (!titulo || titulo.nome !== nomeTitulo) {
+    if (!titulo || !mesmaHierarquia(titulo.nome, nomeTitulo)) {
       titulo = { nome: nomeTitulo, capitulos: [] };
       titulos.push(titulo);
+    } else {
+      titulo.nome = nomeMaisCompleto(titulo.nome, nomeTitulo);
     }
     let capitulo = titulo.capitulos[titulo.capitulos.length - 1];
-    if (!capitulo || capitulo.nome !== nomeCapitulo) {
+    if (!capitulo || !mesmaHierarquia(capitulo.nome, nomeCapitulo)) {
       capitulo = { nome: nomeCapitulo, secoes: [] };
       titulo.capitulos.push(capitulo);
+    } else {
+      capitulo.nome = nomeMaisCompleto(capitulo.nome, nomeCapitulo);
     }
     let secao = capitulo.secoes[capitulo.secoes.length - 1];
-    if (!secao || secao.nome !== nomeSecao) {
+    if (!secao || !mesmaHierarquia(secao.nome, nomeSecao)) {
       secao = { nome: nomeSecao, artigos: [] };
       capitulo.secoes.push(secao);
+    } else {
+      secao.nome = nomeMaisCompleto(secao.nome, nomeSecao);
     }
     secao.artigos.push(item);
   }

@@ -303,3 +303,85 @@ describe("CP salvo conferido no publicado — título do 296 repetido e ordem", 
     expect(ordem).toEqual(["Art. 297", "Art. 298", "Art. 299", "Art. 300", "Art. 301", "Art. 311"]);
   });
 });
+
+describe("CP salvo conferido — 306 longo, 308/310 sem título, 312 Peculato, duplicação", () => {
+  it("título longo do 306 entra; 308 e 310 perdem o título repetido do 296; 312 ganha Peculato", () => {
+    const selo = "Falsificação do selo ou sinal público";
+    const longo306 =
+      "Falsificação do sinal empregado no contraste de metal precioso ou na fiscalização alfandegária, ou para outros fins";
+    const texto = [
+      "CÓDIGO PENAL",
+      selo,
+      "Art. 296 Falsificar selo público: Pena - reclusão, de dois a seis anos, e multa.",
+      "Supressão de documento",
+      "Art. 305 Destruir documento público ou particular verdadeiro: Pena - reclusão, de dois a seis anos, e multa, se o documento é particular. CAPÍTULO IV DE OUTRAS FALSIDADES " +
+        longo306,
+      selo,
+      "Art. 306 Falsificar marca ou sinal empregado pelo poder público: Pena - reclusão, de dois a seis anos, e multa. Parágrafo único - Se a marca é de fiscalização sanitária: Pena - detenção, de um a três anos, e multa.",
+      "Falsa identidade",
+      "Art. 307 Atribuir-se falsa identidade para obter vantagem: Pena - detenção, de três meses a um ano, ou multa.",
+      selo,
+      "Art. 308 Usar, como próprio, documento de identidade alheia: Pena - detenção, de quatro meses a dois anos, e multa.",
+      "Fraude de lei sobre estrangeiro",
+      "Art. 309 Usar o estrangeiro nome que não é o seu: Pena - detenção, de um a três anos, e multa. Parágrafo único - Atribuir a estrangeiro falsa qualidade para promover-lhe a entrada em território nacional: Pena - reclusão, de um a quatro anos, e multa.",
+      selo,
+      "Art. 310 Prestar-se a figurar como proprietário de ação pertencente a estrangeiro: Pena - detenção, de seis meses a três anos, e multa.",
+      "Fraudes em certames de interesse público",
+      "Art. 311-A Utilizar conteúdo sigiloso de processo seletivo: Pena - detenção, de um a quatro anos, e multa. TÍTULO XI DOS CRIMES CONTRA A ADMINISTRAÇÃO PÚBLICA CAPÍTULO I DOS CRIMES PRATICADOS POR FUNCIONÁRIO PÚBLICO CONTRA A ADMINISTRAÇÃO EM GERAL Peculato",
+      selo,
+      "Art. 312 Apropriar-se o funcionário público de dinheiro de que tem a posse em razão do cargo: Pena - reclusão, de dois a doze anos, e multa. Peculato mediante erro de outrem",
+      selo,
+      "Art. 313 Apropriar-se de dinheiro que recebeu por erro de outrem: Pena - reclusão, de um a quatro anos, e multa.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    const porNumero = new Map(artigos.map((a) => [a.referencia, a]));
+    expect(porNumero.get("Art. 306")!.rubrica).toBe(longo306);
+    expect(porNumero.get("Art. 307")!.rubrica).toBe("Falsa identidade");
+    // Arts. 308 e 310 não têm título na lei: nada de repetir o do 296.
+    expect(porNumero.get("Art. 308")!.rubrica).toBeUndefined();
+    expect(porNumero.get("Art. 309")!.rubrica).toBe("Fraude de lei sobre estrangeiro");
+    expect(porNumero.get("Art. 310")!.rubrica).toBeUndefined();
+    expect(porNumero.get("Art. 312")!.rubrica).toBe("Peculato");
+    expect(porNumero.get("Art. 312")!.capitulo_lei).not.toContain("Peculato");
+    expect(porNumero.get("Art. 313")!.rubrica).toBe("Peculato mediante erro de outrem");
+    const corpo305 = `${porNumero.get("Art. 305")!.texto} ${(porNumero.get("Art. 305")!.paragrafos ?? []).join(" ")}`;
+    expect(corpo305).not.toContain("Falsificação do sinal empregado");
+  });
+
+  it("bloco repetido no arquivo não duplica artigo (Top 7 sem repetir)", () => {
+    const bloco = [
+      "Falsificação de documento público",
+      "Art. 297 Falsificar documento público: Pena - reclusão, de dois a seis anos, e multa.",
+      "Falsificação de documento particular",
+      "Art. 298 Falsificar documento particular: Pena - reclusão, de um a cinco anos, e multa.",
+    ];
+    const texto = ["CÓDIGO PENAL", ...bloco, ...bloco].join("\n");
+    const artigos = lerVadeMecum(texto)[0]!.artigos;
+    expect(artigos.map((a) => a.referencia)).toEqual(["Art. 297", "Art. 298"]);
+  });
+
+  it("árvore não repete cabeçalho de capítulo com e sem subtítulo", () => {
+    const mk = (n: number, capitulo: string) => ({
+      artigo: {
+        referencia: `Art. ${n}`,
+        texto: "texto",
+        paragrafos: [],
+        titulo: "TÍTULO X",
+        capitulo_lei: capitulo,
+        secao: "",
+      },
+      indice: n,
+    });
+    const itens = [
+      mk(297, "CAPÍTULO III DA FALSIDADE DOCUMENTAL"),
+      mk(298, "CAPÍTULO III"),
+      mk(299, "CAPÍTULO III DA FALSIDADE DOCUMENTAL Falsificação do selo ou sinal público"),
+      mk(300, "CAPÍTULO III DA FALSIDADE DOCUMENTAL"),
+    ];
+    const arvore = montarArvoreLei(itens);
+    expect(arvore).toHaveLength(1);
+    expect(arvore[0]!.capitulos).toHaveLength(1);
+    expect(arvore[0]!.capitulos[0]!.nome).toContain("FALSIDADE DOCUMENTAL");
+    expect(arvore[0]!.capitulos[0]!.nome).not.toContain("Falsificação do selo");
+  });
+});
