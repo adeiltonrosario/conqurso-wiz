@@ -390,13 +390,33 @@ function combina(valor: string | undefined, filtro: string | undefined) {
 }
 
 /**
- * Matérias do edital visíveis com o concurso em estudo (banca + cargo ativos).
- * Matérias sem banca/cargo definidos valem para qualquer seleção.
+ * Matérias do edital visíveis com o concurso em estudo (banca + cargo
+ * ativos). Lei/assunto de outra banca não aparece no estudo atual
+ * (22/12/2026: Direito do Trabalho/CLT da FCC vazando na Leis do TJ SP).
+ *
+ * Sem banca selecionada, o estudo é o TJ SP (mesma regra da tela Hoje):
+ * vale a VUNESP guardada, nunca todas as bancas juntas — era esse o
+ * vazamento, porque filtro vazio combinava com qualquer matéria.
+ * Matéria sem banca definida só vale no edital legado de banca única
+ * (nenhuma matéria com a banca em estudo); havendo matérias da banca,
+ * a sem banca fica fora, pois pode ser de outro edital importado.
  */
 export function materiasAtivas(edital: EditalEstado) {
-  return edital.materias.filter(
-    (m) => combina(m.banca, edital.bancaAtiva) && combina(m.cargo, edital.cargoAtivo),
-  );
+  const bancaSelecionada = (edital.bancaAtiva ?? "").trim();
+  const bancaAlvo =
+    bancaSelecionada ||
+    (edital.materias.find((m) => (m.banca ?? "").toLowerCase().includes("vunesp"))?.banca ?? "");
+  const temDaBanca =
+    !!bancaAlvo && edital.materias.some((m) => mesmaBanca(m.banca ?? "", bancaAlvo));
+  return edital.materias.filter((m) => {
+    const banca = (m.banca ?? "").trim();
+    const bancaOk = !bancaAlvo
+      ? true
+      : banca
+        ? mesmaBanca(banca, bancaAlvo)
+        : !temDaBanca;
+    return bancaOk && combina(m.cargo, edital.cargoAtivo);
+  });
 }
 
 /**

@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ehLinkReal,
+  leiDoConcurso,
   leiTemTextoSalvo,
+  materiasAtivas,
+  materiasComLeis,
   questaoPermitida,
   repararBloco3Escrevente,
+  todasAsMaterias,
   topicoPermitido,
   type EditalEstado,
   type LinkLei,
@@ -235,5 +239,104 @@ describe("topicoPermitido — mesmo nome de matéria em vários registros (banca
         assunto: "Interpretação de Textos",
       }),
     ).toBe(true);
+  });
+});
+
+describe("materiasAtivas — lei de outra banca não aparece no estudo atual", () => {
+  const materia = (patch: Partial<MateriaEdital>): MateriaEdital => ({
+    id: patch.id ?? "m1",
+    nome: patch.nome ?? "Direito Penal",
+    grupo: patch.grupo ?? "Conhecimento Específico",
+    bloco: patch.bloco ?? "BLOCO I",
+    topicos: patch.topicos ?? ["Crimes contra a Administração Pública"],
+    banca: patch.banca,
+    cargo: patch.cargo,
+    leis: patch.leis,
+  });
+
+  const clt: LinkLei = {
+    id: "clt",
+    titulo: "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+    url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm",
+    anexo: "CLT.pdf",
+  };
+  const cp: LinkLei = {
+    id: "cp",
+    titulo: "Código Penal — Decreto-Lei nº 2.848/1940",
+    url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm",
+    anexo: "CodigoPenal.pdf",
+  };
+
+  const materias = [
+    materia({ id: "penal", nome: "Direito Penal", banca: "VUNESP", cargo: "ESCREVENTE", leis: [cp] }),
+    materia({
+      id: "trabalho",
+      nome: "Direito do Trabalho",
+      banca: "FCC",
+      cargo: "08 · Técnico Judiciário — Área Administrativa",
+      topicos: ["Contrato de trabalho"],
+      leis: [clt],
+    }),
+    materia({
+      id: "execucao",
+      nome: "Execução Penal",
+      banca: "CEBRASPE",
+      cargo: "POLICIAL PENAL",
+      topicos: ["Progressão de regime"],
+    }),
+  ];
+
+  const estado = (bancaAtiva: string, cargoAtivo = ""): EditalEstado => ({
+    texto: "",
+    materias,
+    cargos: ["ESCREVENTE"],
+    bancas: ["VUNESP", "FCC", "CEBRASPE"],
+    bancaAtiva,
+    cargoAtivo,
+  });
+
+  it("sem banca selecionada, o estudo é o TJ SP: só VUNESP, nada de Trabalho/CLT", () => {
+    const semSelecao = estado("");
+    expect(materiasAtivas(semSelecao).map((m) => m.nome)).toEqual(["Direito Penal"]);
+    expect(todasAsMaterias(semSelecao)).not.toContain("Direito do Trabalho");
+    expect(materiasComLeis(semSelecao).flatMap((m) => (m.leis ?? []).map((l) => l.titulo))).toEqual([
+      cp.titulo,
+    ]);
+    expect(leiDoConcurso(semSelecao, "CLT.pdf")).toBe(false);
+    expect(leiDoConcurso(semSelecao, "CodigoPenal.pdf")).toBe(true);
+  });
+
+  it("VUNESP/Escrevente selecionado: FCC e Cebraspe ficam fora", () => {
+    expect(materiasAtivas(estado("VUNESP", "ESCREVENTE")).map((m) => m.nome)).toEqual([
+      "Direito Penal",
+    ]);
+  });
+
+  it("matéria sem banca com CLT não vaza quando já há matérias da banca em estudo", () => {
+    const comSemBanca: EditalEstado = {
+      ...estado("VUNESP", "ESCREVENTE"),
+      materias: [
+        ...materias,
+        materia({ id: "sembanca", nome: "Direito do Trabalho", leis: [clt] }),
+      ],
+    };
+    expect(materiasAtivas(comSemBanca).map((m) => m.id)).toEqual(["penal"]);
+    expect(leiDoConcurso(comSemBanca, "CLT.pdf")).toBe(false);
+  });
+
+  it("no estudo FCC, Trabalho/CLT aparece — é a banca dele", () => {
+    expect(materiasAtivas(estado("FCC")).map((m) => m.nome)).toEqual(["Direito do Trabalho"]);
+  });
+
+  it("edital legado sem banca em nenhuma matéria continua valendo", () => {
+    const legado: EditalEstado = {
+      texto: "",
+      materias: [materia({ id: "penal", nome: "Direito Penal", leis: [cp] })],
+      cargos: [],
+      bancas: [],
+      bancaAtiva: "VUNESP",
+      cargoAtivo: "ESCREVENTE",
+    };
+    expect(materiasAtivas(legado).map((m) => m.nome)).toEqual(["Direito Penal"]);
   });
 });
