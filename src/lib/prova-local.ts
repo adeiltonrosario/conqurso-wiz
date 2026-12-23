@@ -407,6 +407,42 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
   return Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q));
 }
 
+export type ProvaDoBanco = {
+  nome: string;
+  questoes: Questao[];
+  comGabarito: number;
+};
+
+/**
+ * Provas reais presentes no banco, agrupadas pelo nome da prova —
+ * tocar numa prova abre as questões dela, na ordem da prova (número),
+ * como nas outras bancas. Questão sem prova de origem não entra.
+ */
+export function provasDoBanco(banco: Questao[]): ProvaDoBanco[] {
+  const mapa = new Map<string, Questao[]>();
+  for (const q of banco) {
+    const nome = q.prova?.trim();
+    if (!nome) continue;
+    const lista = mapa.get(nome) ?? [];
+    lista.push(q);
+    mapa.set(nome, lista);
+  }
+  return Array.from(mapa, ([nome, questoes]) => {
+    const ordenadas = [...questoes].sort(
+      (a, b) =>
+        (a.numero ?? Number.MAX_SAFE_INTEGER) - (b.numero ?? Number.MAX_SAFE_INTEGER) ||
+        a.materia.localeCompare(b.materia, "pt-BR"),
+    );
+    return { nome, questoes: ordenadas, comGabarito: ordenadas.filter(temGabarito).length };
+  }).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/** Questões de uma prova do banco, na ordem da prova; vazia se não existe. */
+export function questoesDaProva(banco: Questao[], nome: string | null): Questao[] {
+  if (!nome) return [];
+  return provasDoBanco(banco).find((p) => p.nome === nome)?.questoes ?? [];
+}
+
 export type ProvaMontada = {
   questoes: Questao[];
   /** Quantas ainda faltam para atingir o alvo (0 quando completou). */

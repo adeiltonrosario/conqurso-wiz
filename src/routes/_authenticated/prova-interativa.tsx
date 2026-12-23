@@ -18,8 +18,16 @@ import { lerAcervo, useAcervo } from "@/lib/acervo";
 import { ehDoEdital, questaoPermitida, todasAsMaterias, useEdital } from "@/lib/edital";
 import { type Questao } from "@/lib/ai.functions";
 import { listarQuestoesExtraidas } from "@/lib/questoes-banco.functions";
-import { bancoLocal, bancoSimulado, montarProvaLocal, montarSimulado, stemDaQuestao } from "@/lib/prova-local";
-import { provasExtraidas, temGabarito } from "@/lib/questoes-pdf";
+import {
+  bancoLocal,
+  bancoSimulado,
+  montarProvaLocal,
+  montarSimulado,
+  provasDoBanco,
+  questoesDaProva,
+  stemDaQuestao,
+} from "@/lib/prova-local";
+import { temGabarito } from "@/lib/questoes-pdf";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { BancaAtual } from "@/components/BancaAtual";
@@ -304,7 +312,23 @@ function ProvaPage() {
 
   const disponivel = bancoLocal(edital, acervo, banco.data ?? []);
   const previa = montarProvaLocal(disponivel, materia, ALVO);
-  const nomesProvas = provasExtraidas(disponivel);
+  // Provas reais do banco: tocar numa prova abre as questões dela,
+  // como nas outras bancas (antes a lista era só texto, sem abrir).
+  const provasBanco = provasDoBanco(disponivel);
+  const [provaAberta, setProvaAberta] = useState<string | null>(null);
+  const questoesProvaAberta = questoesDaProva(disponivel, provaAberta);
+  const respondidasProvaAberta = questoesProvaAberta.filter((q) => respostas[q.id]);
+  const acertosProvaAberta = respondidasProvaAberta.filter((q) =>
+    q.alternativas.some((a) => a.correta && a.letra === respostas[q.id]),
+  ).length;
+
+  function abrirProva(nome: string) {
+    setProvaAberta(nome);
+    // A prova aberta nasce abaixo do cartão — rola até ela.
+    requestAnimationFrame(() =>
+      document.getElementById("prova-aberta")?.scrollIntoView({ behavior: "smooth" }),
+    );
+  }
 
   // Banco do simulado: banco local + versões dos pares (só VUNESP com
   // gabarito). Não passa pelo filtro do edital ativo — o simulado é do
@@ -652,14 +676,31 @@ function ProvaPage() {
             Banco local: {previa.disponiveis} questões de {materia || "—"} — extraídas sem gastar
             crédito de IA.
           </p>
-          {nomesProvas.length > 0 && (
+          {provasBanco.length > 0 && (
             <>
-              <p className="mt-1.5 font-semibold">Provas no banco:</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                {nomesProvas.map((nome) => (
-                  <li key={nome}>{nome}</li>
+              <p className="mt-1.5 font-semibold">
+                Provas reais deste acervo — toque para fazer a prova
+              </p>
+              <div className="mt-1 grid gap-2">
+                {provasBanco.map((p) => (
+                  <button
+                    key={p.nome}
+                    type="button"
+                    aria-pressed={provaAberta === p.nome}
+                    onClick={() => abrirProva(p.nome)}
+                    className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                      provaAberta === p.nome
+                        ? "border-primary bg-primary text-primary-foreground font-semibold"
+                        : "border-border"
+                    }`}
+                  >
+                    {p.nome} — {p.questoes.length} questões
+                    {p.comGabarito < p.questoes.length
+                      ? ` (${p.comGabarito} com gabarito)`
+                      : " com gabarito"}
+                  </button>
                 ))}
-              </ul>
+              </div>
             </>
           )}
         </div>
@@ -704,6 +745,38 @@ function ProvaPage() {
         <LegendaCores />
       </section>
 
+      {provaAberta ? (
+        <section id="prova-aberta" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-bold">{provaAberta}</p>
+            <button
+              type="button"
+              onClick={() => setProvaAberta(null)}
+              className="rounded-lg border border-border px-3 py-1.5 text-sm"
+            >
+              Trocar de prova
+            </button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {respondidasProvaAberta.length} de {questoesProvaAberta.length} respondidas ·{" "}
+            {acertosProvaAberta} acertos
+            {questoesProvaAberta.length &&
+            respondidasProvaAberta.length === questoesProvaAberta.length
+              ? ` · prova concluída: ${acertosProvaAberta}/${questoesProvaAberta.length}`
+              : ""}
+          </p>
+          <ListaQuestoes
+            questoes={questoesProvaAberta}
+            materiaPadrao={materia}
+            banca={banca}
+            respostas={respostas}
+            corrigida={corrigida}
+            onResponder={responder}
+            onAlternarCorrecao={alternarCorrecao}
+          />
+        </section>
+      ) : (
+        <>
       <ResumoRelevancia itens={assuntos} />
 
       {questoes.length === 0 ? (
@@ -722,6 +795,8 @@ function ProvaPage() {
           onResponder={responder}
           onAlternarCorrecao={alternarCorrecao}
         />
+      )}
+        </>
       )}
         </>
       )}
