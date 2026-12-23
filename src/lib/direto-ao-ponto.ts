@@ -8,7 +8,7 @@
  * destaque inventado ensina o lugar errado.
  */
 
-import { materiaEquivalente, type EditalEstado } from "./edital";
+import { mesmaMateriaEdital, type EditalEstado } from "./edital";
 import { assuntoCanonico } from "./assunto-canonico";
 import {
   itensDaMateria,
@@ -290,18 +290,9 @@ export function resolverGrifoLei(questao: {
 }
 
 
-/** Nomes da mesma matéria entre o edital e o acervo. */
-const MATERIAS_MESMA: string[][] = [
-  ["informática", "noções de informática"],
-  ["língua portuguesa", "português"],
-];
-
+/** Nomes da mesma matéria entre o edital e o acervo (regra única). */
 function mesmaMateria(a: string, b: string) {
-  const x = a.trim().toLowerCase();
-  const y = b.trim().toLowerCase();
-  if (x === y) return true;
-  if (materiaEquivalente(a, b)) return true;
-  return MATERIAS_MESMA.some((grupo) => grupo.includes(x) && grupo.includes(y));
+  return mesmaMateriaEdital(a, b);
 }
 
 /**

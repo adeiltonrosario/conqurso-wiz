@@ -42,6 +42,7 @@ import {
   temGabarito,
   tituloDaQuestao,
 } from "./questoes-pdf";
+import { assuntoCanonico } from "./assunto-canonico";
 
 function chave(t: string) {
   return t
@@ -393,7 +394,69 @@ export function editalDoCargo(cargo: string): EditalEstado {
   };
 }
 
-/** Banco local completo (PDFs + acervo), já filtrado pelo edital/banca/cargo. */
+/**
+ * Questões originais dos pares VUNESP (Fase 1 + Fase 2), ligadas ao
+ * banco pela matéria única do par e com o artigo da leitura — é o que
+ * preenche Penal, Constitucional, Administrativo, Processual Penal/
+ * Civil, Legislação Interna e PcD, que só viviam no modo pares e no
+ * simulado (print 23/12/2026: cartões zerados). Só a versão ORIGINAL
+ * de cada questão: as variantes continuam no modo pares/simulado,
+ * para a mesma questão não contar 3 vezes. Questões de treino fora.
+ */
+export function questoesDosPares(edital: EditalEstado): Questao[] {
+  const saida: Questao[] = [];
+  for (const deck of [DECK_FASE1, DECK_FASE2] as DeckPares[]) {
+    for (const par of deck.pares) {
+      const materia = materiaUnicaDoPar(par);
+      const grupo = grupoDaMateria(edital, materia);
+      const artigoLeitura = [
+        ...new Set(par.leitura.map((l) => l.artigo.trim()).filter((a) => a.length > 0)),
+      ].join("; ");
+      for (const questao of par.questoes) {
+        if (questao.treino) continue;
+        for (const versao of questao.versoes) {
+          if (versao.tipo !== "original") continue;
+          const convertida = versaoParaQuestao(deck, par, questao, versao, grupo);
+          saida.push({
+            ...convertida,
+            materia,
+            ...(artigoLeitura ? { artigo: artigoLeitura } : {}),
+          });
+        }
+      }
+    }
+  }
+  return saida.filter((q) => q.enunciado.trim().length > 10);
+}
+
+/**
+ * Sem enunciado repetido: a mesma questão baixada em duas fontes
+ * (caderno + par, nuvem + caderno) conta uma vez — fica a versão com
+ * gabarito/explicação, e em empate a primeira (acervo/nuvem/caderno
+ * entram antes dos pares).
+ */
+export function semEnunciadoRepetido(questoes: Questao[]): Questao[] {
+  const qualidade = (q: Questao) =>
+    (temGabarito(q) ? 2 : 0) + (q.explicacao?.trim() ? 1 : 0);
+  const porEnunciado = new Map<string, Questao>();
+  for (const q of questoes) {
+    const k = chave(q.enunciado);
+    if (!k) continue;
+    const atual = porEnunciado.get(k);
+    if (!atual || qualidade(q) > qualidade(atual)) porEnunciado.set(k, q);
+  }
+  const escolhidas = new Set(porEnunciado.values());
+  return questoes.filter((q) => escolhidas.has(q));
+}
+
+/**
+ * Banco local completo, já filtrado pelo edital/banca/cargo: PDFs e
+ * acervo do dono + TODOS os Cadernos Muse (1 a 5 — o 4, de RL, e o 5,
+ * de Matemática, estavam fora) + as originais dos pares VUNESP.
+ * Ligar todas, principalmente o Top 7 (ordem do dono, 23/12/2026):
+ * a prioridade do Top 7 é da montagem (`montarProvaLocal`, 3/4 das
+ * vagas), não um corte no banco.
+ */
 export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao[] = []) {
   const mapa = new Map<string, Questao>();
   for (const q of [...acervo.extraidas, ...extras]) mapa.set(q.id, q);
@@ -404,7 +467,14 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
   for (const q of questoesDoCaderno(edital)) mapa.set(q.id, q);
   for (const q of questoesDoCaderno2(edital)) mapa.set(q.id, q);
   for (const q of questoesDoCaderno3(edital)) mapa.set(q.id, q);
-  return Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q));
+  for (const q of questoesDoCaderno4(edital)) mapa.set(q.id, q);
+  for (const q of questoesDoCaderno5(edital)) mapa.set(q.id, q);
+  for (const q of questoesDosPares(edital)) {
+    if (!mapa.has(q.id)) mapa.set(q.id, q);
+  }
+  return semEnunciadoRepetido(
+    Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q)),
+  );
 }
 
 export type ProvaDoBanco = {
@@ -493,10 +563,15 @@ export function montarProvaLocal(
     (assunto.length >= 4 && rotulo.startsWith(assunto)) ||
     (rotulo.length >= 4 && assunto.startsWith(rotulo));
   const ehTop7 = (q: Questao) => {
+    // Principalmente o Top 7: casa pelo número do artigo cobrado E
+    // pelo rótulo do assunto (canônico) — um caminho não anula o
+    // outro. Antes, assunto com número fora do Top 7 nem tentava o
+    // rótulo, e sinônimo do assunto ("Significação das Palavras")
+    // não casava com o nome do Top 7.
     const numeros = numerosDoArtigo(q.artigo ?? q.assunto ?? "");
-    if (numeros.size > 0) return [...numeros].some((n) => top7Numeros.has(n));
+    if ([...numeros].some((n) => top7Numeros.has(n))) return true;
     if (!q.assunto) return false;
-    const assunto = chave(q.assunto);
+    const assunto = chave(assuntoCanonico(q.materia, q.assunto) ?? q.assunto);
     return top7Rotulos.some((r) => casaRotulo(assunto, r));
   };
 

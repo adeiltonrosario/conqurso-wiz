@@ -56,11 +56,12 @@ import { hojeIso, useBancaPrevista } from "@/lib/trilha";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { paresDoFluxo } from "@/lib/direcao-plano";
-import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, daCadernoMuse4, daCadernoMuse5, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3, questoesDoCaderno4, questoesDoCaderno5 } from "@/lib/prova-local";
+import { daCadastrada, daCadernoMuse, daCadernoMuse2, daCadernoMuse3, daCadernoMuse4, daCadernoMuse5, editalDoCargo, ehDoCaderno, questoesDoCaderno, questoesDoCaderno2, questoesDoCaderno3, questoesDoCaderno4, questoesDoCaderno5, questoesDosPares, semEnunciadoRepetido } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
+import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
 import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
@@ -556,7 +557,17 @@ function QuestoesPage() {
       const convertida = daCadernoMuse4(edital, q);
       if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
     }
-    return Array.from(mapa.values());
+    // Ligar todas (23/12/2026): Caderno Muse 5 (Matemática) e as
+    // originais dos pares VUNESP também entram no Treinar, sem
+    // enunciado repetido.
+    for (const q of questoesTreinaveis5()) {
+      const convertida = daCadernoMuse5(edital, q);
+      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+    }
+    for (const q of questoesDosPares(edital)) {
+      if (!mapa.has(q.id)) mapa.set(q.id, q);
+    }
+    return semEnunciadoRepetido(Array.from(mapa.values()));
   }, [acervo.extraidas, acervo.questoes, edital]);
 
 

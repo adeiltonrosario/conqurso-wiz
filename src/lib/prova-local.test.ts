@@ -281,7 +281,9 @@ describe("Caderno Muse 2 no banco", () => {
   it("bancoLocal inclui o Caderno Muse 2", () => {
     const banco = bancoLocal(EDITAL_VAZIO, ACERVO_VAZIO);
     const doCaderno2 = banco.filter(ehDoCaderno2);
-    expect(doCaderno2).toHaveLength(53);
+    // 53 treináveis, 52 enunciados distintos: Q2537612/Q2537614 são o
+    // mesmo enunciado registrado duas vezes — conta uma (23/12/2026).
+    expect(doCaderno2).toHaveLength(52);
     expect(banco.some((q) => q.id === "caderno2:Q3769021")).toBe(true);
   });
 
@@ -442,7 +444,8 @@ describe("filtro por cargo — questaoPermitida", () => {
 
   it("bancoLocal com o edital do Escrevente traz as 53 do Caderno Muse 2", () => {
     const banco = bancoLocal(editalComCargo("Escrevente Técnico Judiciário"), ACERVO_VAZIO);
-    expect(banco.filter(ehDoCaderno2)).toHaveLength(53);
+    // 52 enunciados distintos das 53 treináveis (duplicado Q2537612/14).
+    expect(banco.filter(ehDoCaderno2)).toHaveLength(52);
   });
 });
 

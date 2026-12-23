@@ -444,12 +444,52 @@ export function todasAsMaterias(edital: EditalEstado) {
 }
 
 export function ehDoEdital(edital: EditalEstado, nome: string) {
-  return materiasAtivas(edital).some(
-    (m) => m.nome.trim().toLowerCase() === nome.trim().toLowerCase(),
-  );
+  return materiasAtivas(edital).some((m) => mesmaMateriaEdital(m.nome, nome));
 }
 
 const igual = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Chave canônica do nome da matéria: o edital importado escreve
+ * "INFORMÁTICA"/"LÍNGUA PORTUGUESA" e a questão baixada guarda
+ * "Noções de Informática"/"Português" — comparar literal zerava o
+ * cartão da matéria na Prova interativa (print do dono, 23/12/2026).
+ * Só sinônimos evidentes do mesmo nome; matéria diferente continua
+ * diferente (Penal ≠ Processual Penal, Legislação Interna ≠
+ * Legislação Estadual/PE).
+ */
+export function chaveMateriaEdital(nome: string): string {
+  const n = nome
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (n.includes("processual penal") || n.includes("processo penal")) return "processual penal";
+  if (n.includes("processual civil") || n.includes("processo civil")) return "processual civil";
+  if (n.includes("portugues") || n.includes("portuguesa")) return "portugues";
+  if (n.includes("informatica")) return "informatica";
+  if (n.includes("raciocinio")) return "raciocinio logico";
+  if (n.includes("matematica financeira")) return "matematica financeira";
+  if (n.includes("matematica")) return "matematica";
+  if (n === "legislacao interna" || n === "legislacao especial") return "legislacao interna";
+  if (n.includes("penal")) return "penal";
+  if (n.includes("constitucional")) return "constitucional";
+  if (n.includes("administrativo")) return "administrativo";
+  if (n.includes("civil")) return "civil";
+  if (n.includes("atualidades")) return "atualidades";
+  if (n.includes("deficiencia")) return "estatuto pcd";
+  if (n.includes("estatistica")) return "estatistica";
+  if (n.includes("contabilidade")) return "contabilidade";
+  return n.replace(/^nocoes (de |sobre )?/, "").trim();
+}
+
+/** Dois nomes são a mesma matéria do edital (sinônimo evidente)? */
+export function mesmaMateriaEdital(a: string, b: string): boolean {
+  if (!a?.trim() || !b?.trim()) return false;
+  return chaveMateriaEdital(a) === chaveMateriaEdital(b);
+}
 
 /**
  * Matérias equivalentes entre editais do TJ SP: Legislação Interna
@@ -493,7 +533,7 @@ export function cargoEquivalente(a: string, b: string) {
 export function materiaPermitida(edital: EditalEstado, nome: string) {
   if (!nome?.trim()) return false;
   if (!editalRestrito(edital)) return true;
-  return materiasAtivas(edital).some((m) => igual(m.nome, nome));
+  return materiasAtivas(edital).some((m) => mesmaMateriaEdital(m.nome, nome));
 }
 
 /** O tópico/capítulo pertence ao edital ativo? */
@@ -509,7 +549,7 @@ export function topicoPermitido(edital: EditalEstado, materia: string, topico: s
   // escondia questões cujo assunto só existe no outro registro (ex.:
   // "Interpretação de Textos" só no Escrevente).
   const topicos = materiasAtivas(edital)
-    .filter((m) => m.nome.trim().toLowerCase() === materia.trim().toLowerCase())
+    .filter((m) => mesmaMateriaEdital(m.nome, materia))
     .flatMap((m) => m.topicos);
   if (!topicos.length) return true;
   return topicos.some((t) => {
@@ -528,9 +568,8 @@ export function questaoPermitida(
   if (!materia) return false;
   const casa = materiasAtivas(edital).find(
     (m) =>
-      igual(m.nome, materia) ||
-      materia.toLowerCase().includes(m.nome.trim().toLowerCase()) ||
-      materiaEquivalente(m.nome, materia),
+      mesmaMateriaEdital(m.nome, materia) ||
+      materia.toLowerCase().includes(m.nome.trim().toLowerCase()),
   );
   if (!casa) return false;
   // Regra do cargo (Caderno Muse 2): se a questão tem cargo e o edital tem
@@ -541,24 +580,25 @@ export function questaoPermitida(
   if (cargoQuestao && cargoAtivo && !cargoEquivalente(cargoQuestao, cargoAtivo)) {
     return false;
   }
-  if (!questao.assunto) return true;
-  return topicoPermitido(edital, casa.nome, questao.assunto);
+  // Ligar todas (ordem do dono, 23/12/2026): questão baixada de prova
+  // baseada no edital entra pela MATÉRIA do edital — o rótulo do
+  // assunto ("Art. 312 — Peculato", "Crimes contra a administração
+  // pública") quase nunca é a palavra literal do tópico do edital, e
+  // exigir essa igualdade zerava Processual Penal/Civil,
+  // Constitucional, Administrativo, Legislação Interna e Atualidades
+  // na Prova interativa. O Top 7 continua mandando na ordem/prioridade
+  // da montagem; assunto fora do edital não some, só não é Top 7.
+  return true;
 }
 
 export function grupoDaMateria(edital: EditalEstado, nome: string): GrupoEdital {
-  const achada = materiasAtivas(edital).find(
-    (m) =>
-      m.nome.trim().toLowerCase() === nome.trim().toLowerCase() ||
-      materiaEquivalente(m.nome, nome),
-  );
+  const achada = materiasAtivas(edital).find((m) => mesmaMateriaEdital(m.nome, nome));
   if (achada) return achada.grupo;
   return MATERIAS_ESPECIFICO.includes(nome) ? "Conhecimento Específico" : "Conhecimento Geral";
 }
 
 export function topicosDaMateria(edital: EditalEstado, nome: string) {
-  const achada = materiasAtivas(edital).find(
-    (m) => m.nome.trim().toLowerCase() === nome.trim().toLowerCase(),
-  );
+  const achada = materiasAtivas(edital).find((m) => mesmaMateriaEdital(m.nome, nome));
   return achada?.topicos ?? [];
 }
 

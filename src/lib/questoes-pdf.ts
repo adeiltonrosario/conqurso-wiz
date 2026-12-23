@@ -5,7 +5,7 @@
 import type { Questao } from "./ai.functions";
 import { assuntoCanonico } from "./assunto-canonico";
 import { extrairGabarito, separarQuestoes } from "./padroes-local";
-import { grupoDaMateria, materiasAtivas, type EditalEstado } from "./edital";
+import { grupoDaMateria, materiasAtivas, mesmaMateriaEdital, type EditalEstado } from "./edital";
 
 export const NAO_CLASSIFICADA = "Não classificada";
 
@@ -276,11 +276,14 @@ export function provasExtraidas(questoes: Questao[]) {
   return Array.from(new Set(questoes.map((q) => q.prova).filter((p): p is string => Boolean(p))));
 }
 
-/** Questões da matéria escolhida (sem cair para "mostra tudo"). */
+/**
+ * Questões da matéria escolhida (sem cair para "mostra tudo").
+ * Casa pelo nome equivalente: cartão "Informática" conta as questões
+ * guardadas como "Noções de Informática" (print 23/12/2026).
+ */
 export function questoesDaMateria(questoes: Questao[], materia: string) {
   if (!materia) return [];
-  const alvo = materia.toLowerCase();
-  return questoes.filter((q) => q.materia.toLowerCase() === alvo);
+  return questoes.filter((q) => mesmaMateriaEdital(q.materia, materia));
 }
 
 /** Questões que o extrator não conseguiu classificar. */

@@ -17,12 +17,16 @@ import {
   daCadernoMuse2,
   daCadernoMuse3,
   daCadernoMuse4,
+  daCadernoMuse5,
   daCadastrada,
+  questoesDosPares,
+  semEnunciadoRepetido,
 } from "@/lib/prova-local";
 import { questoesTreinaveis } from "@/lib/caderno-muse";
 import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
+import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
 import {
   agruparPorAssunto,
   grifoDoComando,
@@ -222,7 +226,16 @@ function DiretoAoPontoPage() {
       const convertida = daCadernoMuse4(edital, q);
       mapa.set(convertida.id, convertida);
     }
-    return Array.from(mapa.values());
+    // Ligar todas (23/12/2026): Caderno Muse 5 e originais dos pares
+    // VUNESP também no Direto ao ponto, sem enunciado repetido.
+    for (const q of questoesTreinaveis5()) {
+      const convertida = daCadernoMuse5(edital, q);
+      mapa.set(convertida.id, convertida);
+    }
+    for (const q of questoesDosPares(edital)) {
+      if (!mapa.has(q.id)) mapa.set(q.id, q);
+    }
+    return semEnunciadoRepetido(Array.from(mapa.values()));
   }, [acervo.extraidas, acervo.questoes, edital]);
 
   const daMateria = questoesDiretoAoPonto(edital, extraidas, materiaAtiva);
