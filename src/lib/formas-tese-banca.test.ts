@@ -36,7 +36,9 @@ describe("formas de pedir a tese por banca (19/12/2026)", () => {
 
   it("cartão entra em Padrões de cada estudo, no mesmo esboço da VUNESP", () => {
     const estudo = readFileSync("src/components/EstudoComoTjSp.tsx", "utf8");
-    expect(estudo).toContain("<CartaoFormasTeseBanca banca={banca} />");
+    // 23/12/2026: tese é o primeiro cartão do carrossel com seta
+    // para as outras matérias e assuntos, em todo o aplicativo.
+    expect(estudo).toContain("cartaoTese={<CartaoFormasTeseBanca banca={banca} />}");
     const cartao = readFileSync("src/components/CartaoFormasTeseBanca.tsx", "utf8");
     expect(cartao).toContain("Formas de pedir a tese — Interpretação");
     expect(cartao).toContain("Onde a tese mora:");

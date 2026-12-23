@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
 import { LeisEstudoEsboco } from "@/components/LeisEstudoEsboco";
 import { CartaoFormasTeseBanca } from "@/components/CartaoFormasTeseBanca";
+import { FormasDePedirCarrossel } from "@/components/FormasDePedirCarrossel";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
@@ -1192,8 +1193,15 @@ export function EstudoComoTjSp({
           {aba === "Prova" && <ProvaDoEstudo questoes={questoes} provas={provas} estudoId={estudoId} banca={banca} />}
           {aba === "Padrões" && (
             <div className="grid gap-3">
-            {/* Mesmo cartão da VUNESP, conteúdo contado desta banca. */}
-            <CartaoFormasTeseBanca banca={banca} />
+            {/* Formas de pedir em todo o aplicativo (23/12/2026): tese
+                primeiro, seta passa para as outras matérias e assuntos
+                desta banca, formas contadas dos comandos reais. */}
+            <FormasDePedirCarrossel
+              banca={banca}
+              questoes={questoesConformes}
+              materias={todas.map((m) => m.materia)}
+              cartaoTese={<CartaoFormasTeseBanca banca={banca} />}
+            />
             <div className="grid gap-2 rounded-lg border border-border bg-card px-3 py-2">
               <p className="font-bold">Prompt para a IA — acesso direto</p>
               <div className="flex flex-wrap gap-2">

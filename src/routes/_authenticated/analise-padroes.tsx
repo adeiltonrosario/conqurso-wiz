@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -42,6 +42,25 @@ import {
   substituirMateria,
 } from "@/lib/prompt-mentor";
 import { PainelIncidencia } from "@/components/PainelIncidencia";
+import { CartaoFormasTeseBanca } from "@/components/CartaoFormasTeseBanca";
+import { FormasDePedirCarrossel } from "@/components/FormasDePedirCarrossel";
+import { useAcervo } from "@/lib/acervo";
+import {
+  daCadernoMuse,
+  daCadernoMuse2,
+  daCadernoMuse3,
+  daCadernoMuse4,
+  daCadernoMuse5,
+  daCadastrada,
+  questoesDosPares,
+  semEnunciadoRepetido,
+} from "@/lib/prova-local";
+import { questoesTreinaveis } from "@/lib/caderno-muse";
+import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
+import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
+import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
+import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
+import type { Questao } from "@/lib/ai.functions";
 import { RespostasIA } from "@/components/RespostasIA";
 import { consolidarConteudo, lerArquivoRef, type ArquivoRef } from "@/lib/documentos";
 
@@ -170,7 +189,41 @@ function CartaoFormasDePedirATese() {
 
 function AnalisePage() {
   const { edital } = useEdital();
+  const { acervo } = useAcervo();
   const MATERIAS = ["Todas", ...todasAsMaterias(edital)];
+
+  // Formas de pedir em todo o aplicativo (23/12/2026): tese primeiro
+  // (VUNESP: as 6 formas; Cebraspe/FCC: as contadas da banca), seta
+  // passa para as outras matérias e assuntos. Na VUNESP as formas
+  // contam dos comandos reais do acervo + Cadernos Muse + pares,
+  // mesma fonte do Direto ao ponto; nas outras bancas, o cartão com
+  // as questões da banca vive em Padrões do estudo (EstudoComoTjSp).
+  const bancaAtiva = (edital.bancaAtiva ?? "").trim();
+  const bancaOutra = /cebraspe|cespe|fcc/i.test(bancaAtiva);
+  const questoesFormas = useMemo(() => {
+    if (bancaOutra) return [];
+    const mapa = new Map<string, Questao>();
+    for (const q of acervo.extraidas) mapa.set(q.id, q);
+    for (const q of acervo.questoes) {
+      const convertida = daCadastrada(edital, q);
+      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
+    }
+    const cadernos = [
+      ...questoesTreinaveis().map((q) => daCadernoMuse(edital, q)),
+      ...questoesTreinaveis2().map((q) => daCadernoMuse2(edital, q)),
+      ...questoesTreinaveis3().map((q) => daCadernoMuse3(edital, q)),
+      ...questoesTreinaveis4().map((q) => daCadernoMuse4(edital, q)),
+      ...questoesTreinaveis5().map((q) => daCadernoMuse5(edital, q)),
+    ];
+    for (const convertida of cadernos) mapa.set(convertida.id, convertida);
+    for (const q of questoesDosPares(edital)) {
+      if (!mapa.has(q.id)) mapa.set(q.id, q);
+    }
+    // Lei/assunto de outra banca não aparece no estudo atual.
+    return semEnunciadoRepetido(Array.from(mapa.values())).filter(
+      (q) => !q.banca?.trim() || /vunesp/i.test(q.banca),
+    );
+  }, [acervo.extraidas, acervo.questoes, edital, bancaOutra]);
   const inputRef = useRef<HTMLInputElement>(null);
   const [arquivos, setArquivos] = useState<ArquivoRef[]>([]);
   const [lendo, setLendo] = useState(false);
@@ -300,7 +353,18 @@ function AnalisePage() {
     >
       <AbasGrupo abas={ABAS_TREINAR} />
       <FiltroConcurso compacto />
-      <CartaoFormasDePedirATese />
+      <FormasDePedirCarrossel
+        banca={bancaOutra ? bancaAtiva : "VUNESP"}
+        questoes={questoesFormas}
+        materias={todasAsMaterias(edital)}
+        cartaoTese={
+          bancaOutra ? (
+            <CartaoFormasTeseBanca banca={bancaAtiva} />
+          ) : (
+            <CartaoFormasDePedirATese />
+          )
+        }
+      />
       <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
         <h2 className="font-display text-base font-bold">
           Padrão único — o prompt/PRD da VUNESP em todas as bancas
