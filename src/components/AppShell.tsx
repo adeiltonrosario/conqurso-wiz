@@ -36,6 +36,7 @@ import {
   useAlvoTop7,
 } from "@/lib/classificacao-top7";
 import { Button } from "@/components/ui/button";
+import { ListaAudios } from "@/components/ListaAudios";
 
 /**
  * Botões do cabeçalho: 6 — Hoje, Leis, Áreas básicas, Redação, Treinar,
@@ -122,9 +123,12 @@ export function AppShell({
   // todas as bancas. A posição fica salva na conta.
   const alvoTop7 = useAlvoTop7();
   const [top7Aberto, setTop7Aberto] = useState(false);
+  // Botão de áudio (23/12/2026): abre a lista de TODOS os áudios do
+  // sistema, independente de banca, para selecionar e escutar.
+  const [audiosAberto, setAudiosAberto] = useState(false);
   const posicaoTop7 = alvoTop7 ? posicaoTop7DoAlvo(anotacoes, alvoTop7) : 0;
   useEffect(() => {
-    const abrir = () => { setTop7Aberto(true); setAnotacaoAberta(false); };
+    const abrir = () => { setTop7Aberto(true); setAnotacaoAberta(false); setAudiosAberto(false); };
     window.addEventListener(EVENTO_ABRIR_TOP7, abrir);
     return () => window.removeEventListener(EVENTO_ABRIR_TOP7, abrir);
   }, []);
@@ -136,6 +140,8 @@ export function AppShell({
   function abrirAnotacao() {
     setRascunhoAnotacao(anotacaoTela);
     setAvisoAnotacao(null);
+    setTop7Aberto(false);
+    setAudiosAberto(false);
     setAnotacaoAberta((v) => !v);
   }
   function salvarAnotacaoDaTela() {
@@ -373,12 +379,15 @@ export function AppShell({
               )}
             </div>
           )}
+          {audiosAberto && (
+            <ListaAudios aoFechar={() => setAudiosAberto(false)} />
+          )}
           <div className="mx-auto flex max-w-3xl items-center justify-around px-4 py-2">
             <Link to="/" aria-label="Início" title="Início" className="rounded-full p-2.5"><Home className="size-6" /></Link>
             <button type="button" aria-label="Voltar" title="Voltar" onClick={() => window.history.back()} className="rounded-full p-2.5"><ChevronLeft className="size-6" /></button>
             <button type="button" aria-label="Avançar" title="Avançar" onClick={() => window.history.forward()} className="rounded-full p-2.5"><ChevronRight className="size-6" /></button>
-            <Link to="/trilha" aria-label="Aulas volante" title="Aulas volante" className="rounded-full p-2.5"><Headphones className="size-6" /></Link>
-            <button type="button" aria-label="Classificar no Top 7" title="Classificar no Top 7" aria-expanded={top7Aberto} onClick={() => { setTop7Aberto((v) => !v); setAnotacaoAberta(false); }} className="relative rounded-full p-2.5">
+            <button type="button" aria-label="Todos os áudios" title="Todos os áudios" aria-expanded={audiosAberto} onClick={() => { setAudiosAberto((v) => !v); setAnotacaoAberta(false); setTop7Aberto(false); }} className="rounded-full p-2.5"><Headphones className="size-6" /></button>
+            <button type="button" aria-label="Classificar no Top 7" title="Classificar no Top 7" aria-expanded={top7Aberto} onClick={() => { setTop7Aberto((v) => !v); setAnotacaoAberta(false); setAudiosAberto(false); }} className="relative rounded-full p-2.5">
               <Star className="size-6" fill={posicaoTop7 > 0 ? "currentColor" : "none"} />
               {posicaoTop7 > 0 && (
                 <span aria-hidden className="absolute right-0.5 top-0.5 rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{posicaoTop7}º</span>
