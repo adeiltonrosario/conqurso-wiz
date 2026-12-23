@@ -3,6 +3,7 @@ import {
   AULAS_VUNESP,
   AULA_CONCORDANCIA,
   AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
+  AULA_CONECTIVOS_E_IDEIA_CENTRAL,
   AULA_CRASE,
   AULA_GRAMATICA_5_TEMAS,
   AULA_IMPROBIDADE_ARTS_9_E_11,
@@ -23,8 +24,8 @@ import { planoDia } from "./plano-vunesp";
 import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
-  it("há doze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026, a de Sequência Lógica e a da tecelã", () => {
-    expect(AULAS_VUNESP).toHaveLength(12);
+  it("há treze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026, a de Sequência Lógica, a da tecelã e a de Conectivos Pares 7 e 8", () => {
+    expect(AULAS_VUNESP).toHaveLength(13);
     const aula = AULAS_VUNESP[0]!;
     expect(aula.deck).toBe("fase1");
     expect(aula.parId).toBe(1);
@@ -334,9 +335,12 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
   it("aulaEspecificaDoDia: cada aula no dia do seu assunto", () => {
     expect(aulaEspecificaDoDia(planoDia("2026-12-11")!)?.id).toBe(AULA_IMPROBIDADE_ARTS_9_E_11.id);
     expect(aulaEspecificaDoDia(planoDia("2026-12-12")!)?.id).toBe(AULA_CRASE.id);
-    for (const data of ["2026-12-15", "2026-12-16", "2026-12-17"]) {
+    for (const data of ["2026-12-15", "2026-12-16"]) {
       expect(aulaEspecificaDoDia(planoDia(data)!)?.id).toBe(AULA_SIGNIFICACAO_CONTEXTUAL.id);
     }
+    expect(aulaEspecificaDoDia(planoDia("2026-12-17")!)?.id).toBe(
+      AULA_CONECTIVOS_E_IDEIA_CENTRAL.id,
+    );
     expect(aulaEspecificaDoDia(planoDia("2026-12-18")!)?.id).toBe(
       AULA_NOCOES_GERAIS_INTERPRETACAO.id,
     );

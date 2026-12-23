@@ -1841,12 +1841,56 @@ export const AULA_MATEMATICA_TECELA_REGRA_DE_TRES: AulaVunesp = {
   fraseGravar: "Cada linha entrega uma coisa: receita, ritmo e pergunta. Pegou os três, a resposta aparece.",
 };
 
+
+/**
+ * Aula de Conectivos e ideia central — Pares 7 e 8, Semana 1 de
+ * Língua Portuguesa (17/12/2026), refeita e aprovada pelo dono em
+ * 18/12/2026 ("Ótima") já nas regras novas dele: áudio começa com
+ * "Olá, vamos conversar sobre...", sem citar o nome dele, com
+ * objetividade, demonstrando como a banca troca e induz ao erro
+ * (o certo ao lado da troca, onde olhar primeiro) e finalizando
+ * com uma situação hipotética. Áudio da Ária, 6min01s, em
+ * `public/aulas/` (upload web do GitHub, como os demais).
+ * Substitui a de Significação em 17/12 (dia dos Pares 7 e 8);
+ * Significação mantém 15 e 16/12.
+ */
+export const AULA_CONECTIVOS_E_IDEIA_CENTRAL: AulaVunesp = {
+  id: "aula-conectivos-e-ideia-central-pares-7-e-8",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Conectivos e ideia central — Pares 7 e 8",
+  audio: "/aulas/aula-conectivos-e-ideia-central-pares-7-e-8-voz-aria.mp3",
+  duracaoAudio: "6min01s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/aula-conectivos-e-ideia-central-pares-7-e-8-voz-aria.mp3", duracaoAudio: "6min01s" }],
+  conceito: "Par 7, conectivos: conectivo troca por conectivo de mesmo valor, na mesma ordem. Valor mudou, a alternativa cai. Embora é concessão (apesar de, ainda que); entretanto é adversidade — outro valor. Enquanto pode ser qualidade (na qualidade de) ou tempo (no momento de): pergunte se a frase fala de quando, ou do que a coisa é. Na ordem de causa e consequência, leia o comando, marque a ordem pedida e confira a primeira metade da alternativa: ordem trocada cai na hora. Par 8, ideia central: é a tese do texto inteiro. Detalhe sustenta a tese, mas não é a tese. A alternativa resume o texto inteiro, ou só um pedaço? Só um pedaço é detalhe — e detalhe não é objetivo. Sete liga, oito resume.",
+  diaADia: "Situação hipotética: embora o trânsito esteja pesado, o motorista chega ao destino, em razão de conhecer os atalhos da cidade. Embora troca por ainda que (concessão); a troca da banca é entretanto (adversidade) — valor mudou, cai. A ordem: primeiro a consequência (chega ao destino), depois a causa (em razão de conhecer os atalhos); a troca da banca é inverter — ordem trocada, cai. E a ideia central da situação é chegar ao destino apesar do trânsito, graças aos atalhos: o trânsito pesado é detalhe, o atalho é detalhe, a tese é chegar.",
+  tabela: [
+    { comando: "\"enquanto\" e \"embora\" — substituir os dois, na ordem", procure: "O valor de cada um: qualidade e concessão", certa: "\"na qualidade de\" e \"ainda que\", juntos, nessa ordem", elimine: "Acerto parcial: acertar um e errar o outro — a alternativa inteira cai" },
+    { comando: "\"enquanto obra passível de proteção\"", procure: "É qualidade ou tempo? É do que a coisa é", certa: "\"na qualidade de\"", elimine: "\"no momento de\" — a banca troca qualidade por tempo" },
+    { comando: "\"embora esses vetores não reproduzam\"", procure: "Embora concede e continua: concessão", certa: "\"ainda que\"", elimine: "\"entretanto\" — adversidade, outro valor" },
+    { comando: "Consequência e causa, nessa ordem", procure: "A primeira metade da alternativa é a consequência", certa: "Não havia vida na profundeza, em razão da ausência de luz solar", elimine: "Causa primeiro, consequência depois — ordem invertida" },
+    { comando: "Objetivo do texto / o que o autor ressalta", procure: "O que resume o texto inteiro", certa: "A tese que o texto inteiro sustenta", elimine: "Detalhe como tese; inverter; trocar dado; inventar; trocar o agente" },
+  ],
+  pegadinha: "Como a banca troca e induz ao erro, questão por questão. Conectivos (VUNESP 2025): acerto parcial — uma alternativa acerta o primeiro substituto e erra o segundo, outra faz o contrário; teste os dois juntos, na ordem. \"No momento de\" troca qualidade por tempo; \"entretanto\" troca concessão por adversidade. Causa e consequência (Oficial de Justiça 2024): a banca inverte a ordem pedida no comando — parece certo, mas o comando pediu o contrário. Ideia central (Oficial de Justiça 2024, mistérios do oceano): inverter (ratificando o consenso antigo, quando o texto mostra descoberta nova), trocar dados (séculos por anos, espécies estimadas por abrigadas) e inventar contraponto entre vida marinha e terrestre. Cuidado com o livro: inventar leitor contumaz combatendo o abandono, inverter a causa (deixar de ler para que os livros não sejam vendidos) e trocar o dono do medo — o medo é dos livros, não de perder espaços. Descoberta rápida: quem faz, quem sente, qual é a causa? Agente trocado ou causa invertida, cai.",
+  verificacao: "Embora chova, sai para trabalhar: embora troca por ainda que ou por entretanto? E uma alternativa que resume só a montanha do fundo do oceano traz o objetivo do texto?",
+  respostaVerificacao: "Ainda que, porque embora é concessão; entretanto é adversidade. E a montanha é detalhe, não é o objetivo do texto inteiro.",
+  base: [
+    { questao: "Conectivos — enquanto e embora", prova: "VUNESP 2025", gabarito: "\"na qualidade de\" e \"ainda que\"", troca: "acerto parcial; \"no momento de\" (tempo no lugar de qualidade) e \"entretanto\" (adversidade no lugar de concessão)." },
+    { questao: "Consequência e causa, nessa ordem", prova: "VUNESP 2024, TJ-SP Oficial de Justiça", gabarito: "não havia vida na profundeza oceânica, em razão da ausência de luz solar", troca: "ordem invertida: causa primeiro, consequência depois." },
+    { questao: "Objetivo do texto — mistérios do oceano", prova: "VUNESP 2024, TJ-SP Oficial de Justiça", gabarito: "evidenciar descobertas nas profundezas do oceano, viáveis graças a recursos tecnológicos", troca: "inverter (consenso antigo), trocar dados (séculos/anos, estimadas/abrigadas) e inventar contraponto." },
+    { questao: "O que o autor ressalta — Cuidado com o livro", prova: "VUNESP, crônica Cuidado com o livro (Par 8)", gabarito: "novo padrão social: leitores raramente vistos lendo em locais públicos", troca: "inventar leitor contumaz, inverter a causa e trocar o dono do medo." },
+  ],
+  fraseGravar: "Mesmo valor, na ordem. Detalhe não é tese. Sete liga, oito resume.",
+};
+
 export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_PAR1_INTERPRETACAO,
   AULA_GRAMATICA_5_TEMAS,
   AULA_IMPROBIDADE_ARTS_9_E_11,
   AULA_CRASE,
   AULA_SIGNIFICACAO_CONTEXTUAL,
+  AULA_CONECTIVOS_E_IDEIA_CENTRAL,
   AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
   AULA_MORFOLOGIA,
@@ -1886,7 +1930,7 @@ export function aulaGramaticaDoDia(dia: DiaPlano): AulaVunesp | undefined {
  * no mesmo padrão da aula de gramática: regra por data, conferindo a
  * matéria do dia quando o dia tem matéria (o dia da Crase, 12/12, não
  * tem matéria no plano). Cada aula aparece no dia do seu assunto:
- * Improbidade 11/12, Crase 12/12, Significação 15–17/12 (Pares 3 a 7),
+ * Improbidade 11/12, Crase 12/12, Significação 15–16/12, Conectivos e ideia central 17/12 (Pares 7 e 8),
  * Noções Gerais 18/12 (revisão da Semana 1), Concordância nominal
  * aprofundada 23/12 (Pares 13 e 14 — o Par 14 é Concordância),
  * Morfologia 24/12 (Par 16), Sintaxe 25/12 (revisão "Crase e
@@ -1899,7 +1943,7 @@ const AULA_POR_DATA: Record<string, AulaVunesp> = {
   "2026-12-12": AULA_CRASE,
   "2026-12-15": AULA_SIGNIFICACAO_CONTEXTUAL,
   "2026-12-16": AULA_SIGNIFICACAO_CONTEXTUAL,
-  "2026-12-17": AULA_SIGNIFICACAO_CONTEXTUAL,
+  "2026-12-17": AULA_CONECTIVOS_E_IDEIA_CENTRAL,
   "2026-12-18": AULA_NOCOES_GERAIS_INTERPRETACAO,
   "2026-12-23": AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
   "2026-12-24": AULA_MORFOLOGIA,
