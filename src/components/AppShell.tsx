@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, PenLine, Pencil, Settings } from "lucide-react";
+import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, PenLine, Pencil, Settings, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
@@ -26,6 +26,15 @@ import {
   salvarAnotacaoTela,
 } from "@/lib/anotacoes-tela";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  EVENTO_ABRIR_TOP7,
+  corDaPosicaoTop7,
+  estrelasDaPosicaoTop7,
+  posicaoTop7DoAlvo,
+  rotuloCobradoTop7,
+  salvarPosicaoTop7,
+  useAlvoTop7,
+} from "@/lib/classificacao-top7";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -108,6 +117,17 @@ export function AppShell({
   const [anotacaoAberta, setAnotacaoAberta] = useState(false);
   const [rascunhoAnotacao, setRascunhoAnotacao] = useState("");
   const [avisoAnotacao, setAvisoAnotacao] = useState<string | null>(null);
+  // Classificar no Top 7 pelo menu inferior (23/12/2026): tocar num
+  // artigo ou assunto seleciona e abre este painel no rodapé, igual em
+  // todas as bancas. A posição fica salva na conta.
+  const alvoTop7 = useAlvoTop7();
+  const [top7Aberto, setTop7Aberto] = useState(false);
+  const posicaoTop7 = alvoTop7 ? posicaoTop7DoAlvo(anotacoes, alvoTop7) : 0;
+  useEffect(() => {
+    const abrir = () => { setTop7Aberto(true); setAnotacaoAberta(false); };
+    window.addEventListener(EVENTO_ABRIR_TOP7, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_TOP7, abrir);
+  }, []);
   useEffect(() => {
     // Trocou de tela com o painel aberto: fecha, sem misturar notas.
     setAnotacaoAberta(false);
@@ -294,11 +314,76 @@ export function AppShell({
               </p>
             </div>
           )}
+          {top7Aberto && (
+            <div className="mx-auto max-w-3xl space-y-2 px-4 pt-3" aria-label="Classificar no Top 7">
+              <p className="text-sm font-bold">★ Classificar no Top 7</p>
+              {alvoTop7 ? (
+                <>
+                  <p className="text-sm">
+                    <span className="font-bold">{alvoTop7.titulo}</span>
+                    {[alvoTop7.materia, alvoTop7.banca].filter(Boolean).length > 0 && (
+                      <span className="text-muted-foreground"> — {[alvoTop7.materia, alvoTop7.banca].filter(Boolean).join(" · ")}</span>
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{rotuloCobradoTop7(alvoTop7)}</p>
+                  <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Posição no Top 7">
+                    {[1, 2, 3, 4, 5, 6, 7].map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        aria-label={`${pos}º lugar no Top 7, ${estrelasDaPosicaoTop7(pos)} estrelas`}
+                        aria-pressed={posicaoTop7 === pos}
+                        onClick={() => salvarPosicaoTop7(alvoTop7, posicaoTop7 === pos ? 0 : pos)}
+                        className={`rounded-lg border px-1 py-2 text-center text-xs font-bold ${posicaoTop7 === pos ? "border-primary bg-primary/10" : "border-border"}`}
+                      >
+                        <span className="flex justify-center" aria-hidden>
+                          {Array.from({ length: estrelasDaPosicaoTop7(pos) }, (_, i) => (
+                            <Star key={i} className={`size-3 ${corDaPosicaoTop7(pos)}`} fill="currentColor" />
+                          ))}
+                        </span>
+                        {pos}º
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {posicaoTop7 > 0 && (
+                      <Button size="sm" variant="outline" onClick={() => salvarPosicaoTop7(alvoTop7, 0)}>
+                        Tirar do Top 7
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={() => setTop7Aberto(false)}>
+                      Fechar
+                    </Button>
+                    <span className="text-xs text-muted-foreground">
+                      {posicaoTop7 > 0
+                        ? `Classificado em ${posicaoTop7}º — salvo na sua conta.`
+                        : "Toque numa posição para classificar. Fica salvo na sua conta."}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Toque num artigo ou num assunto da tela e ele aparece aqui para classificar.
+                  </p>
+                  <Button size="sm" variant="outline" onClick={() => setTop7Aberto(false)}>
+                    Fechar
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
           <div className="mx-auto flex max-w-3xl items-center justify-around px-4 py-2">
             <Link to="/" aria-label="Início" title="Início" className="rounded-full p-2.5"><Home className="size-6" /></Link>
             <button type="button" aria-label="Voltar" title="Voltar" onClick={() => window.history.back()} className="rounded-full p-2.5"><ChevronLeft className="size-6" /></button>
             <button type="button" aria-label="Avançar" title="Avançar" onClick={() => window.history.forward()} className="rounded-full p-2.5"><ChevronRight className="size-6" /></button>
             <Link to="/trilha" aria-label="Aulas volante" title="Aulas volante" className="rounded-full p-2.5"><Headphones className="size-6" /></Link>
+            <button type="button" aria-label="Classificar no Top 7" title="Classificar no Top 7" aria-expanded={top7Aberto} onClick={() => { setTop7Aberto((v) => !v); setAnotacaoAberta(false); }} className="relative rounded-full p-2.5">
+              <Star className="size-6" fill={posicaoTop7 > 0 ? "currentColor" : "none"} />
+              {posicaoTop7 > 0 && (
+                <span aria-hidden className="absolute right-0.5 top-0.5 rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">{posicaoTop7}º</span>
+              )}
+            </button>
             <button type="button" aria-label="Anotação desta tela" title="Anotação desta tela" aria-expanded={anotacaoAberta} onClick={abrirAnotacao} className="relative rounded-full p-2.5">
               <Pencil className="size-6" />
               {anotacaoTela && (

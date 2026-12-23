@@ -29,6 +29,8 @@ import { registrarLeitura } from "@/lib/leituras";
 import { ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
+import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
+import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 
 const idArtigoEstudo = (a: ArtigoIntegral, i: number) =>
   `art-estudo-${i}-${a.referencia.replace(/[^\w]+/g, "-").toLowerCase()}`;
@@ -899,10 +901,26 @@ export function LeisEstudoEsboco({
                   a.capitulo_lei && a.capitulo_lei !== anterior?.capitulo_lei
                     ? a.capitulo_lei
                     : null;
+                const cobradoArtigo = artigosCobrados.find(
+                  (x) => x.rotulo.match(/art\.?\s*(\d+)/i)?.[1] === String(numeroDoArtigo(a)),
+                );
+                const alvoTop7 = {
+                  id: idAlvoTop7(banca, materia?.materia, "artigo", `${leiAtiva?.titulo ?? ""}|${a.referencia}`),
+                  tipo: "artigo" as const,
+                  titulo: a.rubrica ? `${a.referencia} — ${a.rubrica}` : a.referencia,
+                  materia: materia?.materia,
+                  banca,
+                  lei: leiAtiva?.titulo,
+                  cobrado: cobradoArtigo
+                    ? `${cobradoArtigo.questoes} questão(ões) em ${cobradoArtigo.provas} prova(s)`
+                    : undefined,
+                };
                 return (
                   <li
                     key={idArtigoEstudo(a, i)}
                     id={idArtigoEstudo(a, i)}
+                    onClick={cliqueSelecionaTop7(alvoTop7)}
+                    title="Toque para classificar no Top 7 pelo menu inferior"
                     className={`scroll-mt-24 rounded-lg border bg-card px-3 py-2 text-sm ${
                       emFoco === idArtigoEstudo(a, i)
                         ? "border-primary ring-2 ring-primary/40"
@@ -928,6 +946,7 @@ export function LeisEstudoEsboco({
                         className="size-3.5 accent-primary"
                       />
                       <strong className="text-primary">{a.referencia}</strong>
+                      <SeloClassificacaoTop7 alvo={alvoTop7} />
                       {cobrado &&
                         (() => {
                           const nivel = niveisCobrados.get(numeroDoArtigo(a));

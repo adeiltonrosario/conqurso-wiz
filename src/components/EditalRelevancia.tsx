@@ -54,6 +54,8 @@ import { ehAnexoDeLei, nomeLimpo, useAcervo } from "@/lib/acervo";
 import { useRevisao, type HistoricoRevisao } from "@/lib/revisao";
 import { useTrilha } from "@/lib/trilha";
 import { GuiaTop7 } from "@/components/GuiaTop7";
+import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
+import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 
 function pct(valor?: number) {
   if (valor == null) return "—";
@@ -442,6 +444,7 @@ function LinhaMateria({
   onLeis: (leis: LinkLei[]) => void;
 }) {
   const [aberta, setAberta] = useState(false);
+  const { edital } = useEdital();
   const geral = desempenho(historico, materia.nome);
   const topicos = topicosPorRelevancia(materia);
   /**
@@ -496,8 +499,20 @@ function LinhaMateria({
                 matéria. Número exato do artigo, relevância contada e onde ele caiu.
               </p>
               <ul className="mt-2 space-y-2">
-                {artigosCobrados.map((item, indice) => (
-                  <li key={item.artigo} className="rounded-md border border-border/70 px-2 py-1.5 text-xs">
+                {artigosCobrados.map((item, indice) => {
+                  const alvoTop7 = {
+                    id: idAlvoTop7(edital.bancaAtiva ?? "VUNESP", item.materia, "artigo", item.artigo),
+                    tipo: "artigo" as const,
+                    titulo: item.artigo,
+                    materia: item.materia,
+                    banca: edital.bancaAtiva ?? "VUNESP",
+                    lei: item.lei,
+                    cobrado: item.questoes
+                      ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
+                      : `em ${item.provas} prova(s)`,
+                  };
+                  return (
+                  <li key={item.artigo} onClick={cliqueSelecionaTop7(alvoTop7)} title="Toque para classificar no Top 7 pelo menu inferior" className="rounded-md border border-border/70 px-2 py-1.5 text-xs">
                     <span className="font-semibold">
                       {indice + 1}. {item.artigo}
                       {ehTop7(item) && (
@@ -505,10 +520,12 @@ function LinhaMateria({
                           TOP 7
                         </span>
                       )}
+                      <SeloClassificacaoTop7 alvo={alvoTop7} />
                     </span>
                     <GuiaTop7 item={item} />
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           )}

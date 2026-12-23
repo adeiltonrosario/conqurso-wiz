@@ -52,6 +52,8 @@ import { FoquePrimeiro } from "@/components/FoquePrimeiro";
 import { somarQuestoesGeradas, useLeituras } from "@/lib/leituras";
 import { leiturasDoEstudo, questoesReforcoLeitura } from "@/lib/reforco-leitura-estudo";
 import { BookOpen } from "lucide-react";
+import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
+import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 import { AlertaErroAcima, AnotarAlertaErro } from "@/components/AlertaErro";
 import { chaveAlertaQuestao } from "@/lib/alertas-erro";
 import {
@@ -237,9 +239,20 @@ function Top7Materia({
         Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
       </p>
       <ol className="space-y-1.5 text-sm">
-        {itens.map((item, indice) => (
+        {itens.map((item, indice) => {
+          const alvoTop7 = {
+            id: idAlvoTop7(banca, materia.materia, mostrarArtigos && itensArtigo.length > 0 ? "artigo" : "assunto", item.titulo),
+            tipo: (mostrarArtigos && itensArtigo.length > 0 ? "artigo" : "assunto") as "artigo" | "assunto",
+            titulo: item.titulo,
+            materia: materia.materia,
+            banca,
+            cobrado: `${item.questoesContadas} questão(ões) em ${item.provas} prova(s)`,
+          };
+          return (
           <li
             key={`${materia.materia}|${item.titulo}`}
+            onClick={cliqueSelecionaTop7(alvoTop7)}
+            title="Toque para classificar no Top 7 pelo menu inferior"
             className="rounded-lg border border-border bg-card px-3 py-2"
           >
             <span className="font-medium">
@@ -251,6 +264,7 @@ function Top7Materia({
               )}
               {" — "}
               {`${item.questoesContadas} questão(ões) em ${item.provas} prova(s)`}
+              <SeloClassificacaoTop7 alvo={alvoTop7} />
             </span>
             <GuiaItemEstudo
               resumo={resumoDoItem(item.linhas)}
@@ -260,7 +274,8 @@ function Top7Materia({
               coluna={mostrarArtigos ? "Artigo" : "Assunto"}
             />
           </li>
-        ))}
+          );
+        })}
       </ol>
       {materia.nota && <p className="text-xs text-muted-foreground">{materia.nota}</p>}
       {mostrarArtigos && itensArtigo.length === 0 && (

@@ -24,6 +24,8 @@ import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { GuiaTop7 } from "@/components/GuiaTop7";
+import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
+import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 import { Marcado, LegendaCores } from "@/components/Marcado";
 import { LeiIntegralPainel } from "@/components/LeiIntegral";
 import { FavoritosPainel } from "@/components/Favoritos";
@@ -421,9 +423,23 @@ function LeisPage() {
           Só o que caiu em prova, do mais para o menos cobrado. Os 7 primeiros são o Top 7.
         </p>
         <ol className="space-y-1.5 text-sm">
-          {artigosCobrados.map((item, indice) => (
+          {artigosCobrados.map((item, indice) => {
+            const alvoTop7 = {
+              id: idAlvoTop7(edital.bancaAtiva ?? "VUNESP", item.materia, parte === "leis" ? "artigo" : "assunto", item.artigo),
+              tipo: (parte === "leis" ? "artigo" : "assunto") as "artigo" | "assunto",
+              titulo: item.artigo,
+              materia: item.materia,
+              banca: edital.bancaAtiva ?? "VUNESP",
+              lei: item.lei,
+              cobrado: item.questoes
+                ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
+                : `em ${item.provas} prova(s)`,
+            };
+            return (
             <li
               key={`${item.materia}|${item.artigo}`}
+              onClick={cliqueSelecionaTop7(alvoTop7)}
+              title="Toque para classificar no Top 7 pelo menu inferior"
               className="rounded-lg border border-border bg-card px-3 py-2"
             >
               <span className="font-medium">
@@ -437,6 +453,7 @@ function LeisPage() {
                 {item.questoes
                   ? `${item.questoes} questão(ões) em ${item.provas} prova(s)`
                   : `em ${item.provas} prova(s)`}
+                <SeloClassificacaoTop7 alvo={alvoTop7} />
               </span>
               <GuiaTop7 item={item} />
               {item.separacaoCraseRegencia && (
@@ -458,7 +475,8 @@ function LeisPage() {
                 />
               ))}
             </li>
-          ))}
+            );
+          })}
         </ol>
         {contrastes.length > 0 && (
           <div className="space-y-1.5 pt-1">

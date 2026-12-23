@@ -67,10 +67,14 @@ import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import {
   COR_ESTRELA,
   artigosCobradosDaMateria,
+  itensDaMateria,
+  numerosDoArtigo,
   rotuloNivel,
   type NivelEstrela,
 } from "@/lib/leis-resumidas";
 import { incisosCobradosPorParagrafo } from "@/lib/incisos-cobrados";
+import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
+import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 
 /** Realça as ocorrências da palavra-chave dentro do texto legal. */
 function Realce({ texto, termo }: { texto: string; termo: string }) {
@@ -1129,10 +1133,31 @@ export function LeiIntegralPainel({
                               numeroArtigo(a),
                               a.paragrafos ?? [],
                             );
+                            const incArtigo = incidencia.mapa.get(numeroArtigo(a));
+                            const itemContado = itensDaMateria(materia).find((it) =>
+                              numerosDoArtigo(it.artigo).has(numeroArtigo(a)),
+                            );
+                            const alvoTop7 = {
+                              id: idAlvoTop7(edital.bancaAtiva ?? "VUNESP", materia, "artigo", `${baseLegal}|${a.referencia}`),
+                              tipo: "artigo" as const,
+                              titulo: a.rubrica ? `${a.referencia} — ${a.rubrica}` : a.referencia,
+                              materia,
+                              banca: edital.bancaAtiva ?? "VUNESP",
+                              lei: baseLegal,
+                              cobrado: incArtigo
+                                ? `${incArtigo.questoes.length} questão(ões) em ${incArtigo.provas} prova(s)`
+                                : itemContado
+                                  ? itemContado.questoes
+                                    ? `${itemContado.questoes} questão(ões) em ${itemContado.provas} prova(s)`
+                                    : `em ${itemContado.provas} prova(s)`
+                                  : undefined,
+                            };
                             return (
                               <li
                                 key={id}
                                 id={id}
+                                onClick={cliqueSelecionaTop7(alvoTop7)}
+                                title="Toque para classificar no Top 7 pelo menu inferior"
                                 className={`scroll-mt-24 rounded-lg border p-3 ${
                                   oculto
                                     ? "border-dashed border-border/70 opacity-60"
@@ -1154,6 +1179,7 @@ export function LeiIntegralPainel({
                                     <span className="text-xs font-bold text-primary">
                                       {a.referencia}
                                     </span>
+                                    <SeloClassificacaoTop7 alvo={alvoTop7} />
                                     {nivel > 0 && (
                                       <span
                                         className="flex items-center"
