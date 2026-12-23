@@ -10,7 +10,7 @@ import { Database, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { buscarQuestoesQuestApi, type QuestaoQuestApi } from "@/lib/quest-api.functions";
-import { grupoDaMateria, topicosDaMateria, type EditalEstado } from "@/lib/edital";
+import { grupoDaMateria, type EditalEstado } from "@/lib/edital";
 import { tituloDaQuestao } from "@/lib/questoes-pdf";
 import type { Questao } from "@/lib/ai.functions";
 
@@ -36,7 +36,6 @@ export function QuestoesQuestApi({
   const buscar = useServerFn(buscarQuestoesQuestApi);
   const [aberto, setAberto] = useState(false);
   const [materia, setMateria] = useState(materiaAtiva);
-  const [topico, setTopico] = useState("");
   const [termo, setTermo] = useState("");
   const [bancaBusca, setBancaBusca] = useState(edital.bancaAtiva || banca);
   const [cargoBusca, setCargoBusca] = useState(cargo ?? "");
@@ -54,7 +53,6 @@ export function QuestoesQuestApi({
   const [marcadas, setMarcadas] = useState<Record<string, boolean>>({});
 
   const materiaSel = materias.includes(materia) ? materia : (materias[0] ?? "");
-  const topicos = useMemo(() => topicosDaMateria(edital, materiaSel), [edital, materiaSel]);
   const jaTenho = useMemo(() => new Set(existentes.map((q) => q.id)), [existentes]);
 
   const busca = useMutation({
@@ -86,9 +84,11 @@ export function QuestoesQuestApi({
 
   function salvar() {
     const escolhidas = previa.filter((q) => marcadas[q.id]);
-    const assunto = topico || undefined;
     const convertidas: Questao[] = escolhidas.map((q) => {
-      const ass = assunto ?? q.assuntoApi ?? undefined;
+      // Assunto real da questão, nunca o tópico escolhido na tela:
+      // carimbar o tópico em todas misturava assunto (lavagem de
+      // dinheiro sob "artigos 293 a 305", 23/12/2026).
+      const ass = q.assuntoApi?.trim() || undefined;
       return {
         id: q.id,
         banca: q.banca || banca,
@@ -145,24 +145,12 @@ export function QuestoesQuestApi({
                 value={materiaSel}
                 onChange={(e) => {
                   setMateria(e.target.value);
-                  setTopico("");
                 }}
                 className={campo}
               >
                 {materias.map((m) => (
                   <option key={m} value={m}>
                     {m}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
-              Assunto do edital
-              <select value={topico} onChange={(e) => setTopico(e.target.value)} className={campo}>
-                <option value="">Usar o assunto da questão</option>
-                {topicos.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
                   </option>
                 ))}
               </select>

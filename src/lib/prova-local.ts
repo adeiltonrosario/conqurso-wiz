@@ -42,7 +42,7 @@ import {
   temGabarito,
   tituloDaQuestao,
 } from "./questoes-pdf";
-import { assuntoCanonico } from "./assunto-canonico";
+import { assuntoCanonico, corrigirAssuntoMisturado } from "./assunto-canonico";
 
 function chave(t: string) {
   return t
@@ -472,8 +472,12 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
   for (const q of questoesDosPares(edital)) {
     if (!mapa.has(q.id)) mapa.set(q.id, q);
   }
+  // Assunto misturado não entra (23/12/2026): questão de lavagem de
+  // dinheiro sob "artigos 293 a 305" sai com o assunto real do enunciado.
   return semEnunciadoRepetido(
-    Array.from(mapa.values()).filter((q) => questaoPermitida(edital, q)),
+    Array.from(mapa.values())
+      .map(corrigirAssuntoMisturado)
+      .filter((q) => questaoPermitida(edital, q)),
   );
 }
 

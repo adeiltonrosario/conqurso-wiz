@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ehDoEdital, todasAsMaterias, useEdital } from "@/lib/edital";
+import { corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
 import type { PadraoAnalise } from "@/lib/ai.functions";
 import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
@@ -220,7 +221,7 @@ function AnalisePage() {
       if (!mapa.has(q.id)) mapa.set(q.id, q);
     }
     // Lei/assunto de outra banca não aparece no estudo atual.
-    return semEnunciadoRepetido(Array.from(mapa.values())).filter(
+    return semEnunciadoRepetido(Array.from(mapa.values()).map(corrigirAssuntoMisturado)).filter(
       (q) => !q.banca?.trim() || /vunesp/i.test(q.banca),
     );
   }, [acervo.extraidas, acervo.questoes, edital, bancaOutra]);

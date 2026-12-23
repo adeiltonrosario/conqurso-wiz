@@ -159,7 +159,7 @@ export function QuestoesPorLink({
           repet++;
           continue;
         }
-        const assunto = topico || q.assunto;
+        const assunto = q.assunto; // real da questão; tópico da tela é filtro, não carimbo (23/12/2026)
         aprovadas.push({
           ...q,
           id: `url:${r.url}:${q.numero ?? aprovadas.length + 1}`,

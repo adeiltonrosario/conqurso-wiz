@@ -105,3 +105,108 @@ export function assuntoCanonico(
   if (!materia) return rotulo;
   return SINONIMOS[chave(materia)]?.[chave(rotulo)] ?? rotulo;
 }
+
+/**
+ * Assunto misturado — correção (print do dono, 23/12/2026).
+ *
+ * A questão de lavagem de dinheiro (VUNESP 2024) aparecia sob o cabeçalho
+ * "Código Penal — artigos 293 a 305": ao importar, o assunto escolhido na
+ * tela era carimbado em TODAS as questões salvas, fosse ele o assunto real
+ * ou não. Questão de outro assunto sob cabeçalho errado não pode ficar.
+ *
+ * Correção em duas pontas: a importação não carimba mais (Quest API e
+ * busca por link guardam o assunto real da questão), e esta função
+ * corrige o que já está salvo no acervo/nuvem, na leitura, em todo o
+ * aplicativo. Só corrige com prova no próprio enunciado:
+ *  - tema de lei especial nomeado no enunciado (lavagem de dinheiro,
+ *    drogas, armas...) com assunto guardado de outro tema: o assunto
+ *    passa a ser o tema real, lido do enunciado;
+ *  - assunto que é faixa de artigos ("artigos 293 a 305") e o enunciado
+ *    só cita artigo fora da faixa: o assunto errado sai (lacuna honesta,
+ *    nada inventado).
+ * Sem prova no enunciado, nada muda.
+ */
+const TEMAS_LEI_ESPECIAL: { rotulo: string; marcas: string[] }[] = [
+  { rotulo: "Lavagem de dinheiro (Lei nº 9.613/1998)", marcas: ["lavagem de dinheiro", "lei 9 613", "lei n 9 613"] },
+  { rotulo: "Organização criminosa (Lei nº 12.850/2013)", marcas: ["organizacao criminosa", "lei 12 850"] },
+  { rotulo: "Tráfico de drogas (Lei nº 11.343/2006)", marcas: ["trafico de drogas", "lei 11 343", "lei de drogas"] },
+  { rotulo: "Estatuto do Desarmamento (Lei nº 10.826/2003)", marcas: ["estatuto do desarmamento", "lei 10 826"] },
+  { rotulo: "Abuso de autoridade (Lei nº 13.869/2019)", marcas: ["abuso de autoridade", "lei 13 869"] },
+  { rotulo: "Improbidade administrativa (Lei nº 8.429/1992)", marcas: ["improbidade administrativa", "lei 8 429"] },
+  { rotulo: "Crimes hediondos (Lei nº 8.072/1990)", marcas: ["crimes hediondos", "crime hediondo", "lei 8 072"] },
+  { rotulo: "Tortura (Lei nº 9.455/1997)", marcas: ["crime de tortura", "lei 9 455"] },
+  { rotulo: "Violência doméstica — Lei Maria da Penha (Lei nº 11.340/2006)", marcas: ["maria da penha", "lei 11 340"] },
+  { rotulo: "Crimes ambientais (Lei nº 9.605/1998)", marcas: ["crimes ambientais", "crime ambiental", "lei 9 605"] },
+  { rotulo: "Licitações (Lei nº 14.133/2021)", marcas: ["lei 14 133", "nova lei de licitacoes"] },
+];
+
+type QuestaoComAssunto = {
+  materia: string;
+  assunto?: string;
+  titulo?: string;
+  banca?: string;
+  ano?: number;
+  enunciado: string;
+};
+
+/** Assunto real lido do enunciado, quando o guardado é de outro tema. */
+export function assuntoCorrigido(q: QuestaoComAssunto): string | undefined {
+  const guardado = q.assunto?.trim() || undefined;
+  const texto = ` ${chave(q.enunciado)} `;
+  // Tema de lei especial: vale o que aparece mais vezes no enunciado
+  // (lavagem citada 4× manda mais que a organização criminosa citada 2×).
+  let tema: { rotulo: string; vezes: number } | null = null;
+  for (const t of TEMAS_LEI_ESPECIAL) {
+    const vezes = t.marcas.reduce(
+      (s, m) => s + (texto.split(` ${m}`).length - 1),
+      0,
+    );
+    if (vezes && (!tema || vezes > tema.vezes)) tema = { rotulo: t.rotulo, vezes };
+  }
+  if (tema) {
+    const chaveGuardado = guardado ? chave(guardado) : "";
+    const chaveTema = chave(tema.rotulo);
+    // Já está no tema certo (ou num rótulo que o contém): não mexe.
+    if (chaveGuardado && (chaveTema.startsWith(chaveGuardado) || chaveGuardado.includes(chaveTema.split(" lei")[0]!))) {
+      return guardado;
+    }
+    // Só troca com prova de mistura: sem assunto, assunto de faixa de
+    // artigos/Código Penal, ou assunto de OUTRO tema de lei especial.
+    // Assunto temático comum (ex.: Direitos fundamentais citando a Lei
+    // Maria da Penha como exemplo) fica como está.
+    const outroTema = TEMAS_LEI_ESPECIAL.some(
+      (t) => t.rotulo !== tema!.rotulo && t.marcas.some((m) => chaveGuardado.includes(m)),
+    );
+    if (!guardado || /artigos? \d+ a \d+/.test(chaveGuardado) || chaveGuardado.includes("codigo penal") || outroTema) {
+      return tema.rotulo;
+    }
+    return guardado;
+  }
+  // Faixa de artigos no assunto e nenhum artigo citado dentro dela.
+  const faixa = guardado?.match(/artigos?\s+(\d+)\s+a\s+(\d+)/i);
+  if (faixa) {
+    const [ini, fim] = [Number(faixa[1]), Number(faixa[2])];
+    const citados = [...q.enunciado.matchAll(/\bart\.?\s*(\d{1,4})\b/gi)].map((m) =>
+      Number(m[1]),
+    );
+    if (citados.length && !citados.some((n) => n >= ini && n <= fim)) {
+      return undefined;
+    }
+  }
+  return guardado;
+}
+
+/** Questão com assunto e título corrigidos; sem mistura, volta como veio. */
+export function corrigirAssuntoMisturado<T extends QuestaoComAssunto>(q: T): T {
+  const assunto = assuntoCorrigido(q);
+  if (assunto === (q.assunto?.trim() || undefined)) return q;
+  const { assunto: _errado, titulo: _tituloErrado, ...resto } = q;
+  return {
+    ...resto,
+    ...(assunto ? { assunto } : {}),
+    titulo: [q.materia, assunto, q.banca, q.ano ? String(q.ano) : ""]
+      .map((p) => (p ?? "").trim())
+      .filter(Boolean)
+      .join(" · "),
+  } as T;
+}

@@ -9,6 +9,7 @@ import { FiltroConcurso } from "@/components/FiltroConcurso";
 import { BancaAtual } from "@/components/BancaAtual";
 import { useAcervo } from "@/lib/acervo";
 import { todasAsMaterias, useEdital } from "@/lib/edital";
+import { corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { useBancaPrevista } from "@/lib/trilha";
 import type { Questao } from "@/lib/ai.functions";
@@ -235,7 +236,7 @@ function DiretoAoPontoPage() {
     for (const q of questoesDosPares(edital)) {
       if (!mapa.has(q.id)) mapa.set(q.id, q);
     }
-    return semEnunciadoRepetido(Array.from(mapa.values()));
+    return semEnunciadoRepetido(Array.from(mapa.values()).map(corrigirAssuntoMisturado));
   }, [acervo.extraidas, acervo.questoes, edital]);
 
   const daMateria = questoesDiretoAoPonto(edital, extraidas, materiaAtiva);

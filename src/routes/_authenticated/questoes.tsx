@@ -49,7 +49,7 @@ import {
   useEdital,
 } from "@/lib/edital";
 import { type Questao } from "@/lib/ai.functions";
-import { assuntoCanonico } from "@/lib/assunto-canonico";
+import { assuntoCanonico, corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
 import { hojeIso, useBancaPrevista } from "@/lib/trilha";
@@ -567,7 +567,7 @@ function QuestoesPage() {
     for (const q of questoesDosPares(edital)) {
       if (!mapa.has(q.id)) mapa.set(q.id, q);
     }
-    return semEnunciadoRepetido(Array.from(mapa.values()));
+    return semEnunciadoRepetido(Array.from(mapa.values()).map(corrigirAssuntoMisturado));
   }, [acervo.extraidas, acervo.questoes, edital]);
 
 
