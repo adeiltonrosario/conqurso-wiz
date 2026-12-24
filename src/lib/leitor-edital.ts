@@ -157,6 +157,12 @@ const MATERIAS_CONHECIDAS = [
   "Psicologia Clínica",
   "Psicologia Organizacional",
   "Fundamentos do Serviço Social",
+  "Raciocínio Lógico-Matemático",
+  "Noções de Relações Étnico-Raciais, Igualdade Racial e de Gênero",
+  "Noções de Administração e Gestão Documental",
+  "Noções de Tecnologia e Inteligência Artificial",
+  "Matemática Financeira e Estatística",
+  "Administração",
 ];
 
 function tituloBonito(nome: string): string {
@@ -260,6 +266,10 @@ function extrairInscricoesAte(texto: string): string | null {
     );
     if (/inscri/.test(contexto) && !/isencao/.test(contexto)) return normalizarData(m[2]!);
   }
+  const periodoHoras = texto.match(
+    /inscri[çc][õo]es ficar[ãa]o abertas[^.]{0,120}?dia\s+\d{1,2}\/\d{1,2}\/\d{4}\s+[àa]s\s+\d{1,2}h\d{0,2}(?:min)?\s+do dia\s+(\d{1,2}\/\d{1,2}\/\d{4})/i,
+  );
+  if (periodoHoras) return normalizarData(periodoHoras[1]!);
   const ate = texto.match(
     /inscri[çc][õo]es[^.]{0,100}?at[ée]\s+(?:as?\s+\d+h[^.]{0,30}?)?(\d{1,2}\/\d{1,2}\/\d{4})/i,
   );
@@ -270,7 +280,9 @@ function extrairInscricoesAte(texto: string): string | null {
 function extrairTaxaAte(texto: string): string | null {
   const m =
     texto.match(/data final para o pagamento da taxa[^0-9]{0,60}?(\d{1,2}\/\d{1,2}\/\d{4})/i) ??
-    texto.match(/pagamento da taxa[^.]{0,80}?at[ée]\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
+    texto.match(/pagamento da taxa[^.]{0,80}?at[ée]\s+(\d{1,2}\/\d{1,2}\/\d{4})/i) ??
+    texto.match(/data limite para o pagamento[^.]{0,80}?dia\s+(\d{1,2}\/\d{1,2}\/\d{4})/i) ??
+    texto.match(/gerar o boleto banc[áa]rio at[ée] [àa]s \d{1,2}h do dia\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
   return m ? normalizarData(m[1]!) : null;
 }
 
@@ -317,7 +329,7 @@ function extrairCargos(texto: string): CargoEdital[] {
     return cargo;
   };
   const INICIO =
-    "(?:Analista|Técnico|Tecnico|Agente|Escrivão|Escrivao|Policial|Oficial|Escrevente|Delegado|Investigador|Perito|Auditor|Procurador|Defensor|Juiz|Promotor)";
+    "(?:Analista|Assistente|Técnico|Tecnico|Agente|Escrivão|Escrivao|Policial|Oficial|Escrevente|Delegado|Investigador|Perito|Auditor|Procurador|Defensor|Juiz|Promotor)";
 
   // Tabela de códigos de opção (FCC): "01 | Analista Judiciário – Área
   // Judiciária | Cadastro de Reserva1 | - | ..." (no PDF o "–" pode vir "?").
@@ -338,6 +350,53 @@ function extrairCargos(texto: string): CargoEdital[] {
     /\bcargo\s+(\d{1,2})\s*:\s*([A-ZÀ-Ú][A-Za-zÀ-ú]+(?:\s+(?:de|da|do|das|dos|e|[A-ZÀ-Ú][A-Za-zÀ-ú]+)){1,6})/gi,
   )) {
     adicionar(m[1]!, m[2]!);
+  }
+  // Anexo de conteúdo FCC: "Cargo: Analista de Procuradoria – Área de
+  // Apoio Administrativo" seguido da primeira matéria dos específicos.
+  for (const m of texto.matchAll(
+    /\bCargo:\s*((?:Analista|Assistente)[^:.;]{3,80}?)(?=\s+(?:Direito|Administra[çc][ãa]o|Matem[áa]tica|No[çc][õo]es|L[íi]ngua|Contabilidade|Gest[ãa]o)\b)/gi,
+  )) {
+    adicionar("", m[1]!);
+  }
+  // Código de opção alfanumérico (B02, C03, D04, E05) colado na área/cargo
+  // nas tabelas: "B02 Área de Apoio Administrativo", "E05 Assistente...".
+  for (const cargo of cargos) {
+    if (cargo.codigo) continue;
+    const area = cargo.nome.match(/Área de Apoio ([A-Za-zÀ-ú]+)/i)?.[1];
+    const padrao = area
+      ? new RegExp(`\\b([A-Z]\\d{2})(?:\\s+[\\d-]+){0,4}\\s+Área de Apoio ${area}\\b`, "i")
+      : new RegExp(
+          `\\b([A-Z]\\d{2})\\s+${cargo.nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+          "i",
+        );
+    const m =
+      texto.match(padrao) ??
+      (area
+        ? texto.match(
+            new RegExp(`Área de Apoio ${area}(?:\\s+[\\d-]+){0,2}\\s+([A-Z]\\d{2})\\b`, "i"),
+          )
+        : null);
+    if (m) cargo.codigo = m[1]!.toUpperCase();
+  }
+  // Vagas pela linha da tabela do código: total, ampla, PcD, negros.
+  for (const cargo of cargos) {
+    if (!cargo.codigo || cargo.vagas) continue;
+    for (const m of texto.matchAll(new RegExp(`\\b${cargo.codigo}\\b`, "g"))) {
+      const janela = texto.slice(m.index!, m.index! + 320);
+      const linha = janela.match(/\b(\d{1,3})\s+\d{1,3}\s+(?:-|–|\d{1,3})\s+\d{1,3}\b/);
+      if (linha) {
+        cargo.vagas = `${linha[1]} vagas`;
+        break;
+      }
+    }
+  }
+  // Taxa por escolaridade (FCC): médio × superior.
+  const taxaMedio = texto.match(/R\$\s*([\d.]+,\d{2})[^.]{0,60}?ensino m[ée]dio/i)?.[1];
+  const taxaSuperior = texto.match(/R\$\s*([\d.]+,\d{2})[^.]{0,60}?ensino superior/i)?.[1];
+  for (const cargo of cargos) {
+    if (cargo.taxa) continue;
+    if (/^assistente/i.test(cargo.nome) && taxaMedio) cargo.taxa = `R$ ${taxaMedio}`;
+    if (/^analista/i.test(cargo.nome) && taxaSuperior) cargo.taxa = `R$ ${taxaSuperior}`;
   }
   if (cargos.length === 0) {
     // Cargo único: "cargo de Policial Penal", "vagas para o cargo de X"
@@ -409,11 +468,11 @@ function extrairCargos(texto: string): CargoEdital[] {
  * Reconhece cabeçalho de matéria conhecido (com ou sem ":") e tópicos
  * numerados "1 ... 2 ... 5.1 ..." na ordem do edital.
  */
-function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta: TopicoEdital[] } {
+function extrairMaterias(texto: string, cargos: CargoEdital[] = []): { materias: MateriaEdital[]; semGaveta: TopicoEdital[] } {
   const inicioConteudo = (() => {
     // Anexo de conteúdo primeiro: a tabela de provas cita "Conhecimentos
     // Básicos/Específicos" muito antes e geraria gaveta fantasma.
-    const anexo = texto.search(/anexo\s+ii\s+conte[úu]do program[áa]tico/i);
+    const anexo = texto.search(/anexo\s+(?:i{1,3}|iv|\d)\s+conte[úu]do program[áa]tico/i);
     if (anexo >= 0) return anexo;
     const idx = texto.search(/objetos de avalia[çc][ãa]o|conhecimentos gerais|conhecimentos b[áa]sicos/i);
     return idx >= 0 ? idx : 0;
@@ -432,8 +491,14 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
   // Básicos para os Cargos: 01 – ..., 02 – ..." / "para o Cargo: 08 – ..."
   // e "Conhecimentos Específicos 08 – Técnico...". A matéria guarda os
   // cargos da seção onde apareceu; sem seção de cargo, vale para todos.
+  const nomesCargos = cargos
+    .map((c) => c.nome)
+    .sort((a, b) => b.length - a.length)
+    .map(escapar)
+    .join("|");
   const cabecalho = new RegExp(
     [
+      ...(nomesCargos ? [String.raw`\bcargo:\s*(${nomesCargos})\b`] : []),
       String.raw`\bcargo\s+(\d{1,2})\s*:\s*[A-ZÀ-Ú][A-ZÀ-Ú ]{3,50}?(?=\s+\d+\.\d|\s+NOÇÕES|\s+DIREITO|\s+LÍNGUA|$)`,
       String.raw`(conhecimentos b[áa]sicos)\s+para os cargos\s*:\s*(?=[^.]{0,600}?\b\d{1,2}\s*[–—?-])([^.]{0,600}?)\.`,
       String.raw`(conhecimentos b[áa]sicos)\s+para o cargo\s*:\s*(\d{1,2})\s*[–—?-]\s*[^.]{0,90}?\.`,
@@ -452,35 +517,57 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
   let ultimoTipo: Parte["tipo"] = "materia";
   let escopo: string[] = [];
   let ultimoEscopo: string[] = [];
+  const desloc = nomesCargos ? 1 : 0;
   for (const m of trecho.matchAll(cabecalho)) {
+    // "Noções de Estatística:" dentro de Raciocínio Lógico-Matemático é
+    // tópico, não gaveta: o nome casado é só o fim de "Noções de ...".
+    const nomeMateriaCasado = m[9 + desloc];
+    if (
+      nomeMateriaCasado &&
+      !/^noções/i.test(nomeMateriaCasado) &&
+      (/noções de\s*$/i.test(trecho.slice(Math.max(0, m.index! - 12), m.index)) ||
+        // "Organização da Administração Pública:" é tópico, não gaveta.
+        /\b(?:da|de)\s*$/i.test(trecho.slice(Math.max(0, m.index! - 6), m.index)))
+    ) {
+      continue;
+    }
     if (ultimoNome !== null) {
       partes.push({ tipo: ultimoTipo, nome: ultimoNome, corpo: trecho.slice(ultimoFim, m.index), cargos: ultimoEscopo });
     }
-    if (m[1]) {
-      escopo = [String(Number(m[1]))];
+    if (desloc && m[1]) {
+      // Seção de específicos de um cargo: escopo é o nome do cargo.
+      escopo = [semAcento(m[1])];
       ultimoTipo = "cargo";
-      ultimoNome = `cargo ${m[1]}`;
-    } else if (m[2]) {
-      escopo = [...m[3]!.matchAll(/\b(\d{1,2})\s*[–—?-]/g)].map((c) => String(Number(c[1])));
+      ultimoNome = m[1]!;
+    } else if (m[1 + desloc]) {
+      escopo = [String(Number(m[1 + desloc]))];
+      ultimoTipo = "cargo";
+      ultimoNome = `cargo ${m[1 + desloc]}`;
+    } else if (m[2 + desloc]) {
+      escopo = [...m[3 + desloc]!.matchAll(/\b(\d{1,2})\s*[–—?-]/g)].map((c) => String(Number(c[1])));
       ultimoTipo = "grupo";
-      ultimoNome = m[2];
-    } else if (m[4]) {
-      escopo = [String(Number(m[5]))];
+      ultimoNome = m[2 + desloc]!;
+    } else if (m[4 + desloc]) {
+      escopo = [String(Number(m[5 + desloc]))];
       ultimoTipo = "grupo";
-      ultimoNome = m[4];
-    } else if (m[6]) {
-      escopo = [String(Number(m[7]))];
+      ultimoNome = m[4 + desloc]!;
+    } else if (m[6 + desloc]) {
+      escopo = [String(Number(m[7 + desloc]))];
       ultimoTipo = "grupo";
-      ultimoNome = m[6];
-    } else if (m[8]) {
+      ultimoNome = m[6 + desloc]!;
+    } else if (m[8 + desloc]) {
       ultimoTipo = "grupo";
-      ultimoNome = m[8];
+      ultimoNome = m[8 + desloc]!;
+      // "Conhecimentos Gerais para todos os cargos": sem escopo de cargo.
+      if (/^\s*para todos os cargos/i.test(trecho.slice(m.index! + m[0].length, m.index! + m[0].length + 30))) {
+        escopo = [];
+      }
     } else if (/^noções de direito$/i.test(m[0].trim())) {
       ultimoTipo = "grupo";
       ultimoNome = "Noções de Direito";
     } else {
       ultimoTipo = "materia";
-      ultimoNome = m[9]!;
+      ultimoNome = m[9 + desloc]!;
     }
     ultimoEscopo = escopo;
     ultimoFim = m.index! + m[0].length;
@@ -524,7 +611,8 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
 
   for (const parte of partes) {
     if (parte.tipo === "cargo") {
-      grupo = "";
+      // Grupo já aberto (Específicos) continua valendo para a seção do
+      // cargo; quando o grupo vem depois do cargo, ele sobrescreve.
       continue;
     }
     if (parte.tipo === "grupo") {
@@ -532,6 +620,28 @@ function extrairMaterias(texto: string): { materias: MateriaEdital[]; semGaveta:
       continue;
     }
     const nome = tituloBonito(parte.nome);
+    if (
+      semAcento(nome) === "raciocinio logico" &&
+      materias.length > 0 &&
+      semAcento(materias[materias.length - 1]!.nome) === "raciocinio logico-matematico" &&
+      (materias[materias.length - 1]!.cargos ?? []).join(",") === parte.cargos.join(",")
+    ) {
+      // "Raciocínio Lógico:" é o primeiro tópico de Raciocínio
+      // Lógico-Matemático, não matéria separada.
+      materias[materias.length - 1]!.topicos.push(...topicosDoCorpo(parte.corpo));
+      continue;
+    }
+    if (
+      semAcento(nome) === "administracao publica" &&
+      materias.length > 0 &&
+      semAcento(materias[materias.length - 1]!.nome) === "direito constitucional" &&
+      (materias[materias.length - 1]!.cargos ?? []).join(",") === parte.cargos.join(",")
+    ) {
+      // "Administração Pública: estruturas básicas..." é tópico do
+      // Constitucional (arts. 37 a 41), não matéria separada.
+      materias[materias.length - 1]!.topicos.push(...topicosDoCorpo(parte.corpo));
+      continue;
+    }
     const existente = materias.find(
       (m) =>
         semAcento(m.nome) === semAcento(nome) &&
@@ -579,7 +689,7 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
 
   const banca = BANCAS.find(([re]) => re.test(texto))?.[1] ?? null;
   const cargos = extrairCargos(texto);
-  const { materias, semGaveta } = extrairMaterias(texto);
+  const { materias, semGaveta } = extrairMaterias(texto, cargos);
   const pareceEdital =
     /edital/i.test(texto) &&
     (materias.length >= 2 || cargos.length >= 1) &&
@@ -591,7 +701,9 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
   const vagasM = texto.match(/(\d{1,3}(?:\.\d{3})*)\s+vagas/i);
   const cadastroReserva = /cadastro de reserva/i.test(texto);
   const dataProva = extrairDataProva(texto);
-  const turnoM = texto.match(/turno da (manh[ãa]|tarde|noite)/i);
+  const turnoM =
+    texto.match(/turno da (manh[ãa]|tarde|noite)/i) ??
+    texto.match(/per[íi]odo da (MANHÃ|TARDE|NOITE)\s*[-–]\s*1ª Etapa: Prova Objetiva/i);
   // Duração: "duração de 4 horas e 30 minutos" ou tabela de provas FCC
   // "... | 1 / 3 | 4h30min". "23h59min" é hora de encerramento das
   // inscrições, nunca duração — sem contexto de prova, não vale.
@@ -601,11 +713,16 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
   const duracaoTabela =
     texto.match(/\|\s*(\d{1,2})h(\d{2})min\b/i) ??
     texto.match(/dura[çc][ãa]o[^.]{0,40}?(\d{1,2})h(\d{2})min/i);
+  const duracaoManha =
+    texto.match(/dura[çc][ãa]o[^.]{0,180}?(\d{1,2})\s*horas\b/i) ??
+    texto.match(/\b(\d{1,2})\s*horas\s+manh[ãa]\b/i);
   const duracao = duracaoHoras
     ? `${duracaoHoras[1]}h${duracaoHoras[2] ? String(duracaoHoras[2]).padStart(2, "0") : ""}`
-    : duracaoTabela
-      ? `${duracaoTabela[1]}h${duracaoTabela[2]}`
-      : null;
+      : duracaoTabela
+        ? `${duracaoTabela[1]}h${duracaoTabela[2]}`
+        : duracaoManha
+          ? `${duracaoManha[1]}h`
+          : null;
   const cidadeM = texto.match(
     /provas? ser[ãa]o realizadas? na cidade de\s+([A-ZÀ-Ú][^.,;]{2,40}?)(?:\s+no dia\b|\s+nos seguintes\b|,|\.|$)/i,
   );
@@ -663,9 +780,17 @@ export function lerEdital(textoBruto: string, paginas: number | null = null): Re
  */
 export function materiasDoCargo(materias: MateriaEdital[], cargo: CargoEdital | null | undefined): MateriaEdital[] {
   if (!cargo) return materias;
-  const codigo = cargo.codigo ? String(Number(cargo.codigo)) : "";
+  const codigo = cargo.codigo
+    ? /^\d+$/.test(cargo.codigo)
+      ? String(Number(cargo.codigo))
+      : cargo.codigo.toUpperCase()
+    : "";
+  const nomeCargo = semAcento(cargo.nome);
   const doCargo = materias.filter(
-    (m) => !m.cargos?.length || (codigo !== "" && m.cargos.includes(codigo)),
+    (m) =>
+      !m.cargos?.length ||
+      (codigo !== "" && m.cargos.includes(codigo)) ||
+      m.cargos.includes(nomeCargo),
   );
   // Se o filtro esvaziar (edital sem seção por cargo reconhecida), não some tudo.
   return doCargo.length > 0 ? doCargo : materias;

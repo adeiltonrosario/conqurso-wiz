@@ -383,3 +383,87 @@ describe("TRT: travessão vira ? na extração pdf.js", () => {
     expect(nomes).toEqual(["Língua Portuguesa", "Noções de Informática", "Noções de Direito Constitucional"]);
   });
 });
+
+describe("PGE-BA SAEB 06/2026 (FCC): códigos B02-E05 e Cargo: no anexo", () => {
+  it("Assistente E05 só com as 7 matérias dele, cartão certo", () => {
+    const texto = `EDITAL DE ABERTURA DE INSCRIÇÕES – SAEB Nº 06/2026. Concurso Público
+    para provimento de cargos de Analista de Procuradoria e de Assistente de
+    Procuradoria, execução da Fundação Carlos Chagas. 1ª Etapa: Prova Objetiva.
+    2ª Etapa: Prova Discursiva - Redação.
+    Analista de Procuradoria – B02 Área de Apoio Administrativo qualquer curso
+    superior 06 04 - 02 completo. Analista de Procuradoria – Área de Apoio
+    Calculista C03 26 17 01 08 Ciências Contábeis. Analista de Procuradoria –
+    Área de Apoio Jurídico D04 33 21 02 10 bacharel em Direito.
+    E05 Assistente de Procuradoria 50 33 02 15 ensino médio.
+    As inscrições ficarão abertas, exclusivamente via internet, no período das
+    10h do dia 11/01/2027 às 23h59min do dia 19/02/2027 (horário de Brasília).
+    R$ 120,00 (cento e vinte reais) para o cargo de Ensino Médio;
+    R$ 190,00 (cento e noventa reais) para o cargo de Ensino Superior.
+    O candidato poderá gerar o boleto bancário até às 22h do dia 22/02/2027.
+    Duração das Provas 1ª ETAPA PROVA OBJETIVA Eliminatório e 4 horas
+    Conhecimentos Gerais 40 Classificatório manhã Conhecimentos Específicos 60
+    2ª ETAPA PROVA DISCURSIVA 1 4 horas tarde.
+    Prova Objetiva constará de questões objetivas de múltipla escolha (com cinco
+    alternativas cada questão).
+    As provas serão realizadas na cidade de Salvador/BA no dia 25/04/2027, nos
+    seguintes períodos: a) no período da MANHÃ - 1ª Etapa: Prova Objetiva para
+    todos os cargos; b) no período da TARDE - 2ª Etapa: Prova Discursiva.
+    ANEXO I CONTEÚDO PROGRAMÁTICO
+    CONHECIMENTOS GERAIS PARA TODOS OS CARGOS
+    Língua Portuguesa: Domínio da ortografia oficial. Emprego da crase.
+    Compreensão e interpretação de textos. Redação oficial: adequação da linguagem.
+    Raciocínio Lógico-Matemático: Raciocínio Lógico: estrutura lógica de relações.
+    Lógica proposicional: proposições e conectivos. Noções de Estatística:
+    medidas de tendência central. Frações e operações com frações.
+    Noções de Relações Étnico-Raciais, Igualdade Racial e de Gênero: Relações
+    étnico-raciais no Brasil e na Bahia. Ações afirmativas. Lei Maria da Penha.
+    CONHECIMENTOS ESPECÍFICOS
+    Cargo: Analista de Procuradoria – Área de Apoio Administrativo
+    Administração: Noções de Administração. Direito Constitucional: Princípios.
+    Cargo: Analista de Procuradoria – Área de Apoio Calculista
+    Matemática Financeira e Estatística: Juros simples. Probabilidades.
+    Cargo: Analista de Procuradoria – Área de Apoio Jurídico
+    Direito Constitucional: Princípios fundamentais. Direito Civil: Pessoas
+    naturais. Direito Tributário: Sistema Tributário Nacional.
+    Cargo: Assistente de Procuradoria
+    Direito Constitucional: Constituição: conceito e conteúdo. Direitos e
+    garantias fundamentais. Funções essenciais à Justiça. Administração Pública:
+    estruturas básicas e servidores públicos. Constituição do Estado da Bahia.
+    Direito Administrativo: Conceito e objeto. Organização da Administração
+    Pública: administração direta e indireta. Atos administrativos: conceito.
+    Licitação: conceito e modalidades. Improbidade administrativa.
+    Noções de Administração e Gestão Documental: Funções administrativas:
+    planejamento e controle. Gestão documental: classificação e arquivamento.
+    Noções de Tecnologia e Inteligência Artificial: Editores de texto e
+    planilhas eletrônicas. Segurança da informação e sigilo.`;
+    const r = lerEdital(texto, 33);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const e = r.edital;
+    expect(e.banca).toBe("FCC");
+    expect(e.dataProva).toBe("25/04/2027");
+    expect(e.turno).toBe("manhã");
+    expect(e.duracao).toBe("4h");
+    expect(e.cidadeProva).toBe("Salvador/BA");
+    expect(e.questoes).toBe(100);
+    expect(e.inscricoesAte).toBe("19/02/2027");
+    expect(e.taxaAte).toBe("22/02/2027");
+    expect(e.cargos.map((c) => `${c.codigo} ${c.nome} ${c.vagas} ${c.taxa}`)).toEqual([
+      "B02 Analista de Procuradoria – Área de Apoio Administrativo 06 vagas R$ 190,00",
+      "C03 Analista de Procuradoria – Área de Apoio Calculista 26 vagas R$ 190,00",
+      "D04 Analista de Procuradoria – Área de Apoio Jurídico 33 vagas R$ 190,00",
+      "E05 Assistente de Procuradoria 50 vagas R$ 120,00",
+    ]);
+    const assistente = e.cargos.find((c) => c.codigo === "E05")!;
+    const nomes = materiasDoCargo(e.materias, assistente).map((m) => `${m.grupo} :: ${m.nome}`);
+    expect(nomes).toEqual([
+      "Conhecimentos Gerais :: Língua Portuguesa",
+      "Conhecimentos Gerais :: Raciocínio Lógico-Matemático",
+      "Conhecimentos Gerais :: Noções de Relações Étnico-Raciais, Igualdade Racial e de Gênero",
+      "Conhecimentos Específicos :: Direito Constitucional",
+      "Conhecimentos Específicos :: Direito Administrativo",
+      "Conhecimentos Específicos :: Noções de Administração e Gestão Documental",
+      "Conhecimentos Específicos :: Noções de Tecnologia e Inteligência Artificial",
+    ]);
+  });
+});
