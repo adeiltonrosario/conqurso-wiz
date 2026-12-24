@@ -28,7 +28,22 @@ const POR_PAGINA = 10;
  * Treino com questões FCC reais do TRT (gabarito conferido).
  * Verde/vermelha ao toque, letra escura sobre fundo claro.
  */
-export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo" }: { estudoId: string; cargoInicial?: string }) {
+export function QuestoesTrt({
+  estudoId,
+  cargoInicial = "Técnico Administrativo",
+  filtrar,
+  carregarExtras,
+  rotulo,
+}: {
+  estudoId: string;
+  cargoInicial?: string;
+  /** Outro estudo FCC (ex.: PGE-BA Assistente): mesmo treino, só as
+   *  questões dos assuntos do edital dele, sem botões de cargo TRT. */
+  filtrar?: (qs: QuestaoTrt[]) => QuestaoTrt[];
+  /** Prova anterior do próprio cargo, somada ao treino filtrado. */
+  carregarExtras?: () => Promise<QuestaoTrt[]>;
+  rotulo?: string;
+}) {
   const [questoes, setQuestoes] = useState<QuestaoTrt[] | null>(null);
   const [cargo, setCargo] = useState(cargoInicial);
   // "Ir para questões" do Foque primeiro chega com ?materia= — abre
@@ -41,8 +56,15 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
 
   useEffect(() => {
     let vivo = true;
-    import("@/lib/questoes-trt.json").then((m) => {
-      if (vivo) setQuestoes(m.default as QuestaoTrt[]);
+    Promise.all([
+      import("@/lib/questoes-trt.json"),
+      carregarExtras ? carregarExtras() : Promise.resolve([] as QuestaoTrt[]),
+    ]).then(([m, extras]) => {
+      if (vivo)
+        setQuestoes([
+          ...extras,
+          ...(filtrar ? filtrar(m.default as QuestaoTrt[]) : (m.default as QuestaoTrt[])),
+        ]);
     });
     return () => {
       vivo = false;
@@ -56,7 +78,9 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
   const materias = useMemo(
     () => [
       "Todas",
-      ...new Set((questoes ?? []).filter((q) => q.cargo === cargo).map((q) => q.materia)),
+      ...new Set(
+        (questoes ?? []).filter((q) => filtrar || q.cargo === cargo).map((q) => q.materia),
+      ),
     ],
     [questoes, cargo],
   );
@@ -65,7 +89,9 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
   const filtradas = useMemo(
     () =>
       (questoes ?? []).filter(
-        (q) => q.cargo === cargo && (materiaEfetiva === "Todas" || q.materia === materiaEfetiva),
+        (q) =>
+          (filtrar || q.cargo === cargo) &&
+          (materiaEfetiva === "Todas" || q.materia === materiaEfetiva),
       ),
     [questoes, cargo, materiaEfetiva],
   );
@@ -76,12 +102,13 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
   return (
     <div className="grid gap-3 rounded-xl border-2 border-[#14532d] p-3">
       <div>
-        <p className="font-bold">Questões FCC reais — treino por matéria</p>
+        <p className="font-bold">{rotulo ?? "Questões FCC reais — treino por matéria"}</p>
         <p className="text-sm text-muted-foreground">
           {questoes.length} questões com gabarito conferido. Toque numa alternativa: verde se
           acertar, vermelha se errar. Questão sem gabarito confirmado ou escaneada ficou fora.
         </p>
       </div>
+      {!filtrar && (
       <div className="flex flex-wrap gap-2">
         {cargos.map((c) => (
           <Button
@@ -99,6 +126,7 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
           </Button>
         ))}
       </div>
+      )}
       <select
         aria-label="Matéria das questões"
         className="rounded-lg border border-border bg-background px-3 py-2 text-sm"
@@ -114,7 +142,7 @@ export function QuestoesTrt({ estudoId, cargoInicial = "Técnico Administrativo"
             {m}
             {m === "Todas"
               ? ""
-              : ` (${filtradas.length && materiaEfetiva === m ? filtradas.length : questoes.filter((q) => q.cargo === cargo && q.materia === m).length})`}
+              : ` (${filtradas.length && materiaEfetiva === m ? filtradas.length : questoes.filter((q) => (filtrar || q.cargo === cargo) && q.materia === m).length})`}
           </option>
         ))}
       </select>

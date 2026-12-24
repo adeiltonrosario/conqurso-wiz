@@ -18,6 +18,12 @@ import {
   cargoFccDoAcervo,
   COMO_BANCA_COBRA_TRT,
 } from "@/lib/analise-trt";
+import {
+  ANALISE_PGE_BA_ASSISTENTE,
+  COMO_BANCA_COBRA_PGE_BA,
+  ehEstudoPgeBaAssistente,
+} from "@/lib/analise-pge-ba";
+import { questoesPgeBaAssistente } from "@/lib/questoes-pge-ba";
 import type { EstudoEdital } from "@/lib/plano-edital";
 import type { Tela } from "@/lib/navegacao";
 import type { AbaTreinarEstudo, ParteEstudo } from "@/lib/estrutura-estudo";
@@ -45,6 +51,57 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
   const hoje = (
     <PlanoEstudoAtivo estudo={estudo} dataSelecionada={new Date().toISOString().slice(0, 10)} />
   );
+  if (ehEstudoPgeBaAssistente(estudo)) {
+    // PGE-BA Assistente (23/12/2026): mesma estrutura, questões FCC
+    // reais só dos assuntos do edital dele, Top 7 contado filtrado.
+    return (
+      <EstudoComoTjSp
+        tituloAnalise="Análise contada FCC — Assistente de Procuradoria PGE-BA"
+        comuns={ANALISE_PGE_BA_ASSISTENTE.slice(0, 3)}
+        especificos={ANALISE_PGE_BA_ASSISTENTE.slice(3)}
+        comoBancaCobra={COMO_BANCA_COBRA_PGE_BA}
+        discursiva={estudo.cargo.discursiva ?? estudo.discursiva}
+        carregarQuestoes={async () => {
+          const [anterior, acervo] = await Promise.all([
+            import("@/lib/questoes-pge-ba-2013.json"),
+            import("@/lib/questoes-trt.json"),
+          ]);
+          return [
+            ...(anterior.default as never[]),
+            ...questoesPgeBaAssistente(acervo.default as never),
+          ] as never;
+        }}
+        carregarQuestoesContagem={async () => {
+          const [anterior, acervo] = await Promise.all([
+            import("@/lib/questoes-pge-ba-2013.json"),
+            import("@/lib/questoes-trt.json"),
+          ]);
+          return [
+            ...(anterior.default as never[]),
+            ...questoesPgeBaAssistente(acervo.default as never),
+          ] as never;
+        }}
+        treino={
+          <QuestoesTrt
+            estudoId={estudo.id}
+            filtrar={(qs) => questoesPgeBaAssistente(qs)}
+            carregarExtras={async () =>
+              (await import("@/lib/questoes-pge-ba-2013.json")).default as never
+            }
+            rotulo="Prova anterior PGE-BA 2013 + questões FCC dos assuntos do edital — Assistente de Procuradoria"
+          />
+        }
+        hoje={hoje}
+        banca={estudo.banca ?? "FCC"}
+        cargoNome={estudo.cargo.nome}
+        estudoEdital={estudo}
+        estudoId={estudo.id}
+        editalMaterias={estudo.materias.map((m) => ({ nome: m.nome, topicos: m.topicos.map((t) => t.titulo) }))}
+        parteFixa={parteFixa}
+        abaFixa={abaFixa}
+      />
+    );
+  }
   const cargoFcc = cargoFccDoAcervo(estudo);
   if (cargoFcc) {
     return (

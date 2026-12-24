@@ -66,6 +66,7 @@ import {
   cargoFccDoAcervo,
   type MateriaAnaliseTrt,
 } from "./analise-trt";
+import { ANALISE_PGE_BA_ASSISTENTE } from "./analise-pge-ba";
 
 /* ------------------------------------------------------------------ */
 /* Normalização                                                        */
@@ -783,6 +784,11 @@ export function macrosDoConcurso(
   cargo: string | undefined,
 ): MacroEstudo[] {
   if (ehEscopoEscrevente(banca, cargo)) return MACROS_ESCREVENTE;
+  if (
+    bancaSemPrefixo(banca ?? "").includes("fcc") &&
+    normalizar(cargo ?? "").includes("assistente de procuradoria")
+  )
+    return macrosDasMateriasContadas("fcc-pge-ba-assistente", ANALISE_PGE_BA_ASSISTENTE);
   const cargoFcc = cargoFccDoAcervo({
     banca: banca ?? null,
     cargo: { nome: cargo ?? "" },

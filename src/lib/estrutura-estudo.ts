@@ -35,6 +35,8 @@ const BASICAS = [
   "aspectos historicos",
   // Específicos de TI (cargo 09 FCC) não são lei: Áreas básicas.
   "tecnologia da informacao",
+  "administracao e gestao documental",
+  "tecnologia e inteligencia artificial",
   "conhecimentos especificos",
 ];
 
