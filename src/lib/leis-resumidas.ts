@@ -58,6 +58,13 @@ export type ItemLeitura = {
   lei: string;
   /** Artigo/inciso (Direito) ou assunto/tópico cobrado (demais matérias). */
   artigo: string;
+  /**
+   * Artigos exatos cobrados quando o título do item não traz número
+   * (ex.: "Processo disciplinar", Normas da Corregedoria por tópico).
+   * Extraídos das citações do próprio `exemplo` contado — sem isto o
+   * item ficava sem marca nenhuma no texto da lei (23/12/2026).
+   */
+  artigosExatos?: number[] | undefined;
   /** Resumo de UMA linha: o que o artigo/tópico diz, em linguagem direta. */
   resumo: string;
   /** Em quantas provas contadas o item foi identificado. */
@@ -431,6 +438,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 12.153/2009 (JEFP)",
     artigo: "Juizados Especiais da Fazenda Pública — Procedimento (Lei 12.153/2009)",
+    artigosExatos: [2, 3, 7, 8, 18],
     resumo: "Juizado Especial da Fazenda Pública: ações contra a Fazenda até 60 salários mínimos.",
     provas: 5,
     questoes: 5,
@@ -515,6 +523,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Penas disciplinares (demissão; suspensão de até 90 dias)",
+    artigosExatos: [30, 31, 256, 257, 259, 261],
     resumo: "Penas disciplinares: demissão a bem do serviço público nas faltas graves; suspensão de até 90 dias — 120 dias é a pegadinha.",
     provas: 3,
     questoes: 6,
@@ -525,6 +534,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Representação, indisponibilidade de bens e acordo de não persecução",
+    artigosExatos: [7, 16, 17],
     resumo: "Representação ao MP, indisponibilidade de bens (o recurso é agravo de instrumento) e acordo de não persecução civil, que é possível.",
     provas: 4,
     questoes: 4,
@@ -535,6 +545,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Processo disciplinar (procedimento, testemunhas, recursos e revisão)",
+    artigosExatos: [267, 282, 283, 287, 311, 314, 321],
     resumo: "Processo disciplinar: até 5 testemunhas por lado; a revisão não pode agravar a pena; o inativo responde disciplinarmente.",
     provas: 4,
     questoes: 8,
@@ -595,6 +606,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Provimento derivado — Reintegração (absolvição criminal por negativa de autoria)",
+    artigosExatos: [30, 31],
     resumo: "Absolvido no crime por negativa de autoria, o servidor demitido é reintegrado.",
     provas: 3,
     questoes: 3,
@@ -627,6 +639,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Res. TJSP nº 963/2025",
     artigo: "Res. TJSP 963/2025 (eproc)",
+    artigosExatos: [11],
     resumo: "Processos anteriores continuam no sistema legado até o encerramento, salvo migração para o eproc.",
     provas: 1,
     questoes: 1,
@@ -667,6 +680,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Sistema Informatizado Oficial e processo eletrônico",
+    artigosExatos: [49, 53, 54, 55, 1193, 1197, 1220, 1221, 1225, 1238],
     resumo: "Normas da Corregedoria, 100% literais: sistema informatizado oficial e processo eletrônico — decore o texto da norma.",
     provas: 5,
     questoes: 9,
@@ -677,6 +691,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Consulta e carga dos autos; movimentação e conclusão",
+    artigosExatos: [97, 164, 167],
     resumo: "Consulta e carga dos autos e movimentação com conclusão no prazo — tudo literal da norma.",
     provas: 3,
     questoes: 3,
@@ -687,6 +702,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Correições — Correição ordinária (1 vez por ano)",
+    artigosExatos: [6, 8, 9, 13],
     resumo: "Correição ordinária é feita 1 vez por ano — o número é a pegadinha.",
     provas: 4,
     questoes: 4,
@@ -697,6 +713,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Escrituração e ordem dos serviços",
+    artigosExatos: [82, 84, 85, 91],
     resumo: "Escrituração dos atos e ordem dos serviços dos processos em geral — literal da norma.",
     provas: 3,
     questoes: 4,
@@ -707,6 +724,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Mandados judiciais",
+    artigosExatos: [108, 310, 315, 420],
     resumo: "Mandados judiciais: cumprimento, prazos e devolução, como diz a norma.",
     provas: 2,
     questoes: 3,
@@ -717,6 +735,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Apuração preliminar e sindicância",
+    artigosExatos: [15],
     resumo: "Apuração preliminar e sindicância: quando abre, quem apura e quais penas podem resultar.",
     provas: 2,
     questoes: 2,
@@ -1260,6 +1279,56 @@ export function numerosDoArtigo(texto: string): Set<number> {
  * Número nunca cobrado não entra em `niveis` (sem estrela).
  * `top5` é só um apelido depreciado de `top7` (ver acima).
  */
+/** Números de artigo de um item: os do título mais os exatos contados. */
+export function numerosDoItem(item: ItemLeitura): Set<number> {
+  const numeros = numerosDoArtigo(item.artigo);
+  for (const n of item.artigosExatos ?? []) numeros.add(n);
+  return numeros;
+}
+
+function normalizarNomeLei(nome: string): string {
+  return nome
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Chave da lei pelo nome: códigos e normas pelo apelido, leis pelo número/ano. */
+function chaveDaLei(nome: string): string | null {
+  const n = normalizarNomeLei(nome);
+  if (!n) return null;
+  if (/processo penal|\bcpp\b|3689/.test(n)) return "cpp";
+  if (/processo civil|\bcpc\b|13105/.test(n)) return "cpc";
+  if (/codigo penal|2848/.test(n)) return "cp";
+  if (/constituicao/.test(n)) return "cf";
+  if (/corregedoria/.test(n)) return "corregedoria-tjsp";
+  if (/regimento interno/.test(n)) return "regimento-tjsp";
+  if (/pessoa com deficiencia|inclusao|13146/.test(n)) return "lei-13146-2015";
+  if (/improbidade|8429/.test(n)) return "lei-8429-1992";
+  if (/funcionarios publicos|10261/.test(n)) return "lei-10261-1968";
+  const m = /(\d[\d.]*)\s+(\d{4})/.exec(n);
+  if (m) return `lei-${m[1]!.replace(/\D/g, "")}-${m[2]}`;
+  return n;
+}
+
+/**
+ * Se o nome da lei aberta é a mesma lei do item contado. A marca do
+ * Top 7 é por número E lei: sem isto, o art. 9 da Improbidade marcava
+ * o art. 9 do Estatuto e o art. 60 dos Juizados marcava o art. 60 do
+ * Estatuto (defeito apontado em 23/12/2026).
+ */
+export function mesmaLei(leiDoItem: string, leiAberta: string): boolean {
+  const a = chaveDaLei(leiDoItem);
+  const b = chaveDaLei(leiAberta);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const na = normalizarNomeLei(leiDoItem);
+  const nb = normalizarNomeLei(leiAberta);
+  return na.length >= 8 && nb.length >= 8 && (na.includes(nb) || nb.includes(na));
+}
+
 export function artigosCobradosDaMateria(materia: string): {
   top7: Set<number>;
   /** @deprecated Use `top7`. */
@@ -1267,20 +1336,40 @@ export function artigosCobradosDaMateria(materia: string): {
   cobrados: Set<number>;
   niveis: Map<number, NivelEstrela>;
 } {
+  return artigosCobradosFiltrados(materia, null);
+}
+
+/**
+ * Como `artigosCobradosDaMateria`, mas só com os itens da lei aberta —
+ * é a marca que o texto integral e o sumário devem mostrar. Lei aberta
+ * sem item contado devolve conjuntos vazios (nada de outra lei vaza).
+ * Sem lei aberta (nome vazio), vale a matéria inteira, como antes.
+ */
+export function artigosCobradosDaMateriaNaLei(
+  materia: string,
+  leiAberta: string,
+): ReturnType<typeof artigosCobradosDaMateria> {
+  if (!leiAberta.trim()) return artigosCobradosDaMateria(materia);
+  return artigosCobradosFiltrados(materia, leiAberta);
+}
+
+function artigosCobradosFiltrados(
+  materia: string,
+  leiAberta: string | null,
+): ReturnType<typeof artigosCobradosDaMateria> {
   const itens = itensDaMateria(materia);
   const cobrados = new Set<number>();
   const niveis = new Map<number, NivelEstrela>();
+  const top7 = new Set<number>();
   for (let i = 0; i < itens.length; i++) {
     const item = itens[i]!;
+    if (leiAberta && !mesmaLei(item.lei, leiAberta)) continue;
     const nivel = nivelEstrelaDoItem(item, i);
-    for (const n of numerosDoArtigo(item.artigo)) {
+    for (const n of numerosDoItem(item)) {
       cobrados.add(n);
       if (!niveis.has(n)) niveis.set(n, nivel);
+      if (i < TOP7_LEITURA) top7.add(n);
     }
-  }
-  const top7 = new Set<number>();
-  for (const item of top7DaMateria(materia)) {
-    for (const n of numerosDoArtigo(item.artigo)) top7.add(n);
   }
   return { top7, top5: top7, cobrados, niveis };
 }

@@ -8,6 +8,8 @@ import {
   TOP7_LEITURA,
   agruparMateriasPorParte,
   artigosCobradosDaMateria,
+  artigosCobradosDaMateriaNaLei,
+  mesmaLei,
   blocoDaMateria,
   ehMateriaJuridica,
   ehTop7,
@@ -432,6 +434,63 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
     expect(niveis.get(307)).toBe(3);
     expect(niveis.get(357)).toBe(3);
     expect(niveis.get(328)).toBe(3);
+  });
+
+  it("marca é por lei: número de outra lei não vaza para a lei aberta", () => {
+    // Administrativo mistura Improbidade (8.429) e Estatuto (10.261):
+    // na lei aberta só entram os artigos dela.
+    const improbidade = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "LEI Nº 8.429/1992",
+    );
+    expect(improbidade.top7.has(9)).toBe(true);
+    expect(improbidade.top7.has(11)).toBe(true);
+    expect(improbidade.top7.has(287)).toBe(false);
+    const estatuto = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "Lei nº 10.261/1968",
+    );
+    // Processo disciplinar (2º) e penas (3º) não têm número no título:
+    // os artigos exatos contados marcam no texto do Estatuto.
+    for (const n of [267, 282, 283, 287, 311, 314, 321]) {
+      expect(estatuto.top7.has(n)).toBe(true);
+    }
+    for (const n of [256, 257, 259, 261, 30, 31, 60, 75]) {
+      expect(estatuto.top7.has(n)).toBe(true);
+    }
+    expect(estatuto.top7.has(9)).toBe(false);
+    expect(estatuto.top7.has(13)).toBe(false);
+    expect(estatuto.niveis.get(287)).toBe(5);
+    // Lei sem item contado: nada marcado, nada vazado.
+    const outra = artigosCobradosDaMateriaNaLei("Direito Penal", "Lei nº 9.099/1995");
+    expect(outra.top7.size).toBe(0);
+    expect(outra.cobrados.size).toBe(0);
+    expect(mesmaLei("Código Penal (DL 2.848/1940)", "CÓDIGO PENAL")).toBe(true);
+    expect(mesmaLei("Código Penal (DL 2.848/1940)", "CÓDIGO DE PROCESSO PENAL")).toBe(false);
+    expect(mesmaLei("Lei nº 9.099/1995 (JECrim)", "Lei 9.099/1995")).toBe(true);
+    expect(mesmaLei("Lei nº 9.099/1995 (JEC)", "Lei nº 12.153/2009")).toBe(false);
+  });
+
+  it("Legislação Interna e JEFP: tópico sem número marca os artigos exatos", () => {
+    const normas = artigosCobradosDaMateriaNaLei(
+      "Legislação Interna",
+      "Normas da Corregedoria Geral da Justiça",
+    );
+    for (const n of [49, 53, 54, 55, 1193, 1197, 1220, 1221, 1225, 1238]) {
+      expect(normas.top7.has(n)).toBe(true);
+    }
+    for (const n of [6, 8, 9, 13, 15, 82, 84, 85, 91, 97, 108, 164, 167, 310, 315, 420]) {
+      expect(normas.top7.has(n)).toBe(true);
+    }
+    // 182 ficou "Fora" no exemplo contado — não marca.
+    expect(normas.cobrados.has(182)).toBe(false);
+    expect(normas.niveis.get(54)).toBe(5);
+    const res963 = artigosCobradosDaMateriaNaLei("Legislação Interna", "Resolução TJSP nº 963/2025");
+    expect(res963.top7.has(11)).toBe(true);
+    expect(res963.top7.has(54)).toBe(false);
+    const jefp = artigosCobradosDaMateriaNaLei("Direito Processual Civil", "Lei nº 12.153/2009");
+    for (const n of [2, 3, 7, 8, 18]) expect(jefp.top7.has(n)).toBe(true);
+    expect(jefp.top7.has(318)).toBe(false);
   });
 
   it("Constitucional: Top 7 inclui o art. 92 (raro); Língua Portuguesa não tem números", () => {

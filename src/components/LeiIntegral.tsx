@@ -66,13 +66,14 @@ import {
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import {
   COR_ESTRELA,
-  artigosCobradosDaMateria,
+  artigosCobradosDaMateriaNaLei,
   itensDaMateria,
-  numerosDoArtigo,
+  mesmaLei,
+  numerosDoItem,
   rotuloNivel,
   type NivelEstrela,
 } from "@/lib/leis-resumidas";
-import { incisosCobradosPorParagrafo } from "@/lib/incisos-cobrados";
+import { incisosCobradosDoArtigo, incisosCobradosPorParagrafo } from "@/lib/incisos-cobrados";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 
@@ -221,6 +222,7 @@ function Sumario({
   top7,
   cobrados,
   niveis,
+  lei,
 }: {
   arvore: NoTitulo[];
   marcados: string[];
@@ -231,6 +233,8 @@ function Sumario({
   cobrados: Set<number>;
   /** Nível de estrelas por número de artigo (0 = nunca cobrado, sem estrela). */
   niveis: Map<number, NivelEstrela>;
+  /** Lei aberta — para a estrela dourada de inciso cobrado no chip. */
+  lei: string;
 }) {
   const [abertos, setAbertos] = useState<string[]>([]);
   const alternar = (chave: string) =>
@@ -259,6 +263,9 @@ function Sumario({
           </span>
           <span className="inline-flex items-center gap-1">
             <Star className={`size-3 ${COR_ESTRELA[2]}`} fill="currentColor" aria-hidden /> Cobrado fora do Top 7
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Star className="size-3 fill-amber-400 text-amber-400" fill="currentColor" aria-hidden /> Inciso cobrado
           </span>
         </p>
       )}
@@ -346,6 +353,13 @@ function Sumario({
                                               className={`size-3 ${COR_ESTRELA[nivel as Exclude<NivelEstrela, 0>]}`}
                                               fill="currentColor"
                                               aria-hidden
+                                            />
+                                          ) : null}
+                                          {incisosCobradosDoArtigo(lei, n).length > 0 ? (
+                                            <Star
+                                              className="size-3 fill-amber-400 text-amber-400"
+                                              fill="currentColor"
+                                              aria-label="Inciso cobrado em prova"
                                             />
                                           ) : null}
                                           {artigo.referencia}
@@ -670,7 +684,14 @@ export function LeiIntegralPainel({
    * Fonte: a leitura resumida contada (leis-resumidas.ts), não a incidência
    * das questões importadas. Trocar a matéria recalcula os conjuntos.
    */
-  const topsSumario = useMemo(() => artigosCobradosDaMateria(materia), [materia]);
+  const bancaAtiva = (edital.bancaAtiva ?? "").trim().toUpperCase();
+  const topsSumario = useMemo(
+    () =>
+      bancaAtiva && bancaAtiva !== "VUNESP"
+        ? { top7: new Set<number>(), top5: new Set<number>(), cobrados: new Set<number>(), niveis: new Map<number, NivelEstrela>() }
+        : artigosCobradosDaMateriaNaLei(materia, baseLegal),
+    [materia, baseLegal, bancaAtiva],
+  );
 
   /** Trocar de matéria desliga o filtro Top 7: sem ele, uma matéria sem
       Top 7 contado ficaria com a lista vazia e o seletor escondido. */
@@ -1098,6 +1119,7 @@ export function LeiIntegralPainel({
               top7={topsSumario.top7}
               cobrados={topsSumario.cobrados}
               niveis={topsSumario.niveis}
+              lei={baseLegal}
             />
           )}
 
@@ -1134,8 +1156,10 @@ export function LeiIntegralPainel({
                               a.paragrafos ?? [],
                             );
                             const incArtigo = incidencia.mapa.get(numeroArtigo(a));
-                            const itemContado = itensDaMateria(materia).find((it) =>
-                              numerosDoArtigo(it.artigo).has(numeroArtigo(a)),
+                            const itemContado = itensDaMateria(materia).find(
+                              (it) =>
+                                mesmaLei(it.lei, baseLegal) &&
+                                numerosDoItem(it).has(numeroArtigo(a)),
                             );
                             const alvoTop7 = {
                               id: idAlvoTop7(edital.bancaAtiva ?? "VUNESP", materia, "artigo", `${baseLegal}|${a.referencia}`),

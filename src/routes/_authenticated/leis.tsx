@@ -54,6 +54,7 @@ import {
   itensDaMateria,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
+  numerosDoItem,
   parteDaMateria,
   PARTES_LEITURA,
   rotulosSecaoLeitura,
@@ -83,6 +84,8 @@ import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { hojeIso } from "@/lib/trilha";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { gerarQuestoes, resumirLei, type LeiResumida } from "@/lib/ai.functions";
+import { incisosCobradosDoArtigo } from "@/lib/incisos-cobrados";
+import { Star } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/leis")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -455,6 +458,24 @@ function LeisPage() {
                   : `em ${item.provas} prova(s)`}
                 <SeloClassificacaoTop7 alvo={alvoTop7} />
               </span>
+              {parte === "leis" && item.artigosExatos && item.artigosExatos.length > 0 && (
+                <span className="block text-xs text-muted-foreground">
+                  Artigos cobrados: {item.artigosExatos.map((n) => `art. ${n}`).join(", ")}
+                </span>
+              )}
+              {parte === "leis" &&
+                [...numerosDoItem(item)]
+                  .map((n) => ({ n, incisos: incisosCobradosDoArtigo(item.lei, n) }))
+                  .filter((x) => x.incisos.length > 0)
+                  .map((x) => (
+                    <span key={x.n} className="block text-xs">
+                      <Star
+                        className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                        aria-label="Inciso cobrado em prova"
+                      />
+                      Inciso cobrado: art. {x.n}, {x.incisos.join(", ")}
+                    </span>
+                  ))}
               <GuiaTop7 item={item} />
               {item.separacaoCraseRegencia && (
                 <span className="block text-xs">
