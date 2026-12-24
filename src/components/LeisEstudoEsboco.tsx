@@ -21,7 +21,12 @@ import { Label } from "@/components/ui/label";
 import { leisDaMateriaEstudo, type LeiParaLer } from "@/lib/leis-estudo";
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import { lerVadeMecum, montarArvoreLei } from "@/lib/vademecum";
-import { artigosCobradosDaLei } from "@/lib/artigos-cobrados-banca";
+import {
+  artigosCobradosDaLei,
+  incisosCobradosDaLei,
+  type IncisoCobradoBanca,
+} from "@/lib/artigos-cobrados-banca";
+import { marcarParagrafosCobrados } from "@/lib/incisos-cobrados";
 import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
@@ -132,7 +137,7 @@ export function LeisEstudoEsboco({
     () =>
       new Set(
         artigosCobrados
-          .map((a) => a.rotulo.match(/art\.?\s*(\d+)/i)?.[1])
+          .map((a) => a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1])
           .filter((n): n is string => !!n),
       ),
     [artigosCobrados],
@@ -147,7 +152,7 @@ export function LeisEstudoEsboco({
   const niveisCobrados = useMemo(() => {
     const mapa = new Map<string, 5 | 4 | 3 | 2 | 1>();
     artigosCobrados.forEach((a, i) => {
-      const num = a.rotulo.match(/art\.?\s*(\d+)/i)?.[1];
+      const num = a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
       if (num && !mapa.has(num)) mapa.set(num, nivelEstrelaAssunto(i, a.questoes));
     });
     return mapa;
@@ -157,10 +162,22 @@ export function LeisEstudoEsboco({
       new Set(
         artigosCobrados
           .slice(0, 7)
-          .map((a) => a.rotulo.match(/art\.?\s*(\d+)/i)?.[1])
+          .map((a) => a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1])
           .filter((n): n is string => !!n),
       ),
     [artigosCobrados],
+  );
+  /**
+   * Incisos cobrados desta lei na contagem da banca (estrela dourada,
+   * como na VUNESP): inciso citado/identificado nas questões reais
+   * desta matéria. Sem inciso identificado, nada inventado.
+   */
+  const incisosDaLei = useMemo(
+    () =>
+      materia && leiAtiva
+        ? incisosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo)
+        : new Map<string, IncisoCobradoBanca[]>(),
+    [materia, questoes, questoesContagem, leiAtiva],
   );
   const chips = useMemo(() => {
     if (!materia) return [];
@@ -218,7 +235,7 @@ export function LeisEstudoEsboco({
   }
 
   const numeroDoArtigo = (a: ArtigoIntegral) =>
-    a.referencia.match(/art\.?\s*(\d+)/i)?.[1] ?? "";
+    a.referencia.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1] ?? "";
   const visiveisIndexados = artigos
     .map((artigo, indice) => ({
       artigo: limparPdf
@@ -236,7 +253,7 @@ export function LeisEstudoEsboco({
     if (limparPdf && ehRevogado(a.texto)) return false;
     if (soCapitulo && capitulo.trim().length > 2) {
       const alvo = capitulo.trim().toLowerCase();
-      const num = alvo.match(/art\.?\s*(\d+)/i)?.[1];
+      const num = alvo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
       const noCapitulo =
         (a.capitulo_lei ?? "").toLowerCase().includes(alvo) ||
         (a.titulo ?? "").toLowerCase().includes(alvo) ||
@@ -305,7 +322,7 @@ export function LeisEstudoEsboco({
   const questoesDoCapitulo = useMemo(() => {
     if (!materia || !capitulo.trim()) return [];
     const alvo = capitulo.trim().toLowerCase();
-    const num = alvo.match(/art\.?\s*(\d+)/i)?.[1];
+    const num = alvo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
     return questoes
       .filter((q) => q.materia === materia.materia)
       .filter(
@@ -657,11 +674,16 @@ export function LeisEstudoEsboco({
               <span className="inline-flex items-center gap-1">
                 <Star className={`size-3 ${COR_ESTRELA[2]}`} fill="currentColor" aria-hidden /> Cobrado fora do Top 7
               </span>
+              {incisosDaLei.size > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Star className="size-3 fill-amber-400 text-amber-400" fill="currentColor" aria-hidden /> Inciso cobrado na {banca}
+                </span>
+              )}
             </p>
             <ol className="grid gap-1">
               {artigosCobrados.slice(0, 7).map((a, i) => {
                 const nivel = nivelEstrelaAssunto(i, a.questoes);
-                const num = a.rotulo.match(/art\.?\s*(\d+)/i)?.[1];
+                const num = a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
                 return (
                   <li key={a.rotulo}>
                     <button
@@ -679,7 +701,19 @@ export function LeisEstudoEsboco({
                           <Star key={k} className={`size-3.5 ${COR_ESTRELA[nivel]}`} fill="currentColor" aria-hidden />
                         ))}
                       </span>
-                      <span className="flex-1">{i + 1}. {a.rotulo}</span>
+                      <span className="flex-1">
+                        {i + 1}. {a.rotulo}
+                        {num && (incisosDaLei.get(num)?.length ?? 0) > 0 && (
+                          <span className="block text-xs">
+                            <Star
+                              className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                              aria-label="Inciso cobrado em prova"
+                            />
+                            Inciso cobrado: art. {num},{" "}
+                            {incisosDaLei.get(num)!.map((x) => x.rotulo).join(", ")}
+                          </span>
+                        )}
+                      </span>
                       <span className="rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">TOP 7</span>
                       <span className="text-xs text-muted-foreground">{a.questoes}q em {a.provas} prova(s)</span>
                     </button>
@@ -870,6 +904,13 @@ export function LeisEstudoEsboco({
                                                       aria-hidden
                                                     />
                                                   ) : null}
+                                                  {(incisosDaLei.get(numeroDoArtigo(artigo))?.length ?? 0) > 0 ? (
+                                                    <Star
+                                                      className="size-3 fill-amber-400 text-amber-400"
+                                                      fill="currentColor"
+                                                      aria-label="Inciso cobrado em prova"
+                                                    />
+                                                  ) : null}
                                                   {artigo.referencia}
                                                 </button>
                                               </li>
@@ -902,7 +943,7 @@ export function LeisEstudoEsboco({
                     ? a.capitulo_lei
                     : null;
                 const cobradoArtigo = artigosCobrados.find(
-                  (x) => x.rotulo.match(/art\.?\s*(\d+)/i)?.[1] === String(numeroDoArtigo(a)),
+                  (x) => x.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1] === String(numeroDoArtigo(a)),
                 );
                 const alvoTop7 = {
                   id: idAlvoTop7(banca, materia?.materia, "artigo", `${leiAtiva?.titulo ?? ""}|${a.referencia}`),
@@ -972,6 +1013,15 @@ export function LeisEstudoEsboco({
                           ★ cobrado na {banca}
                         </span>
                       )}
+                      {(incisosDaLei.get(numeroDoArtigo(a))?.length ?? 0) > 0 && (
+                        <span className="text-xs">
+                          <Star
+                            className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                            aria-label="Inciso cobrado em prova"
+                          />
+                          Inciso cobrado: {incisosDaLei.get(numeroDoArtigo(a))!.map((x) => x.rotulo).join(", ")}
+                        </span>
+                      )}
                       <span className="ml-auto inline-flex items-center gap-1" aria-label="Minha importância">
                         {[1, 2, 3].map((n) => (
                           <button
@@ -1011,11 +1061,31 @@ export function LeisEstudoEsboco({
                           <span className="block text-center font-bold">{a.rubrica}</span>
                         )}
                         <span className="whitespace-pre-wrap">{a.texto}</span>
-                        {(a.paragrafos ?? []).map((p, j) => (
-                          <span key={j} className="block whitespace-pre-wrap">
-                            {p}
-                          </span>
-                        ))}
+                        {(a.paragrafos ?? []).map((p, j) => {
+                          const incisosArtigo = incisosDaLei.get(numeroDoArtigo(a)) ?? [];
+                          const dourado = marcarParagrafosCobrados(
+                            {
+                              incisos: incisosArtigo
+                                .map((x) => x.rotulo)
+                                .filter((r) => !/^§ \d+º$/.test(r) && r !== "parágrafo único"),
+                              paragrafos: incisosArtigo
+                                .map((x) => x.rotulo)
+                                .filter((r) => /^§ \d+º$/.test(r) || r === "parágrafo único"),
+                            },
+                            a.paragrafos ?? [],
+                          )[j];
+                          return (
+                            <span key={j} className="block whitespace-pre-wrap">
+                              {dourado && (
+                                <Star
+                                  className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                                  aria-label="Inciso cobrado em prova"
+                                />
+                              )}
+                              {p}
+                            </span>
+                          );
+                        })}
                       </>
                     )}
                     {marca.explicacao && explicando !== chave && (

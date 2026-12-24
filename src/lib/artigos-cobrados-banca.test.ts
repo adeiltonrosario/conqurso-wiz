@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   artigoDaQuestao,
   artigosCobradosDaLei,
+  incisosCobradosDaLei,
   artigosCobradosDaMateria,
   questoesDoArtigoCobrado,
   rotulosArtigosDaQuestao,
@@ -113,14 +114,16 @@ describe("artigos cobrados por banca", () => {
     expect(clt.every((a) => a.rotulo.endsWith("— CLT"))).toBe(true);
     // Direito (Analista) + Noções (Técnico) contados juntos.
     expect(clt[0]).toMatchObject({ rotulo: "Art. 193 — CLT", questoes: 7 });
+    // Artigo com sufixo conta com o sufixo (75-B teletrabalho e
+    // 611-A prevalência do negociado), não como 75/611.
     expect(clt.slice(0, 7).map((a) => a.rotulo)).toEqual([
       "Art. 193 — CLT",
+      "Art. 75-B — CLT",
       "Art. 461 — CLT",
+      "Art. 611-A — CLT",
       "Art. 163 — CLT",
       "Art. 139 — CLT",
       "Art. 428 — CLT",
-      "Art. 487 — CLT",
-      "Art. 130 — CLT",
     ]);
   });
 
@@ -172,5 +175,82 @@ describe("crime da história não é o artigo cobrado (print 20/12/2026)", () =>
       gabarito: "A",
     });
     expect(rotulosArtigosDaQuestao(questao)).toEqual(["Art. 2 — Código Penal"]);
+  });
+});
+
+describe("incisos cobrados da banca em Leis (FCC, 23/12/2026)", () => {
+  const cf = "Constituição da República Federativa do Brasil de 1988";
+  it("inciso identificado/citado vira estrela dourada na lei certa", () => {
+    const questoes = [
+      q({
+        materia: "Direito Constitucional",
+        enunciado: "Assinale a alternativa correta.",
+        alternativas: [
+          "é assegurado a todos o acesso à informação e resguardado o sigilo da fonte, quando necessário ao exercício profissional.",
+          "não", "talvez", "nunca", "sempre",
+        ],
+        gabarito: "A",
+      }),
+      q({
+        numero: 2,
+        materia: "Direito Constitucional",
+        assunto: "Direitos e garantias fundamentais (art. 5º, inciso XIV, CF)",
+        enunciado: "Sobre o acesso à informação, é correto afirmar que",
+      }),
+      q({
+        numero: 3,
+        materia: "Direito Constitucional",
+        enunciado: "Assinale a alternativa correta.",
+        alternativas: [
+          "os cargos privativos de brasileiro nato são os previstos na Constituição.",
+          "não", "talvez", "nunca", "sempre",
+        ],
+        gabarito: "A",
+      }),
+    ];
+    const incisos = incisosCobradosDaLei(questoes, "Direito Constitucional", cf);
+    expect(incisos.get("5")?.[0]).toMatchObject({ rotulo: "XIV", questoes: 2 });
+    expect(incisos.get("12")?.[0]?.rotulo).toBe("§ 3º");
+    // Lei aberta errada não recebe o inciso: sem vazamento entre leis.
+    expect(
+      incisosCobradosDaLei(questoes, "Direito Constitucional", "Código Civil — Lei nº 10.406/2002").size,
+    ).toBe(0);
+  });
+
+  it("artigo do ADCT não marca o artigo de mesmo número da CF", () => {
+    const questoes = [
+      q({
+        materia: "Direito do Trabalho",
+        enunciado: "A estabilidade da gestante vai da confirmação da gravidez até cinco meses após o parto.",
+        alternativas: ["estável", "não", "talvez", "nunca", "sempre"],
+        gabarito: "A",
+      }),
+    ];
+    expect(artigoDaQuestao(questoes[0]!)).toContain("ADCT");
+    expect(incisosCobradosDaLei(questoes, "Direito do Trabalho", cf).size).toBe(0);
+  });
+
+  it("artigo com sufixo mantém o sufixo no rótulo (611-A, não 611)", () => {
+    const questoes = [
+      q({
+        materia: "Direito do Trabalho",
+        enunciado: "A convenção coletiva e o acordo coletivo de trabalho têm prevalência sobre a lei.",
+        alternativas: ["prevalece o negociado", "não", "talvez", "nunca", "sempre"],
+        gabarito: "A",
+      }),
+    ];
+    expect(rotulosArtigosDaQuestao(questoes[0]!)).toEqual(["Art. 611-A — CLT"]);
+  });
+
+  it("acervo FCC real: CF tem incisos contados e a CLT não recebe inciso da CF", () => {
+    const lista = questoesTrt as never;
+    const daCf = incisosCobradosDaLei(lista, "Direito Constitucional", cf);
+    expect(daCf.size).toBeGreaterThan(0);
+    const daClt = incisosCobradosDaLei(
+      lista,
+      "Direito Constitucional",
+      "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+    );
+    expect(daClt.size).toBe(0);
   });
 });

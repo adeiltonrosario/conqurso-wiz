@@ -129,6 +129,48 @@ const ESTAB_FEDERAL: LeiParaLer = {
   titulo: "Estabelecimentos Penais Federais — Lei nº 11.671/2008",
   url: lei("l11671"),
 };
+/** Leis dos artigos contados FCC que faltavam no catálogo (23/12/2026):
+ *  o artigo cobrado acendia na lista, mas a lei dele não abria. */
+const PPP: LeiParaLer = {
+  titulo: "Parceria Público-Privada — Lei nº 11.079/2004",
+  url: `${P}/_ato2004-2006/2004/lei/l11079compilado.htm`,
+};
+const CONSORCIOS: LeiParaLer = {
+  titulo: "Consórcios Públicos — Lei nº 11.107/2005",
+  url: `${P}/_ato2004-2006/2005/lei/l11107.htm`,
+};
+const CONCESSOES: LeiParaLer = {
+  titulo: "Concessões e Permissões de Serviços Públicos — Lei nº 8.987/1995",
+  url: lei("l8987cons"),
+};
+const LOAS: LeiParaLer = {
+  titulo: "Lei Orgânica da Assistência Social — Lei nº 8.742/1993",
+  url: lei("l8742"),
+};
+const PASSE_LIVRE: LeiParaLer = {
+  titulo: "Passe Livre Interestadual — Lei nº 8.899/1994",
+  url: lei("l8899"),
+};
+const PIDCP: LeiParaLer = {
+  titulo: "Pacto Internacional sobre Direitos Civis e Políticos — Decreto nº 592/1992",
+  url: `${P}/decreto/1990-1994/d0592.htm`,
+};
+const SAO_SALVADOR: LeiParaLer = {
+  titulo: "Protocolo de São Salvador — Decreto nº 3.321/1999",
+  url: `${P}/decreto/d3321.htm`,
+};
+const ESTATUTO_ROMA: LeiParaLer = {
+  titulo: "Estatuto de Roma do Tribunal Penal Internacional — Decreto nº 4.388/2002",
+  url: `${P}/decreto/2002/d4388.htm`,
+};
+const IGUALDADE_RACIAL: LeiParaLer = {
+  titulo: "Estatuto da Igualdade Racial — Lei nº 12.288/2010",
+  url: `${P}/_ato2007-2010/2010/lei/l12288.htm`,
+};
+const RACISMO: LeiParaLer = {
+  titulo: "Crimes de Preconceito de Raça ou de Cor — Lei nº 7.716/1989",
+  url: lei("l7716"),
+};
 
 function semLink(titulo: string, nota: string): LeiParaLer {
   return { titulo, url: null, nota };
@@ -160,8 +202,23 @@ export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
   if (m.includes("processual civil") || m.includes("processo civil")) return [CPC];
   if (m.includes("direito civil")) return [CC];
   if (m.includes("constitucional")) return [CF];
+  if (m.includes("relacoes etnico") || m.includes("igualdade racial"))
+    return [
+      CF,
+      IGUALDADE_RACIAL,
+      RACISMO,
+      MARIA_PENHA,
+      semLink(
+        "Constituição do Estado da Bahia — Capítulo XXIII, Do Negro",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa da Bahia.",
+      ),
+      semLink(
+        "Estatuto da Igualdade Racial da Bahia — Lei estadual nº 13.182/2014",
+        "Texto estadual: leia pelo site oficial da Assembleia Legislativa da Bahia.",
+      ),
+    ];
   if (m.includes("administrativo"))
-    return [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM];
+    return [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM, PPP, CONSORCIOS, CONCESSOES, ABUSO];
   if (m.includes("legislacao estadual") || m.includes("legislacao de pernambuco"))
     return [
       semLink(
@@ -190,9 +247,11 @@ export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
       CF,
     ];
   if (m.includes("pessoa com deficiencia") || m.includes("deficiencia"))
-    return [LBI, ACESSIBILIDADE, CF];
-  if (m.includes("direitos humanos")) return [CF, PACTO_SAO_JOSE];
-  if (m.includes("previdenciario") || m.includes("previdencia")) return [PREVIDENCIA, CF];
+    return [LBI, ACESSIBILIDADE, PASSE_LIVRE, CF];
+  if (m.includes("direitos humanos"))
+    return [CF, PACTO_SAO_JOSE, PIDCP, SAO_SALVADOR, ESTATUTO_ROMA];
+  if (m.includes("previdenciario") || m.includes("previdencia"))
+    return [PREVIDENCIA, LOAS, CF];
   if (m.includes("tributario")) return [CTN, CF];
   if (m.includes("regimento interno") || m === "legislacao" || m.includes("legislacao"))
     return [

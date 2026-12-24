@@ -94,7 +94,7 @@ export function rotulosArtigosDaQuestao(q: QuestaoParaArtigo): string[] {
   }
   if (rotulos.length === 0) {
     const identificado = artigoIdentificadoDaQuestao(q);
-    const m = identificado?.match(/^art\. (\d+)º?(?:,.*)? — (.+)$/);
+    const m = identificado?.match(/^art\. (\d+(?:-[A-Z])?)º?(?:,.*)? — (.+)$/);
     if (m) rotulos.push(`Art. ${m[1]} — ${m[2]}`);
   }
   return rotulos;
@@ -159,21 +159,104 @@ export function artigosCobradosDaMateria(
  * Constituição cobrado em Direito do Trabalho não é artigo da CLT e
  * não pode ocupar lugar nem acender estrela no texto da CLT.
  */
+/**
+ * Se a lei de um rótulo contado ("CLT", "Constituição Federal",
+ * "Lei nº 11.079/2004", tratado pelo nome) é a lei aberta na tela.
+ * Marca é por número E lei: artigo de outra lei não acende estrela
+ * no texto desta.
+ */
+export function leiCorrespondeTitulo(leiDoRotulo: string, tituloLei: string): boolean {
+  const titulo = norm(tituloLei);
+  const lei = norm(leiDoRotulo);
+  if (!lei || !titulo) return false;
+  if (lei === titulo) return true;
+  if (lei === "clt")
+    return titulo.includes("consolidacao das leis do trabalho") || titulo === "clt";
+  if (lei === "constituicao federal") return titulo.includes("constituicao");
+  if (lei === "codigo civil") return titulo.includes("codigo civil");
+  if (lei === "codigo de processo civil") return titulo.includes("codigo de processo civil");
+  if (lei === "codigo penal") return titulo.includes("codigo penal") && !titulo.includes("processo");
+  if (lei === "codigo de processo penal") return titulo.includes("codigo de processo penal");
+  if (lei === "lei de execucao penal") return titulo.includes("execucao penal");
+  const numeroLei = lei.match(/lei (?:nº\s*)?([\d.]+)\/(\d{4})/);
+  if (numeroLei) return titulo.includes(`${numeroLei[1]}/${numeroLei[2]}`);
+  return titulo.includes(lei);
+}
+
 export function artigosCobradosDaLei(
   questoes: QuestaoParaArtigo[],
   materia: string,
   tituloLei: string,
 ): ArtigoCobrado[] {
-  const titulo = norm(tituloLei);
-  const daLei = (rotulo: string) => {
-    const lei = norm(rotulo.split(" — ").slice(1).join(" — "));
-    if (lei === "clt") return titulo.includes("consolidacao das leis do trabalho");
-    if (lei === "constituicao federal") return titulo.includes("constituicao da republica");
-    const numeroLei = lei.match(/lei (?:nº\s*)?([\d.]+)\/(\d{4})/);
-    if (numeroLei) return titulo.includes(`${numeroLei[1]}/${numeroLei[2]}`);
-    return titulo.includes(lei);
-  };
-  return artigosCobradosDaMateria(questoes, materia).filter((a) => daLei(a.rotulo));
+  return artigosCobradosDaMateria(questoes, materia).filter((a) =>
+    leiCorrespondeTitulo(a.rotulo.split(" — ").slice(1).join(" — "), tituloLei),
+  );
+}
+
+/** Inciso/parágrafo cobrado de um artigo, contado das questões da banca. */
+export type IncisoCobradoBanca = {
+  /** Rótulo no formato da estrela dourada: "XIV", "§ 3º, V", "I, i", "§ 1º". */
+  rotulo: string;
+  questoes: number;
+  provas: number;
+};
+
+/**
+ * Incisos cobrados DESTA lei na contagem da banca (23/12/2026, FCC:
+ * "Faça isso na fcc" + "e os incisos tambem"): o inciso sai da
+ * citação explícita da questão ou do artigo identificado pelo
+ * conteúdo conferido da certa — a mesma fonte da contagem de
+ * artigos. Sem inciso identificado, nada é inventado. Artigo do
+ * ADCT fica fora: ele não é o artigo de mesmo número da CF.
+ * Chave: número do artigo com sufixo ("611-A"), como no texto.
+ */
+export function incisosCobradosDaLei(
+  questoes: QuestaoParaArtigo[],
+  materia: string,
+  tituloLei: string,
+): Map<string, IncisoCobradoBanca[]> {
+  const mapa = new Map<
+    string,
+    Map<string, { questoes: number; provas: Set<string> }>
+  >();
+  for (const q of questoesDaMateriaContada(questoes, materia)) {
+    const identificado = artigoDaQuestao(q);
+    if (!identificado || /ADCT/i.test(identificado)) continue;
+    const m = identificado.match(
+      /^art\. (\d+(?:-[A-Z])?)º?(?:, (.+?))? — (.+)$/,
+    );
+    if (!m?.[2]) continue;
+    if (!leiCorrespondeTitulo(m[3]!, tituloLei)) continue;
+    const detalhe = m[2];
+    let rotulo: string | null = null;
+    const paragInciso = detalhe.match(/^§ (\d+)º, inciso ([IVXLCDM]+)$/);
+    const incisoAlinea = detalhe.match(/^inciso ([IVXLCDM]+), alínea ([a-z])$/);
+    const inciso = detalhe.match(/^inciso ([IVXLCDM]+)$/);
+    const paragrafo = detalhe.match(/^§ (\d+)º$/);
+    if (paragInciso) rotulo = `§ ${paragInciso[1]}º, ${paragInciso[2]}`;
+    else if (incisoAlinea) rotulo = `${incisoAlinea[1]}, ${incisoAlinea[2]}`;
+    else if (inciso) rotulo = inciso[1]!;
+    else if (paragrafo) rotulo = `§ ${paragrafo[1]}º`;
+    else if (/^parágrafo único$/.test(detalhe)) rotulo = "parágrafo único";
+    else if (/^alínea ([a-z])$/.test(detalhe))
+      rotulo = `alínea ${detalhe.match(/^alínea ([a-z])$/)![1]}`;
+    else if (/^caput$/.test(detalhe)) rotulo = "caput";
+    if (!rotulo) continue;
+    const porArtigo = mapa.get(m[1]!) ?? new Map();
+    const atual = porArtigo.get(rotulo) ?? { questoes: 0, provas: new Set<string>() };
+    atual.questoes += 1;
+    atual.provas.add(`${q.prova} ${q.ano}`);
+    porArtigo.set(rotulo, atual);
+    mapa.set(m[1]!, porArtigo);
+  }
+  return new Map(
+    [...mapa.entries()].map(([artigo, porRotulo]) => [
+      artigo,
+      [...porRotulo.entries()]
+        .map(([rotulo, v]) => ({ rotulo, questoes: v.questoes, provas: v.provas.size }))
+        .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas),
+    ]),
+  );
 }
 
 /** Ordinal só até o art. 9º; do 10 em diante, número seco (art. 37). */

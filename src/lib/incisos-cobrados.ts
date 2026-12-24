@@ -339,6 +339,18 @@ export function incisosCobradosPorParagrafo(
 ): boolean[] {
   const entrada = entradaDoArtigo(lei, numeroArtigo);
   if (!entrada) return paragrafos.map(() => false);
+  return marcarParagrafosCobrados(entrada, paragrafos);
+}
+
+/**
+ * Mesma marcação, com a entrada vinda de outra contagem (incisos
+ * contados das questões da banca do estudo, ex.: FCC): rótulos
+ * "XIV", "§ 3º, V", "I, i", "§ 1º", "parágrafo único".
+ */
+export function marcarParagrafosCobrados(
+  entrada: IncisosDoArtigo,
+  paragrafos: string[],
+): boolean[] {
   const cobrados = new Set([...entrada.incisos, ...entrada.paragrafos]);
   if (cobrados.size === 0) return paragrafos.map(() => false);
   let contexto = "";

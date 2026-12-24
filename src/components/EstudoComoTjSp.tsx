@@ -32,10 +32,12 @@ import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova
 import { toast } from "sonner";
 import {
   artigosCobradosDaMateria,
+  incisosCobradosDaLei,
   questoesDaMateriaContada,
   questoesDoArtigoCobrado,
   rotulosArtigosDaQuestao,
 } from "@/lib/artigos-cobrados-banca";
+import { Star } from "lucide-react";
 import {
   agruparDiretoEstudo,
   grifoComandoEstudo,
@@ -217,15 +219,22 @@ function Top7Materia({
     questoesContadas: a.questoes,
     provas: a.provas ?? 0,
     linhas: gruposAssunto.find((g) => g.posicao === i + 1)?.questoes ?? [],
+    incisos: null as { numero: string; rotulos: string[] } | null,
   }));
   const itensArtigo = artigos.map((a) => {
     const linhas = questoesDoArtigoCobrado(questoes, materia.materia, a.rotulo);
     const tema = temaDoItem(linhas);
+    const numero = a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
+    const leiDoRotulo = a.rotulo.split(" — ").slice(1).join(" — ");
+    const incisos = numero
+      ? (incisosCobradosDaLei(questoes, materia.materia, leiDoRotulo).get(numero) ?? [])
+      : [];
     return {
       titulo: tema ? `${tema} (${a.rotulo.replace(/^Art\./, "art.")})` : a.rotulo,
       questoesContadas: a.questoes,
       provas: a.provas,
       linhas,
+      incisos: numero && incisos.length > 0 ? { numero, rotulos: incisos.map((x) => x.rotulo) } : null,
     };
   });
   const itens = mostrarArtigos && itensArtigo.length > 0 ? itensArtigo : itensAssunto;
@@ -267,6 +276,15 @@ function Top7Materia({
               {`${item.questoesContadas} questão(ões) em ${item.provas} prova(s)`}
               <SeloClassificacaoTop7 alvo={alvoTop7} />
             </span>
+            {item.incisos && (
+              <span className="block text-xs">
+                <Star
+                  className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                  aria-label="Inciso cobrado em prova"
+                />
+                Inciso cobrado: art. {item.incisos.numero}, {item.incisos.rotulos.join(", ")}
+              </span>
+            )}
             <GuiaItemEstudo
               resumo={resumoDoItem(item.linhas)}
               questoesContadas={item.questoesContadas}

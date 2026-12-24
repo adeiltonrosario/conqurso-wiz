@@ -28,6 +28,32 @@ describe("leis para ler das outras bancas — mesmo esboço VUNESP", () => {
     );
   });
 
+  it("FCC: leis dos artigos contados abrem (PPP, LOAS, passe livre, tratados, étnico-racial)", () => {
+    const adm = leisDaMateriaEstudo("Direito Administrativo").map((l) => l.titulo);
+    expect(adm.some((t) => t.includes("11.079/2004"))).toBe(true);
+    expect(adm.some((t) => t.includes("11.107/2005"))).toBe(true);
+    expect(adm.some((t) => t.includes("8.987/1995"))).toBe(true);
+    expect(
+      leisDaMateriaEstudo("Direito Previdenciário").some((l) => l.titulo.includes("8.742/1993")),
+    ).toBe(true);
+    expect(
+      leisDaMateriaEstudo("Direitos da Pessoa com Deficiência").some((l) =>
+        l.titulo.includes("8.899/1994"),
+      ),
+    ).toBe(true);
+    const dh = leisDaMateriaEstudo("Direitos Humanos").map((l) => l.titulo);
+    expect(dh.some((t) => t.includes("Pacto Internacional sobre Direitos Civis e Políticos"))).toBe(true);
+    expect(dh.some((t) => t.includes("Protocolo de São Salvador"))).toBe(true);
+    expect(dh.some((t) => t.includes("Estatuto de Roma"))).toBe(true);
+    const etnico = leisDaMateriaEstudo(
+      "Noções de Relações Étnico-Raciais, Igualdade Racial e de Gênero",
+    );
+    expect(etnico.length).toBeGreaterThan(0);
+    expect(etnico.some((l) => l.titulo.includes("12.288/2010") && l.url?.startsWith("https://"))).toBe(true);
+    // Lei baiana estadual: título e aviso, sem link inventado.
+    expect(etnico.filter((l) => l.titulo.includes("Bahia")).every((l) => l.url === null && l.nota)).toBe(true);
+  });
+
   it("lei estadual/local entra sem link inventado; matéria básica não tem lei", () => {
     const pe = leisDaMateriaEstudo("Legislação Estadual PE");
     expect(pe.length).toBeGreaterThan(0);
