@@ -127,6 +127,27 @@ describe("artigos cobrados por banca", () => {
     ]);
   });
 
+  it("filtro 'Ver só o Top 7' na FCC deixa só os 7 primeiros da lei aberta", () => {
+    const clt = artigosCobradosDaLei(
+      questoesTrt as never,
+      "Direito do Trabalho",
+      "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+    );
+    // Mesma regra do painel LeisEstudoEsboco: soTop7 && número fora
+    // dos 7 primeiros cobrados da lei → artigo fora da leitura.
+    const numerosTop7 = new Set(
+      clt.slice(0, 7).map((a) => a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1]),
+    );
+    const passa = (referencia: string) =>
+      numerosTop7.has(referencia.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1] ?? "");
+    expect(passa("Art. 193")).toBe(true);
+    expect(passa("Art. 75-B")).toBe(true);
+    expect(passa("Art. 75")).toBe(false); // sufixo não é o artigo puro
+    expect(passa("Art. 1º")).toBe(false);
+    expect(clt.length).toBeGreaterThan(7);
+    expect(passa(clt[7]!.rotulo)).toBe(false); // 8º cobrado fica fora
+  });
+
   it("matéria sem artigo identificado devolve vazio, sem inventar", () => {
     expect(
       artigosCobradosDaMateria([q({ assunto: "Assunto sem artigo" })], "Execução Penal"),

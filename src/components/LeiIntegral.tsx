@@ -631,6 +631,14 @@ export function LeiIntegralPainel({
 
   const leiPdfAtiva = leisPdf.find((l) => l.nome === leiPdfSel) ?? leisPdf[0];
   const baseLegal = leiPdfAtiva?.nome ?? "";
+  // Texto sem cabeçalho de lei vira "Legislação anexada" no parser: a
+  // identidade para casar o Top 7 vem então da lei tocada na lista ou
+  // do arquivo aberto — sem isto o conjunto vinha vazio e o filtro
+  // "Ver só o Top 7" nem aparecia (defeito de 25/12/2026).
+  const identidadeLei =
+    baseLegal && baseLegal !== "Legislação anexada"
+      ? baseLegal
+      : (leiAberta?.titulo ?? arquivoAtivo ?? baseLegal);
   const incidencia = useIncidenciaDaNorma(baseLegal);
 
   /** Informa ao relógio automático qual lei está aberta (ou nenhuma). */
@@ -689,8 +697,8 @@ export function LeiIntegralPainel({
     () =>
       bancaAtiva && bancaAtiva !== "VUNESP"
         ? { top7: new Set<number>(), top5: new Set<number>(), cobrados: new Set<number>(), niveis: new Map<number, NivelEstrela>() }
-        : artigosCobradosDaMateriaNaLei(materia, baseLegal),
-    [materia, baseLegal, bancaAtiva],
+        : artigosCobradosDaMateriaNaLei(materia, identidadeLei),
+    [materia, identidadeLei, bancaAtiva],
   );
 
   /** Trocar de matéria desliga o filtro Top 7: sem ele, uma matéria sem
@@ -1065,16 +1073,19 @@ export function LeiIntegralPainel({
                   />
                   Ver só os favoritos (★)
                 </label>
-                {topsSumario.top7.size > 0 && (
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      checked={soTop7}
-                      onChange={(e) => setSoTop7(e.target.checked)}
-                      className="size-3.5 accent-primary"
-                    />
-                    Ver só o Top 7 (★)
-                  </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={soTop7}
+                    onChange={(e) => setSoTop7(e.target.checked)}
+                    className="size-3.5 accent-primary"
+                  />
+                  Ver só o Top 7 (★)
+                </label>
+                {topsSumario.top7.size === 0 && (
+                  <span>
+                    Top 7 desta matéria ainda não contado nesta lei — nada inventado.
+                  </span>
                 )}
               </span>
             </div>

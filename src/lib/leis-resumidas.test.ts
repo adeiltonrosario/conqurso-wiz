@@ -471,6 +471,41 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
     expect(mesmaLei("Lei nº 9.099/1995 (JEC)", "Lei nº 12.153/2009")).toBe(false);
   });
 
+  it("cabeçalho oficial do Planalto casa com a lei contada (filtro Top 7, 25/12/2026)", () => {
+    // A lei aberta traz o cabeçalho oficial, com milhar separado e
+    // data por extenso — não o formato curto do item contado. Antes,
+    // o conjunto vinha vazio e o filtro nem aparecia.
+    const improbidade = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "LEI Nº 8.429, DE 2 DE JUNHO DE 1992",
+    );
+    expect(improbidade.top7.has(9)).toBe(true);
+    expect(improbidade.top7.has(287)).toBe(false);
+    const estatuto = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "LEI Nº 10.261, DE 28 DE OUTUBRO DE 1968",
+    );
+    expect(estatuto.top7.has(287)).toBe(true);
+    expect(estatuto.top7.has(9)).toBe(false);
+    const cpc = artigosCobradosDaMateriaNaLei(
+      "Direito Processual Civil",
+      "LEI Nº 13.105, DE 16 DE MARÇO DE 2015",
+    );
+    expect(cpc.top7.size).toBeGreaterThan(0);
+    const cp = artigosCobradosDaMateriaNaLei(
+      "Direito Penal",
+      "DECRETO-LEI Nº 2.848, DE 7 DE DEZEMBRO DE 1940",
+    );
+    expect(cp.top7.has(312)).toBe(true);
+    expect(cp.top7.has(1)).toBe(false);
+    // Outra lei continua sem vazar número.
+    const juizados = artigosCobradosDaMateriaNaLei(
+      "Direito Penal",
+      "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+    );
+    expect(juizados.top7.size).toBe(0);
+  });
+
   it("Legislação Interna e JEFP: tópico sem número marca os artigos exatos", () => {
     const normas = artigosCobradosDaMateriaNaLei(
       "Legislação Interna",

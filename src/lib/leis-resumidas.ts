@@ -1297,8 +1297,13 @@ function normalizarNomeLei(nome: string): string {
 
 /** Chave da lei pelo nome: códigos e normas pelo apelido, leis pelo número/ano. */
 function chaveDaLei(nome: string): string | null {
-  const n = normalizarNomeLei(nome);
+  // O cabeçalho oficial separa o milhar e escreve a data por extenso
+  // ("LEI Nº 8.429, DE 2 DE JUNHO DE 1992"): sem juntar os grupos de
+  // dígitos, "8 429" nunca casa com 8429 e o Top 7 da lei aberta
+  // vinha vazio — filtro morto (defeito de 25/12/2026).
+  let n = normalizarNomeLei(nome);
   if (!n) return null;
+  while (/(\d) (\d{3})\b/.test(n)) n = n.replace(/(\d) (\d{3})\b/g, "$1$2");
   if (/processo penal|\bcpp\b|3689/.test(n)) return "cpp";
   if (/processo civil|\bcpc\b|13105/.test(n)) return "cpc";
   if (/codigo penal|2848/.test(n)) return "cp";
@@ -1308,8 +1313,10 @@ function chaveDaLei(nome: string): string | null {
   if (/pessoa com deficiencia|inclusao|13146/.test(n)) return "lei-13146-2015";
   if (/improbidade|8429/.test(n)) return "lei-8429-1992";
   if (/funcionarios publicos|10261/.test(n)) return "lei-10261-1968";
-  const m = /(\d[\d.]*)\s+(\d{4})/.exec(n);
-  if (m) return `lei-${m[1]!.replace(/\D/g, "")}-${m[2]}`;
+  // Número da lei e ano, com a data por extenso no meio quando houver:
+  // "lei n 9099 de 26 de setembro de 1995" e "lei 9099 1995" são a mesma.
+  const m = /(\d{3,})\D+?(\d{4})\b/.exec(n);
+  if (m) return `lei-${m[1]}-${m[2]}`;
   return n;
 }
 

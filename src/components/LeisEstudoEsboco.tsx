@@ -815,16 +815,19 @@ export function LeisEstudoEsboco({
                   />
                   Ver só os favoritos (★)
                 </label>
-                {numerosTop7.size > 0 && (
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      checked={soTop7}
-                      onChange={(e) => setSoTop7(e.target.checked)}
-                      className="size-3.5 accent-primary"
-                    />
-                    Ver só o Top 7 (★)
-                  </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={soTop7}
+                    onChange={(e) => setSoTop7(e.target.checked)}
+                    className="size-3.5 accent-primary"
+                  />
+                  Ver só o Top 7 (★)
+                </label>
+                {numerosTop7.size === 0 && (
+                  <span>
+                    Top 7 desta matéria ainda não contado nesta lei — nada inventado.
+                  </span>
                 )}
               </span>
             </div>
