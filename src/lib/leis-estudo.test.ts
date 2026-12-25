@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leisDaMateriaEstudo } from "./leis-estudo";
+import { leisDaMateriaEstudo, leisProcessualCivilComCatalogo } from "./leis-estudo";
 
 describe("leis para ler das outras bancas — mesmo esboço VUNESP", () => {
   it("Cebraspe: Penal, CPP, Constitucional, Administrativo e Execução têm lei para ler", () => {
@@ -52,6 +52,39 @@ describe("leis para ler das outras bancas — mesmo esboço VUNESP", () => {
     expect(etnico.some((l) => l.titulo.includes("12.288/2010") && l.url?.startsWith("https://"))).toBe(true);
     // Lei baiana estadual: título e aviso, sem link inventado.
     expect(etnico.filter((l) => l.titulo.includes("Bahia")).every((l) => l.url === null && l.nota)).toBe(true);
+  });
+
+  it("Processual Civil: CPC, Lei 9.099 e Lei 12.153 separadas; catálogo completa a que falta", () => {
+    const titulos = leisDaMateriaEstudo("Direito Processual Civil").map((l) => l.titulo);
+    expect(titulos.some((t) => t.includes("13.105/2015"))).toBe(true);
+    expect(titulos.some((t) => t.includes("9.099/1995"))).toBe(true);
+    expect(titulos.some((t) => t.includes("12.153/2009"))).toBe(true);
+    // Só a 9.099 salva: CPC e JEFP entram do catálogo, sem duplicar a salva.
+    const salvas = [
+      {
+        id: "salva-9099",
+        titulo: "Lei n.º 9.099/95",
+        url: "acervo:lei-9099",
+        anexo: "Lei n.º 9.099/95",
+      },
+    ];
+    const leis = leisProcessualCivilComCatalogo(salvas);
+    expect(leis).toHaveLength(3);
+    expect(leis[0]).toBe(salvas[0]);
+    expect(leis.some((l) => l.titulo.includes("13.105/2015") && l.url.includes("planalto"))).toBe(
+      true,
+    );
+    expect(leis.some((l) => l.titulo.includes("12.153/2009"))).toBe(true);
+    // CPC já salvo não duplica.
+    const comCpc = leisProcessualCivilComCatalogo([
+      ...salvas,
+      {
+        id: "salva-cpc",
+        titulo: "Código de Processo Civil — Lei nº 13.105/2015",
+        url: "acervo:cpc",
+      },
+    ]);
+    expect(comCpc.filter((l) => l.titulo.includes("13.105"))).toHaveLength(1);
   });
 
   it("lei estadual/local entra sem link inventado; matéria básica não tem lei", () => {

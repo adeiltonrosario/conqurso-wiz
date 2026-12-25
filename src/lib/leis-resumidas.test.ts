@@ -990,5 +990,9 @@ describe("Lei 9.099/1995 — filtro Top 7 exato por matéria (classificação 25
     const jec = itensDaMateria("Direito Processual Civil").find((i) => i.lei.includes("9.099"))!;
     expect(jec.exemplo).toContain("2018 Q39, gabarito C no caderno (oficial 2018 não localizado)");
     expect(jec.exemplo).not.toContain("gabarito OSCIP");
+    // Evidência auditada do art. 3º, IV: 2024-09-08 Q43, gab. C (V1) —
+    // prova + gabarito oficial, não Q39 gab. E.
+    expect(jec.exemplo).toContain("2024-09-08 Q43, gabarito C na Versão 1 (art. 3º, IV");
+    expect(jec.exemplo).not.toContain("Q39, gabarito E");
   });
 });

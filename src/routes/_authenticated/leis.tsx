@@ -92,6 +92,7 @@ import {
   incisosCobradosDoArtigo,
   incisosTreinadosVarianteDoArtigo,
 } from "@/lib/incisos-cobrados";
+import { leisProcessualCivilComCatalogo } from "@/lib/leis-estudo";
 import { Star } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/leis")({
@@ -621,7 +622,13 @@ function LeisPage() {
           ) : (
             <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
               {comLeis.map((m) => {
-                const leis = leisDaMateria(m);
+                // Processual Civil: CPC/9.099/12.153 são leis separadas
+                // da matéria; o catálogo oficial completa a que não
+                // está salva, sem tocar no dado do edital.
+                const leis =
+                  m.nome === "Direito Processual Civil"
+                    ? leisProcessualCivilComCatalogo(leisDaMateria(m))
+                    : leisDaMateria(m);
                 const abertaMateria = abertaId === m.id;
                 const selecionada = materiaSelecionada === m.nome;
                 return (

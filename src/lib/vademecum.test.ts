@@ -20,6 +20,72 @@ describe("lerVadeMecum — incisos romanos longos separam", () => {
   });
 });
 
+describe("lerVadeMecum — Lei 9.099 salva: art. 3º não fica fundido no art. 2º", () => {
+  const texto9099 = [
+    "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+    "CAPÍTULO I",
+    "Disposições Gerais",
+    "Art. 1º Os Juizados Especiais Cíveis e Criminais serão criados pela União e pelos Estados.",
+    "Art. 2º O processo orientar-se-á pelos critérios da oralidade, simplicidade, informalidade, economia processual e celeridade, buscando, sempre que possível, a conciliação ou a transação.",
+    "CAPÍTULO II",
+    "DOS JUIZADOS ESPECIAIS CÍVEIS",
+    "SEÇÃO I",
+    "DA COMPETÊNCIA",
+    "ART. 3º O Juizado Especial Cível tem competência para conciliação, processo e julgamento das causas cíveis de menor complexidade, assim consideradas:",
+    "I - as causas cujo valor não exceda a quarenta vezes o salário mínimo;",
+    "II - as enumeradas no art. 275, inciso II, do Código de Processo Civil;",
+    "III - a ação de despejo para uso próprio;",
+    "IV - as ações possessórias sobre bens imóveis de valor não excedente ao fixado no inciso I deste artigo.",
+    "§ 1º Compete ao Juizado Especial promover a execução dos seus julgados.",
+    "Art. 4º É competente, para as causas previstas nesta Lei, o Juizado do foro do domicílio do réu.",
+    "Art . 8º Não poderão ser partes o incapaz e o preso. § 1o Somente serão admitidas a propor ação perante o Juizado Especial: I. as pessoas físicas capazes; II. as microempresas; III. as pessoas jurídicas qualificadas como Organização da Sociedade Civil de Interesse Público. § 2º O maior de dezoito anos poderá ser autor.",
+    "Art. 9º Nas causas de valor até vinte salários mínimos, as partes comparecerão pessoalmente.",
+  ].join("\n");
+
+  it("separa arts. 2º e 3º na forma salva, sem perder texto nem duplicar", () => {
+    const leis = lerVadeMecum(texto9099);
+    expect(leis).toHaveLength(1);
+    // Cabeçalho oficial inteiro: o ano não se perde do nome da lei.
+    expect(leis[0]!.nome).toContain("9.099");
+    expect(leis[0]!.nome).toContain("1995");
+    const artigos = leis[0]!.artigos;
+    expect(artigos.map((a) => a.referencia)).toEqual([
+      "Art. 1º",
+      "Art. 2º",
+      "Art. 3º",
+      "Art. 4º",
+      "Art. 8º",
+      "Art. 9º",
+    ]);
+    const art2 = artigos[1]!;
+    const art3 = artigos[2]!;
+    expect(art2.texto).toContain("oralidade");
+    expect(art2.texto).not.toContain("despejo para uso próprio");
+    expect((art2.paragrafos ?? []).join(" ")).not.toContain("possessórias");
+    expect(art3.texto).toContain("menor complexidade");
+    expect(art3.paragrafos).toEqual([
+      "I - as causas cujo valor não exceda a quarenta vezes o salário mínimo;",
+      "II - as enumeradas no art. 275, inciso II, do Código de Processo Civil;",
+      "III - a ação de despejo para uso próprio;",
+      "IV - as ações possessórias sobre bens imóveis de valor não excedente ao fixado no inciso I deste artigo.",
+      "§ 1º Compete ao Juizado Especial promover a execução dos seus julgados.",
+    ]);
+    // Vizinhos intactos e referência cruzada não vira artigo.
+    expect(artigos[3]!.texto).toContain("domicílio do réu");
+    expect(artigos.some((a) => a.referencia === "Art. 275")).toBe(false);
+  });
+
+  it("art. 8º com espaço antes do ponto e incisos com ponto separam", () => {
+    const artigos = lerVadeMecum(texto9099)[0]!.artigos;
+    const art8 = artigos.find((a) => a.referencia === "Art. 8º")!;
+    expect(art8.texto).toContain("Não poderão ser partes");
+    expect(art8.paragrafos!.some((p) => p.startsWith("§ 1o"))).toBe(true);
+    expect(art8.paragrafos!.some((p) => p.startsWith("III."))).toBe(true);
+    expect(art8.paragrafos!.some((p) => p.startsWith("§ 2º"))).toBe(true);
+  });
+});
+
+
 describe("lerVadeMecum — título do artigo (rubrica) vai para o artigo dele", () => {
   it("CP arts. 299 a 301 achatados: título não fica grudado no artigo anterior", () => {
     const texto = [

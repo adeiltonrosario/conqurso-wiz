@@ -117,6 +117,10 @@ const JUIZADOS: LeiParaLer = {
   titulo: "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
   url: lei("l9099"),
 };
+const JEFP: LeiParaLer = {
+  titulo: "Juizados Especiais da Fazenda Pública — Lei nº 12.153/2009",
+  url: lei("l12153"),
+};
 const PRISAO_TEMPORARIA: LeiParaLer = {
   titulo: "Prisão Temporária — Lei nº 7.960/1989",
   url: lei("l7960"),
@@ -199,7 +203,10 @@ export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
   if (m.includes("processual do trabalho") || m.includes("processo do trabalho"))
     return [CLT, CPC];
   if (m.includes("direito do trabalho") || m.includes("trabalhista")) return [CLT, CF];
-  if (m.includes("processual civil") || m.includes("processo civil")) return [CPC];
+  // Dentro da matéria, fora do código: CPC, Lei 9.099 e Lei 12.153 são
+  // leis separadas da mesma matéria (edital TJ SP Escrevente).
+  if (m.includes("processual civil") || m.includes("processo civil"))
+    return [CPC, JUIZADOS, JEFP];
   if (m.includes("direito civil")) return [CC];
   if (m.includes("constitucional")) return [CF];
   if (m.includes("relacoes etnico") || m.includes("igualdade racial"))
@@ -264,4 +271,38 @@ export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
     ];
   if (m.includes("direito")) return [CF];
   return [];
+}
+
+export type LeiSelecionavel = {
+  id: string;
+  titulo: string;
+  url: string;
+  anexo?: string | undefined;
+};
+
+const numeroDaLei = (texto: string) => {
+  const m = /(\d{1,2})\.(\d{3})\b/.exec(texto);
+  return m ? `${m[1]}${m[2]}` : "";
+};
+
+/**
+ * Processual Civil (TJ SP): as leis salvas do edital mandam; o catálogo
+ * oficial só completa a que falta (defeito 25/12/2026: só a Lei 9.099
+ * estava salva/selecionável e o CPC não aparecia). Nada do dado salvo é
+ * alterado ou duplicado — lei já presente pelo número fica como está.
+ */
+export function leisProcessualCivilComCatalogo<T extends LeiSelecionavel>(
+  salvas: T[],
+): (T | LeiSelecionavel)[] {
+  const presentes = new Set(
+    salvas.flatMap((l) => [numeroDaLei(l.titulo), numeroDaLei(l.anexo ?? ""), numeroDaLei(l.url)]),
+  );
+  const faltantes = [CPC, JUIZADOS, JEFP]
+    .filter((l) => !presentes.has(numeroDaLei(l.titulo)))
+    .map((l) => ({
+      id: `catalogo-${numeroDaLei(l.titulo)}`,
+      titulo: l.titulo,
+      url: l.url ?? "",
+    }));
+  return [...salvas, ...faltantes];
 }

@@ -13,20 +13,25 @@ const RE_MARCADOR = new RegExp(
   [
     // título do artigo (rubrica), marcado por extrairRubricas
     "(?<rubrica>\\[\\[rubrica:[^\\]]+\\]\\])",
-    // lei / código / constituição
-    "(?<lei>CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4})?)",
-    // hierarquia
-    "(?<titulo>T[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Se[çc][ãa]o|Art|\\[\\[rubrica:)|$))",
-    "(?<capitulo>CAP[ÍI]TULO\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:Se[çc][ãa]o|Art|T[ÍI]TULO|\\[\\[rubrica:)|$))",
-    "(?<secao>Se[çc][ãa]o\\s+(?:[IVXLCDM]+|[ÚU]NICA)\\b[^§]{0,100}?(?=\\s+(?:Art|CAP[ÍI]TULO|T[ÍI]TULO|\\[\\[rubrica:)|$))",
-    // artigo
-    "(?<artigo>Art(?:igo)?\\.?\\s*\\d+[º°]?(?:-[A-Z])?)",
+    // lei / código / constituição — o cabeçalho oficial traz a data por
+    // extenso ("LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995"): capturar o
+    // cabeçalho inteiro, senão o nome da lei aberta perde o ano e a
+    // estrela dourada do inciso não resolve a lei (defeito 25/12/2026).
+    "(?<lei>CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
+    // hierarquia (maiúsculas e título: o texto salvo mistura as duas)
+    "(?<titulo>(?:T[ÍI]TULO|T[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|\\[\\[rubrica:)|$))",
+    "(?<capitulo>(?:CAP[ÍI]TULO|Cap[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|T[ÍI]TULO|T[íi]tulo|\\[\\[rubrica:)|$))",
+    "(?<secao>(?:SE[ÇC][ÃA]O|Se[çc][ãa]o)\\s+(?:[IVXLCDM]+|[ÚU]NICA)\\b[^§]{0,100}?(?=\\s+(?:Art|ART|CAP[ÍI]TULO|Cap[íi]tulo|T[ÍI]TULO|T[íi]tulo|\\[\\[rubrica:)|$))",
+    // artigo — também em maiúsculas e com espaço antes do ponto, formas
+    // do texto salvo/PDF ("ART. 3º", "Art . 3º"); referência cruzada em
+    // minúsculas ("art. 275") continua sem virar artigo.
+    "(?<artigo>(?:Art(?:igo)?|ART(?:IGO)?)\\s*\\.?\\s*\\d+[º°]?(?:-[A-Z])?)",
   ].join("|"),
   "gu",
 );
 
 const RE_DIVISOR =
-  /(?=§\s*\d+[º°]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,8}\s*[-–—]\s|(?:^|\s)[a-z]\)\s)/gu;
+  /(?=§\s*\d+[º°o]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,8}\s*[-–—]\s|(?:^|(?<=[;:]\s{0,3}))[IVXLCDM]{1,8}\s*(?:\.|\))\s|(?:^|\s)[a-z]\)\s)/gu;
 // Incisos romanos vão além de 5 letras (CF, art. 5º: XXXVIII, LXVIII,
 // LXXVII) — com {1,5} eles não separavam e ficavam grudados no inciso
 // anterior, sem estrela dourada própria.
@@ -203,6 +208,10 @@ function extrairRubricas(texto: string) {
   return emLinhas.replace(
     RE_CANDIDATA_RUBRICA,
     (inteiro, prefixo: string, frase: string, offset: number) => {
+      // Frase logo depois de "Art. N." é o caput do artigo, não título
+      // do seguinte — sem esta guarda o artigo curto sumia do parse.
+      if (/(?:Art(?:igo)?|ART(?:IGO)?)\s*\.?\s*\d+[º°]?\s*[.\-–—]?\s*$/.test(emLinhas.slice(0, offset)))
+        return inteiro;
       const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
       if (!ehRubrica(limpa, emLinhas.slice(0, offset))) return inteiro;
       return `${prefixo}[[rubrica:${limpa}]]`;
@@ -425,6 +434,92 @@ function repararRubricas(leis: LeiDoPdf[]) {
   }
 }
 
+/**
+ * Reparo no artigo já parseado: artigo seguinte fundido dentro do
+ * anterior no texto salvo (Lei 9.099: o art. 3º, com incisos I–IV e
+ * § 1º, dentro do item "Art. 2º", sem item próprio — conferência ao
+ * vivo de 25/12/2026). Só separa quando o cabeçalho do artigo
+ * SEGUINTE aparece dentro do corpo com forma de cabeçalho (depois de
+ * capítulo/seção, em maiúsculas ou com espaço antes do ponto) e ele
+ * ainda não existe como item próprio: referência cruzada comum
+ * ("art. 3º desta Lei") nunca vira artigo. Nada se perde nem duplica:
+ * o texto antes fica no artigo atual, o resto vira o artigo seguinte,
+ * na ordem legal.
+ */
+function separarArtigosFundidos(leis: LeiDoPdf[]) {
+  const numeroDe = (referencia: string) => {
+    const m = /(\d+)/.exec(referencia);
+    return m ? Number(m[1]) : NaN;
+  };
+  for (const lei of leis) {
+    for (let i = 0; i < lei.artigos.length; i++) {
+      const atual = lei.artigos[i]!;
+      const numero = numeroDe(atual.referencia);
+      if (Number.isNaN(numero)) continue;
+      const seguinte = numero + 1;
+      if (lei.artigos.some((a) => numeroDe(a.referencia) === seguinte)) continue;
+      const cabecalho = new RegExp(
+        `(?:^|\\s)((?:(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o)\\b[^§]{0,160}?\\s)?(?:ART(?:IGO)?|Art(?:igo)?)\\s*\\.?\\s*${seguinte}[º°]?\\s*[-–—:.]?\\s+)`,
+      );
+      const segmentos = [atual.texto, ...(atual.paragrafos ?? [])];
+      let achado: { indice: number; antes: string; depois: string; prefixo: string } | null = null;
+      for (let s = 0; s < segmentos.length && !achado; s++) {
+        const segmento = segmentos[s]!;
+        const m = cabecalho.exec(segmento);
+        if (!m) continue;
+        const prefixo = m[1]!;
+        // Sem hierarquia antes, só forma inequívoca de cabeçalho:
+        // maiúsculas ou espaço antes do ponto. "Art. N" comum no meio
+        // da frase é referência cruzada e fica onde está.
+        const comHierarquia = /^(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o)\b/.test(
+          prefixo.trim(),
+        );
+        if (!comHierarquia && !/ART|Art\s+\./.test(prefixo)) continue;
+        const depois = segmento.slice(m.index + m[0].length).trim();
+        if (depois.length < 10) continue;
+        if (/^(desta Lei|do Código|da Constituição|deste artigo)\b/i.test(depois)) continue;
+        achado = {
+          indice: s,
+          antes: segmento.slice(0, m.index).trim(),
+          depois,
+          prefixo: prefixo.trim(),
+        };
+      }
+      if (!achado) continue;
+      const resto = segmentos.slice(achado.indice + 1);
+      if (achado.indice === 0) {
+        atual.texto = achado.antes;
+        atual.paragrafos = [];
+      } else {
+        atual.paragrafos = segmentos
+          .slice(1, achado.indice)
+          .concat(achado.antes ? [achado.antes] : []);
+      }
+      const corpo = [achado.depois, ...resto].join(" ");
+      const { texto: caput, paragrafos } = partirCorpo(corpo);
+      const capitulo =
+        /((?:CAP[ÍI]TULO|Cap[íi]tulo)\s+(?:[IVXLCDM]+|[ÚU]NICO)\b[^§]*?)(?=\s+(?:SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART)\b|$)/.exec(
+          achado.prefixo,
+        )?.[1];
+      const secao =
+        /((?:SE[ÇC][ÃA]O|Se[çc][ãa]o)\s+(?:[IVXLCDM]+|[ÚU]NICA)\b[^§]*?)(?=\s+(?:Art|ART)\b|$)/.exec(
+          achado.prefixo,
+        )?.[1];
+      const novoTitulo = atual.titulo;
+      const novoCapitulo = capitulo ? limpar(capitulo) : atual.capitulo_lei;
+      const novaSecao = secao ? limpar(secao) : atual.secao;
+      lei.artigos.splice(i + 1, 0, {
+        referencia: `Art. ${seguinte}${seguinte <= 9 ? "º" : ""}`,
+        texto: caput,
+        paragrafos,
+        ...(novoTitulo ? { titulo: novoTitulo } : {}),
+        ...(novoCapitulo ? { capitulo_lei: novoCapitulo } : {}),
+        ...(novaSecao ? { secao: novaSecao } : {}),
+      });
+    }
+  }
+}
+
 export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   const texto = extrairRubricas(semMarcasDePagina(textoBruto.replace(/\r/g, "")));
   const leis: LeiDoPdf[] = [];
@@ -472,7 +567,9 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
       brutos.push({
         referencia: limpar(g["artigo"])
           .replace(/^Artigo/i, "Art.")
-          .replace(/^Art\s/i, "Art. "),
+          .replace(/^ART(?:IGO)?\s*\.?\s*/i, "Art. ")
+          .replace(/^Art\s*\.\s*/i, "Art. ")
+          .replace(/^Art\s+/i, "Art. "),
         rubrica,
         inicio: m.index,
         lei: leiAtual || "Legislação anexada",
@@ -541,6 +638,7 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     }
     lei.artigos = unicos;
   }
+  separarArtigosFundidos(comArtigos);
   repararRubricas(comArtigos);
   return comArtigos;
 }

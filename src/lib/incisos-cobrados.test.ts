@@ -10,6 +10,8 @@ import {
   resolverLeiIncisos,
   temIncisosCobrados,
 } from "./incisos-cobrados";
+import { lerVadeMecum, referenciaArtigo } from "./vademecum";
+import { artigosCobradosDaMateriaNaLei } from "./leis-resumidas";
 
 const CF = "Constituição Federal de 1988";
 const CP = "Código Penal (DL 2.848/1940)";
@@ -395,5 +397,88 @@ describe("Lei 9.099/1995 — classificação aprovada em 25/12/2026 (dentro da m
     expect(
       incisosCobradosPorParagrafo(JEC, 3, ["III - texto", "IV - texto"], "VUNESP", PROC_PENAL),
     ).toEqual([false, false]);
+  });
+
+  it("texto integral salvo: estrela inline nos 3 incisos e filtro Civil com 7 artigos", () => {
+    const texto = [
+      "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+      "Art. 2º O processo orientar-se-á pelos critérios da oralidade e da celeridade.",
+      "CAPÍTULO II",
+      "DOS JUIZADOS ESPECIAIS CÍVEIS",
+      "SEÇÃO I",
+      "DA COMPETÊNCIA",
+      "ART. 3º O Juizado Especial Cível tem competência para as causas de menor complexidade:",
+      "I - causas até quarenta salários mínimos;",
+      "II - causas enumeradas no Código de Processo Civil;",
+      "III - a ação de despejo para uso próprio;",
+      "IV - as ações possessórias sobre bens imóveis.",
+      "§ 1º Compete ao Juizado promover a execução dos seus julgados.",
+      "Art . 8º Não poderão ser partes o incapaz e o preso. § 1o Somente serão admitidas a propor ação: I. pessoas físicas capazes; II. microempresas; III. pessoas jurídicas qualificadas como OSCIP. § 2º O maior de dezoito anos poderá ser autor.",
+      "Art. 9º Assistência por advogado. § 3º O mandato poderá ser verbal.",
+      "Art. 12. Atos em horário noturno.",
+      "Art. 13. Validade dos atos. § 2º Atos em outras comarcas por meio idôneo.",
+      "Art. 14. Pedido escrito ou oral.",
+      "Art. 16. Sessão de conciliação em quinze dias.",
+      "Art. 19. Intimações por meio idôneo.",
+      "Art. 30. Contestação oral ou escrita.",
+      "Art. 32. Provas em audiência.",
+      "Art. 48. Embargos de declaração.",
+      "Art. 60. Competência do Juizado Especial Criminal.",
+      "Art. 66. Citação pessoal do autor do fato.",
+      "Art. 74. Composição dos danos civis.",
+      "Art. 82. Apelação no Juizado Criminal.",
+      "Art. 89. Suspensão condicional do processo.",
+    ].join("\n");
+    const lei = lerVadeMecum(texto)[0]!;
+    const porRef = new Map(lei.artigos.map((a) => [referenciaArtigo(a), a]));
+    // Filtro Civil sobre os artigos realmente parseados: exatamente 7.
+    const { top7 } = artigosCobradosDaMateriaNaLei(PROC_CIVIL, lei.nome);
+    expect(lei.artigos.map((a) => referenciaArtigo(a)).filter((n) => top7.has(n))).toEqual([
+      "3",
+      "8",
+      "9",
+      "12",
+      "13",
+      "16",
+      "19",
+    ]);
+    const penal = artigosCobradosDaMateriaNaLei(PROC_PENAL, lei.nome).top7;
+    expect(lei.artigos.map((a) => referenciaArtigo(a)).filter((n) => penal.has(n))).toEqual([
+      "60",
+      "66",
+      "74",
+      "82",
+      "89",
+    ]);
+    // Estrela dourada inline, com o nome da lei como o parser entrega.
+    expect(
+      incisosCobradosPorParagrafo(
+        lei.nome,
+        3,
+        porRef.get("3")!.paragrafos ?? [],
+        "VUNESP",
+        PROC_CIVIL,
+      ),
+    ).toEqual([false, false, true, true, false]);
+    const marcas8 = incisosCobradosPorParagrafo(
+      lei.nome,
+      8,
+      porRef.get("8")!.paragrafos ?? [],
+      "VUNESP",
+      PROC_CIVIL,
+    );
+    expect(marcas8.filter(Boolean)).toHaveLength(2); // § 1º e § 1º, III
+    expect(
+      incisosCobradosPorParagrafo(
+        lei.nome,
+        3,
+        porRef.get("3")!.paragrafos ?? [],
+        "VUNESP",
+        PROC_PENAL,
+      ),
+    ).toEqual([false, false, false, false, false]);
+    // Nome truncado sem ano também resolve (forma antiga do parser).
+    expect(resolverLeiIncisos("LEI Nº 9.099")).toBe(JEC);
+    expect(incisosCobradosDoArtigo("LEI Nº 9.099", 3, "VUNESP", PROC_CIVIL)).toEqual(["III", "IV"]);
   });
 });

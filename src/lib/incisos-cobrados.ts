@@ -365,9 +365,15 @@ for (const [canonico, apelidos] of ALIAS_LEI) {
 }
 
 const MAPA_NUMERO_LEI = new Map<string, string>();
+/** Número sem ano, só quando é único na tabela ("LEI Nº 9.099" truncado). */
+const MAPA_SO_NUMERO_LEI = new Map<string, string | null>();
 for (const [canonico] of ALIAS_LEI) {
   const m = /(\d[\d.]*)\s*\/\s*(\d{4})/.exec(canonico);
-  if (m) MAPA_NUMERO_LEI.set(`${m[1]!.replace(/\D/g, "")}${m[2]}`, canonico);
+  if (m) {
+    MAPA_NUMERO_LEI.set(`${m[1]!.replace(/\D/g, "")}${m[2]}`, canonico);
+    const numero = m[1]!.replace(/\D/g, "");
+    MAPA_SO_NUMERO_LEI.set(numero, MAPA_SO_NUMERO_LEI.has(numero) ? null : canonico);
+  }
 }
 
 /** Resolve o nome recebido para a chave canônica; `null` sem registro. */
@@ -391,6 +397,10 @@ export function resolverLeiIncisos(lei: string): string | null {
   while (/(\d) (\d{3})\b/.test(junto)) junto = junto.replace(/(\d) (\d{3})\b/g, "$1$2");
   const cabecalho = /(\d{3,})\b.*?\b(19\d{2}|20\d{2})\b/.exec(junto);
   if (cabecalho) return MAPA_NUMERO_LEI.get(`${cabecalho[1]}${cabecalho[2]}`) ?? null;
+  // Nome truncado pelo parser ("LEI Nº 9.099", sem ano): resolve pelo
+  // número quando ele é único na tabela de incisos.
+  const truncado = /\b(\d{3,})\b/.exec(junto);
+  if (truncado) return MAPA_SO_NUMERO_LEI.get(truncado[1]!) ?? null;
   return null;
 }
 
@@ -472,7 +482,7 @@ export function temIncisosCobrados(
 
 const RE_PARAGRAFO = /^§\s*(\d+)[º°]?/;
 const RE_PARAGRAFO_UNICO = /^Parágrafo\s+único\b/;
-const RE_INCISO = /^([IVXLCDM]{1,8})\s*[-–—]\s/;
+const RE_INCISO = /^([IVXLCDM]{1,8})\s*(?:[-–—.]|\))\s/;
 const RE_ALINEA = /^([a-z])\)\s/;
 
 /** Estrela dourada por parágrafo: só original da banca marca. */
