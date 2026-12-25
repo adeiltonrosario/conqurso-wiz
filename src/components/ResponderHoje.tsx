@@ -5,7 +5,7 @@ import { todasAsMaterias, useEdital } from "@/lib/edital";
 import { parteDaMateriaEstudo } from "@/lib/estrutura-estudo";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { parteDaMateria } from "@/lib/leis-resumidas";
-import { grifoDoComando, resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
+import { grifoDoComando, ondeRespostaLei, resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
 import { planoDia, somarDiasIso } from "@/lib/plano-vunesp";
 import type { EstudoEdital } from "@/lib/plano-edital";
 import { lerHistorico, registrarResposta } from "@/lib/revisao";
@@ -231,11 +231,7 @@ export function ResponderHoje({ estudo }: { estudo: EstudoEdital | null }) {
           artigoGuardado: q.artigo ?? null,
         })
       : null;
-    const ondeArtigo = grifo?.artigo
-      ? `Onde está a resposta: ${grifo.artigo} ★${grifo.textoArtigo ? ` — "${grifo.textoArtigo}"` : ""}`
-      : q.artigo
-        ? `Onde está a resposta: ${q.artigo} ★ — o artigo que decide a questão.`
-        : null;
+    const ondeArtigo = ehLei ? ondeRespostaLei(grifo, q.artigo) : null;
     const fundamento = fundamentoQuestao({
       materia: q.materia,
       assunto: q.assunto ?? null,

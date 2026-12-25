@@ -164,6 +164,8 @@ export function ondeRespostaEstudo(q: QuestaoDiretoEstudo): string {
   const grifo = resolverGrifoLei({ id: q.id, comando: q.enunciado, artigoGuardado: artigo });
   const rotulo = grifo.artigo ?? artigo;
   if (!rotulo) return `Onde está a resposta: ${fundamento}`;
-  const extenso = grifo.textoArtigo ? ` — "${grifo.textoArtigo}"` : "";
+  const extenso = grifo.textoArtigo
+    ? ` — "${grifo.textoArtigo}"`
+    : " — texto deste dispositivo ainda não transcrito no acervo.";
   return `Onde está a resposta: ${rotulo} ★${extenso} ${fundamento}`;
 }

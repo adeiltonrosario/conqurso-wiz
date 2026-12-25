@@ -31,6 +31,7 @@ import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
 import {
   agruparPorAssunto,
   grifoDoComando,
+  ondeRespostaLei,
   questoesDiretoAoPonto,
   resolverGrifoLei,
   separarComando,
@@ -95,17 +96,18 @@ function CartaoDiretoAoPonto({ questao, numero }: { questao: Questao; numero: nu
 
   // Onde a resposta está: só dado já existente, sem inventar.
   const explicacao = (correta?.explicacao || questao.explicacao || "").trim();
-  const onde = grifo?.artigo
-    ? `Onde está a resposta: ${grifo.artigo} ★${grifo.textoArtigo ? ` — "${grifo.textoArtigo}"` : ""}${grifo.trecho ? " É essa linha que está grifada em verde." : ""}`
-    : questao.artigo
-      ? `Onde está a resposta: ${questao.artigo} ★ — o artigo que decide a questão.`
-      : grifoComando
-        ? grifoComando.ondeOlhar
-        : explicacao
-          ? `Onde está a resposta: ${explicacao}`
+  const ondeLei = ehLei ? ondeRespostaLei(grifo, questao.artigo) : null;
+  const onde = ondeLei
+    ? explicacao && !ondeLei.includes(explicacao)
+      ? `${ondeLei} ${explicacao}`
+      : ondeLei
+    : grifoComando
+      ? grifoComando.ondeOlhar
+      : explicacao
+        ? `Onde está a resposta: ${explicacao}`
         : separada.termoApontado
-          ? `Onde está a resposta: toque no olho — o trecho do ${separada.termoApontado} abre destacado em verde.`
-            : "Onde olhar: a alternativa que responde exatamente o que o comando pede.";
+          ? `Onde está a resposta: no trecho do ${separada.termoApontado} apontado no comando — abra pelo olho e leia esse trecho.`
+          : `Onde está a resposta: no assunto ${questao.assunto ?? questao.materia} — explicação ainda não transcrita no acervo para esta questão.`;
 
   return (
     <article className="rounded-xl border border-border bg-card p-4 shadow-card">

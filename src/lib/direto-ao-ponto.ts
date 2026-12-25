@@ -279,6 +279,14 @@ export function resolverGrifoLei(questao: {
       if (trecho) {
         return { trecho, artigo: g.artigo, textoArtigo: g.textoArtigo, origem: "automatico" };
       }
+      // Sem trecho no comando, o texto conferido do dispositivo ainda
+      // serve para transcrever onde está a resposta (25/12/2026).
+      return {
+        trecho: null,
+        artigo: questao.artigoGuardado?.trim() || g.artigo,
+        textoArtigo: g.textoArtigo,
+        origem: null,
+      };
     }
   }
   return {
@@ -289,6 +297,20 @@ export function resolverGrifoLei(questao: {
   };
 }
 
+
+/**
+ * "Onde está a resposta" de questão de lei (ordem do dono, 25/12/2026):
+ * artigo/inciso nomeados COM o texto do dispositivo transcrito quando
+ * ele existe no acervo; sem texto, lacuna honesta nomeando o artigo.
+ * Nunca frase genérica ("é essa linha grifada", "o artigo que decide").
+ */
+export function ondeRespostaLei(grifo: GrifoLei | null, artigoGuardado?: string | null): string | null {
+  const rotulo = grifo?.artigo ?? artigoGuardado?.trim() ?? null;
+  if (!rotulo) return null;
+  return grifo?.textoArtigo
+    ? `Onde está a resposta: ${rotulo} ★ — "${grifo.textoArtigo}"`
+    : `Onde está a resposta: ${rotulo} ★ — texto deste dispositivo ainda não transcrito no acervo.`;
+}
 
 /** Nomes da mesma matéria entre o edital e o acervo (regra única). */
 function mesmaMateria(a: string, b: string) {
@@ -478,7 +500,7 @@ const PADROES_COMANDO: PadraoComando[] = [
   {
     re: /((?:\d{1,2}\s*[ºo°]?\s*parágrafo)|(?:primeiro|segundo|terceiro|quarto|quinto|último)\s+parágrafo|linha\s+\d+)/i,
     ondeOlhar:
-      "Onde olhar: toque no olho — o lugar apontado no comando abre destacado em verde no texto.",
+      "Onde olhar: no parágrafo apontado no comando — abra pelo olho e leia só esse parágrafo do texto.",
   },
   // Negação decide primeiro: comando com "não" pede o contrário.
   {
