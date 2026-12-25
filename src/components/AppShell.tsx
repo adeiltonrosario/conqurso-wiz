@@ -107,6 +107,11 @@ export function AppShell({
   const bloqueada = telaBloqueadaParaEstudoAtivo(pathname, modo);
   const modelo = useModeloTela();
   const [engrenagemAberta, setEngrenagemAberta] = useState(false);
+  // ☰ (25/12/2026): painel nas 6 áreas, nunca botão morto. Em /leis
+  // quem abre é o sumário/filtros da própria tela (LeiIntegral escuta
+  // o evento); nas outras áreas abre este painel com as 6 áreas e
+  // atalhos da tela.
+  const [sumarioAberto, setSumarioAberto] = useState(false);
   const novo = modelo === "novo";
   // Lápis do rodapé (21/12/2026): anotação da tela aberta, salva na
   // conta — inclusão de conteúdo fica só na engrenagem.
@@ -180,7 +185,7 @@ export function AppShell({
           <span className="flex items-center gap-1.5">
             {novo && (
               <button type="button" aria-label="Sumário e filtros" title="Sumário e filtros"
-                  onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_SUMARIO_FILTROS))}
+                  aria-expanded={sumarioAberto} onClick={() => { if (pathname === "/leis") { window.dispatchEvent(new CustomEvent(EVENTO_SUMARIO_FILTROS)); } else { setSumarioAberto((v) => !v); setEngrenagemAberta(false); } }}
                   className="rounded-full border border-border p-2 text-foreground">
                   <Menu className="size-4" />
               </button>
@@ -210,6 +215,31 @@ export function AppShell({
           )}
           </span>
         </div>
+        {sumarioAberto && pathname !== "/leis" && (
+          <div className="mx-auto max-w-3xl px-4 pb-3">
+            <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm shadow" aria-label="Sumário">
+              <p className="font-bold">☰ Sumário</p>
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                {NAV.map(({ tela, label, icon: Icon }) => (
+                  <Link key={tela} to={ROTA_DA_TELA[tela]}
+                    {...(PARTE_DA_TELA[tela] ? { search: { parte: PARTE_DA_TELA[tela], materia: undefined } } : {})}
+                    onClick={() => setSumarioAberto(false)}
+                    aria-current={telaAtiva === tela ? "page" : undefined}
+                    className={classeBotaoMenu(telaAtiva === tela)}>
+                    <Icon className="size-4 shrink-0" strokeWidth={1.9} />{label}
+                  </Link>
+                ))}
+              </div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Atalhos desta tela</p>
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => { setSumarioAberto(false); setAudiosAberto(true); }} className="rounded-lg border border-border px-3 py-2">🎧 Todos os áudios</button>
+                <button type="button" onClick={() => { setSumarioAberto(false); abrirAnotacao(); }} className="rounded-lg border border-border px-3 py-2">✏️ Anotação desta tela</button>
+                <button type="button" onClick={() => { setSumarioAberto(false); setEngrenagemAberta(true); }} className="rounded-lg border border-border px-3 py-2">⚙️ Engrenagem</button>
+                <button type="button" onClick={() => { setSumarioAberto(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-lg border border-border px-3 py-2">↑ Topo da tela</button>
+              </div>
+            </div>
+          </div>
+        )}
         {engrenagemAberta && (
           <div className="mx-auto max-w-3xl px-4 pb-3">
             <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm shadow">
