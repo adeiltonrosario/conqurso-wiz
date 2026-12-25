@@ -152,6 +152,12 @@ export function CapituloResumido({
                       Inciso cobrado: {artigo.incisosCobrados.join(", ")}
                     </p>
                   )}
+                  {(artigo.incisosTreinadosVariante?.length ?? 0) > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Treinado na variante — não caiu na original, sem estrela:{" "}
+                      {artigo.incisosTreinadosVariante!.join(", ")}
+                    </p>
+                  )}
                 </div>
               );
             })}

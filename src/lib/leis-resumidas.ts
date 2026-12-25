@@ -59,12 +59,14 @@ export type ItemLeitura = {
   /** Artigo/inciso (Direito) ou assunto/tópico cobrado (demais matérias). */
   artigo: string;
   /**
-   * Artigos exatos cobrados quando o título do item não traz número
-   * (ex.: "Processo disciplinar", Normas da Corregedoria por tópico).
-   * Extraídos das citações do próprio `exemplo` contado — sem isto o
-   * item ficava sem marca nenhuma no texto da lei (23/12/2026).
+   * Artigos EXATOS com evidência questão↔artigo na original VUNESP
+   * (seção 19 do PRD, 25/12/2026), com sufixo preservado ("311-A").
+   * A faixa do título organiza a leitura, mas NÃO gera estrela,
+   * contagem nem filtro de artigo individual: só estes artigos exatos
+   * marcam. Lista vazia = item contado sem artigo exato identificado
+   * (lacuna nomeada na tela, nada inventado).
    */
-  artigosExatos?: number[] | undefined;
+  artigosExatos?: string[] | undefined;
   /** Resumo de UMA linha: o que o artigo/tópico diz, em linguagem direta. */
   resumo: string;
   /** Em quantas provas contadas o item foi identificado. */
@@ -204,6 +206,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)",
+    artigosExatos: ["293", "294", "296", "297", "298", "299", "304", "305"],
     resumo: "Falsidade de documento e de moeda: falsificar, usar documento falso ou afirmar falsidade ideológica é crime.",
     provas: 6,
     questoes: 10,
@@ -214,6 +217,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Funcionário contra a Administração (arts. 312 a 317)",
+    artigosExatos: ["312", "313-A", "315", "316", "317"],
     resumo: "Crimes de funcionário contra a Administração: peculato, concussão e corrupção passiva. A faixa NÃO se desmembra em artigos (decisão do usuário, 26/11/2026).",
     provas: 5,
     questoes: 5,
@@ -224,6 +228,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Contra a Administração da Justiça (arts. 339 a 347)",
+    artigosExatos: ["339", "344", "345", "347"],
     resumo: "Crimes contra a Administração da Justiça: denunciação caluniosa, falso testemunho, fraude processual e os demais do capítulo.",
     provas: 6,
     questoes: 6,
@@ -234,6 +239,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a fé pública — Fraude em certames de interesse público (art. 311-A)",
+    artigosExatos: ["311-A"],
     resumo: "Fraude em concurso: copiar ou divulgar prova sigilosa — não precisa haver dano patrimonial; se o autor é funcionário, a pena dobra.",
     provas: 5,
     questoes: 5,
@@ -244,6 +250,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a fé pública — Falsa identidade e uso de documento alheio (arts. 307 e 308)",
+    artigosExatos: ["307", "308"],
     resumo: "Falsa identidade (art. 307) e usar documento de identificação alheio como próprio (art. 308).",
     provas: 5,
     questoes: 5,
@@ -254,6 +261,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Particular contra a Administração: exploração de prestígio (art. 357)",
+    artigosExatos: ["357"],
     resumo: "Explorar prestígio: pedir ou receber vantagem a pretexto de influir em funcionário público.",
     provas: 1,
     questoes: 1,
@@ -264,6 +272,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Particular contra a Administração (arts. 328 a 333 e 335 a 337)",
+    artigosExatos: ["336", "337"],
     resumo: "Crimes de particular contra a Administração: usurpação de função, resistência, desobediência, desacato, tráfico de influência e os demais.",
     provas: 3,
     questoes: 3,
@@ -274,6 +283,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Funcionário contra a Administração: condescendência criminosa (art. 320)",
+    artigosExatos: ["320"],
     resumo: "Condescendência criminosa: deixar de punir subordinado por indulgência — o elemento é a indulgência.",
     provas: 1,
     questoes: 1,
@@ -284,6 +294,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Funcionário contra a Administração: prevaricação (art. 319)",
+    artigosExatos: ["319"],
     resumo: "Prevaricação: retardar ou deixar de praticar ato de ofício, ou praticá-lo contra a lei, para satisfazer interesse ou sentimento pessoal.",
     provas: 1,
     questoes: 1,
@@ -294,6 +305,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código Penal (DL 2.848/1940)",
     artigo: "Crimes contra a Administração Pública — Contra a Administração da Justiça: coação no curso do processo (art. 344)",
+    artigosExatos: ["344"],
     resumo: "Coação no curso do processo: usar violência ou grave ameaça para favorecer interesse próprio ou alheio em processo — a pena é aumentada em alguns casos.",
     provas: 1,
     questoes: 1,
@@ -306,6 +318,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Sujeitos do processo — Impedimento e suspeição do juiz (arts. 251 a 258)",
+    artigosExatos: ["252", "253", "254", "255"],
     resumo: "Juiz impedido ou suspeito não pode julgar: as hipóteses são taxativas e a suspeição precisa ser arguida.",
     provas: 6,
     questoes: 6,
@@ -316,6 +329,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Sujeitos do processo — Suspeição estendida aos serventuários (art. 274)",
+    artigosExatos: ["254", "274"],
     resumo: "A suspeição do juiz se estende aos serventuários: o escrivão suspeito também não pode atuar no processo.",
     provas: 1,
     questoes: 1,
@@ -326,6 +340,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 9.099/1995 (JECrim)",
     artigo: "Juizados Especiais Criminais — Transação penal, suspensão condicional do processo e composição dos danos (Lei 9.099/1995, arts. 60 a 83, 88 e 89)",
+    artigosExatos: ["60", "66", "74", "82", "89"],
     resumo: "Juizado Especial Criminal: crimes de menor potencial ofensivo, pena máxima até 2 anos; transação penal (art. 76).",
     provas: 6,
     questoes: 6,
@@ -336,6 +351,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Atos de comunicação — Citação e intimação do acusado (arts. 351 a 372)",
+    artigosExatos: ["351", "358", "362", "367", "368"],
     resumo: "Citação e intimação do acusado: como e onde ele é chamado ao processo.",
     provas: 6,
     questoes: 6,
@@ -346,6 +362,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Procedimento comum e Tribunal do Júri — Procedimento ordinário e sumário, júri e pronúncia (arts. 394 a 497)",
+    artigosExatos: ["394", "395", "396", "397", "403", "414", "421", "447", "448", "452", "367"],
     resumo: "Procedimento comum e do júri: rejeição da denúncia (art. 395) não é absolvição sumária (art. 397) — a banca cobra o par.",
     provas: 7,
     questoes: 13,
@@ -356,6 +373,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Recursos e ações de impugnação — Recursos, revisão criminal e habeas corpus (arts. 574 a 667)",
+    artigosExatos: ["581", "600", "621", "630", "654"],
     resumo: "Recursos e revisão criminal: a revisão cabe a qualquer tempo e nunca pode agravar a pena.",
     provas: 4,
     questoes: 5,
@@ -366,6 +384,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Penal (DL 3.689/1941)",
     artigo: "Sujeitos do processo — Acusado e defensor (arts. 261 a 267)",
+    artigosExatos: ["263", "265", "266"],
     resumo: "Defensor é obrigatório: acusado sem defensor tem um nomeado, e a falta de defesa gera nulidade.",
     provas: 4,
     questoes: 4,
@@ -378,6 +397,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Tutela provisória — Tutela de urgência e da evidência (arts. 294 a 311)",
+    artigosExatos: ["300", "304", "308", "311"],
     resumo: "Tutela provisória (urgência e evidência): a caução para garantir o ressarcimento tem de ser real ou fidejussória idônea.",
     provas: 5,
     questoes: 5,
@@ -388,6 +408,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Procedimento comum — Petição, julgamento e cumprimento de sentença (arts. 318 a 538)",
+    artigosExatos: ["325", "332", "334", "356", "453", "528", "529"],
     resumo: "Procedimento comum: petição, citação, pedido e julgamento — a banca cobra o artigo exato.",
     provas: 7,
     questoes: 8,
@@ -398,6 +419,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Recursos — Apelação, agravo interno e embargos de declaração (arts. 994 a 1026)",
+    artigosExatos: ["997", "998", "1004", "1012", "1021", "1026"],
     resumo: "Recursos: embargos de declaração cabem contra omissão, obscuridade, contradição ou erro material.",
     provas: 6,
     questoes: 6,
@@ -408,6 +430,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Sujeitos do processo — Impedimento e suspeição (arts. 144 a 155)",
+    artigosExatos: ["144", "145", "148", "152", "155"],
     resumo: "Impedimento e suspeição no processo civil — valem também para o escrivão e o chefe de secretaria (art. 152).",
     provas: 4,
     questoes: 4,
@@ -418,6 +441,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Atos processuais — Citação, intimação e prazos (arts. 188 a 275)",
+    artigosExatos: ["212", "215", "231", "235", "244", "272"],
     resumo: "Atos processuais: a citação pode ser feita em qualquer lugar em que se encontre o réu.",
     provas: 6,
     questoes: 6,
@@ -428,6 +452,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 9.099/1995 (JEC)",
     artigo: "Juizados Especiais Cíveis — Procedimento (Lei 9.099/1995, arts. 3º a 19)",
+    artigosExatos: ["3", "8", "9", "12", "13", "16", "19"],
     resumo: "Juizado Especial Cível: causas de menor complexidade; despejo só para uso próprio é a hipótese admitida.",
     provas: 7,
     questoes: 7,
@@ -438,7 +463,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 12.153/2009 (JEFP)",
     artigo: "Juizados Especiais da Fazenda Pública — Procedimento (Lei 12.153/2009)",
-    artigosExatos: [2, 3, 7, 8, 18],
+    artigosExatos: ["2", "3", "7", "8", "18"],
     resumo: "Juizado Especial da Fazenda Pública: ações contra a Fazenda até 60 salários mínimos.",
     provas: 5,
     questoes: 5,
@@ -449,6 +474,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Código de Processo Civil (Lei 13.105/2015)",
     artigo: "Provas — Produção antecipada de provas (art. 382, §2º)",
+    artigosExatos: ["382"],
     resumo: "Na produção antecipada de provas o juiz não decide sobre o fato — só colhe a prova.",
     provas: 1,
     questoes: 1,
@@ -461,6 +487,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Direitos e Garantias Fundamentais — Direitos e deveres individuais e coletivos (art. 5º)",
+    artigosExatos: ["5"],
     resumo: "Direitos individuais e as ações constitucionais (MS, ação popular, HC, HD, MI) — a pegadinha troca uma palavra ou um prazo.",
     provas: 6,
     questoes: 18,
@@ -471,6 +498,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Administração Pública e servidores (arts. 37 a 41)",
+    artigosExatos: ["37", "38", "39", "40", "41"],
     resumo: "Servidores: improbidade (§4º do art. 37), responsabilidade civil (§6º), aposentadoria (art. 40) e estabilidade (art. 41).",
     provas: 6,
     questoes: 12,
@@ -481,6 +509,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Direitos da Nacionalidade (art. 12)",
+    artigosExatos: ["12"],
     resumo: "Nacionalidade: quem é brasileiro nato ou naturalizado e quais cargos são privativos de brasileiro nato (§3º).",
     provas: 5,
     questoes: 6,
@@ -491,6 +520,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Direitos Sociais — Direitos dos trabalhadores (art. 7º)",
+    artigosExatos: ["7"],
     resumo: "Trabalhadores: irredutibilidade do salário (VI), adicional de insalubridade (XXIII) e proibição de trabalho noturno ou insalubre a menor de 18 (XXXIII).",
     provas: 5,
     questoes: 5,
@@ -501,6 +531,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Direitos Sociais — Sindicatos (art. 8º)",
+    artigosExatos: ["8"],
     resumo: "Sindicatos: liberdade sindical e organização dos trabalhadores.",
     provas: 1,
     questoes: 1,
@@ -511,6 +542,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Constituição Federal de 1988",
     artigo: "Poder Judiciário — Órgãos do Poder Judiciário (art. 92)",
+    artigosExatos: ["92"],
     resumo: "Órgãos do Judiciário: a lista do art. 92 — a pegadinha inclui órgão extinto (Tribunal Federal de Recursos) ou que não é órgão do Judiciário (Justiça Desportiva). Raro: 1 questão em 6 provas.",
     provas: 1,
     questoes: 1,
@@ -523,7 +555,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Penas disciplinares (demissão; suspensão de até 90 dias)",
-    artigosExatos: [30, 31, 256, 257, 259, 261],
+    artigosExatos: ["30", "31", "256", "257", "259", "261"],
     resumo: "Penas disciplinares: demissão a bem do serviço público nas faltas graves; suspensão de até 90 dias — 120 dias é a pegadinha.",
     provas: 3,
     questoes: 6,
@@ -534,7 +566,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Representação, indisponibilidade de bens e acordo de não persecução",
-    artigosExatos: [7, 16, 17],
+    artigosExatos: ["7", "16", "17"],
     resumo: "Representação ao MP, indisponibilidade de bens (o recurso é agravo de instrumento) e acordo de não persecução civil, que é possível.",
     provas: 4,
     questoes: 4,
@@ -545,7 +577,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Processo disciplinar (procedimento, testemunhas, recursos e revisão)",
-    artigosExatos: [267, 282, 283, 287, 311, 314, 321],
+    artigosExatos: ["267-B", "282", "283", "287", "311", "314", "321"],
     resumo: "Processo disciplinar: até 5 testemunhas por lado; a revisão não pode agravar a pena; o inativo responde disciplinarmente.",
     provas: 4,
     questoes: 8,
@@ -556,6 +588,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Arts. 9º e 11 (atos de improbidade)",
+    artigosExatos: ["1", "2", "8", "9", "11", "12"],
     resumo: "Improbidade: enriquecimento ilícito (art. 9º) e ato contra os princípios (art. 11) — e só há improbidade com dolo, nunca com culpa.",
     provas: 7,
     questoes: 10,
@@ -566,6 +599,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Art. 13 (declaração de bens)",
+    artigosExatos: ["13"],
     resumo: "Na posse, o agente entrega a declaração de bens e renda — ou autoriza o acesso à declaração do IR.",
     provas: 1,
     questoes: 1,
@@ -576,6 +610,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Art. 16 (indisponibilidade de bens)",
+    artigosExatos: ["16"],
     resumo: "Indisponibilidade de bens na improbidade: contra a decisão que a decreta cabe agravo de instrumento.",
     provas: 1,
     questoes: 1,
@@ -586,6 +621,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Art. 3º (conceito de funcionário público)",
+    artigosExatos: ["3"],
     resumo: "Funcionário público: quem ocupa cargo público, de provimento efetivo ou em comissão.",
     provas: 1,
     questoes: 1,
@@ -596,6 +632,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Art. 10 (lesão ao erário)",
+    artigosExatos: ["10", "12"],
     resumo: "Lesão ao erário: na responsabilização da pessoa jurídica, considerar os efeitos econômicos e sociais das sanções.",
     provas: 1,
     questoes: 1,
@@ -606,7 +643,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Provimento derivado — Reintegração (absolvição criminal por negativa de autoria)",
-    artigosExatos: [30, 31],
+    artigosExatos: ["30", "31"],
     resumo: "Absolvido no crime por negativa de autoria, o servidor demitido é reintegrado.",
     provas: 3,
     questoes: 3,
@@ -617,6 +654,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)",
     artigo: "Arts. 60 e 75 (exercício e afastamento)",
+    artigosExatos: ["60", "75"],
     resumo: "Exercício em 30 dias da posse, prorrogável por 30 dias; afastamento para competição desportiva com autorização do Governador.",
     provas: 1,
     questoes: 2,
@@ -627,6 +665,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 8.429/1992 (Improbidade Administrativa)",
     artigo: "Art. 23 (prescrição — 8 anos)",
+    artigosExatos: ["23"],
     resumo: "Improbidade prescreve em 8 anos (art. 23); interrompida, o prazo recomeça pela metade.",
     provas: 1,
     questoes: 1,
@@ -639,7 +678,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Res. TJSP nº 963/2025",
     artigo: "Res. TJSP 963/2025 (eproc)",
-    artigosExatos: [11],
+    artigosExatos: ["11"],
     resumo: "Processos anteriores continuam no sistema legado até o encerramento, salvo migração para o eproc.",
     provas: 1,
     questoes: 1,
@@ -650,6 +689,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Res. TJSP nº 850/2021",
     artigo: "Res. TJSP 850/2021 (teletrabalho)",
+    artigosExatos: [],
     resumo: "Servidor em estágio probatório não pode ser enquadrado no teletrabalho.",
     provas: 1,
     questoes: 1,
@@ -660,6 +700,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei Complementar nº 1.111/2010",
     artigo: "LC 1.111/2010 (Plano de Cargos e Carreiras)",
+    artigosExatos: [],
     resumo: "Chefe de seção judiciária: ter exercido cargos dessa natureza ou comprovar experiência adequada, por critérios do Comitê de RH.",
     provas: 1,
     questoes: 1,
@@ -670,6 +711,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Regimento Interno do TJSP",
     artigo: "Regimento Interno do TJSP",
+    artigosExatos: [],
     resumo: "Nenhum feito será julgado na ausência do relator, ainda que já tenha proferido voto.",
     provas: 1,
     questoes: 1,
@@ -680,7 +722,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Sistema Informatizado Oficial e processo eletrônico",
-    artigosExatos: [49, 53, 54, 55, 1193, 1197, 1220, 1221, 1225, 1238],
+    artigosExatos: ["49", "53", "54", "55", "1193", "1197-B", "1220", "1221", "1225", "1238"],
     resumo: "Normas da Corregedoria, 100% literais: sistema informatizado oficial e processo eletrônico — decore o texto da norma.",
     provas: 5,
     questoes: 9,
@@ -691,7 +733,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Consulta e carga dos autos; movimentação e conclusão",
-    artigosExatos: [97, 164, 167],
+    artigosExatos: ["97", "164", "167"],
     resumo: "Consulta e carga dos autos e movimentação com conclusão no prazo — tudo literal da norma.",
     provas: 3,
     questoes: 3,
@@ -702,7 +744,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Correições — Correição ordinária (1 vez por ano)",
-    artigosExatos: [6, 8, 9, 13],
+    artigosExatos: ["6", "8", "9", "13"],
     resumo: "Correição ordinária é feita 1 vez por ano — o número é a pegadinha.",
     provas: 4,
     questoes: 4,
@@ -713,7 +755,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Escrituração e ordem dos serviços",
-    artigosExatos: [82, 84, 85, 91],
+    artigosExatos: ["82", "84", "85", "91"],
     resumo: "Escrituração dos atos e ordem dos serviços dos processos em geral — literal da norma.",
     provas: 3,
     questoes: 4,
@@ -724,7 +766,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Mandados judiciais",
-    artigosExatos: [108, 310, 315, 420],
+    artigosExatos: ["108", "310", "315", "420"],
     resumo: "Mandados judiciais: cumprimento, prazos e devolução, como diz a norma.",
     provas: 2,
     questoes: 3,
@@ -735,7 +777,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Apuração preliminar e sindicância",
-    artigosExatos: [15],
+    artigosExatos: ["15"],
     resumo: "Apuração preliminar e sindicância: quando abre, quem apura e quais penas podem resultar.",
     provas: 2,
     questoes: 2,
@@ -748,6 +790,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO III",
     lei: "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)",
     artigo: "Estatuto da Pessoa com Deficiência — Atendimento prioritário (arts. 1º a 13)",
+    artigosExatos: ["4", "5", "6", "9", "11"],
     resumo: "Atendimento prioritário: o direito se estende ao acompanhante da pessoa com deficiência.",
     provas: 5,
     questoes: 6,
@@ -758,6 +801,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO III",
     lei: "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)",
     artigo: "Estatuto da Pessoa com Deficiência — Direito ao trabalho (arts. 34 a 38)",
+    artigosExatos: ["35", "37"],
     resumo: "Trabalho: colocação competitiva e trabalho com apoio, respeitando o perfil vocacional da pessoa.",
     provas: 2,
     questoes: 2,
@@ -1232,13 +1276,10 @@ export const ehTop5 = ehTop7;
 /* ------------------------------------------------------------------ */
 
 /**
- * Números dos artigos cobertos pelo texto de um item da leitura resumida.
- * Formatos reais no arquivo: "Art. 320", "Art. 311-A", "Art. 382, §2º",
- * "Arts. 293 a 305", "Arts. 307 e 308", "Arts. 328 a 333 e 335 a 337",
- * "Arts. 60 a 83, 88 e 89", "Arts. 1º a 13". Textos sem "Art." (tópicos
- * de Português, leis inteiras, "Res. TJSP 963/2025" etc.) devolvem vazio.
- * O número devolvido é o mesmo de `numeroArtigo` (vademecum.ts): só os
- * dígitos iniciais — "311-A" vira 311 e o "§2º" de "382, §2º" é ignorado.
+ * Números da FAIXA/capítulo citado no título — só para organizar
+ * leitura, navegação e casamento de questão com o capítulo. Seção 19
+ * do PRD: faixa NÃO é evidência de artigo individual e nunca gera
+ * estrela, contagem ou filtro; para isso vale `artigosExatosDoItem`.
  */
 export function numerosDoArtigo(texto: string): Set<number> {
   const numeros = new Set<number>();
@@ -1269,21 +1310,50 @@ export function numerosDoArtigo(texto: string): Set<number> {
 }
 
 /**
- * Artigos cobrados de uma matéria, como conjuntos de números — para marcar
- * os chips do sumário do Vade Mecum. `top7` são os 7 primeiros de
- * `itensDaMateria` (o Top 7); `cobrados` são todos os itens da matéria.
- * `niveis` dá o nível de estrelas de cada número: o nível do item do
- * Top 7 que contém o número (o primeiro item do ranking que o cobre
- * vence, quando um número aparece em mais de um item); fora do Top 7,
- * 2★/1★ pela regra do item (questões ≥ 2 OU provas ≥ 2 → 2★, senão 1★).
- * Número nunca cobrado não entra em `niveis` (sem estrela).
- * `top5` é só um apelido depreciado de `top7` (ver acima).
+ * Artigos EXATOS evidenciados de um item (seção 19): só os de
+ * `artigosExatos`, com sufixo preservado. Item jurídico sem a lista
+ * (dado antigo) só contribui com artigo único/lista explícita do
+ * título — faixa nunca expande. Sem evidência exata, conjunto vazio:
+ * lacuna nomeada, nada inventado.
  */
-/** Números de artigo de um item: os do título mais os exatos contados. */
-export function numerosDoItem(item: ItemLeitura): Set<number> {
-  const numeros = numerosDoArtigo(item.artigo);
-  for (const n of item.artigosExatos ?? []) numeros.add(n);
-  return numeros;
+export function artigosExatosDoItem(item: ItemLeitura): Set<string> {
+  if (item.artigosExatos) return new Set(item.artigosExatos);
+  const exatos = new Set<string>();
+  const m = /\bArts?\.\s*(.+)$/i.exec(item.artigo);
+  if (!m) return exatos;
+  let corpo = m[1] ?? "";
+  const paren = corpo.indexOf(" (");
+  if (paren >= 0) corpo = corpo.slice(0, paren);
+  corpo = corpo.replace(/º/g, "");
+  for (const segmento of corpo.split(/,|\s+e\s+/)) {
+    const seg = segmento.trim();
+    if (!seg || seg.startsWith("§")) continue;
+    if (/^\d+\s*(?:a|-|–)\s*\d+/.test(seg)) continue; // faixa não evidencia
+    const unico = /^(\d+(?:-[A-Z])?)/i.exec(seg);
+    if (unico) exatos.add(unico[1]!.toUpperCase());
+  }
+  return exatos;
+}
+
+/** @deprecated Use `artigosExatosDoItem` (string com sufixo). */
+export function numerosDoItem(item: ItemLeitura): Set<string> {
+  return artigosExatosDoItem(item);
+}
+
+/**
+ * Lacuna nomeada do item: faixa do capítulo sem evidência individual
+ * de todos os artigos, ou item contado sem artigo exato identificado.
+ * `null` quando não há lacuna a nomear.
+ */
+export function lacunaArtigosExatosDoItem(item: ItemLeitura): string | null {
+  if (!ehMateriaJuridica(item.materia)) return null;
+  const exatos = artigosExatosDoItem(item);
+  if (exatos.size === 0)
+    return "Artigo exato ainda não identificado nas questões contadas — lacuna nomeada, nada inventado.";
+  const faixa = numerosDoArtigo(item.artigo);
+  if (faixa.size > exatos.size)
+    return "Faixa do capítulo: só os artigos exatos acima têm evidência questão↔artigo; os demais da faixa ficam sem estrela — lacuna nomeada.";
+  return null;
 }
 
 function normalizarNomeLei(nome: string): string {
@@ -1337,11 +1407,12 @@ export function mesmaLei(leiDoItem: string, leiAberta: string): boolean {
 }
 
 export function artigosCobradosDaMateria(materia: string): {
-  top7: Set<number>;
+  /** Artigos exatos (com sufixo) dos itens Top 7 da matéria. */
+  top7: Set<string>;
   /** @deprecated Use `top7`. */
-  top5: Set<number>;
-  cobrados: Set<number>;
-  niveis: Map<number, NivelEstrela>;
+  top5: Set<string>;
+  cobrados: Set<string>;
+  niveis: Map<string, NivelEstrela>;
 } {
   return artigosCobradosFiltrados(materia, null);
 }
@@ -1365,14 +1436,14 @@ function artigosCobradosFiltrados(
   leiAberta: string | null,
 ): ReturnType<typeof artigosCobradosDaMateria> {
   const itens = itensDaMateria(materia);
-  const cobrados = new Set<number>();
-  const niveis = new Map<number, NivelEstrela>();
-  const top7 = new Set<number>();
+  const cobrados = new Set<string>();
+  const niveis = new Map<string, NivelEstrela>();
+  const top7 = new Set<string>();
   for (let i = 0; i < itens.length; i++) {
     const item = itens[i]!;
     if (leiAberta && !mesmaLei(item.lei, leiAberta)) continue;
     const nivel = nivelEstrelaDoItem(item, i);
-    for (const n of numerosDoItem(item)) {
+    for (const n of artigosExatosDoItem(item)) {
       cobrados.add(n);
       if (!niveis.has(n)) niveis.set(n, nivel);
       if (i < TOP7_LEITURA) top7.add(n);

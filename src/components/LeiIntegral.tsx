@@ -43,6 +43,7 @@ import {
   lerVadeMecum,
   montarArvoreLei,
   numeroArtigo,
+  referenciaArtigo,
   type NoTituloLei,
   type LeiDoPdf,
 } from "@/lib/vademecum";
@@ -69,11 +70,16 @@ import {
   artigosCobradosDaMateriaNaLei,
   itensDaMateria,
   mesmaLei,
-  numerosDoItem,
+  artigosExatosDoItem,
   rotuloNivel,
   type NivelEstrela,
 } from "@/lib/leis-resumidas";
-import { incisosCobradosDoArtigo, incisosCobradosPorParagrafo } from "@/lib/incisos-cobrados";
+import {
+  evidenciasIncisosDoArtigo,
+  incisosCobradosDoArtigo,
+  incisosCobradosPorParagrafo,
+  incisosTreinadosVarianteDoArtigo,
+} from "@/lib/incisos-cobrados";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 
@@ -228,11 +234,11 @@ function Sumario({
   marcados: string[];
   onIr: (id: string) => void;
   /** Artigos do Top 7 da matéria (contados) — ★ cheia no chip, na cor do nível. */
-  top7: Set<number>;
+  top7: Set<string>;
   /** Todos os artigos cobrados da matéria — ★ azul clara no chip. */
-  cobrados: Set<number>;
+  cobrados: Set<string>;
   /** Nível de estrelas por número de artigo (0 = nunca cobrado, sem estrela). */
-  niveis: Map<number, NivelEstrela>;
+  niveis: Map<string, NivelEstrela>;
   /** Lei aberta — para a estrela dourada de inciso cobrado no chip. */
   lei: string;
 }) {
@@ -324,7 +330,7 @@ function Sumario({
                                     const marcado = marcados.includes(
                                       `${artigo.referencia} — ${artigo.texto}`,
                                     );
-                                    const n = numeroArtigo(artigo);
+                                    const n = referenciaArtigo(artigo);
                                     const nivel: NivelEstrela = niveis.get(n) ?? 0;
                                     const ehTop7 = nivel >= 3;
                                     const ehCobrado = cobrados.has(n);
@@ -355,7 +361,7 @@ function Sumario({
                                               aria-hidden
                                             />
                                           ) : null}
-                                          {incisosCobradosDoArtigo(lei, n).length > 0 ? (
+                                          {incisosCobradosDoArtigo(lei, numeroArtigo(artigo), "VUNESP").length > 0 ? (
                                             <Star
                                               className="size-3 fill-amber-400 text-amber-400"
                                               fill="currentColor"
@@ -703,7 +709,7 @@ export function LeiIntegralPainel({
   const topsSumario = useMemo(
     () =>
       bancaAtiva && bancaAtiva !== "VUNESP"
-        ? { top7: new Set<number>(), top5: new Set<number>(), cobrados: new Set<number>(), niveis: new Map<number, NivelEstrela>() }
+        ? { top7: new Set<string>(), top5: new Set<string>(), cobrados: new Set<string>(), niveis: new Map<string, NivelEstrela>() }
         : artigosCobradosDaMateriaNaLei(materia, identidadeLei),
     [materia, identidadeLei, bancaAtiva],
   );
@@ -724,7 +730,7 @@ export function LeiIntegralPainel({
    */
   useEffect(() => {
     if (!leiPdfAtiva) return;
-    const temTop7 = brutos.some((a) => topsSumario.top7.has(numeroArtigo(a)));
+    const temTop7 = brutos.some((a) => topsSumario.top7.has(referenciaArtigo(a)));
     setSoTop7(temTop7);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leiPdfAtiva]);
@@ -752,7 +758,7 @@ export function LeiIntegralPainel({
         if (soMarcados && !marcados.includes(`${artigo.referencia} — ${artigo.texto}`))
           return false;
         if (soFavoritos && !chavesFavoritas.has(chaveFavorito(baseLegal, artigo))) return false;
-        if (soTop7 && !topsSumario.top7.has(numeroArtigo(artigo))) return false;
+        if (soTop7 && !topsSumario.top7.has(referenciaArtigo(artigo))) return false;
         if (soAssuntos && !chavesAssuntos.has(chaveArtigo(baseLegal, artigo))) return false;
         if (modoLeitura !== "todos") {
           const inc = incidencia.mapa.get(numeroArtigo(artigo));
@@ -1094,6 +1100,18 @@ export function LeiIntegralPainel({
                     Top 7 desta matéria ainda não contado nesta lei — nada inventado.
                   </span>
                 )}
+                {soTop7 &&
+                  (() => {
+                    const presentes = new Set(brutos.map((a) => referenciaArtigo(a)));
+                    const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
+                    return faltantes.length > 0 ? (
+                      <span>
+                        Artigo(s) do Top 7 não localizado(s) no texto integral aberto:{" "}
+                        {faltantes.map((n) => `art. ${n}`).join(", ")} — lacuna nomeada, nada
+                        inventado.
+                      </span>
+                    ) : null;
+                  })()}
               </span>
             </div>
             {totalOcultosDaLei.total > 0 && (
@@ -1166,18 +1184,29 @@ export function LeiIntegralPainel({
                             const oculto = artigosOcultos.has(chave);
                             // Nível do Top 7 deste artigo (0 = nunca cobrado, sem estrela).
                             const nivel: NivelEstrela =
-                              topsSumario.niveis.get(numeroArtigo(a)) ?? 0;
+                              topsSumario.niveis.get(referenciaArtigo(a)) ?? 0;
                             // Estrela dourada: incisos cobrados deste artigo.
                             const incisoDourado = incisosCobradosPorParagrafo(
                               baseLegal,
                               numeroArtigo(a),
                               a.paragrafos ?? [],
+                              bancaAtiva || "VUNESP",
+                            );
+                            const incisosVariante = incisosTreinadosVarianteDoArtigo(
+                              baseLegal,
+                              numeroArtigo(a),
+                              bancaAtiva || "VUNESP",
+                            );
+                            const evidenciasInciso = evidenciasIncisosDoArtigo(
+                              baseLegal,
+                              numeroArtigo(a),
+                              bancaAtiva || "VUNESP",
                             );
                             const incArtigo = incidencia.mapa.get(numeroArtigo(a));
                             const itemContado = itensDaMateria(materia).find(
                               (it) =>
                                 mesmaLei(it.lei, baseLegal) &&
-                                numerosDoItem(it).has(numeroArtigo(a)),
+                                artigosExatosDoItem(it).has(referenciaArtigo(a)),
                             );
                             const alvoTop7 = {
                               id: idAlvoTop7(edital.bancaAtiva ?? "VUNESP", materia, "artigo", `${baseLegal}|${a.referencia}`),
@@ -1314,6 +1343,20 @@ export function LeiIntegralPainel({
                                     </button>
                                   </span>
                                 </div>
+                                {evidenciasInciso.length > 0 && (
+                                  <p className="mt-1 text-[11px] text-muted-foreground">
+                                    Inciso cobrado (estrela dourada) — evidência:{" "}
+                                    {evidenciasInciso
+                                      .map((e) => `${e.rotulo}: ${e.evidencia}`)
+                                      .join(" · ")}
+                                  </p>
+                                )}
+                                {incisosVariante.length > 0 && (
+                                  <p className="mt-1 text-[11px] text-muted-foreground">
+                                    Treinado na variante — não caiu na original, sem estrela:{" "}
+                                    {incisosVariante.join(", ")}
+                                  </p>
+                                )}
                                 {oculto ? (
                                   <p className="mt-1.5 text-xs italic text-muted-foreground">
                                     {a.referencia} oculto — toque no olho para mostrar.

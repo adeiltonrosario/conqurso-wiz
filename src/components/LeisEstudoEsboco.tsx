@@ -143,9 +143,9 @@ export function LeisEstudoEsboco({
   const artigosCobrados = useMemo(
     () =>
       materia && leiAtiva
-        ? artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo)
+        ? artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo, banca)
         : [],
-    [materia, questoes, questoesContagem, leiAtiva],
+    [materia, questoes, questoesContagem, leiAtiva, banca],
   );
   const numerosCobrados = useMemo(
     () =>
@@ -189,9 +189,9 @@ export function LeisEstudoEsboco({
   const incisosDaLei = useMemo(
     () =>
       materia && leiAtiva
-        ? incisosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo)
+        ? incisosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo, banca)
         : new Map<string, IncisoCobradoBanca[]>(),
-    [materia, questoes, questoesContagem, leiAtiva],
+    [materia, questoes, questoesContagem, leiAtiva, banca],
   );
   const chips = useMemo(() => {
     if (!materia) return [];
@@ -248,8 +248,12 @@ export function LeisEstudoEsboco({
     }
   }
 
-  const numeroDoArtigo = (a: ArtigoIntegral) =>
-    a.referencia.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1] ?? "";
+  const numeroDoArtigo = (a: ArtigoIntegral) => {
+    const m = a.referencia.match(/art\.?\s*(\d[\d.]*)(?:\s*-\s*([A-Z]))?/i);
+    if (!m) return "";
+    const numero = m[1]!.replace(/\./g, "");
+    return m[2] ? `${numero}-${m[2].toUpperCase()}` : numero;
+  };
   const visiveisIndexados = artigos
     .map((artigo, indice) => ({
       artigo: limparPdf
@@ -776,8 +780,13 @@ export function LeisEstudoEsboco({
                             />
                             Inciso cobrado: art. {num},{" "}
                             {incisosDaLei.get(num)!.map((x) => x.rotulo).join(", ")}
+                            {" — evidência: "}
+                            {incisosDaLei.get(num)!.flatMap((x) => x.referencias).join(" · ")}
                           </span>
                         )}
+                        <span className="block text-xs text-muted-foreground">
+                          Evidência: {a.referencias.join(" · ")}
+                        </span>
                       </span>
                       <span className="rounded bg-primary px-1 py-0.5 text-[10px] font-bold text-primary-foreground">TOP 7</span>
                       <span className="text-xs text-muted-foreground">{a.questoes}q em {a.provas} prova(s)</span>
@@ -894,6 +903,19 @@ export function LeisEstudoEsboco({
                     Top 7 desta matéria ainda não contado nesta lei — nada inventado.
                   </span>
                 )}
+                {soTop7 &&
+                  artigos.length > 0 &&
+                  (() => {
+                    const presentes = new Set(artigos.map((a) => numeroDoArtigo(a)));
+                    const faltantes = [...numerosTop7].filter((n) => !presentes.has(n));
+                    return faltantes.length > 0 ? (
+                      <span>
+                        Artigo(s) do Top 7 não localizado(s) no texto integral aberto:{" "}
+                        {faltantes.map((n) => `art. ${n}`).join(", ")} — lacuna nomeada, nada
+                        inventado.
+                      </span>
+                    ) : null;
+                  })()}
               </span>
             </div>
 

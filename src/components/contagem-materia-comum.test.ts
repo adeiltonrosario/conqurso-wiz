@@ -20,7 +20,8 @@ describe("Contagem de artigos com matéria comum junta", () => {
     const fonte = readFileSync("src/components/ConteudoEstudoAtivo.tsx", "utf8");
     expect(fonte).toContain("questoes-cebraspe-agente.json");
     expect(fonte).toContain("questoes-cebraspe-penal.json");
-    expect(fonte).toContain("vistas.has(q.id)");
+    expect(fonte).toContain("vistas.has(chave)");
+    expect(fonte).not.toContain("vistas.has(q.id)");
   });
 
   it("EstudoComoTjSp passa a contagem ao esboço de Leis e ao Top 7 da matéria", () => {
@@ -38,7 +39,7 @@ describe("Contagem de artigos com matéria comum junta", () => {
   it("esboço de Leis conta o Top 7 desta lei no conjunto completo", () => {
     const fonte = readFileSync("src/components/LeisEstudoEsboco.tsx", "utf8");
     expect(fonte).toContain(
-      "artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo)",
+      "artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, leiAtiva.titulo, banca)",
     );
   });
 });

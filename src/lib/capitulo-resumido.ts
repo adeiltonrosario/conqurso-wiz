@@ -16,10 +16,15 @@
  */
 import { fundamentoQuestao } from "./fundamento-questao";
 import { GUIAS_DETALHADOS } from "./guia-top7";
-import { incisosCobradosDoArtigo } from "./incisos-cobrados";
 import {
+  evidenciasIncisosDoArtigo,
+  incisosCobradosDoArtigo,
+  incisosTreinadosVarianteDoArtigo,
+} from "./incisos-cobrados";
+import {
+  artigosExatosDoItem,
+  lacunaArtigosExatosDoItem,
   mesmaLei,
-  numerosDoItem,
   type ItemLeitura,
   type ItemNuncaCobrado,
 } from "./leis-resumidas";
@@ -50,6 +55,8 @@ export type ArtigoCapituloResumido = {
   comentario: string;
   /** Incisos cobrados (★ dourada), ex.: "art. 37, II". */
   incisosCobrados: string[];
+  /** Inciso só de variante construída: sem estrela, separado (seção 19). */
+  incisosTreinadosVariante?: string[] | undefined;
 };
 
 export type QuestaoCapituloResumido = {
@@ -247,14 +254,36 @@ export function montarCapituloResumidoVunesp(entrada: {
     );
 
   const artigos: ArtigoCapituloResumido[] = casados.map((item) => {
+    const exatos = [...artigosExatosDoItem(item)];
     const incisos = [
       ...new Set(
-        [...numerosDoItem(item)].flatMap((n) =>
-          incisosCobradosDoArtigo(item.lei, n).map((inciso) => `art. ${n}, ${inciso}`),
+        exatos.flatMap((n) =>
+          incisosCobradosDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca).map(
+            (inciso) => `art. ${n}, ${inciso}`,
+          ),
+        ),
+      ),
+    ];
+    const variante = [
+      ...new Set(
+        exatos.flatMap((n) =>
+          incisosTreinadosVarianteDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca).map(
+            (inciso) => `art. ${n}, ${inciso}`,
+          ),
+        ),
+      ),
+    ];
+    const evidencias = [
+      ...new Set(
+        exatos.flatMap((n) =>
+          evidenciasIncisosDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca).map(
+            (e) => `${e.rotulo}: ${e.evidencia}`,
+          ),
         ),
       ),
     ];
     const comoCai = GUIAS_DETALHADOS[item.artigo]?.comoCai;
+    const lacuna = lacunaArtigosExatosDoItem(item);
     return {
       referencia: item.artigo,
       // Sem texto transcrito guardado por artigo no acervo VUNESP:
@@ -262,8 +291,14 @@ export function montarCapituloResumidoVunesp(entrada: {
       textoTranscrito: null,
       comentario:
         `${item.resumo} Cobrado ${contagemItem(item)}.` +
+        (exatos.length > 0
+          ? ` Artigos exatos com evidência: ${exatos.map((n) => `art. ${n}`).join(", ")}.`
+          : "") +
+        (lacuna ? ` ${lacuna}` : "") +
+        (evidencias.length > 0 ? ` Evidência do inciso: ${evidencias.join(" · ")}.` : "") +
         (comoCai ? ` Como cai: ${comoCai}` : ""),
       incisosCobrados: incisos,
+      incisosTreinadosVariante: variante,
     };
   });
 
@@ -273,7 +308,7 @@ export function montarCapituloResumidoVunesp(entrada: {
   const baseLegal = (leisDoCapitulo.length > 0 ? leisDoCapitulo : leis).slice(0, 4);
 
   const numerosCasados = new Set(
-    casados.flatMap((item) => [...numerosDoItem(item)].map(String)),
+    casados.flatMap((item) => [...artigosExatosDoItem(item)].map((n) => n.replace(/-.*$/, ""))),
   );
   const questoesDoCapitulo = entrada.questoes.filter((q) => {
     if (norm(q.materia) !== norm(materia)) return false;
@@ -326,7 +361,7 @@ export function montarCapituloResumidoEstudo(entrada: {
     provas: number;
     referencias: string[];
   }[];
-  incisosDaLei: Map<string, { rotulo: string }[]>;
+  incisosDaLei: Map<string, { rotulo: string; referencias?: string[] }[]>;
   leiAtiva: LeiBaseLegal | null;
   questoesDoCapitulo: QuestaoRealParaCapitulo[];
   textosTranscritos?: Record<string, string> | undefined;
@@ -378,7 +413,11 @@ export function montarCapituloResumidoEstudo(entrada: {
           : "") +
         ".",
       incisosCobrados: (entrada.incisosDaLei.get(numero) ?? []).map(
-        (inciso) => `art. ${numero}, ${inciso.rotulo}`,
+        (inciso) =>
+          `art. ${numero}, ${inciso.rotulo}` +
+          (inciso.referencias?.length
+            ? ` (evidência: ${inciso.referencias.join(" · ")})`
+            : ""),
       ),
     };
   });

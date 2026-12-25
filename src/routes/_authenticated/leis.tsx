@@ -46,11 +46,12 @@ import {
 } from "@/lib/edital";
 import {
   agruparMateriasPorParte,
+  artigosExatosDoItem,
   ehTop7,
   itensDaMateria,
+  lacunaArtigosExatosDoItem,
   nuncaCobradosDaMateria,
   numerosDoArtigo,
-  numerosDoItem,
   parteDaMateria,
   PARTES_LEITURA,
   rotulosSecaoLeitura,
@@ -86,7 +87,11 @@ import {
   type QuestaoRealParaCapitulo,
 } from "@/lib/capitulo-resumido";
 import { bancoLocal } from "@/lib/prova-local";
-import { incisosCobradosDoArtigo } from "@/lib/incisos-cobrados";
+import {
+  evidenciasIncisosDoArtigo,
+  incisosCobradosDoArtigo,
+  incisosTreinadosVarianteDoArtigo,
+} from "@/lib/incisos-cobrados";
 import { Star } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/leis")({
@@ -455,22 +460,58 @@ function LeisPage() {
                   : `em ${item.provas} prova(s)`}
                 <SeloClassificacaoTop7 alvo={alvoTop7} />
               </span>
-              {parte === "leis" && item.artigosExatos && item.artigosExatos.length > 0 && (
+              {parte === "leis" && artigosExatosDoItem(item).size > 0 && (
                 <span className="block text-xs text-muted-foreground">
-                  Artigos cobrados: {item.artigosExatos.map((n) => `art. ${n}`).join(", ")}
+                  Artigos exatos com evidência:{" "}
+                  {[...artigosExatosDoItem(item)].map((n) => `art. ${n}`).join(", ")}
+                </span>
+              )}
+              {parte === "leis" && lacunaArtigosExatosDoItem(item) && (
+                <span className="block text-xs text-muted-foreground">
+                  {lacunaArtigosExatosDoItem(item)}
                 </span>
               )}
               {parte === "leis" &&
-                [...numerosDoItem(item)]
-                  .map((n) => ({ n, incisos: incisosCobradosDoArtigo(item.lei, n) }))
-                  .filter((x) => x.incisos.length > 0)
+                [...artigosExatosDoItem(item)]
+                  .map((n) => ({
+                    n,
+                    numero: Number(n.replace(/-.*$/, "")),
+                    incisos: incisosCobradosDoArtigo(
+                      item.lei,
+                      Number(n.replace(/-.*$/, "")),
+                      edital.bancaAtiva ?? "VUNESP",
+                    ),
+                    variante: incisosTreinadosVarianteDoArtigo(
+                      item.lei,
+                      Number(n.replace(/-.*$/, "")),
+                      edital.bancaAtiva ?? "VUNESP",
+                    ),
+                    evidencias: evidenciasIncisosDoArtigo(
+                      item.lei,
+                      Number(n.replace(/-.*$/, "")),
+                      edital.bancaAtiva ?? "VUNESP",
+                    ),
+                  }))
+                  .filter((x) => x.incisos.length > 0 || x.variante.length > 0)
                   .map((x) => (
                     <span key={x.n} className="block text-xs">
-                      <Star
-                        className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
-                        aria-label="Inciso cobrado em prova"
-                      />
-                      Inciso cobrado: art. {x.n}, {x.incisos.join(", ")}
+                      {x.incisos.length > 0 && (
+                        <>
+                          <Star
+                            className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
+                            aria-label="Inciso cobrado em prova"
+                          />
+                          Inciso cobrado: art. {x.n}, {x.incisos.join(", ")}
+                          {x.evidencias.length > 0 &&
+                            ` — evidência: ${x.evidencias.map((e) => `${e.rotulo}: ${e.evidencia}`).join(" · ")}`}
+                        </>
+                      )}
+                      {x.variante.length > 0 && (
+                        <span className="block text-muted-foreground">
+                          Treinado na variante — não caiu na original, sem estrela: art. {x.n},{" "}
+                          {x.variante.join(", ")}
+                        </span>
+                      )}
                     </span>
                   ))}
               <GuiaTop7 item={item} />
@@ -508,7 +549,8 @@ function LeisPage() {
         )}
         {nuncaCobrados.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Estudar do zero — nunca caiu:{" "}
+            Estudar do zero — nunca caiu (faixa sem evidência individual não afirma artigo
+            isolado):{" "}
             <span className="font-semibold text-foreground">
               {nuncaCobrados.map((n) => n.artigo).join("; ")}.
             </span>

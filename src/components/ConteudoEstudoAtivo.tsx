@@ -153,10 +153,16 @@ export function ConteudoEstudoAtivo({ estudo, tela, pathname }: { estudo: Estudo
             import("@/lib/questoes-cebraspe-agente.json"),
             import("@/lib/questoes-cebraspe-penal.json"),
           ]);
+          // Dedupe pela identidade completa, nunca só pelo id: 200
+          // questões Cebraspe não têm id e sumiam da contagem
+          // (433 → 234; o certo é 358 únicas). Questão comum aos dois
+          // cargos conta uma vez; sem id não some (seção 19).
           const vistas = new Set<string>();
-          return [...(agente.default as { id: string }[]), ...(penal.default as { id: string }[])].filter(
-            (q) => (vistas.has(q.id) ? false : (vistas.add(q.id), true)),
-          ) as never;
+          type Q = { prova: string; ano: number; cargo: string; numero: number; materia: string };
+          return [...(agente.default as Q[]), ...(penal.default as Q[])].filter((q) => {
+            const chave = [q.prova, q.ano, q.cargo, q.numero, q.materia].join("|");
+            return vistas.has(chave) ? false : (vistas.add(chave), true);
+          }) as never;
         }}
         treino={<QuestoesCebraspe tipo={ehEstudoPcPeAgente(estudo) ? "agente" : "penal"} estudoId={estudo.id} />}
         hoje={hoje}

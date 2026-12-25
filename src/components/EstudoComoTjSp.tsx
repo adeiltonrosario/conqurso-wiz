@@ -94,6 +94,8 @@ export type MateriaContada = {
 
 export type QuestaoEstudo = {
   id: string;
+  /** Banca de origem comprovada pelo carregador do estudo (seção 19). */
+  banca?: string | undefined;
   prova: string;
   ano: number;
   cargo: string;
@@ -220,8 +222,8 @@ function Top7Materia({
   questoes: QuestaoEstudo[];
   mostrarArtigos: boolean;
 }) {
-  const artigos = mostrarArtigos ? artigosCobradosDaMateria(questoes, materia.materia) : [];
-  const daMateria = questoesDaMateriaContada(questoes, materia.materia);
+  const artigos = mostrarArtigos ? artigosCobradosDaMateria(questoes, materia.materia, banca) : [];
+  const daMateria = questoesDaMateriaContada(questoes, materia.materia, banca);
   const semArtigo = mostrarArtigos
     ? daMateria.filter((q) => rotulosArtigosDaQuestao(q).length === 0).length
     : 0;
@@ -231,22 +233,31 @@ function Top7Materia({
     questoesContadas: a.questoes,
     provas: a.provas ?? 0,
     linhas: gruposAssunto.find((g) => g.posicao === i + 1)?.questoes ?? [],
-    incisos: null as { numero: string; rotulos: string[] } | null,
+    incisos: null as { numero: string; rotulos: string[]; referencias: string[] } | null,
+    referencias: [] as string[],
   }));
   const itensArtigo = artigos.map((a) => {
-    const linhas = questoesDoArtigoCobrado(questoes, materia.materia, a.rotulo);
+    const linhas = questoesDoArtigoCobrado(questoes, materia.materia, a.rotulo, banca);
     const tema = temaDoItem(linhas);
     const numero = a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
     const leiDoRotulo = a.rotulo.split(" — ").slice(1).join(" — ");
     const incisos = numero
-      ? (incisosCobradosDaLei(questoes, materia.materia, leiDoRotulo).get(numero) ?? [])
+      ? (incisosCobradosDaLei(questoes, materia.materia, leiDoRotulo, banca).get(numero) ?? [])
       : [];
     return {
       titulo: tema ? `${tema} (${a.rotulo.replace(/^Art\./, "art.")})` : a.rotulo,
       questoesContadas: a.questoes,
       provas: a.provas,
       linhas,
-      incisos: numero && incisos.length > 0 ? { numero, rotulos: incisos.map((x) => x.rotulo) } : null,
+      incisos:
+        numero && incisos.length > 0
+          ? {
+              numero,
+              rotulos: incisos.map((x) => x.rotulo),
+              referencias: incisos.flatMap((x) => x.referencias),
+            }
+          : null,
+      referencias: a.referencias,
     };
   });
   const itens = mostrarArtigos && itensArtigo.length > 0 ? itensArtigo : itensAssunto;
@@ -295,6 +306,13 @@ function Top7Materia({
                   aria-label="Inciso cobrado em prova"
                 />
                 Inciso cobrado: art. {item.incisos.numero}, {item.incisos.rotulos.join(", ")}
+                {item.incisos.referencias.length > 0 &&
+                  ` — evidência: ${item.incisos.referencias.join(" · ")}`}
+              </span>
+            )}
+            {mostrarArtigos && item.referencias.length > 0 && (
+              <span className="block text-xs text-muted-foreground">
+                Evidência: {item.referencias.join(" · ")}
               </span>
             )}
             <GuiaItemEstudo
@@ -309,6 +327,12 @@ function Top7Materia({
         })}
       </ol>
       {materia.nota && <p className="text-xs text-muted-foreground">{materia.nota}</p>}
+      {mostrarArtigos && (
+        <p className="text-xs text-muted-foreground">
+          Estudar do zero — nunca cobrados: sem lista conferida de artigos nunca cobrados nesta
+          matéria na {banca} — lacuna nomeada, nada inventado nem herdado de outra banca.
+        </p>
+      )}
       {mostrarArtigos && itensArtigo.length === 0 && (
         <p className="text-xs text-muted-foreground">
           Artigo ainda não identificado nas questões contadas desta matéria na {banca} — vale o
@@ -1468,11 +1492,17 @@ export function EstudoComoTjSp({
     let vivo = true;
     // Questão Cebraspe pode vir sem id no acervo: id estável na
     // entrada, para nenhuma tela quebrar nem chave colidir.
+    // Banca de origem comprovada pelo carregador específico deste
+    // estudo (seção 19): questão sem banca gravada recebe a do
+    // carregador; banca divergente já gravada fica e é excluída da
+    // contagem — questão sem banca comprovada não sustenta Top 7.
+    const carimbar = (qs: QuestaoEstudo[]) =>
+      comIdsEstaveisQuestoesEstudo(qs.map((q) => (q.banca ? q : { ...q, banca })));
     carregarQuestoes().then((qs) => {
-      if (vivo) setQuestoes(comIdsEstaveisQuestoesEstudo(qs));
+      if (vivo) setQuestoes(carimbar(qs));
     });
     carregarQuestoesContagem?.().then((qs) => {
-      if (vivo) setQuestoesContagem(comIdsEstaveisQuestoesEstudo(qs));
+      if (vivo) setQuestoesContagem(carimbar(qs));
     });
     return () => {
       vivo = false;

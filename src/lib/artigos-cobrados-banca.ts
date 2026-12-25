@@ -19,6 +19,9 @@
  */
 
 export type QuestaoParaArtigo = {
+  /** Banca de origem comprovada; sem banca, não sustenta Top 7 (seção 19). */
+  banca?: string | undefined;
+  cargo?: string | undefined;
   prova: string;
   ano: number;
   numero: number;
@@ -38,7 +41,21 @@ export type ArtigoCobrado = {
 };
 
 const norm = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** Questão só conta para a banca pedida se a origem for comprovada. */
+function daBanca(q: QuestaoParaArtigo, banca?: string): boolean {
+  if (!banca) return true;
+  return (q.banca ?? "").trim().toUpperCase() === banca.trim().toUpperCase();
+}
+
+/** Referência rastreável da evidência: prova, cargo, questão e gabarito. */
+export function referenciaEvidencia(q: QuestaoParaArtigo): string {
+  const prova = q.prova.includes(String(q.ano)) ? q.prova : `${q.prova} ${q.ano}`;
+  const cargo = q.cargo ? ` · ${q.cargo}` : "";
+  const gab = q.gabarito ? ` · gab. ${q.gabarito}` : "";
+  return `${prova}${cargo} Q${q.numero}${gab}`;
+}
 
 /** Lei do artigo pela sigla citada ou, sem sigla, pela matéria da questão. */
 function leiDoArtigo(sigla: string | undefined, materia: string): string | null {
@@ -83,13 +100,17 @@ export function rotulosArtigosDaQuestao(q: QuestaoParaArtigo): string[] {
   const texto = `${q.assunto ?? ""} ${q.enunciado}`;
   const rotulos: string[] = [];
   for (const m of texto.matchAll(
-    /\bart(?:igo)?\.?\s*(\d{1,4})\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/gi,
+    /\bart(?:igo)?\.?\s*(\d{1,4})(?:\s*-\s*([A-Z]))?\s*[ºo]?(?:\s*,\s*(?:da|do|de)\s+|\s+d[ao]\s+|\s*,\s*|\s+)?(LEP|CPP|CPC|CLT|CF|CP|Código Penal|Constituição(?: Federal)?|Lei (?:nº\s*)?8\.112(?:\/1990)?)?/gi,
   )) {
     const numero = Number(m[1]);
     if (!numero) continue;
-    const lei = leiDoArtigo(m[2], q.materia);
+    // Faixa citada ("arts. 101 a 105", "art. 312 a 317") organiza a
+    // leitura, mas não evidencia artigo individual (seção 19).
+    const depois = texto.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 12);
+    if (/^\s*a\s+\d/.test(depois)) continue;
+    const lei = leiDoArtigo(m[3], q.materia);
     if (!lei) continue;
-    const rotulo = `Art. ${numero} — ${lei}`;
+    const rotulo = `Art. ${numero}${m[2] ? `-${m[2].toUpperCase()}` : ""} — ${lei}`;
     if (!rotulos.includes(rotulo)) rotulos.push(rotulo);
   }
   if (rotulos.length === 0) {
@@ -105,10 +126,14 @@ export function questoesDoArtigoCobrado<T extends QuestaoParaArtigo>(
   questoes: T[],
   materia: string,
   rotulo: string,
+  banca?: string,
 ): T[] {
   const alvo = materiaCanonica(materia);
   return questoes.filter(
-    (q) => materiaCanonica(q.materia) === alvo && rotulosArtigosDaQuestao(q).includes(rotulo),
+    (q) =>
+      daBanca(q, banca) &&
+      materiaCanonica(q.materia) === alvo &&
+      rotulosArtigosDaQuestao(q).includes(rotulo),
   );
 }
 
@@ -116,17 +141,19 @@ export function questoesDoArtigoCobrado<T extends QuestaoParaArtigo>(
 export function questoesDaMateriaContada<T extends QuestaoParaArtigo>(
   questoes: T[],
   materia: string,
+  banca?: string,
 ): T[] {
   const alvo = materiaCanonica(materia);
-  return questoes.filter((q) => materiaCanonica(q.materia) === alvo);
+  return questoes.filter((q) => daBanca(q, banca) && materiaCanonica(q.materia) === alvo);
 }
 
 export function artigosCobradosDaMateria(
   questoes: QuestaoParaArtigo[],
   materia: string,
+  banca?: string,
 ): ArtigoCobrado[] {
   const mapa = new Map<string, { questoes: number; provas: Set<string>; referencias: string[]; numero: number }>();
-  for (const q of questoesDaMateriaContada(questoes, materia)) {
+  for (const q of questoesDaMateriaContada(questoes, materia, banca)) {
     for (const rotulo of rotulosArtigosDaQuestao(q)) {
       const numero = Number(rotulo.match(/Art\. (\d+)/)?.[1] ?? 0);
       const atual = mapa.get(rotulo) ?? {
@@ -137,7 +164,7 @@ export function artigosCobradosDaMateria(
       };
       atual.questoes += 1;
       atual.provas.add(`${q.prova} ${q.ano}`);
-      atual.referencias.push(`${q.prova} ${q.ano} Q${q.numero}`);
+      atual.referencias.push(referenciaEvidencia(q));
       mapa.set(rotulo, atual);
     }
   }
@@ -149,7 +176,7 @@ export function artigosCobradosDaMateria(
       referencias: v.referencias,
       numero: v.numero,
     }))
-    .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas || a.numero - b.numero)
+    .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas || a.numero - b.numero || a.rotulo.localeCompare(b.rotulo))
     .map(({ numero: _numero, ...resto }) => resto);
 }
 
@@ -179,7 +206,17 @@ export function leiCorrespondeTitulo(leiDoRotulo: string, tituloLei: string): bo
   if (lei === "codigo de processo penal") return titulo.includes("codigo de processo penal");
   if (lei === "lei de execucao penal") return titulo.includes("execucao penal");
   const numeroLei = lei.match(/lei (?:nº\s*)?([\d.]+)\/(\d{4})/);
-  if (numeroLei) return titulo.includes(`${numeroLei[1]}/${numeroLei[2]}`);
+  if (numeroLei) {
+    // Título oficial por extenso: "Lei nº 8.112, de 11 de dezembro de
+    // 1990" é a mesma lei de "Lei nº 8.112/1990" — casa número E ano,
+    // sem confundir com outra lei de mesmo artigo (14.133 ≠ 8.112).
+    const numero = numeroLei[1]!.replace(/\./g, "");
+    const tituloSemPonto = titulo.replace(/(\d)\.(\d{3})/g, "$1$2");
+    return (
+      new RegExp(`\\b${numero}\\b`).test(tituloSemPonto) &&
+      tituloSemPonto.includes(numeroLei[2]!)
+    );
+  }
   return titulo.includes(lei);
 }
 
@@ -187,8 +224,9 @@ export function artigosCobradosDaLei(
   questoes: QuestaoParaArtigo[],
   materia: string,
   tituloLei: string,
+  banca?: string,
 ): ArtigoCobrado[] {
-  return artigosCobradosDaMateria(questoes, materia).filter((a) =>
+  return artigosCobradosDaMateria(questoes, materia, banca).filter((a) =>
     leiCorrespondeTitulo(a.rotulo.split(" — ").slice(1).join(" — "), tituloLei),
   );
 }
@@ -199,6 +237,8 @@ export type IncisoCobradoBanca = {
   rotulo: string;
   questoes: number;
   provas: number;
+  /** Evidência rastreável: prova · cargo Qn · gab. X. */
+  referencias: string[];
 };
 
 /**
@@ -214,12 +254,13 @@ export function incisosCobradosDaLei(
   questoes: QuestaoParaArtigo[],
   materia: string,
   tituloLei: string,
+  banca?: string,
 ): Map<string, IncisoCobradoBanca[]> {
   const mapa = new Map<
     string,
-    Map<string, { questoes: number; provas: Set<string> }>
+    Map<string, { questoes: number; provas: Set<string>; referencias: string[] }>
   >();
-  for (const q of questoesDaMateriaContada(questoes, materia)) {
+  for (const q of questoesDaMateriaContada(questoes, materia, banca)) {
     const identificado = artigoDaQuestao(q);
     if (!identificado || /ADCT/i.test(identificado)) continue;
     const m = identificado.match(
@@ -243,9 +284,14 @@ export function incisosCobradosDaLei(
     else if (/^caput$/.test(detalhe)) rotulo = "caput";
     if (!rotulo) continue;
     const porArtigo = mapa.get(m[1]!) ?? new Map();
-    const atual = porArtigo.get(rotulo) ?? { questoes: 0, provas: new Set<string>() };
+    const atual = porArtigo.get(rotulo) ?? {
+      questoes: 0,
+      provas: new Set<string>(),
+      referencias: [],
+    };
     atual.questoes += 1;
     atual.provas.add(`${q.prova} ${q.ano}`);
+    atual.referencias.push(referenciaEvidencia(q));
     porArtigo.set(rotulo, atual);
     mapa.set(m[1]!, porArtigo);
   }
@@ -253,7 +299,7 @@ export function incisosCobradosDaLei(
     [...mapa.entries()].map(([artigo, porRotulo]) => [
       artigo,
       [...porRotulo.entries()]
-        .map(([rotulo, v]) => ({ rotulo, questoes: v.questoes, provas: v.provas.size }))
+        .map(([rotulo, v]) => ({ rotulo, questoes: v.questoes, provas: v.provas.size, referencias: v.referencias }))
         .sort((a, b) => b.questoes - a.questoes || b.provas - a.provas),
     ]),
   );
@@ -288,32 +334,35 @@ function artigoCitadoDaQuestao(q: QuestaoParaArtigo): string | null {
   // Inciso antes do artigo: "inciso XXI do art. 37 da Constituição".
   const antes = texto.match(
     new RegExp(
-      `\\binciso\\s+([IVXLCDM]{1,7})\\b[^.]{0,30}?\\bart(?:igo)?\\.?\\s*(\\d{1,4})\\s*[ºo]?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
+      `\\binciso\\s+([IVXLCDM]{1,7})\\b[^.]{0,30}?\\bart(?:igo)?\\.?\\s*(\\d{1,4})(?:\\s*-\\s*([A-Z]))?\\s*[ºo]?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
       "i",
     ),
   );
   if (antes?.[2]) {
-    const lei = leiDoArtigo(antes[3], q.materia);
-    if (lei) return `art. ${rotuloNumeroArtigo(Number(antes[2]))}, inciso ${antes[1]!.toUpperCase()} — ${lei}`;
+    const lei = leiDoArtigo(antes[4], q.materia);
+    if (lei) return `art. ${rotuloNumeroArtigo(Number(antes[2]))}${antes[3] ? `-${antes[3].toUpperCase()}` : ""}, inciso ${antes[1]!.toUpperCase()} — ${lei}`;
   }
   const m = texto.match(
     new RegExp(
-      `\\bart(?:igo)?\\.?\\s*(\\d{1,4})\\s*[ºo]?(?:\\s*,\\s*(?:inciso\\s+([IVXLCDM]{1,7})\\b|§\\s*(\\d{1,2})\\s*[ºo]?|(par[áa]grafo [úu]nico)|([IVXLCDM]{1,7})\\b))?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
+      `\\bart(?:igo)?\\.?\\s*(\\d{1,4})(?:\\s*-\\s*([A-Z]))?\\s*[ºo]?(?:\\s*,\\s*(?:inciso\\s+([IVXLCDM]{1,7})\\b|§\\s*(\\d{1,2})\\s*[ºo]?|(par[áa]grafo [úu]nico)|([IVXLCDM]{1,7})\\b))?(?:\\s*,\\s*(?:da|do|de)\\s+|\\s+d[ao]\\s+|\\s*,\\s*|\\s+)?${sigla}`,
       "i",
     ),
   );
   if (!m?.[1]) return null;
-  const lei = leiDoArtigo(m[6], q.materia);
+  // Faixa citada não evidencia artigo individual (seção 19).
+  const depois = texto.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 12);
+  if (/^\s*a\s+\d/.test(depois)) return null;
+  const lei = leiDoArtigo(m[7], q.materia);
   if (!lei) return null;
-  const inciso = m[2] ?? m[5];
+  const inciso = m[3] ?? m[6];
   const detalhe = inciso
     ? `, inciso ${inciso.toUpperCase()}`
-    : m[3]
-      ? `, § ${Number(m[3])}º`
-      : m[4]
+    : m[4]
+      ? `, § ${Number(m[4])}º`
+      : m[5]
         ? ", parágrafo único"
         : "";
-  return `art. ${rotuloNumeroArtigo(Number(m[1]))}${detalhe} — ${lei}`;
+  return `art. ${rotuloNumeroArtigo(Number(m[1]))}${m[2] ? `-${m[2].toUpperCase()}` : ""}${detalhe} — ${lei}`;
 }
 
 /**

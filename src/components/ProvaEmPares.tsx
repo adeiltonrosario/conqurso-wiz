@@ -175,8 +175,18 @@ function CartaoVersao({
             <p className="rounded-lg bg-mark-yellow-soft/70 p-2 text-sm">
               <span className="font-semibold">★ Inciso que decide: </span>
               {decide
+                .filter((d) => d.incisos.length > 0)
                 .map((d) => `${d.lei}, ${d.artigo} — ${d.incisos.join(", ")}`)
                 .join(" · ")}
+              {decide.some((d) => d.treinadosVariante.length > 0) && (
+                <span className="block text-muted-foreground">
+                  Treinado na variante — não caiu na original, sem estrela:{" "}
+                  {decide
+                    .filter((d) => d.treinadosVariante.length > 0)
+                    .map((d) => `${d.lei}, ${d.artigo} — ${d.treinadosVariante.join(", ")}`)
+                    .join(" · ")}
+                </span>
+              )}
             </p>
           )}
           {decide.length === 0 && (
@@ -286,7 +296,7 @@ function CartaoPar({
   onResponder: (questao: ParQuestao, versao: ParVersao, letra: string) => void;
   onRepetir: () => void;
 }) {
-  const decide = useMemo(() => incisosQueDecidem(par), [par]);
+  const decide = useMemo(() => incisosQueDecidem(par, deck.banca), [par, deck.banca]);
   const versoesDoPar = par.questoes.flatMap((q) => q.versoes);
   const respondidas = versoesDoPar.filter((v) => respostas[idVersao(deck, par, v)]);
   const acertos = versoesDoPar.filter(

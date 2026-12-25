@@ -240,13 +240,17 @@ describe("deck VUNESP Fase 2", () => {
 });
 
 describe("inciso que decide (★) — decks VUNESP", () => {
-  it("Fase 1, Par 17: CF, art. 5º → LXVIII, LXIX, LXX, LXXIII, LXXVII", () => {
+  it("Fase 1, Par 17: CF art. 5º — estrela só original; LXVIII/LXIX/LXX são variante (seção 19)", () => {
     const par = PARES_FASE1.find((p) => p.id === 17)!;
-    const decide = incisosQueDecidem(par);
+    const decide = incisosQueDecidem(par, "VUNESP");
     const art5 = decide.find((d) => d.artigo.includes("5º"));
-    expect(art5?.incisos).toEqual(
-      expect.arrayContaining(["LXVIII", "LXIX", "LXX", "LXXIII", "LXXVII"]),
+    expect(art5?.incisos).toEqual(expect.arrayContaining(["LXXIII", "LXXVII"]));
+    expect(art5?.incisos).not.toContain("LXVIII");
+    expect(art5?.treinadosVariante).toEqual(
+      expect.arrayContaining(["LXVIII", "LXIX", "LXX, a–b"]),
     );
+    // Outra banca não herda.
+    expect(incisosQueDecidem(par, "Cebraspe")).toEqual([]);
   });
 
   it("Fase 1, Par 41: Lei 10.261/1968, art. 242 → II, VII", () => {
@@ -286,28 +290,12 @@ describe("decksDaBanca", () => {
   });
 });
 
-describe("inciso que decide (★) — deck v4", () => {
-  it("Par 6: Lei 11.370/2009, art. 3º → VIII (indivisibilidade)", () => {
-    const par = PARES_V4.find((p) => p.id === 6)!;
-    const decide = incisosQueDecidem(par);
-    const art3 = decide.find((d) => d.artigo.startsWith("art. 3º"));
-    expect(art3?.incisos).toContain("VIII");
-  });
-
-  it("Par 23: art. 8º → I–IV e art. 19 → V", () => {
-    const par = PARES_V4.find((p) => p.id === 23)!;
-    const decide = incisosQueDecidem(par);
-    const art8 = decide.find((d) => d.artigo.startsWith("art. 8º"));
-    expect(art8?.incisos).toEqual(expect.arrayContaining(["I", "II", "III", "IV"]));
-    const art19 = decide.find((d) => d.artigo.startsWith("art. 19"));
-    expect(art19?.incisos).toContain("V");
-  });
-
-  it("Par 12: CF, art. 226 → § 2º (parágrafo, promoção por negação)", () => {
-    const par = PARES_V4.find((p) => p.id === 12)!;
-    const decide = incisosQueDecidem(par);
-    const art226 = decide.find((d) => d.artigo.includes("226"));
-    expect(art226?.incisos).toContain("§ 2º");
+describe("inciso que decide (★) — deck v4 fora da tela, sem estrela VUNESP", () => {
+  it("Par 6/23/12: dado PC-BA preservado, mas não estrela na VUNESP (seção 19)", () => {
+    for (const id of [6, 23, 12]) {
+      const par = PARES_V4.find((p) => p.id === id)!;
+      expect(incisosQueDecidem(par, "VUNESP")).toEqual([]);
+    }
   });
 
   it("Par 1: Lei 13.303/2016 não tem incisos cobrados — nada inventado", () => {
@@ -319,7 +307,7 @@ describe("inciso que decide (★) — deck v4", () => {
 describe("extrairNumerosArtigo", () => {
   it.each([
     ["art. 3º", [3]],
-    ["arts. 312 a 317", [312, 313, 314, 315, 316, 317]],
+    ["arts. 312 a 317", []], // faixa não evidencia artigo individual
     ["art. 24 (caput, §2º e §3º)", [24]],
     ["art. 121-A (feminicídio)", [121]],
     ["Art. 1º, §2º a §6º", [1]],

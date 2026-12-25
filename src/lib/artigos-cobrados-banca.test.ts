@@ -8,6 +8,8 @@ import {
   rotulosArtigosDaQuestao,
 } from "./artigos-cobrados-banca";
 import questoesTrt from "./questoes-trt.json";
+import questoesAgente from "./questoes-cebraspe-agente.json";
+import questoesPenal from "./questoes-cebraspe-penal.json";
 
 const q = (over: Partial<Parameters<typeof artigosCobradosDaMateria>[0][number]>) => ({
   prova: "SERES/PE",
@@ -273,5 +275,95 @@ describe("incisos cobrados da banca em Leis (FCC, 23/12/2026)", () => {
       "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
     );
     expect(daClt.size).toBe(0);
+  });
+});
+
+describe("seção 19 do PRD — banca comprovada, sufixo, faixa e evidência", () => {
+  it("questão sem banca ou de outra banca não sustenta o Top 7 da banca ativa", () => {
+    const base = q({ materia: "Direito Penal", assunto: "Homicídio (art. 121, CP)" });
+    expect(artigosCobradosDaMateria([base], "Direito Penal", "Cebraspe")).toEqual([]);
+    expect(
+      artigosCobradosDaMateria([{ ...base, banca: "VUNESP" }], "Direito Penal", "Cebraspe"),
+    ).toEqual([]);
+    expect(
+      artigosCobradosDaMateria([{ ...base, banca: "FCC" }], "Direito Penal", "Cebraspe"),
+    ).toEqual([]);
+    const ok = artigosCobradosDaMateria(
+      [{ ...base, banca: "Cebraspe", cargo: "Agente", gabarito: "E" }],
+      "Direito Penal",
+      "Cebraspe",
+    );
+    expect(ok[0]?.rotulo).toBe("Art. 121 — Código Penal");
+    expect(ok[0]?.referencias[0]).toContain("Agente");
+    expect(ok[0]?.referencias[0]).toContain("gab. E");
+  });
+
+  it("citação explícita preserva sufixo: 311-A não vira 311", () => {
+    const questao = q({
+      materia: "Direito Penal",
+      assunto: "Fraude em certame (art. 311-A, CP)",
+      enunciado: "Segundo o art. 311-A do Código Penal, assinale a correta.",
+    });
+    expect(rotulosArtigosDaQuestao(questao)).toEqual(["Art. 311-A — Código Penal"]);
+    expect(artigoDaQuestao(questao)).toContain("311-A");
+  });
+
+  it("faixa citada não evidencia artigo individual", () => {
+    const questao = q({
+      materia: "Direito Penal",
+      assunto: "Crimes contra a Administração (arts. 312 a 317, CP)",
+      enunciado: "Sobre os arts. 312 a 317 do Código Penal, assinale a correta.",
+      alternativas: ["a", "b", "c", "d", "e"],
+      gabarito: "A",
+    });
+    expect(rotulosArtigosDaQuestao(questao)).toEqual([]);
+  });
+
+  it("Lei 8.112 casa o título oficial por extenso e não confunde com a 14.133", () => {
+    const fcc = (questoesTrt as never[]).map((x) => ({ ...(x as object), banca: "FCC" })) as never;
+    const legislacao = artigosCobradosDaLei(
+      fcc,
+      "Legislação",
+      "Lei nº 8.112, de 11 de dezembro de 1990",
+      "FCC",
+    );
+    expect(legislacao).toHaveLength(7);
+    expect(legislacao.map((a) => a.rotulo)).toContain("Art. 143 — Lei nº 8.112/1990");
+    const adm = artigosCobradosDaLei(
+      fcc,
+      "Direito Administrativo",
+      "Estatuto dos Servidores Públicos Federais — Lei nº 8.112/1990",
+      "FCC",
+    );
+    expect(adm[0]).toMatchObject({ rotulo: "Art. 143 — Lei nº 8.112/1990", questoes: 3, provas: 3 });
+    expect(adm[0]?.referencias.join(" ")).toContain("gab.");
+  });
+
+  it("Cebraspe real: dedupe por identidade (358) e art. 121 no Top 7 do CP com evidência", () => {
+    type Q = { prova: string; ano: number; cargo: string; numero: number; materia: string };
+    const vistas = new Set<string>();
+    const juntas = [...(questoesAgente as Q[]), ...(questoesPenal as Q[])]
+      .filter((x) => {
+        const chave = [x.prova, x.ano, x.cargo, x.numero, x.materia].join("|");
+        return vistas.has(chave) ? false : (vistas.add(chave), true);
+      })
+      .map((x) => ({ ...x, banca: "Cebraspe" })) as never;
+    expect(juntas).toHaveLength(358);
+    const cp = artigosCobradosDaLei(
+      juntas,
+      "Direito Penal",
+      "Código Penal — Decreto-Lei nº 2.848/1940",
+      "Cebraspe",
+    );
+    const top7 = cp.slice(0, 7).map((a) => a.rotulo);
+    expect(top7).toContain("Art. 121 — Código Penal");
+    const art121 = cp.find((a) => a.rotulo.startsWith("Art. 121"))!;
+    expect(art121).toMatchObject({ questoes: 2, provas: 2 });
+    expect(art121.referencias).toEqual([
+      "PC PB 2022 · Agente de Investigação Q25 · gab. E",
+      "PC RO 2022 · Agente de Polícia Civil Q69 · gab. E",
+    ]);
+    // Sem banca carimbada, nada sustenta a contagem.
+    expect(artigosCobradosDaMateria(questoesAgente as never, "Direito Penal", "Cebraspe")).toEqual([]);
   });
 });

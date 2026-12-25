@@ -621,6 +621,18 @@ export function numeroArtigo(a: ArtigoIntegral) {
   return n ? Number(n[1]) : NaN;
 }
 
+/**
+ * Referência exata do artigo com sufixo preservado ("311-A" não vira
+ * "311") — chave da marcação/filtro Top 7 pela seção 19 do PRD.
+ * Milhar com ponto ("1.197-B") normaliza para "1197-B".
+ */
+export function referenciaArtigo(a: ArtigoIntegral): string {
+  const m = /art\.?\s*(\d[\d.]*)(?:\s*-\s*([A-Z]))?/i.exec(a.referencia);
+  if (!m) return "";
+  const numero = m[1]!.replace(/\./g, "");
+  return m[2] ? `${numero}-${m[2].toUpperCase()}` : numero;
+}
+
 /** Faixa digitada pelo candidato: "312-327" ou "312". */
 export function lerFaixa(valor: string): [number, number] | null {
   const m = /^\s*(\d+)\s*(?:[-–a]\s*(\d+))?\s*$/i.exec(valor);

@@ -503,7 +503,7 @@ export function questaoDaBancaDoEstudo(
 }
 
 /** Banco só com questões da banca do estudo ativo (sem outra banca). */
-export function filtrarBancoDaBanca<T extends { banca?: string | null }>(
+export function filtrarBancoDaBanca<T extends { banca?: string | null | undefined }>(
   banco: T[],
   bancaEstudo: string,
 ): T[] {
@@ -533,7 +533,7 @@ export type QuestaoProvaEstudo = {
   ano?: number | null;
   cargo?: string | null;
   numero?: number | null;
-  banca?: string | null;
+  banca?: string | null | undefined;
   origem?: string | null;
   gabarito?: string | null;
 };
@@ -947,7 +947,14 @@ export function montarProvaLocal(
     // rótulo, e sinônimo do assunto ("Significação das Palavras")
     // não casava com o nome do Top 7.
     const numeros = numerosDoArtigo(q.artigo ?? q.assunto ?? "");
-    if ([...numeros].some((n) => top7Numeros.has(n))) return true;
+    // Top 7 agora é artigo exato com sufixo ("311-A"); o casamento da
+    // questão compara a base e também a forma com sufixo do texto.
+    const textoArtigo = q.artigo ?? q.assunto ?? "";
+    const comSufixo = [...textoArtigo.matchAll(/art\.?\s*(\d+)\s*-\s*([A-Z])/gi)].map(
+      (m) => `${m[1]}-${m[2]!.toUpperCase()}`,
+    );
+    if (comSufixo.some((n) => top7Numeros.has(n))) return true;
+    if ([...numeros].some((n) => top7Numeros.has(String(n)))) return true;
     if (!q.assunto) return false;
     const assunto = chave(assuntoCanonico(q.materia, q.assunto) ?? q.assunto);
     return top7Rotulos.some((r) => casaRotulo(assunto, r));

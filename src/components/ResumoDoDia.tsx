@@ -136,8 +136,21 @@ export function ResumoDoDia({
                   <p className="mt-2 rounded-lg bg-mark-yellow-soft/70 p-2 text-sm">
                     <span className="font-semibold">★ Inciso que decide: </span>
                     {decide
+                      .filter((d) => d.incisos.length > 0)
                       .map((d) => `${d.lei}, ${d.artigo} — ${d.incisos.join(", ")}`)
                       .join(" · ")}
+                    {decide.some((d) => d.treinadosVariante.length > 0) && (
+                      <span className="block text-muted-foreground">
+                        Treinado na variante — não caiu na original, sem estrela:{" "}
+                        {decide
+                          .filter((d) => d.treinadosVariante.length > 0)
+                          .map(
+                            (d) =>
+                              `${d.lei}, ${d.artigo} — ${d.treinadosVariante.join(", ")}`,
+                          )
+                          .join(" · ")}
+                      </span>
+                    )}
                   </p>
                 )}
                 {certas.length > 0 && (

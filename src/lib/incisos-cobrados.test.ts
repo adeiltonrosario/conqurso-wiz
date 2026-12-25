@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  contarClassificacaoIncisosVunesp,
   contarIncisosCobrados,
+  evidenciasIncisosDoArtigo,
   incisosCobradosDoArtigo,
   incisosCobradosPorParagrafo,
+  incisosTreinadosVarianteDoArtigo,
   paragrafosCobradosDoArtigo,
   resolverLeiIncisos,
   temIncisosCobrados,
@@ -17,27 +20,34 @@ const ESTATUTO_SP = "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos C
 const PCD = "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("soma 90 incisos distintos cobrados (o Resumo do arquivo diz 103 — ver divergência no cabeçalho do módulo; o número não foi forçado)", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 90, artigos: 39, leis: 11 });
+  it("seção 19: só 24 incisos com estrela (original VUNESP); variante e sem evidência ficam separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 24, artigos: 14, leis: 6 });
+    expect(contarClassificacaoIncisosVunesp()).toEqual({
+      mantidosOriginal: 24,
+      treinadosVariante: 14,
+      semEvidenciaVunesp: 28,
+      paragrafosSemEvidenciaVunesp: 2,
+      preservadosOutraBanca: 24,
+    });
   });
 
-  it("conta por lei: CF 28, CP 11, CPC 4, CPP 12, LEP 3, ECA 6, 8.429 6, 10.261 4, 11.370 14, 12.209 1, 13.146 1", () => {
+  it("conta por lei só a original VUNESP; lei de outra banca não vaza", () => {
     const porLei = (lei: string) => {
       let total = 0;
       for (let n = 1; n <= 1100; n++) total += incisosCobradosDoArtigo(lei, n).length;
       return total;
     };
-    expect(porLei(CF)).toBe(28);
-    expect(porLei(CP)).toBe(11);
-    expect(porLei(CPC)).toBe(4);
-    expect(porLei(CPP)).toBe(12);
-    expect(porLei("Lei 7.210/1984")).toBe(3);
-    expect(porLei("Lei 8.069/1990")).toBe(6);
-    expect(porLei(IMPROBIDADE)).toBe(6);
+    expect(porLei(CF)).toBe(11);
+    expect(porLei(CP)).toBe(1);
+    expect(porLei(CPC)).toBe(3);
+    expect(porLei(CPP)).toBe(2);
+    expect(porLei("Lei 7.210/1984")).toBe(0);
+    expect(porLei("Lei 8.069/1990")).toBe(0);
+    expect(porLei(IMPROBIDADE)).toBe(3);
     expect(porLei(ESTATUTO_SP)).toBe(4);
-    expect(porLei("Lei 11.370/2009")).toBe(14);
-    expect(porLei("Lei 12.209/2011")).toBe(1);
-    expect(porLei(PCD)).toBe(1);
+    expect(porLei("Lei 11.370/2009")).toBe(0);
+    expect(porLei("Lei 12.209/2011")).toBe(0);
+    expect(porLei(PCD)).toBe(0);
   });
 
   it("nenhum rótulo de inciso se repete dentro do mesmo artigo", () => {
@@ -52,20 +62,24 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
 });
 
 describe("incisosCobradosDoArtigo — amostras", () => {
-  it("CF art. 5º: os 11 remédios e garantias cobrados", () => {
-    expect(incisosCobradosDoArtigo(CF, 5)).toEqual([
+  it("CF art. 5º: estrela só na original; variante separada sem estrela", () => {
+    expect(incisosCobradosDoArtigo(CF, 5)).toEqual(["XI", "LXIV", "LXXIII", "LXXVII"]);
+    expect(incisosTreinadosVarianteDoArtigo(CF, 5)).toEqual([
       "X",
-      "XI",
-      "XXXVIII",
+      "XXXVIII, a–c",
       "XLV",
-      "XLVII",
-      "LXIV",
+      "XLVII, c",
       "LXVIII",
       "LXIX",
-      "LXX",
-      "LXXIII",
-      "LXXVII",
+      "LXX, a–b",
     ]);
+    expect(evidenciasIncisosDoArtigo(CF, 5)[0]).toEqual({
+      rotulo: "XI",
+      evidencia: "Escrevente 2025 Q31, gab. E",
+    });
+    // Outra banca não herda a estrela VUNESP.
+    expect(incisosCobradosDoArtigo(CF, 5, "Cebraspe")).toEqual([]);
+    expect(incisosCobradosDoArtigo(CF, 5, "FCC")).toEqual([]);
   });
 
   it("CP art. 312: só caput nas questões — nenhum inciso cobrado", () => {
@@ -73,8 +87,8 @@ describe("incisosCobradosDoArtigo — amostras", () => {
     expect(temIncisosCobrados(CP, 312)).toBe(false);
   });
 
-  it("Lei 8.429/1992 art. 11: VI e VII", () => {
-    expect(incisosCobradosDoArtigo(IMPROBIDADE, 11)).toEqual(["VI", "VII"]);
+  it("Lei 8.429/1992 art. 11: só VI na original VUNESP (VII era PC-BA)", () => {
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 11)).toEqual(["VI"]);
   });
 
   it("Lei 10.261/1968 art. 242: II e VII", () => {
@@ -86,26 +100,19 @@ describe("incisosCobradosDoArtigo — amostras", () => {
     expect(temIncisosCobrados(CPP, 252)).toBe(false);
   });
 
-  it("Lei 11.370/2009 art. 3º: VIII cobrado por negação", () => {
-    expect(incisosCobradosDoArtigo("Lei 11.370/2009", 3)).toEqual(["VIII"]);
+  it("Lei 11.370/2009 é de outra banca: preservada, fora da tela VUNESP", () => {
+    expect(incisosCobradosDoArtigo("Lei 11.370/2009", 3)).toEqual([]);
   });
 
   it("incisos pendurados em parágrafo carregam o parágrafo no rótulo", () => {
-    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "II, b", "§ 3º, IV", "§ 3º, V", "§ 3º, VII", "§ 4º, I"]);
-    expect(incisosCobradosDoArtigo(CPP, 394)).toEqual(["§ 1º, I", "§ 1º, II"]);
-    expect(incisosCobradosDoArtigo(CP, 129)).toEqual(["§ 1º, IV", "§ 2º, I", "§ 2º, IV"]);
+    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "§ 3º, IV", "§ 3º, V"]);
+    expect(incisosTreinadosVarianteDoArtigo(CF, 12)).toEqual(["II, b", "§ 4º, I"]);
+    expect(incisosCobradosDoArtigo(CPP, 394)).toEqual(["§ 1º, II"]);
+    expect(incisosTreinadosVarianteDoArtigo(CPP, 394)).toEqual(["§ 1º, I"]);
+    expect(incisosCobradosDoArtigo(CP, 129)).toEqual([]);
     expect(incisosCobradosDoArtigo(ESTATUTO_SP, 75)).toEqual(["§ 2º, I", "§ 2º, II"]);
-    expect(incisosCobradosDoArtigo(CF, 194)).toEqual(["parágrafo único, I"]);
-    expect(incisosCobradosDoArtigo("Lei 11.370/2009", 90)).toEqual([
-      "I, a",
-      "II",
-      "III",
-      "IV",
-      "V",
-      "VI",
-      "XXIII",
-      "XXVI",
-    ]);
+    expect(incisosCobradosDoArtigo(CF, 194)).toEqual([]);
+    expect(incisosCobradosDoArtigo("Lei 11.370/2009", 90)).toEqual([]);
   });
 });
 
@@ -177,29 +184,31 @@ describe("incisosCobradosDoArtigo — casos negativos (só em distrator NÃO ent
 });
 
 describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promoções por negação", () => {
-  it("CPP art. 394, § 1º, I: cobrado (gabarito no Par 35) mesmo aparecendo como distrator no Par 33", () => {
-    expect(incisosCobradosDoArtigo(CPP, 394)).toContain("§ 1º, I");
+  it("CPP art. 394, § 1º, I: só variante — sem estrela; § 1º, II original mantém", () => {
+    expect(incisosCobradosDoArtigo(CPP, 394)).not.toContain("§ 1º, I");
+    expect(incisosTreinadosVarianteDoArtigo(CPP, 394)).toContain("§ 1º, I");
+    expect(incisosCobradosDoArtigo(CPP, 394)).toContain("§ 1º, II");
   });
 
-  it("Lei 13.146 art. 9º, VII: cobrado (só consta como cobrado no corpo do arquivo)", () => {
-    expect(incisosCobradosDoArtigo(PCD, 9)).toEqual(["VII"]);
+  it("Lei 13.146 art. 9º, VII: sem evidência VUNESP suficiente — sem estrela", () => {
+    expect(incisosCobradosDoArtigo(PCD, 9)).toEqual([]);
   });
 
-  it("CF art. 226, § 2º e CP art. 24, § 2º: parágrafos cobrados por negação, fora da contagem de incisos", () => {
+  it("CF art. 226, § 2º e CP art. 24, § 2º: evidência só PC-BA — sem estrela VUNESP", () => {
     expect(incisosCobradosDoArtigo(CF, 226)).toEqual([]);
-    expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual(["§ 2º"]);
-    expect(contarIncisosCobrados().incisos).toBe(90);
+    expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
+    expect(contarIncisosCobrados().incisos).toBe(24);
   });
 });
 
 describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos", () => {
   it("aceita o nome do cabeçalho do PDF (baseLegal do LeiIntegral) e a forma curta", () => {
     expect(incisosCobradosDoArtigo("CONSTITUIÇÃO FEDERAL", 5)).toEqual(incisosCobradosDoArtigo(CF, 5));
-    expect(incisosCobradosDoArtigo("CÓDIGO PENAL", 296)).toEqual(["I", "II", "§ 1º, II"]);
-    expect(incisosCobradosDoArtigo("CÓDIGO DE PROCESSO PENAL", 394)).toEqual(["§ 1º, I", "§ 1º, II"]);
-    expect(incisosCobradosDoArtigo("LEI Nº 8.429/1992", 11)).toEqual(["VI", "VII"]);
+    expect(incisosCobradosDoArtigo("CÓDIGO PENAL", 296)).toEqual(["§ 1º, II"]);
+    expect(incisosCobradosDoArtigo("CÓDIGO DE PROCESSO PENAL", 394)).toEqual(["§ 1º, II"]);
+    expect(incisosCobradosDoArtigo("LEI Nº 8.429/1992", 11)).toEqual(["VI"]);
     expect(incisosCobradosDoArtigo("Lei nº 11.370/2009", 90)).toEqual(incisosCobradosDoArtigo("Lei 11.370/2009", 90));
     expect(resolverLeiIncisos("  constituição federal de 1988 ")).toBe(CF);
     expect(resolverLeiIncisos("Lei Orgânica da Polícia Civil do Estado da Bahia")).toBe("Lei 11.370/2009");
@@ -207,7 +216,7 @@ describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos
 
   it("não confunde Código Penal com Código de Processo Penal", () => {
     expect(incisosCobradosDoArtigo("CÓDIGO PENAL", 6)).toEqual([]);
-    expect(incisosCobradosDoArtigo("CÓDIGO DE PROCESSO PENAL", 6)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo("CÓDIGO DE PROCESSO PENAL", 6)).toEqual([]);
   });
 
   it("lei ou artigo desconhecido devolve [] (nada a estrelar, sem improvisar)", () => {
@@ -226,19 +235,19 @@ describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos
 });
 
 describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () => {
-  it("CF art. 5º: marca X, XI e XXXVIII; XII fica sem estrela", () => {
+  it("CF art. 5º: marca só XI (original); X e XXXVIII são variante, sem estrela", () => {
     expect(
       incisosCobradosPorParagrafo(CF, 5, ["X - texto", "XI - texto", "XII - texto", "XXXVIII - texto"]),
-    ).toEqual([true, true, false, true]);
+    ).toEqual([false, true, false, false]);
   });
 
-  it("CPP art. 394: o § 1º sozinho não ganha estrela; ganham os incisos I e II dele", () => {
+  it("CPP art. 394: § 1º sozinho e inciso I (variante) sem estrela; II original com", () => {
     expect(
       incisosCobradosPorParagrafo(CPP, 394, ["§ 1º - texto", "I - texto", "II - texto", "III - texto"]),
-    ).toEqual([false, true, true, false]);
+    ).toEqual([false, false, true, false]);
   });
 
-  it("Lei 11.370 art. 90: o inciso I sozinho não ganha estrela; ganha a alínea a dele (e os incisos II e III)", () => {
+  it("Lei 11.370 (outra banca): nada ganha estrela na VUNESP", () => {
     expect(
       incisosCobradosPorParagrafo("Lei 11.370/2009", 90, [
         "I - texto",
@@ -247,10 +256,10 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
         "II - texto",
         "III - texto",
       ]),
-    ).toEqual([false, true, false, true, true]);
+    ).toEqual([false, false, false, false, false]);
   });
 
-  it("CF art. 12: alíneas cobradas I, c e II, b; as demais alíneas ficam sem estrela", () => {
+  it("CF art. 12: I, c original com estrela; II, b variante sem", () => {
     expect(
       incisosCobradosPorParagrafo(CF, 12, [
         "I - texto",
@@ -261,26 +270,26 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
         "a) texto",
         "b) texto",
       ]),
-    ).toEqual([false, false, false, true, false, false, true]);
+    ).toEqual([false, false, false, true, false, false, false]);
   });
 
-  it("CF art. 194: inciso I do parágrafo único ganha estrela; o parágrafo único sozinho não", () => {
+  it("CF art. 194: evidência só PC-BA — sem estrela VUNESP", () => {
     expect(
       incisosCobradosPorParagrafo(CF, 194, ["Parágrafo único - texto", "I - texto", "II - texto"]),
-    ).toEqual([false, true, false]);
+    ).toEqual([false, false, false]);
   });
 
-  it("CF art. 226, § 2º: parágrafo nu cobrado por negação ganha estrela", () => {
+  it("CF art. 226, § 2º: sem evidência VUNESP — sem estrela", () => {
     expect(incisosCobradosPorParagrafo(CF, 226, ["§ 1º - texto", "§ 2º - texto"])).toEqual([
       false,
-      true,
+      false,
     ]);
   });
 
   it("texto de continuação sem marcador nunca ganha estrela", () => {
     expect(
       incisosCobradosPorParagrafo(IMPROBIDADE, 11, ["VI - texto", "texto corrido", "VII - texto"]),
-    ).toEqual([true, false, true]);
+    ).toEqual([true, false, false]);
   });
 
   it("artigo sem inciso cobrado ou lei desconhecida: tudo falso", () => {

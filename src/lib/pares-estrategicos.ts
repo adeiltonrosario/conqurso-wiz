@@ -15,6 +15,7 @@
 import type { Questao } from "./ai.functions";
 import {
   incisosCobradosDoArtigo,
+  incisosTreinadosVarianteDoArtigo,
   paragrafosCobradosDoArtigo,
   resolverLeiIncisos,
 } from "./incisos-cobrados";
@@ -222,21 +223,25 @@ const ABREVIACAO_LEI: Record<string, string> = {
 };
 
 /**
- * Números de artigo de um cabeçalho de leitura ("art. 3º" → [3];
- * "arts. 312 a 317" → [312..317]; "art. 24 (caput, §2º e §3º)" → [24]).
- * Sufixos ("313-A") colapsam para o número base, como no módulo de
- * incisos — hoje nenhum artigo com sufixo tem inciso cobrado.
+ * Artigos EXATOS de um cabeçalho de leitura ("art. 3º" → [3];
+ * "arts. 307 e 308" → [307, 308]). Faixa ("arts. 312 a 317") NÃO
+ * expande: faixa organiza a leitura, mas não evidencia artigo
+ * individual nem gera estrela de inciso (seção 19 do PRD).
  */
 export function extrairNumerosArtigo(artigo: string): number[] {
-  const base = /arts?\.?\s*(\d+)/i.exec(artigo);
-  if (!base) return [];
-  const inicio = Number(base[1]);
-  const fim = /arts?\.?\s*\d+\s*(?:a|–|-)\s*(\d+)/i.exec(artigo);
-  if (!fim) return [inicio];
-  const ultimo = Number(fim[1]);
-  if (ultimo <= inicio || ultimo - inicio > 30) return [inicio];
+  const m = /\barts?\.?\s*(.+)$/i.exec(artigo);
+  if (!m) return [];
+  let corpo = m[1] ?? "";
+  const paren = corpo.indexOf(" (");
+  if (paren >= 0) corpo = corpo.slice(0, paren);
   const numeros: number[] = [];
-  for (let n = inicio; n <= ultimo; n += 1) numeros.push(n);
+  for (const segmento of corpo.split(/,|\s+e\s+/)) {
+    const seg = segmento.trim();
+    if (!seg || seg.startsWith("§")) continue;
+    if (/^\d+\s*(?:a|–|-)\s*\d+/.test(seg)) continue; // faixa não evidencia
+    const unico = /^(\d+)/.exec(seg);
+    if (unico) numeros.push(Number(unico[1]));
+  }
   return numeros;
 }
 
@@ -245,8 +250,10 @@ export type IncisoQueDecide = {
   lei: string;
   /** Artigo como está no arquivo. */
   artigo: string;
-  /** Rótulos cobrados ("VIII", "I", "§ 2º"...). */
+  /** Rótulos cobrados na original ("VIII", "I", "§ 2º"...) — estrela. */
   incisos: string[];
+  /** Só de variante construída: separado, sem estrela (seção 19). */
+  treinadosVariante: string[];
 };
 
 /**
@@ -255,28 +262,37 @@ export type IncisoQueDecide = {
  * artigo. Lei sem entrada no módulo (ex.: 13.303/2016, 14.133/2021) ou
  * cabeçalho temático (sem artigo) devolve nada — nunca se improvisa.
  */
-export function incisosQueDecidem(par: ParEstrategico): IncisoQueDecide[] {
+export function incisosQueDecidem(
+  par: ParEstrategico,
+  banca = "VUNESP",
+): IncisoQueDecide[] {
   const porArtigo = new Map<string, IncisoQueDecide>();
   for (const bloco of par.leitura) {
     const lei = ABREVIACAO_LEI[bloco.lei] ?? bloco.lei;
     if (!resolverLeiIncisos(lei)) continue;
     for (const numero of extrairNumerosArtigo(bloco.artigo)) {
       const incisos = [
-        ...incisosCobradosDoArtigo(lei, numero),
-        ...paragrafosCobradosDoArtigo(lei, numero),
+        ...incisosCobradosDoArtigo(lei, numero, banca),
+        ...paragrafosCobradosDoArtigo(lei, numero, banca),
       ];
-      if (incisos.length === 0) continue;
+      const variante = incisosTreinadosVarianteDoArtigo(lei, numero, banca);
+      if (incisos.length === 0 && variante.length === 0) continue;
       const chave = `${bloco.lei}|${bloco.artigo}`;
       const existente = porArtigo.get(chave);
       if (existente) {
         for (const inciso of incisos) {
           if (!existente.incisos.includes(inciso)) existente.incisos.push(inciso);
         }
+        for (const inciso of variante) {
+          if (!existente.treinadosVariante.includes(inciso))
+            existente.treinadosVariante.push(inciso);
+        }
       } else {
         porArtigo.set(chave, {
           lei: bloco.lei,
           artigo: bloco.artigo,
           incisos: [...incisos],
+          treinadosVariante: [...variante],
         });
       }
     }
