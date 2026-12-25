@@ -14,7 +14,7 @@ import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { ExplicacaoEspacada } from "@/components/ExplicacaoEspacada";
-import { modoHoje } from "@/lib/estudo-ativo";
+import { bancaDosEstudos, modoHoje, nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { useEstudos } from "@/lib/plano-edital";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
@@ -96,7 +96,8 @@ function RevisaoPage() {
   const bancaFiltro = filtro === "todas" || filtro === null ? null : filtro;
   const bancas = useMemo(() => {
     const lista = bancasDoHistorico(historico);
-    if (banca && !lista.includes(banca)) lista.push(banca);
+    const ativa = nomeBancaCanonico(banca);
+    if (ativa && bancaDosEstudos(ativa) && !lista.includes(ativa)) lista.push(ativa);
     return lista;
   }, [historico, banca]);
   const outrasBancas = bancas.filter((b) => b !== bancaFiltro);

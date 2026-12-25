@@ -1,5 +1,5 @@
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
-import { nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
+import { filtrarBancasDosEstudos, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
 
 /**
  * Filtro do concurso em estudo (banca → cargo). As opções vêm só das matérias
@@ -7,7 +7,7 @@ import { nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo
  */
 export function FiltroConcurso({ compacto = false }: { compacto?: boolean }) {
   const { edital, definirFiltro } = useEdital();
-  const bancas = nomesUnicos(bancasComMaterias(edital).map(nomeBancaCanonico));
+  const bancas = filtrarBancasDosEstudos(bancasComMaterias(edital));
   const bancaAtiva = edital.bancaAtiva ?? "";
   const cargoAtivo = edital.cargoAtivo ?? "";
   const cargos = nomesUnicos(cargosDaBanca(edital, bancaAtiva));

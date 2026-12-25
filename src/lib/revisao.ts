@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Questao } from "./ai.functions";
+import { filtrarBancasDosEstudos } from "./estudo-ativo";
 
 /**
  * Repetição espaçada (algoritmo SM-2 simplificado, adaptado para concursos).
@@ -156,14 +157,12 @@ export function bancaDoCard(card: CardRevisao): string {
   return (card.questao.banca ?? "").trim() || "Sem banca";
 }
 
-/** Bancas presentes no histórico, na ordem em que aparecem. */
+/** Bancas dos estudos presentes no histórico (25/12/2026: questão solta de
+ * outra banca no acervo, ex. FUNDATEC, não vira filtro de estudo). */
 export function bancasDoHistorico(historico: HistoricoRevisao): string[] {
-  const vistas: string[] = [];
-  for (const card of Object.values(historico.cards)) {
-    const banca = bancaDoCard(card);
-    if (!vistas.includes(banca)) vistas.push(banca);
-  }
-  return vistas;
+  return filtrarBancasDosEstudos(
+    Object.values(historico.cards).map((card) => bancaDoCard(card)),
+  );
 }
 
 function daBanca(card: CardRevisao, banca?: string | null): boolean {

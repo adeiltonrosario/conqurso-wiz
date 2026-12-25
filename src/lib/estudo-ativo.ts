@@ -25,6 +25,19 @@ export function nomeBancaCanonico(banca: string | null | undefined): string {
   return (banca ?? "").trim();
 }
 
+/** Bancas dos estudos dele (25/12/2026): filtro de bancas só mostra estas,
+ * nunca banca de questão solta do acervo (ex.: FUNDATEC do Caderno Muse 2). */
+export const BANCAS_DOS_ESTUDOS = ["VUNESP", "Cebraspe", "FCC"] as const;
+
+export function bancaDosEstudos(banca: string | null | undefined): boolean {
+  return (BANCAS_DOS_ESTUDOS as readonly string[]).includes(nomeBancaCanonico(banca));
+}
+
+/** Só as bancas dos estudos, com nome canônico e sem repetir. */
+export function filtrarBancasDosEstudos(nomes: (string | null | undefined)[]): string[] {
+  return nomesUnicos(nomes.map(nomeBancaCanonico).filter((b) => bancaDosEstudos(b)));
+}
+
 /**
  * Nomes únicos sem duplicar por caixa/acento (19/12/2026: seletor
  * mostrava "AGENTE DE POLÍCIA" e "Agente de Polícia" como dois cargos,

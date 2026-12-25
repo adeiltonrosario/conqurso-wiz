@@ -32,7 +32,8 @@ import { FavoritosPainel } from "@/components/Favoritos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BANCAS, contextoDoAcervo, ehAnexoDeLei, nomeLimpo, useAcervo } from "@/lib/acervo";
+import { contextoDoAcervo, ehAnexoDeLei, nomeLimpo, useAcervo } from "@/lib/acervo";
+import { BANCAS_DOS_ESTUDOS, nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { useBancaPrevista } from "@/lib/trilha";
 import {
   contextoDoEdital,
@@ -204,7 +205,7 @@ function LeisPage() {
   const diaHoje = planoDia(hojeIso());
   const [bancaSel, setBancaSel] = useState("");
   const banca = bancaSel || bancaTrilha;
-  const opcoesBanca = BANCAS.includes(banca) ? BANCAS : [banca, ...BANCAS];
+  const opcoesBanca: readonly string[] = BANCAS_DOS_ESTUDOS;
   const [capitulo, setCapitulo] = useState("");
   const [topicos, setTopicos] = useState<string[]>([]);
   const [resumo, setResumo] = useState<LeiResumida | null>(null);
@@ -669,7 +670,7 @@ function LeisPage() {
             <Label htmlFor="banca-lei">Banca</Label>
             <select
               id="banca-lei"
-              value={banca}
+              value={opcoesBanca.includes(nomeBancaCanonico(banca)) ? nomeBancaCanonico(banca) : ""}
               onChange={(e) => setBancaSel(e.target.value)}
               className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
             >

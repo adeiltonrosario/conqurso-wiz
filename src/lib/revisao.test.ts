@@ -63,8 +63,9 @@ describe("filtro por concurso (banca)", () => {
     expect(bancaDoCard(card("x", "  ", "M"))).toBe("Sem banca");
   });
 
-  it("bancasDoHistorico lista as bancas presentes, sem repetir", () => {
-    expect(bancasDoHistorico(h)).toEqual(["AOCP", "VUNESP", "Sem banca"]);
+  it("bancasDoHistorico só lista bancas dos estudos, sem repetir", () => {
+    // AOCP e "Sem banca" são questão solta do acervo: não viram filtro.
+    expect(bancasDoHistorico(h)).toEqual(["VUNESP"]);
   });
 
   it("filaDeHoje só traz os vencidos da banca pedida; sem filtro traz todos", () => {

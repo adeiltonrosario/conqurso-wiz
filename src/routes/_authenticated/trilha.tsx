@@ -24,7 +24,7 @@ import { ResponderHoje } from "@/components/ResponderHoje";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
-import { bancaCombina, modoHoje, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
+import { bancaCombina, filtrarBancasDosEstudos, modoHoje, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
 import { dataProvaIso, useEstudos } from "@/lib/plano-edital";
 import {
   cargoPlanoDoCargoAtivo,
@@ -170,9 +170,10 @@ function Pagina() {
   const bancaSel = edital.bancaAtiva ?? "";
   // Seletor ligado aos estudos salvos (19/12/2026): banca/cargo de
   // Meus editais entram nas opções e comandam a tela Hoje inteira.
-  const BANCAS_EDITAL = nomesUnicos(
-    [...bancasComMaterias(edital), ...estudos.map((e) => e.banca ?? "")].map(nomeBancaCanonico),
-  );
+  const BANCAS_EDITAL = filtrarBancasDosEstudos([
+    ...bancasComMaterias(edital),
+    ...estudos.map((e) => e.banca ?? ""),
+  ]);
   const CARGOS = nomesUnicos([
     ...cargosDaBanca(edital, bancaSel),
     ...estudos.filter((e) => bancaSel && bancaCombina(e.banca, bancaSel)).map((e) => e.cargo.nome),
