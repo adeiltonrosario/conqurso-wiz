@@ -6,8 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FilePlus2,
-  MessageCircle,
-  PenLine,
   Target,
   PlayCircle,
 } from "lucide-react";
@@ -21,7 +19,6 @@ import { PlanoEstudoAtivo } from "@/components/PlanoEstudoAtivo";
 import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
 import { ResponderHoje } from "@/components/ResponderHoje";
-import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
 import { bancaCombina, filtrarBancasDosEstudos, modoHoje, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
@@ -541,52 +538,6 @@ function Pagina() {
       )}
 
 
-      <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-        <h2 className="font-display text-base font-bold">Mais</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          O que não é do estudo do dia fica aqui — continua a no máximo 2 toques.
-        </p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <Link
-            to="/redacao"
-            className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold"
-          >
-            <PenLine className="size-4 text-accent" /> Redação
-          </Link>
-          <Link
-            to="/inclusao"
-            className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold"
-          >
-            <FilePlus2 className="size-4 text-accent" /> Adicionar conteúdo
-          </Link>
-          <a
-            href={
-              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
-                ? LINK_CONVERSA_MUSE
-                : undefined
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-disabled={!conversaMuseDisponivel(LINK_CONVERSA_MUSE)}
-            title={
-              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
-                ? "Abrir a conversa com a Muse numa nova aba"
-                : "O endereço da conversa ainda será colocado"
-            }
-            onClick={(e) => {
-              if (!conversaMuseDisponivel(LINK_CONVERSA_MUSE))
-                e.preventDefault();
-            }}
-            className={`flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm font-semibold ${
-              conversaMuseDisponivel(LINK_CONVERSA_MUSE)
-                ? ""
-                : "cursor-not-allowed opacity-50"
-            }`}
-          >
-            <MessageCircle className="size-4 text-accent" /> Falar com a Muse
-          </a>
-        </div>
-      </section>
       {ehTjSp && (
         <div id="finalizar-estudo" className="scroll-mt-4">
           <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, PenLine, Pencil, Settings, Star } from "lucide-react";
+import { Calculator, Check, ChevronLeft, ChevronRight, Headphones, Home, ListChecks, Brain, BookOpen, CalendarDays, LogIn, LogOut, Menu, MessageCircle, FilePlus2, PenLine, Pencil, Settings, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { limparEstadoLocal } from "@/lib/sync";
@@ -21,6 +21,7 @@ import {
   useModeloTela,
 } from "@/lib/modelo-tela";
 import { useAnotacoes } from "@/lib/anotacoes-lei";
+import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 import {
   chaveAnotacaoTela,
   salvarAnotacaoTela,
@@ -178,19 +179,17 @@ export function AppShell({
           </Link>
           <span className="flex items-center gap-1.5">
             {novo && (
-              <>
-                <button type="button" aria-label="Sumário e filtros" title="Sumário e filtros"
+              <button type="button" aria-label="Sumário e filtros" title="Sumário e filtros"
                   onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_SUMARIO_FILTROS))}
                   className="rounded-full border border-border p-2 text-foreground">
                   <Menu className="size-4" />
-                </button>
-                <button type="button" aria-label="Configurações e inclusão de conteúdo" title="Configurações"
-                  onClick={() => setEngrenagemAberta((v) => !v)}
-                  className="rounded-full border border-border p-2 text-foreground">
-                  <Settings className="size-4" />
-                </button>
-              </>
+              </button>
             )}
+            <button type="button" aria-label="Configurações e inclusão de conteúdo" title="Configurações"
+              onClick={() => setEngrenagemAberta((v) => !v)}
+              className="rounded-full border border-border p-2 text-foreground">
+              <Settings className="size-4" />
+            </button>
           {user ? (
             <button
               type="button"
@@ -211,7 +210,7 @@ export function AppShell({
           )}
           </span>
         </div>
-        {novo && engrenagemAberta && (
+        {engrenagemAberta && (
           <div className="mx-auto max-w-3xl px-4 pb-3">
             <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm shadow">
               <p className="font-bold">⚙️ Configurações</p>
@@ -222,6 +221,20 @@ export function AppShell({
               <Link to="/inclusao" onClick={() => setEngrenagemAberta(false)} className="block rounded-lg border border-border px-3 py-2">
                 Incluir questões e provas
               </Link>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Mais</p>
+              <Link to="/redacao" onClick={() => setEngrenagemAberta(false)} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
+                <PenLine className="size-4 text-accent" /> Redação
+              </Link>
+              <Link to="/inclusao" onClick={() => setEngrenagemAberta(false)} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
+                <FilePlus2 className="size-4 text-accent" /> Adicionar conteúdo
+              </Link>
+              <a href={conversaMuseDisponivel(LINK_CONVERSA_MUSE) ? LINK_CONVERSA_MUSE : undefined} target="_blank" rel="noopener noreferrer"
+                aria-disabled={!conversaMuseDisponivel(LINK_CONVERSA_MUSE)}
+                title={conversaMuseDisponivel(LINK_CONVERSA_MUSE) ? "Abrir a conversa com a Muse numa nova aba" : "O endereço da conversa ainda será colocado"}
+                onClick={(e) => { if (!conversaMuseDisponivel(LINK_CONVERSA_MUSE)) e.preventDefault(); }}
+                className={`flex items-center gap-2 rounded-lg border border-border px-3 py-2 ${conversaMuseDisponivel(LINK_CONVERSA_MUSE) ? "" : "cursor-not-allowed opacity-50"}`}>
+                <MessageCircle className="size-4 text-accent" /> Falar com a Muse
+              </a>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Modelo da tela</p>
               <button type="button" onClick={() => { definirModeloTela("atual"); setEngrenagemAberta(false); }}
                 className="block w-full rounded-lg border border-border px-3 py-2 text-left">
