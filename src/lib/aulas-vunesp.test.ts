@@ -7,10 +7,12 @@ import {
   AULA_CRASE,
   AULA_GRAMATICA_5_TEMAS,
   AULA_IMPROBIDADE_ARTS_9_E_11,
+  AULA_MATEMATICA_TECELA_CONCEITO_PURO,
   AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
   AULA_MORFOLOGIA,
   AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_PAR1_INTERPRETACAO,
+  AULA_REVISAO_CRASE_E_REGENCIA,
   AULA_SEQUENCIA_LOGICA_APROFUNDADA,
   AULA_SIGNIFICACAO_CONTEXTUAL,
   AULA_SINTAXE,
@@ -24,8 +26,8 @@ import { planoDia } from "./plano-vunesp";
 import { PARES_FASE1 } from "./vunesp-fase1";
 
 describe("aulas-vunesp — amostra", () => {
-  it("há treze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026, a de Sequência Lógica, a da tecelã e a de Conectivos Pares 7 e 8", () => {
-    expect(AULAS_VUNESP).toHaveLength(13);
+  it("há quinze aulas: a amostra, a de gramática, as 8 do lote de 11/12/2026, a de Sequência Lógica, a da tecelã, a de Conectivos Pares 7 e 8, a Revisão de crase e regência e a Tecelã conceito puro", () => {
+    expect(AULAS_VUNESP).toHaveLength(15);
     const aula = AULAS_VUNESP[0]!;
     expect(aula.deck).toBe("fase1");
     expect(aula.parId).toBe(1);
@@ -255,9 +257,9 @@ describe("aulas-vunesp — gramática, 5 temas (aprovada 09/12/2026)", () => {
   });
 
   it("aulaPrimeiro: a de gramática nos dias de gramática sem aula específica; a amostra nos demais", () => {
-    // 21/12 continua da gramática; 25/12 ganhou a aula de Sintaxe no lote.
+    // 21/12 continua da gramática; 25/12 é a Revisão de crase e regência (aprovada em 24/12/2026).
     expect(aulaPrimeiro(planoDia("2026-12-21")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
-    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
+    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_REVISAO_CRASE_E_REGENCIA.id);
     expect(aulaPrimeiro(planoDia("2026-12-14")!)?.id).toBe(AULAS_VUNESP[0]!.id);
     expect(aulaPrimeiro(planoDia("2026-12-15")!)?.id).toBe(AULA_SIGNIFICACAO_CONTEXTUAL.id);
   });
@@ -348,7 +350,7 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
       AULA_CONCORDANCIA_NOMINAL_APROFUNDADA.id,
     );
     expect(aulaEspecificaDoDia(planoDia("2026-12-24")!)?.id).toBe(AULA_MORFOLOGIA.id);
-    expect(aulaEspecificaDoDia(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
+    expect(aulaEspecificaDoDia(planoDia("2026-12-25")!)?.id).toBe(AULA_REVISAO_CRASE_E_REGENCIA.id);
     expect(aulaEspecificaDoDia(planoDia("2026-12-26")!)?.id).toBe(AULA_CONCORDANCIA.id);
     // Semana 7 (Raciocínio Lógico): Sequência lógica aprofundada em 25/01/2027.
     expect(aulaEspecificaDoDia(planoDia("2027-01-25")!)?.id).toBe(
@@ -364,14 +366,14 @@ describe("aulas-vunesp — lote de 11/12/2026 (8 aulas com áudio da Ária)", ()
   });
 
   it("aulaPrimeiro: específica vence gramática e Par; gramática mantém 21 e 22/12", () => {
-    // Semana 2: 21 e 22/12 gramática; 23 aprofundada; 24 Morfologia; 25 Sintaxe; 26 Concordância.
+    // Semana 2: 21 e 22/12 gramática; 23 aprofundada; 24 Morfologia; 25 Revisão de crase e regência; 26 Concordância.
     expect(aulaPrimeiro(planoDia("2026-12-21")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
     expect(aulaPrimeiro(planoDia("2026-12-22")!)?.id).toBe(AULA_GRAMATICA_5_TEMAS.id);
     expect(aulaPrimeiro(planoDia("2026-12-23")!)?.id).toBe(
       AULA_CONCORDANCIA_NOMINAL_APROFUNDADA.id,
     );
     expect(aulaPrimeiro(planoDia("2026-12-24")!)?.id).toBe(AULA_MORFOLOGIA.id);
-    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_SINTAXE.id);
+    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(AULA_REVISAO_CRASE_E_REGENCIA.id);
     expect(aulaPrimeiro(planoDia("2026-12-26")!)?.id).toBe(AULA_CONCORDANCIA.id);
     // Semana 0 e 1: Improbidade, Crase, Significação, Noções Gerais.
     expect(aulaPrimeiro(planoDia("2026-12-11")!)?.id).toBe(AULA_IMPROBIDADE_ARTS_9_E_11.id);
@@ -433,5 +435,53 @@ describe("aula da tecelã — Matemática, regra de três", () => {
       AULA_MATEMATICA_TECELA_REGRA_DE_TRES.id,
     );
     expect(AULA_MATEMATICA_TECELA_REGRA_DE_TRES.fraseGravar).toContain("receita, ritmo e pergunta");
+  });
+});
+
+describe("aula Revisão de crase e regência (aprovada em 24/12/2026)", () => {
+  it("está na biblioteca, áudio único nas duas vozes, ligada a 25/12/2026", () => {
+    expect(AULAS_VUNESP).toContain(AULA_REVISAO_CRASE_E_REGENCIA);
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.materia).toBe("Língua Portuguesa");
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.audio).toBe(
+      "/aulas/aula-revisao-crase-e-regencia-vozes-ijireh-e-aria.mp3",
+    );
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.duracaoAudio).toBe("6min24s");
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.vozes).toHaveLength(1);
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.vozes[0]!.rotulo).toBe("IJirêh e Aria");
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.vozes[0]!.audio).toBe(
+      AULA_REVISAO_CRASE_E_REGENCIA.audio,
+    );
+    expect(aulaEspecificaDoDia(planoDia("2026-12-25")!)?.id).toBe(
+      AULA_REVISAO_CRASE_E_REGENCIA.id,
+    );
+    expect(aulaPrimeiro(planoDia("2026-12-25")!)?.id).toBe(
+      AULA_REVISAO_CRASE_E_REGENCIA.id,
+    );
+    // Sintaxe continua na biblioteca (lista do fone), só saiu do dia 25/12.
+    expect(AULAS_VUNESP).toContain(AULA_SINTAXE);
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.fraseGravar).toContain(
+      "Julgue a regência primeiro",
+    );
+    expect(AULA_REVISAO_CRASE_E_REGENCIA.base.length).toBeGreaterThan(0);
+  });
+});
+
+describe("aula Tecelã — conceito puro de fração (modelo do dono, 25/12/2026)", () => {
+  it("está na biblioteca, Matemática, áudio único Aria 5min55s, sem dia próprio", () => {
+    expect(AULAS_VUNESP).toContain(AULA_MATEMATICA_TECELA_CONCEITO_PURO);
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.materia).toBe("Matemática");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.assunto).toBe("Tecelã — conceito puro de fração");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.audio).toBe(
+      "/aulas/matematica-tecela-conceito-puro-fracao-voz-aria.mp3",
+    );
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.duracaoAudio).toBe("5min55s");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.vozes).toHaveLength(1);
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.vozes[0]!.id).toBe("aria");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.conceito).toContain("simplifique");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.conceito).toContain("7/12");
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.base).toHaveLength(3);
+    expect(AULA_MATEMATICA_TECELA_CONCEITO_PURO.fraseGravar).toContain(
+      "partes somam o inteiro",
+    );
   });
 });

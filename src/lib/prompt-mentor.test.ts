@@ -6,6 +6,7 @@ import {
   PROMPT_AULA_APROFUNDADA,
   PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_MATEMATICA_CONCEITO_PURO,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
@@ -185,6 +186,20 @@ describe("PROMPT_MATEMATICA_TECELA", () => {
     expect(PROMPT_MATEMATICA_TECELA).toContain("receita conhecida");
     expect(PROMPT_MATEMATICA_TECELA).toContain("Fração é novelo cortado");
     expect(PROMPT_MATEMATICA_TECELA).toContain("quem gastou mais ou menos");
+  });
+});
+
+describe("PROMPT_MATEMATICA_CONCEITO_PURO", () => {
+  it("é o modelo conceito puro do dono: simplificar, inteiro em fração e o que falta", () => {
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("conceito puro de fração");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("simplifique, dividindo cima e baixo pelo mesmo número");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("Diga a simplificação em voz alta");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("Vírgula não é barra");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("Razão compara parte com parte (7/5)");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("fração do total compara parte com inteiro (7/12)");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("o que falta para chegar ao inteiro");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("partes somam o inteiro");
+    expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("Não cite meu nome");
   });
 });
 

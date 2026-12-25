@@ -1884,6 +1884,90 @@ export const AULA_CONECTIVOS_E_IDEIA_CENTRAL: AulaVunesp = {
   fraseGravar: "Mesmo valor, na ordem. Detalhe não é tese. Sete liga, oito resume.",
 };
 
+/**
+ * Aula de Revisão de crase e regência — Semana 2 de Língua
+ * Portuguesa, estudo de 25/12/2026 (revisão de crase e regência,
+ * sem juntar com o sábado). Aprovada pelo dono em 24/12/2026, já
+ * nas regras dele: áudio começa com "Olá, vamos conversar
+ * sobre...", sem citar o nome dele, demonstrando como a banca
+ * troca e induz ao erro e finalizando com uma situação
+ * hipotética. Áudio único nas duas vozes (IJirêh e Aria),
+ * 6min24s, em `public/aulas/` (upload web do GitHub, como os
+ * demais). Substitui a de Sintaxe em 25/12 (dia da revisão);
+ * Sintaxe continua na biblioteca e na lista do fone.
+ */
+export const AULA_REVISAO_CRASE_E_REGENCIA: AulaVunesp = {
+  id: "aula-revisao-crase-e-regencia",
+  deck: "fase1",
+  parId: 0,
+  materia: "Língua Portuguesa",
+  assunto: "Revisão de crase e regência",
+  audio: "/aulas/aula-revisao-crase-e-regencia-vozes-ijireh-e-aria.mp3",
+  duracaoAudio: "6min24s",
+  vozes: [{ id: "palhaco", rotulo: "IJirêh e Aria", audio: "/aulas/aula-revisao-crase-e-regencia-vozes-ijireh-e-aria.mp3", duracaoAudio: "6min24s" }],
+  conceito: "Revisão pelo erro, sem assunto novo: rever os erros, refazer as questões erradas, praticar questões de Língua Portuguesa e gravar as frases. Na contagem das provas reais, a crase apareceu 17 vezes em 15 provas, muitas vezes mascarada pela regência. Por isso, quem decide primeiro a regência enxerga a crase depois. As duas perguntas da crase, na ordem: primeiro, quem manda na frase pede a preposição a? Segundo, a palavra seguinte é feminina e vem com artigo definido? Só com os dois sim é que o a vira à, com crase. Faltou um sim, fica só a, sem acento.",
+  diaADia: "Pense numa corrida: antes de aceitar, confere-se o endereço e o destino. Na crase é igual — primeiro quem manda, depois a palavra seguinte. Erro um, crase proibida: antes de palavra masculina, de artigo indefinido, de pronome pessoal, de verbo no infinitivo e de numeral, não há crase (devido a um sistema; inspiração a milhões de pessoas; recorrer a provocações, sem artigo definido). Erro dois, crase obrigatória que passou despercebida: recorrer à ajuda, agradou à personagem, em relação às redes sociais, às pessoas, à histórica concentração, à criação, às agressões. Erro três, a regência mascarando a crase: a crase certinha e a alternativa caindo pela preposição errada. Erro quatro, a sequência de lacunas: à qual e às quais estão certos, mas uma só lacuna proibida, como à um, derruba a sequência toda.",
+  tabela: [
+    { comando: "Há crase ou não?", procure: "Quem manda pede a? A palavra seguinte é feminina com artigo definido?", certa: "Dois sim: à, com crase", elimine: "Faltou um sim e a alternativa põe crase mesmo assim" },
+    { comando: "Crase proibida", procure: "Masculino, artigo indefinido, pronome pessoal, infinitivo ou numeral depois", certa: "Só a, sem acento: devido a um sistema, a milhões, a ela", elimine: "À um, à ela, à ele — sempre errados" },
+    { comando: "É aquele / aquela / aquilo?", procure: "Troque por este: ficou a este?", certa: "Àquele / àquela / àquilo, com crase", elimine: "Aquele sem crase quando o verbo pede a; ou crase quando não pede (vi aquele filme)" },
+    { comando: "Regência mascarando a crase", procure: "A preposição que a palavra pede: necessidade de, apta a, aspiração a, cioso de, proficiência em, alertar alguém de que, recorrer a, agradar a, anseiar por, prescindir de, reiterar direto", certa: "A preposição certa, com a crase julgada depois", elimine: "Preposição trocada com a crase bonita — cai do mesmo jeito" },
+    { comando: "Regência verbal", procure: "A lista: anseiar por, esquecer-se de, onde é lugar e aonde é destino, apresentado a alguém, fazê-lo tornar-se realidade", certa: "Anseia por, esquece de, aonde é destino, apresentado a, fazê-lo", elimine: "Anseia a; fazer ele; fazê-lo torná-lo" },
+    { comando: "Sequência de lacunas", procure: "Lacuna por lacuna, sem pular nenhuma", certa: "Todas certas, na ordem", elimine: "Uma lacuna errada derruba a alternativa inteira" },
+  ],
+  pegadinha: "Troca da banca nesta revisão: ela troca um elemento só. Troca um a por à numa lacuna só. Troca a preposição certa por outra, deixando a crase certa. Ou esconde o erro no pronome, como em fazer ele, ou em fazê-lo torná-lo. A frase parece bonita, mas um erro só derruba a alternativa inteira. Descoberta rápida: julgue a regência primeiro, lacuna por lacuna, e diga a peladinha em voz alta — onde deveria ter olhado? Na regência, na palavra seguinte, ou na lacuna que foi pulada? Quem nomeia o erro não repete o erro.",
+  verificacao: "Diga as duas perguntas da crase, o teste do aquele e a lista da regência verbal.",
+  respostaVerificacao: "Quem manda pede a? A palavra seguinte é feminina com artigo definido? Dois sim, tem crase. A este vira àquele; só este fica aquele. E a lista: anseia por, esquece de, aonde é destino, apresentado a, fazê-lo.",
+  base: [
+    { questao: "Q02 — lacunas a/à", prova: "VUNESP 2025 Q02", gabarito: "B", troca: "Lacunas a/à — \"à qual … a milhões de pessoas … às\": uma lacuna errada derruba a sequência." },
+    { questao: "Q24 — crase mascarada em regência", prova: "VUNESP 2024 (reaplicação) Q24", gabarito: "B", troca: "Regência mascarada — \"cioso da atuação\": julgar pela regência, não pelo som." },
+    { questao: "Q12 — crase e regência", prova: "VUNESP 2024, Assistente Q12", gabarito: "E", troca: "Crase mascarada em regência: a preposição decide antes da crase." },
+  ],
+  fraseGravar: "Julgue a regência primeiro, lacuna por lacuna. A crase certa não salva a regência errada.",
+  fonte: FONTE_CELSO_CUNHA,
+};
+
+
+/**
+ * Aula de Matemática — conceito puro: o inteiro em fração
+ * (modelo do dono, 25/12/2026, com o ajuste dele de falar para
+ * simplificar). A Dona Maria ensina a filha Lúcia a enxergar o
+ * tecido inteiro antes de contar fio por fio: a banca arma
+ * cálculo longo para gastar 3–4 minutos; pelo conceito simples
+ * em fração — achar o inteiro primeiro e o que falta para
+ * chegar nele — fecha em ~1 minuto. Áudio da Aria, 5min55s,
+ * sem citar o nome dele. Aula de biblioteca (sem dia próprio
+ * no plano; nenhum dia trocou de assunto por ela).
+ */
+export const AULA_MATEMATICA_TECELA_CONCEITO_PURO: AulaVunesp = {
+  id: "aula-matematica-tecela-conceito-puro",
+  deck: "fase2",
+  parId: 0,
+  materia: "Matemática",
+  assunto: "Tecelã — conceito puro de fração",
+  audio: "/aulas/matematica-tecela-conceito-puro-fracao-voz-aria.mp3",
+  duracaoAudio: "5min55s",
+  vozes: [{ id: "aria", rotulo: "Aria", audio: "/aulas/matematica-tecela-conceito-puro-fracao-voz-aria.mp3", duracaoAudio: "5min55s" }],
+  conceito: "Conceito puro: ache o inteiro em fração primeiro e pergunte o que falta para chegar nele. Passo 1: transforme a razão em fração e simplifique, dividindo cima e baixo pelo mesmo número — 1,4 = 14/10, simplifica ÷2, vira 7/5. Vírgula não é barra: 1/4 = 0,25, diferente de 1,4. Razão compara parte com parte (7/5); fração do total compara parte com inteiro (7/12). Passo 2: ache o inteiro somando as partes da razão (7 + 5 = 12) e escreva cada parte como fração do total (7/12 e 5/12), conferindo se somam o inteiro. Passo 3: o que falta é o inteiro menos a parte que tenho; a diferença entre as partes é 7/12 − 5/12 = 2/12 do total. Passo 4: mexa só no que a questão mandou. Passo 5: responda só o que a pergunta pede.",
+  diaADia: "Dona Maria, tecelã, mostra a Lúcia o tecido inteiro antes de contar fio por fio: quem enxerga o inteiro não se perde nas partes. Exemplo real 1 — VUNESP AL-SP 2022: empresa com 420 funcionários, razão homens/mulheres 1,4; dispensa 20 homens e contrata mulheres até a razão ser 1. Inteiro 12/12, diferença 2/12 de 420 = 70 homens a mais; dispensa 20, a diferença cai para 50; contrata 50 mulheres; aumento = 50 − 20 = 30. Exemplo real 2 — FGV SEFAZ-BA 2022: para cada homem, duas mulheres (homens 1/3, mulheres 2/3) e medicina igual a enfermagem (metade e metade); 20 mulheres na medicina e 8 homens na enfermagem: mulheres da enfermagem = 28. Exemplo real 3 — FCC SEDU-ES 2022: grupo A com 12 rapazes e 6 moças, grupo B com 18 moças; rapazes são 12 de 36 = 1/3 do total, então em cada grupo rapazes são 1/3 e moças 2/3; em B, 18 moças são 2/3 de 27, rapazes 9: transfere 9.",
+  tabela: [
+    { comando: "Passo 1 — razão vira fração e simplifica", procure: "Decimal ou razão dada; simplificar dividindo cima e baixo pelo mesmo número", certa: "1,4 = 14/10 → simplifica ÷2 → 7/5", elimine: "Ler 1,4 como 1/4 — vírgula não é barra (1/4 = 0,25)" },
+    { comando: "Passo 2 — o inteiro", procure: "Soma das partes da razão", certa: "7 + 5 = 12; homens 7/12, mulheres 5/12 do total", elimine: "Usar o denominador da razão como se fosse o total" },
+    { comando: "Passo 3 — o que falta", procure: "Inteiro − parte que tenho; diferença entre as partes", certa: "7/12 − 5/12 = 2/12 do total (70 nos 420)", elimine: "Montar sistema sem olhar a diferença" },
+    { comando: "Passo 4 — mexer só no que mandou", procure: "Dispensa, contratação ou transferência pedida", certa: "Dispensa 20: diferença 70 → 50; contrata 50", elimine: "Mudar quantidade que a questão não mandou mudar" },
+    { comando: "Passo 5 — a pergunta manda", procure: "O que o comando pede no final: contratar, aumentar ou transferir", certa: "Aumento = 50 − 20 = 30", elimine: "Responder contratadas (50) quando perguntou o aumento" },
+  ],
+  pegadinha: "Onde a banca troca um elemento: vírgula por barra (1,4 lido como 1/4), contratar por aumentar (50 contratadas, aumento 30), parte pelo total (denominador da razão no lugar do inteiro) e razão parte×parte (7/5) confundida com fração parte×inteiro (7/12). Descoberta rápida: simplifique em voz alta, some as partes até fechar o inteiro, olhe a diferença e só então responda o que a pergunta pede. Situação hipotética do fecho: tecido cortado em 12 partes iguais, 7 de uma cor e 5 de outra; tira-se um pedaço da cor maior e costura-se da menor até igualar — quem viu o inteiro, a diferença e a pergunta fecha em um minuto.",
+  verificacao: "Razão de 1,4: o inteiro tem quantas partes? E por que o aumento não é o número de contratadas?",
+  respostaVerificacao: "1,4 = 14/10, simplifica ÷2 e vira 7/5; o inteiro tem 7 + 5 = 12 partes (homens 7/12, mulheres 5/12). O aumento desconta quem saiu: contrata 50, dispensa 20, aumenta 30.",
+  base: [
+    { questao: "Empresa de 420 funcionários, razão 1,4", prova: "VUNESP 2022, AL-SP, Analista Legislativo", gabarito: "aumento de 30 funcionários", troca: "1,4 lido como 1/4; contratar 50 confundido com aumentar 30." },
+    { questao: "Profissionais de saúde, medicina e enfermagem", prova: "FGV 2022, SEFAZ-BA, Agente de Tributos Estaduais", gabarito: "28 mulheres na enfermagem (letra C)", troca: "aplicar 1 homem para 2 mulheres dentro de cada área, em vez de no grupo inteiro." },
+    { questao: "Grupos A e B de Dona Paula", prova: "FCC 2022, SEDU-ES, Agente de Suporte Educacional", gabarito: "transferir 9 rapazes", troca: "proporção de rapazes no grupo (1/3 do total) confundida com razão rapazes/moças." },
+  ],
+  fraseGravar: "Razão vira fração, partes somam o inteiro, diferença mostra o que falta, e a pergunta manda na última conta.",
+};
+
 export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_PAR1_INTERPRETACAO,
   AULA_GRAMATICA_5_TEMAS,
@@ -1891,6 +1975,7 @@ export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_CRASE,
   AULA_SIGNIFICACAO_CONTEXTUAL,
   AULA_CONECTIVOS_E_IDEIA_CENTRAL,
+  AULA_REVISAO_CRASE_E_REGENCIA,
   AULA_NOCOES_GERAIS_INTERPRETACAO,
   AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
   AULA_MORFOLOGIA,
@@ -1898,6 +1983,7 @@ export const AULAS_VUNESP: AulaVunesp[] = [
   AULA_CONCORDANCIA,
   AULA_SEQUENCIA_LOGICA_APROFUNDADA,
   AULA_MATEMATICA_TECELA_REGRA_DE_TRES,
+  AULA_MATEMATICA_TECELA_CONCEITO_PURO,
 ];
 
 export function aulaDoPar(deck: DeckPlano, parId: number): AulaVunesp | undefined {
@@ -1933,8 +2019,8 @@ export function aulaGramaticaDoDia(dia: DiaPlano): AulaVunesp | undefined {
  * Improbidade 11/12, Crase 12/12, Significação 15–16/12, Conectivos e ideia central 17/12 (Pares 7 e 8),
  * Noções Gerais 18/12 (revisão da Semana 1), Concordância nominal
  * aprofundada 23/12 (Pares 13 e 14 — o Par 14 é Concordância),
- * Morfologia 24/12 (Par 16), Sintaxe 25/12 (revisão "Crase e
- * regência"), Concordância 26/12 (revisão da Semana 2) e Sequência
+ * Morfologia 24/12 (Par 16), Revisão de crase e regência 25/12
+ * (aprovada em 24/12/2026; Sintaxe continua na biblioteca), Concordância 26/12 (revisão da Semana 2) e Sequência
  * lógica aprofundada 25/01/2027 (Semana 7 — Raciocínio Lógico,
  * aprovada em 11/12/2026).
  */
@@ -1947,7 +2033,7 @@ const AULA_POR_DATA: Record<string, AulaVunesp> = {
   "2026-12-18": AULA_NOCOES_GERAIS_INTERPRETACAO,
   "2026-12-23": AULA_CONCORDANCIA_NOMINAL_APROFUNDADA,
   "2026-12-24": AULA_MORFOLOGIA,
-  "2026-12-25": AULA_SINTAXE,
+  "2026-12-25": AULA_REVISAO_CRASE_E_REGENCIA,
   "2026-12-26": AULA_CONCORDANCIA,
   "2027-01-25": AULA_SEQUENCIA_LOGICA_APROFUNDADA,
   "2027-02-03": AULA_MATEMATICA_TECELA_REGRA_DE_TRES,

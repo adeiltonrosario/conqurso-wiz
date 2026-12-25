@@ -33,6 +33,7 @@ import {
   PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
+  PROMPT_MATEMATICA_CONCEITO_PURO,
   PROMPT_MATEMATICA_TECELA,
   PROMPT_MENTOR,
   PRD_PADRAO_UNICO,
@@ -231,7 +232,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -246,7 +247,7 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha") {
     setModeloPrompt(modelo);
     setPromptModelo(
       modelo === "aprofundada"
@@ -255,9 +256,11 @@ function AnalisePage() {
           ? PROMPT_LEGISLACAO_INTERNA
           : modelo === "matematica-tecela"
             ? PROMPT_MATEMATICA_TECELA
-            : modelo === "matematica-razao-proporcao"
-              ? PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES
-              : modelo === "direito-linha-por-linha"
+            : modelo === "matematica-conceito-puro"
+              ? PROMPT_MATEMATICA_CONCEITO_PURO
+              : modelo === "matematica-razao-proporcao"
+                ? PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES
+                : modelo === "direito-linha-por-linha"
                 ? PROMPT_DIREITO_LINHA_POR_LINHA
                 : PROMPT_MENTOR,
     );
@@ -273,7 +276,9 @@ function AnalisePage() {
           ? "matematica-razao-proporcao"
           : hash === "#prompt-tecela"
             ? "matematica-tecela"
-            : null;
+            : hash === "#prompt-conceito-puro"
+              ? "matematica-conceito-puro"
+              : null;
     if (modelo) trocarModeloPrompt(modelo);
     if (hash.startsWith("#prompt")) {
       document.getElementById("prompt-para-ia")?.scrollIntoView({ behavior: "smooth" });
@@ -392,7 +397,7 @@ function AnalisePage() {
             id="modelo-prompt-select"
             value={modeloPrompt}
             onChange={(e) =>
-              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-razao-proporcao" | "direito-linha-por-linha")
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha")
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
@@ -403,6 +408,9 @@ function AnalisePage() {
             </option>
             <option value="matematica-tecela">
               Prompt de Matemática — a tecelã ensina (regra de três e frações)
+            </option>
+            <option value="matematica-conceito-puro">
+              Prompt de Matemática — conceito puro: o inteiro em fração
             </option>
             <option value="matematica-razao-proporcao">
               Prompt de Matemática — linha por linha (razão/proporção e porcentagem reversa)
@@ -422,6 +430,9 @@ function AnalisePage() {
           </button>
           <button type="button" onClick={() => trocarModeloPrompt("matematica-tecela")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
             Prompt da tecelã
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("matematica-conceito-puro")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt conceito puro — inteiro em fração
           </button>
           <button type="button" onClick={() => trocarModeloPrompt("mentor")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
             Prompt do mentor
