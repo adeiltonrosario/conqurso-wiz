@@ -913,3 +913,82 @@ describe("três partes da tela Leis: Leis, Áreas básicas e Redação (14/12/20
     expect(grupos.leis).toEqual(["Direito Penal"]);
   });
 });
+
+describe("Lei 9.099/1995 — filtro Top 7 exato por matéria (classificação 25/12/2026)", () => {
+  it("Processual Civil: filtro da 9.099 = exatamente {3, 8, 9, 12, 13, 16, 19}", () => {
+    for (const nome of [
+      "Lei nº 9.099/1995 (JEC)",
+      "Lei nº 9.099/1995",
+      "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+      "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
+    ]) {
+      const { top7, cobrados } = artigosCobradosDaMateriaNaLei("Direito Processual Civil", nome);
+      expect([...top7].sort((a, b) => Number(a) - Number(b))).toEqual([
+        "3",
+        "8",
+        "9",
+        "12",
+        "13",
+        "16",
+        "19",
+      ]);
+      expect([...cobrados].sort((a, b) => Number(a) - Number(b))).toEqual([
+        "3",
+        "8",
+        "9",
+        "12",
+        "13",
+        "16",
+        "19",
+      ]);
+      for (const fora of ["14", "30", "32", "48"]) expect(top7.has(fora)).toBe(false);
+    }
+  });
+
+  it("Processual Penal: filtro da 9.099 = exatamente {60, 66, 74, 82, 89}, sem inventar 6º/7º", () => {
+    const { top7 } = artigosCobradosDaMateriaNaLei(
+      "Direito Processual Penal",
+      "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+    );
+    expect([...top7].sort((a, b) => Number(a) - Number(b))).toEqual([
+      "60",
+      "66",
+      "74",
+      "82",
+      "89",
+    ]);
+    for (const fora of ["61", "62", "63", "69", "76", "83", "88"]) {
+      expect(top7.has(fora)).toBe(false);
+    }
+  });
+
+  it("CPC e CPP não recebem artigo da 9.099, e a 9.099 não recebe artigo do código", () => {
+    const cpc = artigosCobradosDaMateriaNaLei(
+      "Direito Processual Civil",
+      "Código de Processo Civil (Lei 13.105/2015)",
+    );
+    for (const n of ["3", "8", "9", "12", "13", "16", "19"]) expect(cpc.top7.has(n)).toBe(false);
+    const cpp = artigosCobradosDaMateriaNaLei(
+      "Direito Processual Penal",
+      "Código de Processo Penal (DL 3.689/1941)",
+    );
+    for (const n of ["60", "66", "74", "82", "89"]) expect(cpp.top7.has(n)).toBe(false);
+    // E a faixa do código não entra na lei aberta 9.099.
+    const jec = artigosCobradosDaMateriaNaLei("Direito Processual Civil", "Lei nº 9.099/1995");
+    for (const n of ["144", "212", "300", "311", "382", "1026"]) {
+      expect(jec.top7.has(n)).toBe(false);
+    }
+  });
+
+  it("resumo do JECrim não promete o art. 76 e exemplo do JEC traz a letra/ressalva de 2018", () => {
+    const jecrim = itensDaMateria("Direito Processual Penal").find((i) =>
+      i.lei.includes("9.099"),
+    )!;
+    expect(jecrim.resumo).not.toContain("art. 76");
+    expect(jecrim.resumo).toContain("art. 60");
+    expect(jecrim.resumo).toContain("art. 89");
+    const jec = itensDaMateria("Direito Processual Civil").find((i) => i.lei.includes("9.099"))!;
+    expect(jec.exemplo).toContain("2018 Q39, gabarito C no caderno (oficial 2018 não localizado)");
+    expect(jec.exemplo).not.toContain("gabarito OSCIP");
+  });
+});

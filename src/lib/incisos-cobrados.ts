@@ -11,6 +11,10 @@
  * incisos + 2 parágrafos alcançáveis no estudo TJ SP assim:
  * - 24 incisos MANTÊM a estrela: assunto da original ou decidem a
  *   alternativa correta (inclusive por negação), com evidência abaixo.
+ * - Lei 9.099/1995 (auditoria 25/12/2026, classificação aprovada por
+ *   Adeilton): +3 incisos dourados, só em Direito Processual Civil —
+ *   art. 3º, III e IV e art. 8º, § 1º, III. Total: 27. A mesma lei em
+ *   Processual Penal não herda esses incisos (matéria no cadastro).
  * - 14 incisos são só TREINADOS NA VARIANTE construída: dado preservado
  *   em `treinadosVariante`, sem estrela e sem contagem de cobrado.
  * - 28 incisos + 2 parágrafos NÃO têm evidência VUNESP suficiente
@@ -41,6 +45,13 @@ export type IncisosDoArtigo = {
   semEvidenciaVunesp?: string[];
   /** Evidência da original por rótulo mantido: prova/ano/cargo/questão/gabarito. */
   evidencias?: Record<string, string>;
+  /**
+   * Matérias em que esta entrada vale. Lei que entra em duas matérias
+   * com faixas diferentes (9.099: Civil arts. 3º–19, Penal arts.
+   * 60–83/88/89) só estrela na matéria da evidência; sem matéria
+   * informada, entrada com este campo não estrela — nada vaza.
+   */
+  materias?: string[];
 };
 
 type TabelaIncisos = Record<string, Record<number, IncisosDoArtigo>>;
@@ -196,6 +207,30 @@ export const INCISOS_VUNESP: TabelaIncisos = {
       },
     },
   },
+  "Lei nº 9.099/1995 (JEC)": {
+    // Dentro da matéria, fora do código: item próprio de Direito
+    // Processual Civil, separado do CPC. Em Processual Penal a mesma
+    // lei é outro item (arts. 60–83, 88, 89), sem inciso dourado.
+    3: {
+      incisos: ["III", "IV"],
+      paragrafos: [],
+      materias: ["Direito Processual Civil"],
+      evidencias: {
+        III: "Escrevente 2023-05-28 Q43, gab. D",
+        IV: "Escrevente 2024-09-08 Q43, gab. C",
+      },
+    },
+    8: {
+      incisos: ["§ 1º, III"],
+      paragrafos: ["§ 1º"],
+      materias: ["Direito Processual Civil"],
+      evidencias: {
+        "§ 1º, III": "Escrevente 2018 Q39, gab. C no caderno (oficial 2018 não localizado)",
+      },
+    },
+    9: { incisos: [], paragrafos: ["§ 3º"], materias: ["Direito Processual Civil"] },
+    13: { incisos: [], paragrafos: ["§ 2º"], materias: ["Direito Processual Civil"] },
+  },
   "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)": {
     // A citação antiga (Fase 1 Par 45 Q87) não se confirmou na Fase 1:
     // sem evidência localizada, sem estrela — lacuna nomeada.
@@ -310,6 +345,15 @@ const ALIAS_LEI: [string, string[]][] = [
   ],
   ["Lei 12.209/2011", ["Lei 12.209/2011", "Lei nº 12.209/2011"]],
   [
+    "Lei nº 9.099/1995 (JEC)",
+    [
+      "Lei nº 9.099/1995 (JEC)",
+      "Lei nº 9.099/1995",
+      "Lei 9.099/1995",
+      "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
+    ],
+  ],
+  [
     "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)",
     ["Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)", "Lei 13.146/2015"],
   ],
@@ -334,6 +378,19 @@ export function resolverLeiIncisos(lei: string): string | null {
   if (porApelido) return porApelido;
   const m = /(\d[\d.]*)\s*\/\s*(\d{4})/.exec(lei);
   if (m) return MAPA_NUMERO_LEI.get(`${m[1]!.replace(/\D/g, "")}${m[2]}`) ?? null;
+  // Cabeçalho oficial com data por extenso e dia de 2 dígitos:
+  // "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995" — número e ano separados
+  // pelo dia/mês. Sem isto a lei aberta não resolvia e o inciso não
+  // acendia (mesma classe do defeito do filtro Top 7 de 25/12/2026).
+  let junto = lei
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  while (/(\d) (\d{3})\b/.test(junto)) junto = junto.replace(/(\d) (\d{3})\b/g, "$1$2");
+  const cabecalho = /(\d{3,})\b.*?\b(19\d{2}|20\d{2})\b/.exec(junto);
+  if (cabecalho) return MAPA_NUMERO_LEI.get(`${cabecalho[1]}${cabecalho[2]}`) ?? null;
   return null;
 }
 
@@ -343,6 +400,7 @@ function entradaDoArtigo(
   lei: string,
   numeroArtigo: number,
   banca: string,
+  materia?: string,
 ): IncisosDoArtigo | null {
   // Seção 19: estrela só da banca da evidência. Esta tabela auditada é
   // VUNESP; Cebraspe/FCC contam incisos das próprias questões
@@ -350,7 +408,12 @@ function entradaDoArtigo(
   if (bancaCanonica(banca) !== "VUNESP") return null;
   const canonico = resolverLeiIncisos(lei);
   if (!canonico) return null;
-  return INCISOS_VUNESP[canonico]?.[numeroArtigo] ?? null;
+  const entrada = INCISOS_VUNESP[canonico]?.[numeroArtigo] ?? null;
+  if (entrada?.materias) {
+    const atual = materia ? normalizarLei(materia) : "";
+    if (!entrada.materias.some((m) => normalizarLei(m) === atual)) return null;
+  }
+  return entrada;
 }
 
 /** Incisos cobrados na questão ORIGINAL da banca (estrela dourada). */
@@ -358,8 +421,9 @@ export function incisosCobradosDoArtigo(
   lei: string,
   numeroArtigo: number,
   banca = "VUNESP",
+  materia?: string,
 ): string[] {
-  return [...(entradaDoArtigo(lei, numeroArtigo, banca)?.incisos ?? [])];
+  return [...(entradaDoArtigo(lei, numeroArtigo, banca, materia)?.incisos ?? [])];
 }
 
 /** Parágrafos cobrados na original da banca, separados dos incisos. */
@@ -367,8 +431,9 @@ export function paragrafosCobradosDoArtigo(
   lei: string,
   numeroArtigo: number,
   banca = "VUNESP",
+  materia?: string,
 ): string[] {
-  return [...(entradaDoArtigo(lei, numeroArtigo, banca)?.paragrafos ?? [])];
+  return [...(entradaDoArtigo(lei, numeroArtigo, banca, materia)?.paragrafos ?? [])];
 }
 
 /** Incisos só treinados na variante: rótulo próprio, sem estrela. */
@@ -376,8 +441,9 @@ export function incisosTreinadosVarianteDoArtigo(
   lei: string,
   numeroArtigo: number,
   banca = "VUNESP",
+  materia?: string,
 ): string[] {
-  return [...(entradaDoArtigo(lei, numeroArtigo, banca)?.treinadosVariante ?? [])];
+  return [...(entradaDoArtigo(lei, numeroArtigo, banca, materia)?.treinadosVariante ?? [])];
 }
 
 /** Evidência da original de cada inciso mantido. */
@@ -385,8 +451,9 @@ export function evidenciasIncisosDoArtigo(
   lei: string,
   numeroArtigo: number,
   banca = "VUNESP",
+  materia?: string,
 ): { rotulo: string; evidencia: string }[] {
-  const entrada = entradaDoArtigo(lei, numeroArtigo, banca);
+  const entrada = entradaDoArtigo(lei, numeroArtigo, banca, materia);
   if (!entrada?.evidencias) return [];
   return entrada.incisos
     .filter((rotulo) => entrada.evidencias![rotulo])
@@ -398,8 +465,9 @@ export function temIncisosCobrados(
   lei: string,
   numeroArtigo: number,
   banca = "VUNESP",
+  materia?: string,
 ): boolean {
-  return incisosCobradosDoArtigo(lei, numeroArtigo, banca).length > 0;
+  return incisosCobradosDoArtigo(lei, numeroArtigo, banca, materia).length > 0;
 }
 
 const RE_PARAGRAFO = /^§\s*(\d+)[º°]?/;
@@ -413,8 +481,9 @@ export function incisosCobradosPorParagrafo(
   numeroArtigo: number,
   paragrafos: string[],
   banca = "VUNESP",
+  materia?: string,
 ): boolean[] {
-  const entrada = entradaDoArtigo(lei, numeroArtigo, banca);
+  const entrada = entradaDoArtigo(lei, numeroArtigo, banca, materia);
   if (!entrada) return paragrafos.map(() => false);
   return marcarParagrafosCobrados(entrada, paragrafos);
 }

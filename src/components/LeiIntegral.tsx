@@ -229,6 +229,7 @@ function Sumario({
   cobrados,
   niveis,
   lei,
+  materia,
 }: {
   arvore: NoTitulo[];
   marcados: string[];
@@ -241,6 +242,8 @@ function Sumario({
   niveis: Map<string, NivelEstrela>;
   /** Lei aberta — para a estrela dourada de inciso cobrado no chip. */
   lei: string;
+  /** Matéria aberta — inciso de lei em duas matérias (9.099) não vaza. */
+  materia: string;
 }) {
   const [abertos, setAbertos] = useState<string[]>([]);
   const alternar = (chave: string) =>
@@ -361,7 +364,7 @@ function Sumario({
                                               aria-hidden
                                             />
                                           ) : null}
-                                          {incisosCobradosDoArtigo(lei, numeroArtigo(artigo), "VUNESP").length > 0 ? (
+                                          {incisosCobradosDoArtigo(lei, numeroArtigo(artigo), "VUNESP", materia).length > 0 ? (
                                             <Star
                                               className="size-3 fill-amber-400 text-amber-400"
                                               fill="currentColor"
@@ -1156,6 +1159,7 @@ export function LeiIntegralPainel({
               cobrados={topsSumario.cobrados}
               niveis={topsSumario.niveis}
               lei={baseLegal}
+              materia={materia}
             />
           )}
 
@@ -1191,16 +1195,19 @@ export function LeiIntegralPainel({
                               numeroArtigo(a),
                               a.paragrafos ?? [],
                               bancaAtiva || "VUNESP",
+                              materia,
                             );
                             const incisosVariante = incisosTreinadosVarianteDoArtigo(
                               baseLegal,
                               numeroArtigo(a),
                               bancaAtiva || "VUNESP",
+                              materia,
                             );
                             const evidenciasInciso = evidenciasIncisosDoArtigo(
                               baseLegal,
                               numeroArtigo(a),
                               bancaAtiva || "VUNESP",
+                              materia,
                             );
                             const incArtigo = incidencia.mapa.get(numeroArtigo(a));
                             const itemContado = itensDaMateria(materia).find(

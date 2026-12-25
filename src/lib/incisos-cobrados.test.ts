@@ -18,12 +18,15 @@ const CPP = "Código de Processo Penal (DL 3.689/1941)";
 const IMPROBIDADE = "Lei nº 8.429/1992 (Improbidade Administrativa)";
 const ESTATUTO_SP = "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)";
 const PCD = "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)";
+const JEC = "Lei nº 9.099/1995 (JEC)";
+const PROC_CIVIL = "Direito Processual Civil";
+const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19: só 24 incisos com estrela (original VUNESP); variante e sem evidência ficam separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 24, artigos: 14, leis: 6 });
+  it("seção 19: 27 incisos com estrela (24 da auditoria + 3 da Lei 9.099); variante e sem evidência separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 27, artigos: 16, leis: 7 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 24,
+      mantidosOriginal: 27,
       treinadosVariante: 14,
       semEvidenciaVunesp: 28,
       paragrafosSemEvidenciaVunesp: 2,
@@ -32,9 +35,10 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
   });
 
   it("conta por lei só a original VUNESP; lei de outra banca não vaza", () => {
-    const porLei = (lei: string) => {
+    const porLei = (lei: string, materia?: string) => {
       let total = 0;
-      for (let n = 1; n <= 1100; n++) total += incisosCobradosDoArtigo(lei, n).length;
+      for (let n = 1; n <= 1100; n++)
+        total += incisosCobradosDoArtigo(lei, n, "VUNESP", materia).length;
       return total;
     };
     expect(porLei(CF)).toBe(11);
@@ -48,13 +52,17 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
     expect(porLei("Lei 11.370/2009")).toBe(0);
     expect(porLei("Lei 12.209/2011")).toBe(0);
     expect(porLei(PCD)).toBe(0);
+    // Lei 9.099: 3 incisos, só na matéria da evidência (Processual Civil).
+    expect(porLei(JEC, PROC_CIVIL)).toBe(3);
+    expect(porLei(JEC, PROC_PENAL)).toBe(0);
+    expect(porLei(JEC)).toBe(0);
   });
 
   it("nenhum rótulo de inciso se repete dentro do mesmo artigo", () => {
-    const leis = [CF, CP, CPC, CPP, "Lei 7.210/1984", "Lei 8.069/1990", IMPROBIDADE, ESTATUTO_SP, "Lei 11.370/2009", "Lei 12.209/2011", PCD];
+    const leis = [CF, CP, CPC, CPP, "Lei 7.210/1984", "Lei 8.069/1990", IMPROBIDADE, ESTATUTO_SP, "Lei 11.370/2009", "Lei 12.209/2011", PCD, JEC];
     for (const lei of leis) {
       for (let n = 1; n <= 1100; n++) {
-        const rotulos = incisosCobradosDoArtigo(lei, n);
+        const rotulos = incisosCobradosDoArtigo(lei, n, "VUNESP", PROC_CIVIL);
         expect(new Set(rotulos).size).toBe(rotulos.length);
       }
     }
@@ -199,7 +207,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(24);
+    expect(contarIncisosCobrados().incisos).toBe(27);
   });
 });
 
@@ -299,5 +307,93 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
     ]);
     expect(incisosCobradosPorParagrafo("Lei inexistente", 1, ["I - texto"])).toEqual([false]);
     expect(incisosCobradosPorParagrafo(CF, 5, [])).toEqual([]);
+  });
+});
+
+describe("Lei 9.099/1995 — classificação aprovada em 25/12/2026 (dentro da matéria, fora do código)", () => {
+  it("Civil: só art. 3º, III e IV e art. 8º, § 1º, III ganham estrela dourada", () => {
+    expect(incisosCobradosDoArtigo(JEC, 3, "VUNESP", PROC_CIVIL)).toEqual(["III", "IV"]);
+    expect(incisosCobradosDoArtigo(JEC, 8, "VUNESP", PROC_CIVIL)).toEqual(["§ 1º, III"]);
+    for (const n of [4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 32, 48]) {
+      expect(incisosCobradosDoArtigo(JEC, n, "VUNESP", PROC_CIVIL)).toEqual([]);
+    }
+    expect(evidenciasIncisosDoArtigo(JEC, 3, "VUNESP", PROC_CIVIL)).toEqual([
+      { rotulo: "III", evidencia: "Escrevente 2023-05-28 Q43, gab. D" },
+      { rotulo: "IV", evidencia: "Escrevente 2024-09-08 Q43, gab. C" },
+    ]);
+    expect(evidenciasIncisosDoArtigo(JEC, 8, "VUNESP", PROC_CIVIL)).toEqual([
+      {
+        rotulo: "§ 1º, III",
+        evidencia: "Escrevente 2018 Q39, gab. C no caderno (oficial 2018 não localizado)",
+      },
+    ]);
+  });
+
+  it("parágrafos cobrados separados de inciso: 8º § 1º, 9º § 3º, 13 § 2º", () => {
+    expect(paragrafosCobradosDoArtigo(JEC, 8, "VUNESP", PROC_CIVIL)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(JEC, 9, "VUNESP", PROC_CIVIL)).toEqual(["§ 3º"]);
+    expect(paragrafosCobradosDoArtigo(JEC, 13, "VUNESP", PROC_CIVIL)).toEqual(["§ 2º"]);
+  });
+
+  it("não vaza para Processual Penal, CPC, CPP nem outra banca", () => {
+    // Mesma lei aberta na outra matéria: nenhum inciso dourado.
+    for (const n of [3, 8, 60, 66, 74, 82, 89]) {
+      expect(incisosCobradosDoArtigo(JEC, n, "VUNESP", PROC_PENAL)).toEqual([]);
+      expect(incisosCobradosDoArtigo("Lei nº 9.099/1995 (JECrim)", n, "VUNESP", PROC_PENAL)).toEqual(
+        [],
+      );
+    }
+    expect(paragrafosCobradosDoArtigo(JEC, 9, "VUNESP", PROC_PENAL)).toEqual([]);
+    // Artigo de mesmo número no código não herda a estrela da 9.099.
+    expect(incisosCobradosDoArtigo(CPC, 3, "VUNESP", PROC_CIVIL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CPC, 8, "VUNESP", PROC_CIVIL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CPP, 3, "VUNESP", PROC_PENAL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CPP, 8, "VUNESP", PROC_PENAL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(JEC, 3, "Cebraspe", PROC_CIVIL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(JEC, 3, "FCC", PROC_CIVIL)).toEqual([]);
+  });
+
+  it("cabeçalho oficial e título do catálogo resolvem para a 9.099 na matéria certa", () => {
+    expect(
+      incisosCobradosDoArtigo(
+        "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+        3,
+        "VUNESP",
+        PROC_CIVIL,
+      ),
+    ).toEqual(["III", "IV"]);
+    expect(
+      incisosCobradosDoArtigo(
+        "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
+        8,
+        "VUNESP",
+        PROC_CIVIL,
+      ),
+    ).toEqual(["§ 1º, III"]);
+    expect(resolverLeiIncisos("Lei nº 9.099/1995 (JECrim)")).toBe(JEC);
+  });
+
+  it("estrela por parágrafo do texto: marca só o inciso que decidiu", () => {
+    expect(
+      incisosCobradosPorParagrafo(
+        JEC,
+        3,
+        ["I - texto", "II - texto", "III - texto", "IV - texto"],
+        "VUNESP",
+        PROC_CIVIL,
+      ),
+    ).toEqual([false, false, true, true]);
+    expect(
+      incisosCobradosPorParagrafo(
+        JEC,
+        8,
+        ["§ 1º - texto", "I - texto", "II - texto", "III - texto", "§ 2º - texto"],
+        "VUNESP",
+        PROC_CIVIL,
+      ),
+    ).toEqual([true, false, false, true, false]);
+    expect(
+      incisosCobradosPorParagrafo(JEC, 3, ["III - texto", "IV - texto"], "VUNESP", PROC_PENAL),
+    ).toEqual([false, false]);
   });
 });

@@ -272,10 +272,10 @@ export function incisosQueDecidem(
     if (!resolverLeiIncisos(lei)) continue;
     for (const numero of extrairNumerosArtigo(bloco.artigo)) {
       const incisos = [
-        ...incisosCobradosDoArtigo(lei, numero, banca),
-        ...paragrafosCobradosDoArtigo(lei, numero, banca),
+        ...incisosCobradosDoArtigo(lei, numero, banca, par.materia),
+        ...paragrafosCobradosDoArtigo(lei, numero, banca, par.materia),
       ];
-      const variante = incisosTreinadosVarianteDoArtigo(lei, numero, banca);
+      const variante = incisosTreinadosVarianteDoArtigo(lei, numero, banca, par.materia);
       if (incisos.length === 0 && variante.length === 0) continue;
       const chave = `${bloco.lei}|${bloco.artigo}`;
       const existente = porArtigo.get(chave);

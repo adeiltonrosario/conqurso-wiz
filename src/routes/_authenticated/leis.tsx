@@ -480,16 +480,19 @@ function LeisPage() {
                       item.lei,
                       Number(n.replace(/-.*$/, "")),
                       edital.bancaAtiva ?? "VUNESP",
+                      item.materia,
                     ),
                     variante: incisosTreinadosVarianteDoArtigo(
                       item.lei,
                       Number(n.replace(/-.*$/, "")),
                       edital.bancaAtiva ?? "VUNESP",
+                      item.materia,
                     ),
                     evidencias: evidenciasIncisosDoArtigo(
                       item.lei,
                       Number(n.replace(/-.*$/, "")),
                       edital.bancaAtiva ?? "VUNESP",
+                      item.materia,
                     ),
                   }))
                   .filter((x) => x.incisos.length > 0 || x.variante.length > 0)

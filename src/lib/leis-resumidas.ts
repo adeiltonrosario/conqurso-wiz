@@ -341,7 +341,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     lei: "Lei nº 9.099/1995 (JECrim)",
     artigo: "Juizados Especiais Criminais — Transação penal, suspensão condicional do processo e composição dos danos (Lei 9.099/1995, arts. 60 a 83, 88 e 89)",
     artigosExatos: ["60", "66", "74", "82", "89"],
-    resumo: "Juizado Especial Criminal: crimes de menor potencial ofensivo, pena máxima até 2 anos; transação penal (art. 76).",
+    resumo: "Juizado Especial Criminal: o que caiu foi conexão/continência (art. 60), citação não localizada (art. 66), composição dos danos (art. 74), apelação (art. 82) e suspensão condicional do processo (art. 89).",
     provas: 6,
     questoes: 6,
     exemplo: "2018 Q37, gabarito A na Versão 2 (art. 60, parágrafo único — reunião de processos por conexão/continência perante juízo comum ou júri: observam-se transação penal e composição dos danos civis); 2021 Q37, gabarito B na Versão 2 (art. 60, parágrafo único — idem); 2023-05-28 Q34, gabarito B na Versão 3 (art. 66, parágrafo único — réu não localizado para citação pessoal → remessa ao Juízo Comum, rito sumário); 2024-09-08 Q37, gabarito B na Versão 1 (art. 74, caput e parágrafo único — composição homologada → renúncia ao direito de representação; título executivo no juízo civil); reaplicação Q37, gabarito E na Versão 4 (art. 89, § 2º — na suspensão condicional do processo, o juiz pode fixar outras condições, adequadas ao fato e à situação pessoal do acusado). Escrevente 2025 Q25, gabarito D (art. 82, § 2º — recurso de apelação, resposta escrita em 10 dias). Oficial 2024 Q38 não verificável (só o rótulo, sem o texto) — fora da contagem.",
@@ -456,7 +456,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     resumo: "Juizado Especial Cível: causas de menor complexidade; despejo só para uso próprio é a hipótese admitida.",
     provas: 7,
     questoes: 7,
-    exemplo: "2018 Q39, gabarito OSCIP (art. 8º, § 1º, III — pessoas jurídicas qualificadas como OSCIP podem propor ação); 2021 Q43, gabarito A na Versão 2 (art. 12, caput, c/c art. 13, § 2º — atos processuais em horário noturno; prática de atos em outras comarcas por qualquer meio idôneo); 2023-05-28 Q43, gabarito D (art. 3º, III — despejo para uso próprio); 2024-09-08 Q43, gabarito C na Versão 1 (art. 3º, IV — ações possessórias até 40 salários mínimos). Escrevente 2025 Q29, gabarito B (art. 16 — sessão de conciliação designada em 15 dias). Reaplicação 2024-11-24 Q43, gabarito C na Versão 4 (art. 9º, § 3º — mandato verbal ao advogado). Oficial 2024 Q46, gabarito A na Versão 1 (art. 19 — comunicação dos atos nos Juizados Especiais, Q3253574).",
+    exemplo: "2018 Q39, gabarito C no caderno (oficial 2018 não localizado) (art. 8º, § 1º, III — pessoas jurídicas qualificadas como OSCIP podem propor ação); 2021 Q43, gabarito A na Versão 2 (art. 12, caput, c/c art. 13, § 2º — atos processuais em horário noturno; prática de atos em outras comarcas por qualquer meio idôneo); 2023-05-28 Q43, gabarito D (art. 3º, III — despejo para uso próprio); 2024-09-08 Q43, gabarito C na Versão 1 (art. 3º, IV — ações possessórias até 40 salários mínimos). Escrevente 2025 Q29, gabarito B (art. 16 — sessão de conciliação designada em 15 dias). Reaplicação 2024-11-24 Q43, gabarito C na Versão 4 (art. 9º, § 3º — mandato verbal ao advogado). Oficial 2024 Q46, gabarito A na Versão 1 (art. 19 — comunicação dos atos nos Juizados Especiais, Q3253574).",
   },
   {
     materia: "Direito Processual Civil",
@@ -1385,7 +1385,7 @@ function chaveDaLei(nome: string): string | null {
   if (/funcionarios publicos|10261/.test(n)) return "lei-10261-1968";
   // Número da lei e ano, com a data por extenso no meio quando houver:
   // "lei n 9099 de 26 de setembro de 1995" e "lei 9099 1995" são a mesma.
-  const m = /(\d{3,})\D+?(\d{4})\b/.exec(n);
+  const m = /(\d{3,})\b.*?\b(19\d{2}|20\d{2})\b/.exec(n);
   if (m) return `lei-${m[1]}-${m[2]}`;
   return n;
 }
