@@ -147,12 +147,30 @@ export const DECK_FASE2: DeckPares = {
   pares: PARES_FASE2,
 };
 
-/** Decks da banca ativa: AOCP → v4; VUNESP → Fase 1 + Fase 2; outra → []. */
+/**
+ * Decks da banca do estudo ativo: só VUNESP tem pares na tela
+ * (Fase 1 + Fase 2, 71 pares do TJ SP). Correção 25/12/2026
+ * (defeito 5, decisão do dono): o deck AOCP/PC-BA (v4) sai da tela
+ * dos estudos atuais SEM apagar o dado nem resposta antiga —
+ * `DECK_V4`/`PARES_V4` continuam guardados e as respostas já
+ * registradas na Revisão não são tocadas. Cebraspe/FCC não têm
+ * pares: lacuna nomeada, variante não se inventa.
+ */
 export function decksDaBanca(bancaAtual: string): DeckPares[] {
   const banca = bancaAtual.trim().toUpperCase();
-  if (banca === "AOCP") return [DECK_V4];
   if (banca === "VUNESP") return [DECK_FASE1, DECK_FASE2];
   return [];
+}
+
+/** Total de pares VUNESP na tela (Fase 1 + Fase 2), contado do dado. */
+export function totalParesVunesp(): number {
+  return DECK_FASE1.pares.length + DECK_FASE2.pares.length;
+}
+
+/** Lacuna nomeada dos pares fora da VUNESP — texto exato da correção. */
+export function textoSemParesDaBanca(bancaAtual: string): string {
+  const banca = bancaAtual.trim() || "desta banca";
+  return `Ainda sem pares ${banca} no acervo. Os pares existentes são da VUNESP (TJ SP) e não aparecem neste estudo.`;
 }
 
 /** Contagens do deck, calculadas dos dados (não fixadas à mão). */

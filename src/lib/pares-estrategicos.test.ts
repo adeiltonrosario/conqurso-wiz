@@ -268,16 +268,19 @@ describe("inciso que decide (★) — decks VUNESP", () => {
 });
 
 describe("decksDaBanca", () => {
-  it("AOCP → só o deck v4", () => {
-    expect(decksDaBanca("AOCP").map((d) => d.id)).toEqual(["v4"]);
-    expect(decksDaBanca("aocp").map((d) => d.id)).toEqual(["v4"]);
+  it("AOCP/PC-BA fora da tela dos estudos atuais, dado guardado (25/12/2026)", () => {
+    expect(decksDaBanca("AOCP")).toEqual([]);
+    expect(decksDaBanca("aocp")).toEqual([]);
+    // O deck v4 não foi apagado: os 38 pares continuam no dado.
+    expect(PARES_V4).toHaveLength(38);
   });
 
   it("VUNESP → Fase 1 + Fase 2", () => {
     expect(decksDaBanca("VUNESP").map((d) => d.id)).toEqual(["fase1", "fase2"]);
   });
 
-  it("outra banca → nenhum deck", () => {
+  it("Cebraspe/FCC → nenhum deck (lacuna nomeada, sem variante inventada)", () => {
+    expect(decksDaBanca("Cebraspe")).toEqual([]);
     expect(decksDaBanca("FCC")).toEqual([]);
     expect(decksDaBanca("")).toEqual([]);
   });

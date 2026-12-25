@@ -1,5 +1,5 @@
-import type { HistoricoRevisao, ResumoMateria } from "./revisao";
-import { materiaMaisFraca, resumoPorMateria } from "./revisao";
+import type { EstudoAtivoRevisao, HistoricoRevisao, ResumoMateria } from "./revisao";
+import { ESTUDO_REVISAO_TJ_SP, materiaMaisFraca, resumoPorMateria } from "./revisao";
 import type { Tarefa, Trilha } from "./trilha";
 import { diasAte, progressoGeral, tarefasDoDia } from "./trilha";
 
@@ -57,17 +57,25 @@ export function sequenciaDiasEstudados(tarefas: Tarefa[], hojeIso: string): numb
   return sequencia;
 }
 
-/** Desempenho por matéria: as 3 com mais questões respondidas + a mais fraca. */
-export function topDesempenho(historico: HistoricoRevisao): {
+/**
+ * Desempenho por matéria do ESTUDO ATIVO (25/12/2026): as 3 com mais
+ * questões respondidas + a mais fraca, só com cards que pertencem ao
+ * estudo pela regra única — outro estudo e histórico antigo sem
+ * estudo registrado ficam fora dos números.
+ */
+export function topDesempenho(
+  historico: HistoricoRevisao,
+  ativo: EstudoAtivoRevisao = ESTUDO_REVISAO_TJ_SP,
+): {
   top3: ResumoMateria[];
   maisFraca: string | null;
 } {
-  const resumo = resumoPorMateria(historico);
+  const resumo = resumoPorMateria(historico, ativo.banca, ativo.estudoId);
   const comResposta = resumo.filter((m) => m.acertos + m.erros > 0);
   const top3 = [...comResposta]
     .sort((a, b) => b.acertos + b.erros - (a.acertos + a.erros))
     .slice(0, 3);
-  return { top3, maisFraca: materiaMaisFraca(historico) };
+  return { top3, maisFraca: materiaMaisFraca(historico, ativo.banca, ativo.estudoId) };
 }
 
 export function resumoDashboard(trilha: Trilha, hoje: string): ResumoDashboard {

@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -11,7 +9,6 @@ import {
   ChevronDown,
   ChevronRight,
   ExternalLink,
-  Loader2,
   PenLine,
   Plus,
   Scale,
@@ -22,23 +19,21 @@ import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { ProximaParteDoFluxoHoje } from "@/components/BotaoProximaParte";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
-import { FiltroConcurso } from "@/components/FiltroConcurso";
+import { CapituloResumido } from "@/components/CapituloResumido";
+import { CartaoBancaCargoTravado } from "@/components/CartaoBancaCargoTravado";
 import { GuiaTop7 } from "@/components/GuiaTop7";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
-import { Marcado, LegendaCores } from "@/components/Marcado";
 import { LeiIntegralPainel } from "@/components/LeiIntegral";
 import { FavoritosPainel } from "@/components/Favoritos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { contextoDoAcervo, ehAnexoDeLei, nomeLimpo, useAcervo } from "@/lib/acervo";
-import { BANCAS_DOS_ESTUDOS, nomeBancaCanonico } from "@/lib/estudo-ativo";
-import { useBancaPrevista } from "@/lib/trilha";
+import { nomeBancaCanonico } from "@/lib/estudo-ativo";
 import {
   contextoDoEdital,
   ehLinkReal,
-  grupoDaMateria,
   leisDaMateria,
   leiTemTextoSalvo,
   materiaPermitida,
@@ -74,7 +69,6 @@ import {
   type JulgamentoSTF,
 } from "@/lib/jurisprudencia";
 import {
-  contextoDaLeitura,
   definirFocos,
   registrarLeitura,
   somarQuestoesGeradas,
@@ -84,7 +78,14 @@ import { registrarResposta } from "@/lib/revisao";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { hojeIso } from "@/lib/trilha";
 import { resolverMateria } from "@/lib/resolver-materia";
-import { gerarQuestoes, resumirLei, type LeiResumida } from "@/lib/ai.functions";
+import {
+  LACUNA_SEM_QUESTAO_REFORCO,
+  montarCapituloResumidoVunesp,
+  questoesReaisParaReforco,
+  type CapituloResumido as CapituloResumidoDados,
+  type QuestaoRealParaCapitulo,
+} from "@/lib/capitulo-resumido";
+import { bancoLocal } from "@/lib/prova-local";
 import { incisosCobradosDoArtigo } from "@/lib/incisos-cobrados";
 import { Star } from "lucide-react";
 
@@ -178,10 +179,8 @@ function JulgamentoSTFBloco({ julgamento }: { julgamento: JulgamentoSTF }) {
 }
 
 function LeisPage() {
-  const { acervo, atualizar } = useAcervo();
+  const { acervo } = useAcervo();
   const { edital } = useEdital();
-  const gerar = useServerFn(resumirLei);
-  const gerarQ = useServerFn(gerarQuestoes);
 
   const [materia, setMateria] = useState("");
   const busca = Route.useSearch();
@@ -200,15 +199,17 @@ function LeisPage() {
     materiaDoLinkAplicada.current = materiaDoLink;
     setMateria(materiaDoLink);
   }, [materiaDoLink, edital]);
-  const { banca: bancaTrilha } = useBancaPrevista();
   /** O dia do plano de hoje — é ele que diz qual lei ler nesta página. */
   const diaHoje = planoDia(hojeIso());
-  const [bancaSel, setBancaSel] = useState("");
-  const banca = bancaSel || bancaTrilha;
-  const opcoesBanca: readonly string[] = BANCAS_DOS_ESTUDOS;
+  /**
+   * Banca e cargo são os do estudo ativo, travados nesta tela
+   * (item 3, 25/12/2026): trocar é só em Hoje > Meu objetivo.
+   */
+  const bancaAtiva = nomeBancaCanonico(edital.bancaAtiva) || "VUNESP";
+  const cargoAtivo = edital.cargoAtivo ?? "";
   const [capitulo, setCapitulo] = useState("");
   const [topicos, setTopicos] = useState<string[]>([]);
-  const [resumo, setResumo] = useState<LeiResumida | null>(null);
+  const [resumo, setResumo] = useState<CapituloResumidoDados | null>(null);
   const [leitura, setLeitura] = useState<Leitura | null>(null);
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [abertaId, setAbertaId] = useState<string | null>(null);
@@ -268,81 +269,31 @@ function LeisPage() {
       atual.includes(trecho) ? atual.filter((t) => t !== trecho) : [...atual, trecho],
     );
 
-  const reforco = useMutation({
-    mutationFn: async (l: Leitura) => {
-      const resultado = await gerarQ({
-        data: {
-          materia: l.materia,
-          grupo: grupoDaMateria(edital, l.materia),
-          banca,
-          quantidade: 5,
-          formato: "multipla",
-          contexto: `${contextoDaLeitura(l)}\n\nGere questões APENAS sobre esse capítulo lido.`,
-        },
-      });
-      return { l, ...resultado };
-    },
-    onSuccess: ({ l, questoes, indisponivel }) => {
-      if (indisponivel) {
-        toast.error(indisponivel);
-        return;
-      }
-      if (!questoes.length) {
-        toast.error("A IA não retornou questões deste capítulo.");
-        return;
-      }
-      // Entram na fila da revisão já vencidas, para estudo imediato.
-      questoes.forEach((q, i) =>
-        registrarResposta(
-          {
-            ...q,
-            id: q.id || `lei-${l.id}-${Date.now()}-${i}`,
-            materia: `${l.materia} — ${l.capitulo}`,
-          },
-          false,
-          0,
-        ),
-      );
-      somarQuestoesGeradas(l.id, questoes.length);
-      toast.success(
-        (l.focos ?? []).length
-          ? `${questoes.length} questões dos ${l.focos.length} tópico(s) selecionado(s) foram para a revisão.`
-          : `${questoes.length} questões da leitura enviadas para a revisão espaçada.`,
-      );
-    },
-    onError: (e: Error) => toast.error(e.message || "Falha ao gerar as questões da leitura."),
-  });
+  /** Questões reais VUNESP do banco local (mesma fonte da Prova/Treinar). */
+  const bancoVunesp = () =>
+    bancoLocal(edital, acervo).filter(
+      (q) => nomeBancaCanonico(q.banca) === "VUNESP",
+    );
 
-  const mut = useMutation({
-    mutationFn: (cap: string) =>
-      gerar({
-        data: {
-          materia: materiaAtiva,
-          capitulo: cap,
-          banca,
-          contexto:
-            [contextoDoEdital(edital, materiaAtiva), contextoDoAcervo(acervo)]
-              .filter(Boolean)
-              .join("\n\n") || null,
-        },
-      }),
-    onSuccess: (r, cap) => {
-      setResumo(r);
-      const nova = registrarLeitura({
-        materia: r.materia || materiaAtiva,
-        capitulo: r.capitulo || cap,
-        baseLegal: r.base_legal ?? "",
-        resumo: [
-          ...(r.sintese ?? []),
-          ...(r.artigos ?? []).map((a) => `${a.referencia}: ${a.texto} — ${a.comentario}`),
-          ...(r.pegadinhas ?? []),
-        ].join("\n"),
-      });
-      setLeitura(nova);
-      setSelecionados([]);
-    },
-    onError: (e: Error) => toast.error(e.message || "Não foi possível resumir a lei."),
-  });
+  /**
+   * Destino do marcado/favorito (item 2, 25/12/2026): reforço com
+   * questões REAIS da banca na matéria da leitura, já vencidas na
+   * fila de revisão. Sem questão real, lacuna nomeada — nada gerado.
+   */
+  const reforcarComQuestoesReais = (l: Leitura, focos: string[]) => {
+    const questoes = questoesReaisParaReforco(l, focos, bancoVunesp());
+    if (questoes.length === 0) {
+      toast.error(LACUNA_SEM_QUESTAO_REFORCO);
+      return;
+    }
+    questoes.forEach((q) => registrarResposta(q, false, 0));
+    somarQuestoesGeradas(l.id, questoes.length);
+    toast.success(
+      focos.length
+        ? `${questoes.length} questão(ões) real(is) da VUNESP, da matéria dos artigos marcados, foram para a revisão espaçada.`
+        : `${questoes.length} questão(ões) real(is) da VUNESP da matéria foram para a revisão espaçada.`,
+    );
+  };
 
   const ler = (cap: string) => {
     // Sem capítulo escolhido, lê o primeiro capítulo sugerido da
@@ -362,9 +313,54 @@ function LeisPage() {
       return;
     }
     setCapitulo(cap);
-    mut.mutate(cap.trim());
+    // Cartão montado do dado guardado, sem IA (item 1, 25/12/2026):
+    // tocar de novo no mesmo capítulo abre o mesmo cartão.
+    const materiaObj = comLeis.find((m) => m.nome === materiaAtiva);
+    const questoesReais: QuestaoRealParaCapitulo[] = bancoVunesp()
+      .map((q) => ({
+        id: q.id,
+        prova: q.prova,
+        ano: q.ano,
+        numero: q.numero,
+        gabarito: q.alternativas.find((a) => a.correta)?.letra ?? "",
+        materia: q.materia,
+        assunto: q.assunto ?? null,
+        enunciado: q.enunciado,
+        alternativas: q.alternativas.map((a) => a.texto),
+        explicacoesErradas: q.alternativas
+          .filter((a) => !a.correta && a.explicacao.trim())
+          .map((a) => `${a.letra}) ${a.explicacao.trim()}`),
+      }))
+      .filter((q) => q.gabarito);
+    const montado = montarCapituloResumidoVunesp({
+      materia: materiaAtiva,
+      capitulo: cap.trim(),
+      banca: bancaAtiva,
+      cargo: cargoAtivo,
+      itens: itensDaMateria(materiaAtiva),
+      nuncaCobrados: nuncaCobradosDaMateria(materiaAtiva),
+      leis: materiaObj
+        ? leisDaMateria(materiaObj).map((l) => ({
+            titulo: l.titulo,
+            url: ehLinkReal(l.url) ? l.url : null,
+          }))
+        : [],
+      questoes: questoesReais,
+    });
+    setResumo(montado);
+    const nova = registrarLeitura({
+      materia: materiaAtiva,
+      capitulo: cap.trim(),
+      baseLegal: montado.baseLegal.map((l) => l.titulo).join("; "),
+      resumo: [
+        ...montado.sintese,
+        ...montado.artigos.map((a) => `${a.referencia}: ${a.comentario}`),
+        ...montado.pegadinhas,
+      ].join("\n"),
+    });
+    setLeitura(nova);
+    setSelecionados([]);
   };
-
 
   const adicionarTopico = () => {
     const cap = capitulo.trim();
@@ -553,7 +549,6 @@ function LeisPage() {
       }
     >
       <DirecaoPlano tela="leis" dia={diaHoje} parteLeitura={parteAtiva} />
-      <FiltroConcurso compacto />
       {parteAtiva === "leis" && (
       <section
         id="parte-leis"
@@ -665,23 +660,7 @@ function LeisPage() {
 
         {listaDaMateriaSelecionada("leis")}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="banca-lei">Banca</Label>
-            <select
-              id="banca-lei"
-              value={opcoesBanca.includes(nomeBancaCanonico(banca)) ? nomeBancaCanonico(banca) : ""}
-              onChange={(e) => setBancaSel(e.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              {opcoesBanca.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <CartaoBancaCargoTravado banca={bancaAtiva} cargo={cargoAtivo} />
 
         <div className="space-y-2">
           <Label htmlFor="capitulo">Capítulo / tópico do edital</Label>
@@ -714,21 +693,13 @@ function LeisPage() {
 
         <p className="text-xs text-muted-foreground">
           Referência: o <strong>Detalhamento do edital</strong> (matérias, assuntos e relevâncias) —
-          o PDF do edital não é usado na geração.
+          o PDF do edital não é usado nesta leitura.
         </p>
 
 
 
-        <Button className="w-full" disabled={mut.isPending} onClick={() => ler(capitulo)}>
-          {mut.isPending ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" /> Resumindo o capítulo…
-            </>
-          ) : (
-            <>
-              <BookOpen className="mr-2 size-4" /> Ler capítulo resumido
-            </>
-          )}
+        <Button className="w-full" onClick={() => ler(capitulo)}>
+          <BookOpen className="mr-2 size-4" /> Ler capítulo resumido
         </Button>
       </section>
       )}
@@ -821,8 +792,7 @@ function LeisPage() {
       />
 
       <FavoritosPainel
-        gerando={reforco.isPending}
-        onGerarQuestoes={(trechos) => {
+        onReforcarQuestoesReais={(trechos) => {
           const base =
             leitura ??
             registrarLeitura({
@@ -834,41 +804,37 @@ function LeisPage() {
           definirFocos(base.id, trechos);
           const alvo = { ...base, focos: trechos };
           setLeitura(alvo);
-          reforco.mutate(alvo);
+          reforcarComQuestoesReais(alvo, trechos);
         }}
       />
-
-
 
       {selecionados.length > 0 && (
         <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
           <p className="text-xs text-muted-foreground">
-            {selecionados.length} artigo(s)/tópico(s) marcados — as questões sairão só deles.
+            {selecionados.length} artigo(s)/tópico(s) marcados — o reforço usa questões reais
+            desta banca na matéria.
           </p>
           <Button
             className="w-full"
-            disabled={!leitura || reforco.isPending}
             onClick={() => {
-              if (!leitura) return;
-              definirFocos(leitura.id, selecionados);
-              const alvo = { ...leitura, focos: selecionados };
+              const base =
+                leitura ??
+                registrarLeitura({
+                  materia: materiaAtiva,
+                  capitulo: capitulo || "Artigos marcados",
+                  baseLegal: "",
+                  resumo: selecionados.join("\n\n"),
+                });
+              definirFocos(base.id, selecionados);
+              const alvo = { ...base, focos: selecionados };
               setLeitura(alvo);
-              reforco.mutate(alvo);
+              reforcarComQuestoesReais(alvo, selecionados);
             }}
           >
-            {reforco.isPending ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" /> Criando questões dos artigos marcados…
-              </>
-            ) : (
-              <>
-                <Brain className="mr-2 size-4" /> Gerar questões dos artigos marcados
-              </>
-            )}
+            <Brain className="mr-2 size-4" /> Reforçar com questões reais dos artigos marcados
           </Button>
         </section>
       )}
-
 
       {topicos.length > 0 && (
         <section className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-card">
@@ -893,126 +859,16 @@ function LeisPage() {
       )}
 
       {resumo && (
-        <article
+        <div
           id="capitulo-resumido"
           ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-card"
         >
-          <header className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-              {resumo.materia || materia}
-            </p>
-            <h2 className="font-display text-lg font-bold">{resumo.capitulo || capitulo}</h2>
-            <p className="text-xs text-muted-foreground">{resumo.base_legal}</p>
-          </header>
-
-          <LegendaCores />
-
-          {resumo.sintese?.length > 0 && (
-            <section className="space-y-2">
-              <h3 className="text-sm font-semibold">Síntese para leitura rápida</h3>
-              <p className="text-xs text-muted-foreground">
-                Marque os tópicos que você quer treinar: as questões e reforços sairão só deles.
-              </p>
-              <ul className="space-y-1.5 text-sm leading-relaxed">
-                {resumo.sintese.map((s, i) => (
-                  <li key={i}>
-                    <label className="flex cursor-pointer gap-2">
-                      <input
-                        type="checkbox"
-                        checked={selecionados.includes(s)}
-                        onChange={() => alternarFoco(s)}
-                        className="mt-1 size-4 shrink-0 accent-primary"
-                      />
-                      <span>
-                        <Marcado texto={s} />
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {resumo.artigos?.length > 0 && (
-            <section className="space-y-2">
-              <h3 className="text-sm font-semibold">Artigos essenciais</h3>
-              <div className="space-y-2">
-                {resumo.artigos.map((a, i) => {
-                  const trecho = `${a.referencia} — ${a.texto}`;
-                  return (
-                  <div
-                    key={i}
-                    className={`rounded-lg border p-3 ${
-                      selecionados.includes(trecho)
-                        ? "border-primary bg-primary/5"
-                        : "border-border/70"
-                    }`}
-                  >
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={selecionados.includes(trecho)}
-                        onChange={() => alternarFoco(trecho)}
-                        className="size-4 accent-primary"
-                      />
-                      <span className="text-xs font-bold text-primary">{a.referencia}</span>
-                    </label>
-                    <p className="mt-1 text-sm leading-relaxed">
-                      <Marcado texto={a.texto} />
-                    </p>
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      <Marcado texto={a.comentario} />
-                    </p>
-                  </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {resumo.pegadinhas?.length > 0 && (
-            <section className="space-y-2">
-              <h3 className="text-sm font-semibold">Pegadinhas da banca</h3>
-              <ul className="space-y-1.5 text-sm">
-                {resumo.pegadinhas.map((p, i) => (
-                  <li key={i}>
-                    <Marcado texto={p} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {resumo.memorizar?.length > 0 && (
-            <section className="space-y-2">
-              <h3 className="text-sm font-semibold">Para memorizar</h3>
-              <ul className="space-y-1.5 text-sm">
-                {resumo.memorizar.map((m, i) => (
-                  <li key={i}>
-                    <Marcado texto={m} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => {
-              atualizar({
-                leis: `${acervo.leis ? `${acervo.leis}\n\n` : ""}${resumo.capitulo || capitulo} — ${resumo.base_legal}\n${(resumo.sintese ?? []).join("\n")}`.slice(
-                  0,
-                  20000,
-                ),
-              });
-              toast.success("Resumo salvo no acervo de leis.");
-            }}
-          >
-            Salvar resumo no acervo
-          </Button>
-        </article>
+          <CapituloResumido
+            resumo={resumo}
+            selecionados={selecionados}
+            onAlternarSelecionado={alternarFoco}
+          />
+        </div>
       )}
       </>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen,
+  Brain,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -29,8 +30,15 @@ import {
 import { marcarParagrafosCobrados } from "@/lib/incisos-cobrados";
 import { nivelEstrelaAssunto } from "@/lib/estrutura-estudo";
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
-import { fundamentoQuestao } from "@/lib/fundamento-questao";
-import { registrarLeitura } from "@/lib/leituras";
+import { CapituloResumido } from "@/components/CapituloResumido";
+import { CartaoBancaCargoTravado } from "@/components/CartaoBancaCargoTravado";
+import {
+  LACUNA_SEM_QUESTAO_REFORCO,
+  montarCapituloResumidoEstudo,
+  questoesReaisParaReforco,
+} from "@/lib/capitulo-resumido";
+import { definirFocos, registrarLeitura, somarQuestoesGeradas } from "@/lib/leituras";
+import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
 import { ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
@@ -56,6 +64,7 @@ const montarArvoreEstudo = montarArvoreLei;
 export function LeisEstudoEsboco({
   materias,
   banca,
+  cargo = "",
   estudoId = "",
   questoes,
   questoesContagem,
@@ -63,6 +72,8 @@ export function LeisEstudoEsboco({
 }: {
   materias: MateriaContada[];
   banca: string;
+  /** Cargo do estudo ativo, para o cartão travado de Leis. */
+  cargo?: string;
   estudoId?: string;
   questoes: QuestaoEstudo[];
   /** Conjunto completo da banca p/ contar matéria comum junta (regra dele:
@@ -78,6 +89,9 @@ export function LeisEstudoEsboco({
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [capitulo, setCapitulo] = useState("");
   const [resumoAberto, setResumoAberto] = useState(false);
+  /** Capítulo efetivamente lido (o chip entra quando o campo está vazio). */
+  const [capituloLido, setCapituloLido] = useState("");
+  const [avisoReforco, setAvisoReforco] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [leiSel, setLeiSel] = useState<LeiParaLer | null>(null);
   const [artigos, setArtigos] = useState<ArtigoIntegral[]>([]);
@@ -320,8 +334,8 @@ export function LeisEstudoEsboco({
   }
 
   const questoesDoCapitulo = useMemo(() => {
-    if (!materia || !capitulo.trim()) return [];
-    const alvo = capitulo.trim().toLowerCase();
+    if (!materia || !capituloLido.trim()) return [];
+    const alvo = capituloLido.trim().toLowerCase();
     const num = alvo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];
     return questoes
       .filter((q) => q.materia === materia.materia)
@@ -332,7 +346,83 @@ export function LeisEstudoEsboco({
           (num ? new RegExp(`art\\.?\\s*${num}\\b`, "i").test(`${q.assunto ?? ""} ${q.enunciado}`) : false),
       )
       .slice(0, 5);
-  }, [materia, capitulo, questoes]);
+  }, [materia, capituloLido, questoes]);
+
+  /**
+   * Cartão único do capítulo resumido (item 1, 25/12/2026): mesmo
+   * componente da VUNESP, montado da contagem desta banca — sem IA.
+   * O texto transcrito entra quando a lei já foi aberta abaixo.
+   */
+  const resumoCapitulo =
+    materia && resumoAberto && capituloLido
+      ? montarCapituloResumidoEstudo({
+          materia: materia.materia,
+          totalMateria: materia.total,
+          assuntos: materia.assuntos,
+          capitulo: capituloLido,
+          banca: banca.toUpperCase(),
+          cargo,
+          artigosCobrados,
+          incisosDaLei,
+          leiAtiva: leiAtiva ? { titulo: leiAtiva.titulo, url: leiAtiva.url } : null,
+          questoesDoCapitulo: questoesDoCapitulo.map((q) => ({
+            id: q.id,
+            prova: q.prova,
+            ano: q.ano,
+            numero: q.numero,
+            gabarito: q.gabarito,
+            materia: q.materia,
+            assunto: q.assunto,
+            enunciado: q.enunciado,
+            alternativas: q.alternativas,
+            trocaBanca: q.trocaBanca ?? null,
+          })),
+          textosTranscritos: Object.fromEntries(
+            artigos.map((a) => [
+              numeroDoArtigo(a),
+              [a.texto, ...(a.paragrafos ?? [])].join("\n"),
+            ]),
+          ),
+        })
+      : null;
+
+  const marcadosOuFavoritos = Object.entries(marcas)
+    .filter(([chave, marca]) => (marca.marcado || marca.favorito) && chave.startsWith(`${materia?.materia ?? ""}|`))
+    .map(([chave]) => chave.split("|").slice(2).join("|"));
+
+  /**
+   * Destino do marcado/favorito (item 2, 25/12/2026): reforço com
+   * questões REAIS desta banca na matéria, já vencidas na fila.
+   * Sem questão real, lacuna nomeada — nada gerado.
+   */
+  const reforcarMarcados = () => {
+    if (!materia) return;
+    const reais = questoesReaisParaReforco(
+      { materia: materia.materia },
+      marcadosOuFavoritos,
+      questoes,
+    );
+    if (reais.length === 0) {
+      setAvisoReforco(LACUNA_SEM_QUESTAO_REFORCO);
+      return;
+    }
+    const leitura = registrarLeitura({
+      materia: materia.materia,
+      capitulo: capituloLido || leiAtiva?.titulo || "Artigos marcados",
+      baseLegal: leiAtiva?.titulo ?? "",
+      resumo: marcadosOuFavoritos.join("\n"),
+      banca,
+      estudoId,
+    });
+    definirFocos(leitura.id, marcadosOuFavoritos);
+    reais.forEach((q) =>
+      registrarResposta(questaoRealParaRevisao(q, banca, estudoId), false, 0),
+    );
+    somarQuestoesGeradas(leitura.id, reais.length);
+    setAvisoReforco(
+      `${reais.length} questão(ões) real(is) da ${banca.toUpperCase()}, da matéria dos artigos marcados, foram para a revisão espaçada.`,
+    );
+  };
 
   if (!materia) return null;
 
@@ -465,19 +555,7 @@ export function LeisEstudoEsboco({
 
         {listaMateria(materia)}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="banca-lei-estudo">Banca</Label>
-            <select
-              id="banca-lei-estudo"
-              value={banca}
-              disabled
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value={banca}>{banca.toUpperCase()}</option>
-            </select>
-          </div>
-        </div>
+        <CartaoBancaCargoTravado banca={banca.toUpperCase()} cargo={cargo} />
 
         <div className="space-y-2">
           <Label htmlFor="capitulo-estudo">Capítulo / tópico do edital</Label>
@@ -515,68 +593,44 @@ export function LeisEstudoEsboco({
 
         <p className="text-xs text-muted-foreground">
           Referência: o <strong>Detalhamento do edital</strong> (matérias, assuntos e relevâncias) —
-          o PDF do edital não é usado na geração.
+          o PDF do edital não é usado nesta leitura.
         </p>
         {aviso && <p className="text-xs text-muted-foreground">{aviso}</p>}
 
         <Button
           className="w-full"
           onClick={() => {
-            if (capitulo.trim().length < 3 && chips[0]) setCapitulo(chips[0]);
-            if (capitulo.trim().length < 3 && !chips[0]) {
+            const capituloEfetivo =
+              capitulo.trim().length >= 3 ? capitulo.trim() : (chips[0] ?? "");
+            if (capituloEfetivo.length < 3) {
               setAviso("Informe o capítulo cobrado no edital.");
               return;
             }
+            setCapitulo(capituloEfetivo);
+            setCapituloLido(capituloEfetivo);
             setAviso(null);
             setResumoAberto(true);
+            // Registro de leitura continua, para o Revisar funcionar.
+            registrarLeitura({
+              materia: materia.materia,
+              capitulo: capituloEfetivo,
+              baseLegal: leiAtiva?.titulo ?? "",
+              resumo: artigosCobrados.map((a) => a.rotulo).join("; "),
+              banca,
+              estudoId,
+            });
           }}
         >
           <BookOpen className="mr-2 size-4" /> Ler capítulo resumido
         </Button>
 
-        {resumoAberto && (
-          <article
+        {resumoCapitulo && (
+          <div
             id="capitulo-resumido"
             ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="space-y-2 rounded-lg border border-border bg-secondary/40 p-3"
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-              {materia.materia} · {banca}
-            </p>
-            <h3 className="font-display text-base font-bold">{capitulo}</h3>
-            <p className="text-sm">
-              Na contagem da {banca}, {materia.materia} tem {materia.total}.{" "}
-              {materia.assuntos[0]
-                ? `O assunto líder é ${materia.assuntos[0].assunto} (${materia.assuntos[0].questoes} questões).`
-                : ""}
-            </p>
-            {artigosCobrados.length > 0 ? (
-              <p className="text-sm">
-                Artigos cobrados nesta banca:{" "}
-                {artigosCobrados.slice(0, 7).map((a) => a.rotulo).join("; ")}.
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Artigo ainda não identificado nas questões contadas desta matéria — leia o artigo
-                do assunto no Texto integral abaixo. Nada inventado.
-              </p>
-            )}
-            {questoesDoCapitulo.length > 0 ? (
-              <div className="grid gap-2">
-                <p className="text-sm font-semibold">Questões reais deste capítulo</p>
-                {questoesDoCapitulo.map((q) => (
-                  <p key={q.id} className="rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                    {q.prova} {q.ano} · Q{q.numero} · gabarito {q.gabarito} —{" "}
-                    {fundamentoQuestao(q)}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nenhuma questão contada deste capítulo no acervo da {banca} ainda.
-              </p>
-            )}
-          </article>
+            <CapituloResumido resumo={resumoCapitulo} />
+          </div>
         )}
       </section>
 
@@ -585,8 +639,7 @@ export function LeisEstudoEsboco({
           <ScrollText className="mr-1 inline size-4 text-primary" /> Texto integral (Vade Mecum)
         </h2>
         <p className="text-xs text-muted-foreground">
-          Leitura literal dos artigos, com sumário em árvore, filtro por palavra-chave e marcação
-          de artigos para gerar questões só do que você marcou.
+          Marque os artigos para reler e reforçar com questões reais desta banca.
         </p>
         <Button
           type="button"
@@ -598,9 +651,21 @@ export function LeisEstudoEsboco({
           <Star className="mr-1 inline size-3.5 fill-mark-yellow text-mark-yellow" fill="currentColor" /> Assuntos da matéria (★)
         </Button>
         <p className="text-xs text-muted-foreground">
-          Sem IA: mantém só os artigos ligados aos assuntos de "{materia.materia.toUpperCase()}" e
-          favorita todos.
+          Sem IA: mantém só os artigos ligados aos assuntos de "{materia.materia.toUpperCase()}"
+          para reler e reforçar com questões reais desta banca.
         </p>
+        {marcadosOuFavoritos.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {marcadosOuFavoritos.length} artigo(s) marcados/favoritados — o reforço usa
+              questões reais desta banca na matéria.
+            </p>
+            <Button type="button" className="w-full" onClick={reforcarMarcados}>
+              <Brain className="mr-2 size-4" /> Reforçar com questões reais dos artigos marcados
+            </Button>
+          </div>
+        )}
+        {avisoReforco && <p className="text-xs text-muted-foreground">{avisoReforco}</p>}
         <select
           aria-label="Lei desta matéria"
           className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"

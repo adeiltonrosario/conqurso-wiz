@@ -62,7 +62,7 @@ describe("Prova interativa VUNESP — tocar na prova abre a prova (23/12/2026)",
       "utf8",
     );
     expect(tela).toContain("Provas reais deste acervo — toque para fazer a prova");
-    expect(tela).toContain("onClick={() => abrirProva(p.nome)}");
+    expect(tela).toContain("onClick={() => abrirProva(p.chave)}");
     expect(tela).toContain('id="prova-aberta"');
     expect(tela).toContain("Trocar de prova");
     expect(tela).toContain("questoes={questoesProvaAberta}");

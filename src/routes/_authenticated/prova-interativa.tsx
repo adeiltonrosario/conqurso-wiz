@@ -21,16 +21,18 @@ import { listarQuestoesExtraidas } from "@/lib/questoes-banco.functions";
 import {
   bancoLocal,
   bancoSimulado,
+  filtrarBancoDaBanca,
   montarProvaLocal,
   montarSimulado,
   provasDoBanco,
   questoesDaProva,
   stemDaQuestao,
+  textoFaltaProva20,
 } from "@/lib/prova-local";
+import { bancaDoEstudoAtivo } from "@/lib/estudo-ativo";
 import { temGabarito } from "@/lib/questoes-pdf";
 import { registrarResposta } from "@/lib/revisao";
-import { hojeIso, useBancaPrevista } from "@/lib/trilha";
-import { BancaAtual } from "@/components/BancaAtual";
+import { hojeIso } from "@/lib/trilha";
 import { FonteCelsoCunha } from "@/components/FonteCelsoCunha";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import {
@@ -259,12 +261,17 @@ function ProvaPage() {
   const [provas, setProvas] = useState<Record<string, Questao[]>>({});
   const [respostas, setRespostas] = useState<Record<string, string>>({});
   const [corrigida, setCorrigida] = useState<Record<string, boolean>>({});
-  const { banca, definida: bancaDefinida } = useBancaPrevista();
+  // Fonte única de banca (25/12/2026): o estudo ativo manda — nada de
+  // banca prevista da Trilha nem padrão de outra banca nesta tela.
+  const banca = bancaDoEstudoAtivo(edital.bancaAtiva);
+  const ehVunesp = banca === "VUNESP";
   /** O dia do plano de hoje — é ele que diz qual Par estudar em Treinar. */
   const diaHoje = planoDia(hojeIso());
-  // "banco" é a Prova atual de 20 questões (não muda); "pares" é o modo
-  // novo da Prova Estratégica v4 (PC-BA, AOCP); "simulado" é o Simulado
-  // do Plano VUNESP — 80 questões, ?modo=simulado&n=1|2|3.
+  // Mesmos 3 cartões, na mesma ordem, nas 3 bancas (25/12/2026):
+  // "banco" = Prova de 20 questões; "pares" = Prova em pares (só
+  // VUNESP tem deck; outra banca, lacuna nomeada); "simulado" =
+  // Simulado completo (VUNESP 80 do Escrevente, ?modo=simulado&n=1|2|3;
+  // Cebraspe/FCC montam o deles na aba Prova do estudo).
   const navigate = useNavigate();
   const busca = Route.useSearch();
   const numeroBusca = busca.n === 1 || busca.n === 2 || busca.n === 3 ? busca.n : null;
@@ -310,20 +317,27 @@ function ProvaPage() {
     }
   }, [modo]);
 
-  const disponivel = bancoLocal(edital, acervo, banco.data ?? []);
-  const previa = montarProvaLocal(disponivel, materia, ALVO);
-  // Provas reais do banco: tocar numa prova abre as questões dela,
-  // como nas outras bancas (antes a lista era só texto, sem abrir).
-  const provasBanco = provasDoBanco(disponivel);
+  // Só acervo da banca do estudo ativo: questão de outra banca
+  // (FCC/FUNDATEC do Caderno Muse 2) não entra na Prova VUNESP.
+  const disponivel = filtrarBancoDaBanca(bancoLocal(edital, acervo, banco.data ?? []), banca);
+  // Top 7 da própria banca: fora da VUNESP, nunca ordenar pelo Top 7
+  // VUNESP (lista vazia = sem prioridade de assunto de outra banca).
+  const montar20 = (m: string) =>
+    montarProvaLocal(disponivel, m, ALVO, null, ehVunesp ? undefined : []);
+  const previa = montar20(materia);
+  // "Provas reais deste acervo" agrupadas por banca + prova + ano +
+  // cargo, sem deck de pares; tocar numa prova abre as questões dela.
+  const provasBanco = provasDoBanco(disponivel, banca);
   const [provaAberta, setProvaAberta] = useState<string | null>(null);
-  const questoesProvaAberta = questoesDaProva(disponivel, provaAberta);
+  const grupoProvaAberta = provasBanco.find((p) => p.chave === provaAberta) ?? null;
+  const questoesProvaAberta = questoesDaProva(disponivel, provaAberta, banca);
   const respondidasProvaAberta = questoesProvaAberta.filter((q) => respostas[q.id]);
   const acertosProvaAberta = respondidasProvaAberta.filter((q) =>
     q.alternativas.some((a) => a.correta && a.letra === respostas[q.id]),
   ).length;
 
-  function abrirProva(nome: string) {
-    setProvaAberta(nome);
+  function abrirProva(chave: string) {
+    setProvaAberta(chave);
     // A prova aberta nasce abaixo do cartão — rola até ela.
     requestAnimationFrame(() =>
       document.getElementById("prova-aberta")?.scrollIntoView({ behavior: "smooth" }),
@@ -350,6 +364,7 @@ function ProvaPage() {
   // lista vale para as duas partes de 40 questões.
   useEffect(() => {
     if (modo !== "simulado") return;
+    if (!ehVunesp) return;
     if (banco.isPending) return;
     if (montadoPara.current === simuladoN) return;
     montadoPara.current = simuladoN;
@@ -397,7 +412,7 @@ function ProvaPage() {
         `Simulado ${simuladoN} montado: 80 questões, ~5h45. Sem consulta, com cronômetro corrido.`,
       );
     }
-  }, [modo, simuladoN, banco.isPending, bancoSim]);
+  }, [modo, simuladoN, banco.isPending, bancoSim, ehVunesp]);
 
   // Persiste as respostas da tentativa a cada toque.
   useEffect(() => {
@@ -451,17 +466,17 @@ function ProvaPage() {
 
   /** Montagem local, sem IA: usa as questões dos PDFs e do acervo. */
   function montarLocal() {
-    const montada = montarProvaLocal(disponivel, materia, ALVO);
+    const montada = montar20(materia);
     if (!montada.questoes.length) {
       toast.error(
-        `Nenhuma questão de ${materia} no seu banco. Anexe o PDF da prova em “Incluir → Provas anteriores”.`,
+        `Nenhuma questão de ${materia} no acervo desta banca.`,
       );
       return;
     }
     setProvas((p) => ({ ...p, [materia]: montada.questoes }));
     toast.success(
       montada.faltam
-        ? `${montada.questoes.length} questões de ${materia} (faltam ${montada.faltam} para 20 — anexe mais provas).`
+        ? textoFaltaProva20(montada.questoes.length, ALVO)
         : `20 questões de ${materia} montadas sem gastar IA.`,
     );
   }
@@ -492,17 +507,18 @@ function ProvaPage() {
       titulo="Prova interativa"
       descricao={
         modo === "pares"
-          ? banca.trim().toUpperCase() === "VUNESP"
+          ? ehVunesp
             ? "Pares do TJ SP (VUNESP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
-            : "38 pares da Prova Estratégica v4 — PC-BA (AOCP): cada questão em 3 versões, com o artigo escrito e o inciso que decide (★)."
+            : `Prova em pares neste estudo (${banca}).`
           : modo === "simulado"
-            ? `Simulado ${simuladoN} — 80 questões montadas do banco (Caderno Muse + pares + acervo), sem consulta, com cronômetro de ~5h45.`
-            : `20 questões por matéria do edital, principalmente do Top 7, tiradas do seu banco — no formato da banca ${banca}.`
+            ? ehVunesp
+              ? `Simulado completo ${simuladoN} — 80 questões do Escrevente montadas do banco (Caderno Muse + pares + acervo), sem consulta, com cronômetro de ~5h45.`
+              : `Simulado completo neste estudo (${banca}), no formato do edital do cargo.`
+            : `Prova de 20 questões da matéria escolhida, do acervo deste estudo, principalmente do Top 7 contado da ${banca}.`
       }
     >
       <AbasGrupo abas={ABAS_TREINAR} />
-      <BancaAtual banca={banca} definida={bancaDefinida} />
-      <FiltroConcurso compacto />
+      <FiltroConcurso compacto travado />
       <DirecaoPlano tela="treinar" dia={diaHoje} />
       <div className="no-print flex gap-2" role="tablist" aria-label="Modo da prova">
         <button
@@ -529,7 +545,7 @@ function ProvaPage() {
               : "border-border text-muted-foreground"
           }`}
         >
-          {banca.trim().toUpperCase() === "AOCP" ? "Prova em pares (PC-BA)" : "Prova em pares"}
+          Prova em pares
         </button>
         <button
           type="button"
@@ -542,11 +558,20 @@ function ProvaPage() {
               : "border-border text-muted-foreground"
           }`}
         >
-          Simulado — 80 questões
+          Simulado completo
         </button>
       </div>
       {modo === "pares" ? (
-        <SecaoParesEstrategicos bancaAtual={banca} paresDoDia={diaHoje ? paresDoFluxo(diaHoje, aulaPrimeiro(diaHoje)) : undefined} />
+        <SecaoParesEstrategicos bancaAtual={banca} paresDoDia={ehVunesp && diaHoje ? paresDoFluxo(diaHoje, aulaPrimeiro(diaHoje)) : undefined} />
+      ) : modo === "simulado" && !ehVunesp ? (
+        <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+          <p className="text-sm font-semibold">Simulado completo</p>
+          <p className="text-sm text-muted-foreground">
+            O simulado deste estudo ({banca}) é montado na aba Prova do estudo ativo, no
+            formato do edital do cargo, só com o acervo desta banca. O de 80 questões é do
+            Escrevente (VUNESP) e não é reutilizado aqui.
+          </p>
+        </section>
       ) : modo === "simulado" ? (
         <>
           <section className="no-print space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
@@ -646,7 +671,7 @@ function ProvaPage() {
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {MATERIAS.map((m) => {
-              const total = montarProvaLocal(disponivel, m, ALVO).disponiveis;
+              const total = montar20(m).disponiveis;
               return (
                 <button
                   key={m}
@@ -673,9 +698,14 @@ function ProvaPage() {
 
         <div className="text-xs text-muted-foreground">
           <p>
-            Banco local: {previa.disponiveis} questões de {materia || "—"} — extraídas sem gastar
-            crédito de IA.
+            Acervo deste estudo: {previa.disponiveis} questões de {materia || "—"} da {banca},
+            sem gastar crédito de IA.
           </p>
+          {previa.faltam > 0 && (
+            <p className="mt-1.5 rounded-lg border border-border bg-secondary p-3 text-xs leading-relaxed">
+              {textoFaltaProva20(Math.min(ALVO, previa.disponiveis), ALVO)}
+            </p>
+          )}
           {provasBanco.length > 0 && (
             <>
               <p className="mt-1.5 font-semibold">
@@ -684,17 +714,17 @@ function ProvaPage() {
               <div className="mt-1 grid gap-2">
                 {provasBanco.map((p) => (
                   <button
-                    key={p.nome}
+                    key={p.chave}
                     type="button"
-                    aria-pressed={provaAberta === p.nome}
-                    onClick={() => abrirProva(p.nome)}
+                    aria-pressed={provaAberta === p.chave}
+                    onClick={() => abrirProva(p.chave)}
                     className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                      provaAberta === p.nome
+                      provaAberta === p.chave
                         ? "border-primary bg-primary text-primary-foreground font-semibold"
                         : "border-border"
                     }`}
                   >
-                    {p.nome} — {p.questoes.length} questões
+                    {p.rotulo} — {p.textoColeta}
                     {p.comGabarito < p.questoes.length
                       ? ` (${p.comGabarito} com gabarito)`
                       : " com gabarito"}
@@ -748,7 +778,7 @@ function ProvaPage() {
       {provaAberta ? (
         <section id="prova-aberta" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-bold">{provaAberta}</p>
+            <p className="font-bold">{grupoProvaAberta?.rotulo ?? provaAberta}</p>
             <button
               type="button"
               onClick={() => setProvaAberta(null)}

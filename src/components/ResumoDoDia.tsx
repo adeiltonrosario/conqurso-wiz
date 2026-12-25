@@ -15,7 +15,7 @@ import {
   type ConcluidosPlano,
   type DiaPlano,
 } from "@/lib/plano-vunesp";
-import { resumoRespostasDoDia, useRevisao } from "@/lib/revisao";
+import { ESTUDO_REVISAO_TJ_SP, resumoRespostasDoDia, useRevisao } from "@/lib/revisao";
 import { formatarData } from "@/lib/trilha";
 
 /**
@@ -45,7 +45,9 @@ export function ResumoDoDia({
   const feitos = concluidos[dia.data] ?? [];
   const blocosFeitos = blocos.filter((b) => feitos.includes(b.id));
   const blocosPendentes = blocos.filter((b) => !feitos.includes(b.id));
-  const respostas = resumoRespostasDoDia(historico, dia.data);
+  // Resumo do dia do estudo ativo: este resumo é o do plano TJ SP,
+  // então só contam respostas que pertencem ao TJ SP (regra única).
+  const respostas = resumoRespostasDoDia(historico, dia.data, ESTUDO_REVISAO_TJ_SP);
   const frases = frasesDoDia(dia);
   const pares = (dia.pares ?? [])
     .map((ref) => parDeRef(ref))

@@ -6,12 +6,10 @@ import { AppShell } from "@/components/AppShell";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_TREINAR } from "@/lib/navegacao";
 import { FiltroConcurso } from "@/components/FiltroConcurso";
-import { BancaAtual } from "@/components/BancaAtual";
 import { useAcervo } from "@/lib/acervo";
 import { todasAsMaterias, useEdital } from "@/lib/edital";
 import { corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
 import { resolverMateria } from "@/lib/resolver-materia";
-import { useBancaPrevista } from "@/lib/trilha";
 import type { Questao } from "@/lib/ai.functions";
 import {
   daCadernoMuse,
@@ -186,7 +184,6 @@ function DiretoAoPontoPage() {
   const { acervo } = useAcervo();
   const { edital } = useEdital();
   const busca = Route.useSearch();
-  const { banca, definida: bancaDefinida } = useBancaPrevista();
 
   const materias = todasAsMaterias(edital);
   const materiaDoLink = busca.materia ? resolverMateria(edital, busca.materia) : undefined;
@@ -252,8 +249,7 @@ function DiretoAoPontoPage() {
       descricao={`Questões de ${materiaAtiva || "cada matéria"} em lista: grifo no que decide, resposta verde, onde olhar escrito.`}
     >
       <AbasGrupo abas={ABAS_TREINAR} />
-      <BancaAtual banca={banca} definida={bancaDefinida} />
-      <FiltroConcurso compacto />
+      <FiltroConcurso compacto travado />
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <p className="text-xs font-semibold text-muted-foreground">Matéria</p>

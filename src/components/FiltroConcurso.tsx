@@ -1,12 +1,38 @@
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
-import { filtrarBancasDosEstudos, nomeBancaCanonico, nomesUnicos, opcaoDoValor } from "@/lib/estudo-ativo";
+import {
+  filtrarBancasDosEstudos,
+  nomeBancaCanonico,
+  nomesUnicos,
+  opcaoDoValor,
+  textoEstudoAtivoTravado,
+} from "@/lib/estudo-ativo";
 
 /**
  * Filtro do concurso em estudo (banca → cargo). As opções vêm só das matérias
  * incluídas no edital: primeiro escolhe-se a banca, depois os cargos dela.
+ *
+ * Modo travado (correção 25/12/2026, defeito 3): nas telas fora de
+ * Hoje > Meu objetivo e de Meus editais, banca/cargo não trocam aqui —
+ * o cartão só mostra o estudo ativo e o caminho para trocar. O modo
+ * trocável continua existindo para os usos legítimos de troca.
  */
-export function FiltroConcurso({ compacto = false }: { compacto?: boolean }) {
+export function FiltroConcurso({
+  compacto = false,
+  travado = false,
+}: {
+  compacto?: boolean;
+  travado?: boolean;
+}) {
   const { edital, definirFiltro } = useEdital();
+  if (travado) {
+    return (
+      <div className="no-print rounded-xl border border-border bg-card p-3 shadow-card">
+        <p className="text-xs font-semibold">
+          {textoEstudoAtivoTravado(edital.bancaAtiva, edital.cargoAtivo)}
+        </p>
+      </div>
+    );
+  }
   const bancas = filtrarBancasDosEstudos(bancasComMaterias(edital));
   const bancaAtiva = edital.bancaAtiva ?? "";
   const cargoAtivo = edital.cargoAtivo ?? "";

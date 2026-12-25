@@ -105,6 +105,22 @@ describe("topDesempenho", () => {
     expect(maisFraca).toBe("Direito Penal");
   });
 
+  it("só soma o estudo ativo: outro estudo e antigo sem estudo ficam fora", () => {
+    const h = historico([{ materia: "Português", acertos: 5, erros: 5 }]);
+    const base = h.cards["q0"]!;
+    h.cards["agente"] = {
+      ...base, materia: "Fraca do Agente", acertos: 0, erros: 9,
+      questao: { ...base.questao, id: "agente", banca: "Cebraspe", estudo: "estudo-agente", materia: "Fraca do Agente" },
+    };
+    h.cards["antigo"] = {
+      ...base, materia: "Antiga Cebraspe", acertos: 0, erros: 9,
+      questao: { ...base.questao, id: "antigo", banca: "Cebraspe", materia: "Antiga Cebraspe" },
+    };
+    const { top3, maisFraca } = topDesempenho(h);
+    expect(top3.map((m) => m.materia)).toEqual(["Português"]);
+    expect(maisFraca).toBe("Português");
+  });
+
   it("não inventa desempenho sem histórico", () => {
     const { top3, maisFraca } = topDesempenho({ cards: {} });
     expect(top3).toEqual([]);

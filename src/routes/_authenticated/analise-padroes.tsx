@@ -363,7 +363,7 @@ function AnalisePage() {
       descricao="Envie PDF ou Word da prova: o app grifa os padrões e gera o PDF respondido para impressão."
     >
       <AbasGrupo abas={ABAS_TREINAR} />
-      <FiltroConcurso compacto />
+      <FiltroConcurso compacto travado />
       <FormasDePedirCarrossel
         banca={bancaOutra ? bancaAtiva : "VUNESP"}
         questoes={questoesFormas}

@@ -1,53 +1,44 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import {
-  BookOpen,
-  Brain,
-  CalendarClock,
-  Loader2,
-  RotateCcw,
-} from "lucide-react";
+import { BookOpen, Brain, CalendarClock, History, RotateCcw } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { ExplicacaoEspacada } from "@/components/ExplicacaoEspacada";
-import { bancaDosEstudos, modoHoje, nomeBancaCanonico } from "@/lib/estudo-ativo";
+import { modoHoje, nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { useEstudos } from "@/lib/plano-edital";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
-import { BancaAtual } from "@/components/BancaAtual";
 import { LegendaCores } from "@/components/Marcado";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { contextoDoAcervo, useAcervo } from "@/lib/acervo";
-import { useBancaPrevista, hojeIso } from "@/lib/trilha";
+import { hojeIso } from "@/lib/trilha";
 import { useEdital } from "@/lib/edital";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
-import { gerarQuestoes, type Questao } from "@/lib/ai.functions";
+import { somarQuestoesGeradas, useLeituras, type Leitura } from "@/lib/leituras";
+import { usePoolEstudoAtivo } from "@/lib/use-pool-estudo-ativo";
 import {
-  contextoDaLeitura,
-  somarQuestoesGeradas,
-  useLeituras,
-  type Leitura,
-} from "@/lib/leituras";
-import {
-  bancasDoHistorico,
+  ESTUDO_REVISAO_TJ_SP,
+  adicionarNaRevisao,
+  cardsDoEstudo,
   filaDeHoje,
+  historicoAntigoDaBanca,
+  leituraPertenceAoEstudo,
   materiaMaisFraca,
   proximaData,
   registrarResposta,
   resumoPorMateria,
+  selecionarReforcoReal,
   useRevisao,
+  type EstudoAtivoRevisao,
 } from "@/lib/revisao";
 
 export const Route = createFileRoute("/_authenticated/revisao")({
   head: () => ({
     meta: [
-      { title: "Revisão espaçada automática | Concurseiro Inteligente" },
+      { title: "Revisão espaçada | Concurseiro Inteligente" },
       {
         name: "description",
         content:
@@ -57,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/revisao")({
       {
         property: "og:description",
         content:
-          "A IA remonta sua fila de estudo todos os dias: erro volta logo, acerto volta mais tarde.",
+          "A fila de revisão do estudo ativo: erro volta logo, acerto volta mais tarde.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,138 +66,98 @@ function formatarData(ts: number) {
   });
 }
 
+/**
+ * Revisar só do estudo ativo (25/12/2026, defeito 4): fila, %,
+ * vencidas, matéria mais fraca e leituras daquele estudo, pela regra
+ * única de pertencimento de revisao.ts. Histórico antigo sem estudo
+ * registrado fica fora dos números, num bloco separado, sem apagar
+ * nem chutar o cargo. Reforço é questão real do acervo da banca —
+ * nada é gerado por IA ao tocar (defeito 2).
+ */
 function RevisaoPage() {
-  const { acervo } = useAcervo();
-  const { historico, limparHistorico } = useRevisao();
+  const { historico, limparHistoricoDoEstudo } = useRevisao();
   const { leituras } = useLeituras();
   const [indice, setIndice] = useState(0);
-  const { banca, definida: bancaDefinida } = useBancaPrevista();
   const { edital } = useEdital();
   const estudos = useEstudos();
-  const { modo, estudo: estudoAtivo } = modoHoje(estudos, edital.bancaAtiva ?? "", edital.cargoAtivo ?? "");
+  const { modo, estudo: estudoAtivo } = modoHoje(
+    estudos,
+    edital.bancaAtiva ?? "",
+    edital.cargoAtivo ?? "",
+  );
   const diaHoje = planoDia(hojeIso());
-  const gerar = useServerFn(gerarQuestoes);
 
-  // Filtro por concurso (banca): começa na banca ativa; "todas" mostra o
-  // histórico inteiro. null = ainda não inicializado (mostra tudo até lá).
-  const [filtro, setFiltro] = useState<string | "todas" | null>(null);
-  useEffect(() => {
-    if (bancaDefinida && filtro === null) setFiltro(banca);
-  }, [banca, bancaDefinida, filtro]);
-  const bancaFiltro = filtro === "todas" || filtro === null ? null : filtro;
-  const bancas = useMemo(() => {
-    const lista = bancasDoHistorico(historico);
-    const ativa = nomeBancaCanonico(banca);
-    if (ativa && bancaDosEstudos(ativa) && !lista.includes(ativa)) lista.push(ativa);
-    return lista;
-  }, [historico, banca]);
-  const outrasBancas = bancas.filter((b) => b !== bancaFiltro);
-  // O reforço gera questões na banca que está na tela (filtro ou ativa).
-  const bancaReforco = bancaFiltro ?? banca;
+  const banca = nomeBancaCanonico(
+    modo === "estudo" ? estudoAtivo?.banca : modo === "tj-sp" ? "VUNESP" : edital.bancaAtiva,
+  );
+  const cargo =
+    modo === "estudo"
+      ? (estudoAtivo?.cargo.nome ?? "")
+      : modo === "tj-sp"
+        ? "Escrevente"
+        : (edital.cargoAtivo ?? "");
+  const ativo: EstudoAtivoRevisao =
+    modo === "estudo" && estudoAtivo
+      ? { estudoId: estudoAtivo.id, banca }
+      : modo === "tj-sp"
+        ? ESTUDO_REVISAO_TJ_SP
+        : // Sem estudo salvo para a banca/cargo: nenhum registro pertence
+          // a um estudo que não existe; o antigo fica no bloco separado.
+          { estudoId: "", banca };
+
+  const pool = usePoolEstudoAtivo(modo === "estudo" ? (estudoAtivo ?? null) : null);
 
   const fila = useMemo(
-    () => filaDeHoje(historico, null, bancaFiltro),
-    [historico, bancaFiltro],
+    () => filaDeHoje(historico, ativo.banca, ativo.estudoId),
+    [historico, ativo.banca, ativo.estudoId],
   );
   const resumo = useMemo(
-    () => resumoPorMateria(historico, bancaFiltro),
-    [historico, bancaFiltro],
+    () => resumoPorMateria(historico, ativo.banca, ativo.estudoId),
+    [historico, ativo.banca, ativo.estudoId],
   );
-  const proxima = proximaData(historico, bancaFiltro);
-  const totalCards = Object.keys(historico.cards).length;
-  const totalFiltrado = resumo.reduce((s, m) => s + m.total, 0);
-  const textoHistorico = !totalCards
-    ? "Responda questões em “Questões” ou “Prova” para alimentar a revisão."
-    : bancaFiltro
-      ? `${totalFiltrado} questões de ${bancaFiltro} no seu histórico · ${totalCards} no total${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`
-      : `${totalCards} questões no seu histórico${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`;
+  const proxima = proximaData(historico, ativo.banca, ativo.estudoId);
+  const totalEstudo = cardsDoEstudo(historico, ativo).length;
+  const antigos = useMemo(
+    () => historicoAntigoDaBanca(historico, ativo),
+    [historico, ativo.banca, ativo.estudoId],
+  );
+  const leiturasDoEstudo = leituras.filter((l) => leituraPertenceAoEstudo(l, ativo));
+  const leiturasAntigas = leituras.filter(
+    (l) =>
+      !leituraPertenceAoEstudo(l, ativo) &&
+      !(l.estudoId ?? "").trim() &&
+      nomeBancaCanonico(l.banca) === banca,
+  );
   const atual = fila[Math.min(indice, Math.max(0, fila.length - 1))];
 
-  function trocarFiltro(b: string | "todas") {
-    setFiltro(b);
+  function reforcarComQuestaoReal(materia: string, leitura?: Leitura) {
+    if (pool === null) {
+      toast.error("Carregando o acervo da banca… tente de novo em instantes.");
+      return;
+    }
+    const reforco = selecionarReforcoReal(pool, materia, historico, ativo);
+    if (!reforco.length) {
+      toast.error("Sem questão real desta matéria no acervo para reforçar.");
+      return;
+    }
+    const novas = adicionarNaRevisao(reforco);
+    if (leitura && novas) somarQuestoesGeradas(leitura.id, novas);
+    toast.success(
+      leitura
+        ? `${novas} questões reais de reforço da leitura “${leitura.capitulo}” na fila.`
+        : `${novas} questões reais de reforço adicionadas em ${materia}.`,
+    );
     setIndice(0);
   }
 
-  const reforco = useMutation({
-    mutationFn: async () => {
-      const materia = materiaMaisFraca(historico, bancaFiltro) ?? "Língua Portuguesa";
-      const resultado = await gerar({
-        data: {
-          materia,
-          grupo: "Conhecimento Geral",
-          banca: bancaReforco,
-          quantidade: 5,
-          formato: "multipla",
-          contexto: contextoDoAcervo(acervo) || null,
-        },
-      });
-      return { materia, ...resultado };
-    },
-    onSuccess: ({ materia, questoes, indisponivel }) => {
-      if (indisponivel) {
-        toast.error(indisponivel);
-        return;
-      }
-      if (!questoes.length) {
-        toast.error("A IA não retornou questões. Tente novamente.");
-        return;
-      }
-      // Entram na fila já vencidos, para estudo imediato.
-      questoes.forEach((q, i) =>
-        registrarResposta(
-          { ...q, id: q.id || `rev-${Date.now()}-${i}`, materia: q.materia || materia },
-          false,
-          0,
-        ),
-      );
-      toast.success(`${questoes.length} questões de reforço adicionadas em ${materia}.`);
-      setIndice(0);
-    },
-    onError: (e: Error) => toast.error(e.message || "Falha ao gerar o reforço."),
-  });
-
-  const reforcoLeitura = useMutation({
-    mutationFn: async (l: Leitura) => {
-      const resultado = await gerar({
-        data: {
-          materia: l.materia,
-          grupo: "Conhecimento Específico",
-          banca: bancaReforco,
-          quantidade: 5,
-          formato: "multipla",
-          contexto: `${contextoDaLeitura(l)}\n\nGere questões APENAS sobre esse capítulo lido.`,
-        },
-      });
-      return { l, ...resultado };
-    },
-    onSuccess: ({ l, questoes, indisponivel }) => {
-      if (indisponivel) {
-        toast.error(indisponivel);
-        return;
-      }
-      if (!questoes.length) {
-        toast.error("A IA não retornou questões deste capítulo.");
-        return;
-      }
-      questoes.forEach((q, i) =>
-        registrarResposta(
-          {
-            ...q,
-            id: q.id || `lei-${l.id}-${Date.now()}-${i}`,
-            materia: `${l.materia} — ${l.capitulo}`,
-          },
-          false,
-          0,
-        ),
-      );
-      somarQuestoesGeradas(l.id, questoes.length);
-      toast.success(`Reforço da leitura “${l.capitulo}” adicionado à fila.`);
-      setIndice(0);
-    },
-    onError: (e: Error) => toast.error(e.message || "Falha ao gerar o reforço da leitura."),
-  });
-
-
+  function reforcarMateriaMaisFraca() {
+    const materia = materiaMaisFraca(historico, ativo.banca, ativo.estudoId);
+    if (!materia) {
+      toast.error("Sem histórico neste estudo ainda para apontar a matéria mais fraca.");
+      return;
+    }
+    reforcarComQuestaoReal(materia);
+  }
 
   function responder(acertou: boolean, comSeguranca: boolean) {
     if (!atual) return;
@@ -217,51 +168,35 @@ function RevisaoPage() {
   return (
     <AppShell
       titulo="Revisão espaçada"
-      descricao="A fila é montada sozinha a partir do seu histórico: o que você erra volta rápido, o que você domina volta bem depois."
+      descricao="A fila é montada a partir do seu histórico neste estudo: o que você erra volta rápido, o que você domina volta bem depois."
     >
       <AbasGrupo abas={ABAS_REVISAR} />
-      <BancaAtual banca={banca} definida={bancaDefinida} />
+      <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <p className="font-display text-base font-bold">
+          Revisar — {banca}
+          {cargo ? ` · ${cargo}` : ""}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {modo === "sem-estudo"
+            ? "Não há estudo salvo para esta banca/cargo em Meus editais, por isso nenhum histórico entra nos números aqui. Para trocar de estudo, vá em Hoje > Meu objetivo."
+            : "Fila, porcentagens e leituras só deste estudo. Para trocar de estudo, vá em Hoje > Meu objetivo."}
+        </p>
+      </section>
       <DirecaoPlano tela="revisar" />
-      <ExplicacaoEspacada estudo={modo === "estudo" ? (estudoAtivo ?? null) : null} />
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-semibold text-muted-foreground">Concurso:</span>
-        <button
-          type="button"
-          onClick={() => trocarFiltro("todas")}
-          className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-            filtro === "todas"
-              ? "border-accent bg-accent text-accent-foreground font-semibold"
-              : "border-border text-muted-foreground"
-          }`}
-        >
-          Todas as bancas
-        </button>
-        {bancas.map((b) => (
-          <button
-            key={b}
-            type="button"
-            onClick={() => trocarFiltro(b)}
-            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              filtro === b
-                ? "border-accent bg-accent text-accent-foreground font-semibold"
-                : "border-border text-muted-foreground"
-            }`}
-          >
-            {b}
-          </button>
-        ))}
-      </div>
+      {modo !== "sem-estudo" && (
+        <ExplicacaoEspacada estudo={modo === "estudo" ? (estudoAtivo ?? null) : null} />
+      )}
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Brain className="size-4 text-primary" />
           {fila.length ? `${fila.length} questões para revisar agora` : "Nenhuma revisão vencida"}
         </div>
-        <Progress
-          value={totalCards ? ((totalCards - fila.length) / totalCards) * 100 : 0}
-        />
+        <Progress value={totalEstudo ? ((totalEstudo - fila.length) / totalEstudo) * 100 : 0} />
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarClock className="size-3.5" />
-          {textoHistorico}
+          {totalEstudo
+            ? `${totalEstudo} questões de ${banca} neste estudo no seu histórico${proxima ? ` · próxima volta em ${formatarData(proxima)}` : ""}`
+            : "Responda questões em “Questões” ou “Prova”, neste estudo, para alimentar a revisão."}
         </p>
 
         {resumo.length > 0 && (
@@ -281,25 +216,19 @@ function RevisaoPage() {
         )}
 
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button disabled={reforco.isPending} onClick={() => reforco.mutate()}>
-            {reforco.isPending ? (
-              <>
-                <Loader2 className="mr-2 size-4 animate-spin" /> Gerando reforço…
-              </>
-            ) : (
-              "Reforçar matéria mais fraca"
-            )}
-          </Button>
+          <Button onClick={reforcarMateriaMaisFraca}>Reforçar matéria mais fraca</Button>
           <Button
             variant="outline"
-            disabled={!totalCards}
+            disabled={!totalEstudo}
             onClick={() => {
-              limparHistorico();
+              limparHistoricoDoEstudo(ativo);
               setIndice(0);
-              toast.success("Histórico de revisão zerado.");
+              toast.success(
+                "Histórico deste estudo zerado. Os outros estudos e o histórico antigo não foram tocados.",
+              );
             }}
           >
-            <RotateCcw className="mr-2 size-4" /> Zerar histórico
+            <RotateCcw className="mr-2 size-4" /> Zerar histórico deste estudo
           </Button>
         </div>
         <LegendaCores />
@@ -309,17 +238,17 @@ function RevisaoPage() {
         <div className="flex items-center gap-2 text-sm font-semibold">
           <BookOpen className="size-4 text-primary" /> Reforço das leis que você leu
         </div>
-        {leituras.length === 0 ? (
+        {leiturasDoEstudo.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            Nenhuma leitura ainda.{" "}
+            Nenhuma leitura ainda neste estudo.{" "}
             <Link to="/leis" search={{ materia: undefined, parte: undefined }} className="font-semibold text-primary underline">
               Leia um capítulo do edital
             </Link>{" "}
-            e ele entra aqui para gerar questões automaticamente.
+            e ele entra aqui para reforçar com questões reais desta banca.
           </p>
         ) : (
           <ul className="space-y-2">
-            {leituras.slice(0, 6).map((l) => (
+            {leiturasDoEstudo.slice(0, 6).map((l) => (
               <li key={l.id} className="rounded-lg border border-border/70 p-3">
                 <p className="text-sm font-semibold">{l.capitulo}</p>
                 <p className="text-xs text-muted-foreground">
@@ -335,18 +264,9 @@ function RevisaoPage() {
                   size="sm"
                   variant="outline"
                   className="mt-2"
-                  disabled={reforcoLeitura.isPending}
-                  onClick={() => reforcoLeitura.mutate(l)}
+                  onClick={() => reforcarComQuestaoReal(l.materia, l)}
                 >
-                  {reforcoLeitura.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 size-4 animate-spin" /> Gerando…
-                    </>
-                  ) : (
-                    <>
-                      <Brain className="mr-2 size-4" /> Reforçar esta leitura
-                    </>
-                  )}
+                  <Brain className="mr-2 size-4" /> Reforçar esta leitura
                 </Button>
               </li>
             ))}
@@ -354,25 +274,49 @@ function RevisaoPage() {
         )}
       </section>
 
-
       {atual ? (
         <CartaoRevisao key={atual.questao.id || indice} questao={atual.questao} onResponder={responder} />
-      ) : bancaFiltro && totalCards > 0 && totalFiltrado === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          <p>
-            Nenhuma revisão de {bancaFiltro} por aqui — suas {totalCards} questões no histórico
-            são de {outrasBancas.join(" e ")}.
-          </p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={() => trocarFiltro("todas")}>
-            Ver todas as bancas
-          </Button>
-        </div>
       ) : (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          {totalCards
-            ? "Revisão de hoje concluída. Volte no horário agendado ou gere um reforço da matéria mais fraca."
-            : "Sua fila está vazia. Responda questões nas outras telas ou gere um reforço agora."}
+          {totalEstudo
+            ? "Revisão de hoje concluída. Volte no horário agendado ou reforce a matéria mais fraca com questões reais."
+            : "Sua fila está vazia neste estudo. Responda questões nas outras telas, neste estudo, e elas entram aqui."}
         </p>
+      )}
+
+      {(antigos.length > 0 || leiturasAntigas.length > 0) && (
+        <section className="space-y-2 rounded-xl border border-dashed border-border bg-card p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <History className="size-4 text-primary" /> Histórico antigo da banca (sem estudo
+            registrado)
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Estes registros são de antes de o aplicativo guardar o estudo de cada questão. Eles
+            ficam guardados aqui, fora da fila e das porcentagens deste estudo — nada foi apagado
+            e nenhum cargo foi chutado para eles.
+          </p>
+          {antigos.length > 0 && (
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              {antigos.slice(0, 10).map((c, i) => (
+                <li key={c.questao.id || i}>
+                  {c.materia} · {nomeBancaCanonico(c.questao.banca) || "sem banca registrada"} ·{" "}
+                  {c.acertos} acerto(s), {c.erros} erro(s)
+                  {c.ultimaRevisao ? ` · última revisão em ${formatarData(c.ultimaRevisao)}` : ""}
+                </li>
+              ))}
+              {antigos.length > 10 && <li>… e mais {antigos.length - 10} registro(s) antigos.</li>}
+            </ul>
+          )}
+          {leiturasAntigas.length > 0 && (
+            <ul className="space-y-1 text-xs text-muted-foreground">
+              {leiturasAntigas.slice(0, 6).map((l) => (
+                <li key={l.id}>
+                  Leitura antiga: {l.capitulo} · {l.materia}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
       <BotaoFinalizarEstudo dia={diaHoje} cargo={cargoPlanoDoCargoAtivo(edital.cargoAtivo)} />
     </AppShell>

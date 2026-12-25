@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Brain, CalendarClock, Eye, EyeOff } from "lucide-react";
+import { Brain, CalendarClock, Eye, EyeOff, History, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
@@ -9,7 +9,9 @@ import { FormasDePedirCarrossel } from "@/components/FormasDePedirCarrossel";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR, ABAS_TREINAR } from "@/lib/navegacao";
-import { filaDeHoje, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
+import { adicionarNaRevisao, filaDeHoje, historicoAntigoDaBanca, leituraPertenceAoEstudo, materiaMaisFraca, proximaData, questaoRealParaRevisao, registrarResposta, resumoPorMateria, useRevisao } from "@/lib/revisao";
+import { ExplicacaoEspacada } from "@/components/ExplicacaoEspacada";
+import { nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { comandoDaQuestao, fundamentoQuestao } from "@/lib/fundamento-questao";
 import {
   anosPorProvaEstudo,
@@ -53,7 +55,7 @@ import {
 import { COR_ESTRELA } from "@/lib/leis-resumidas";
 import { FoquePrimeiro } from "@/components/FoquePrimeiro";
 import { somarQuestoesGeradas, useLeituras } from "@/lib/leituras";
-import { leiturasDoEstudo, questoesReforcoLeitura } from "@/lib/reforco-leitura-estudo";
+import { questoesReforcoLeitura } from "@/lib/reforco-leitura-estudo";
 import { BookOpen } from "lucide-react";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
@@ -72,6 +74,15 @@ import {
   type AbaTreinarEstudo,
   type ParteEstudo,
 } from "@/lib/estrutura-estudo";
+import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
+import {
+  agruparProvasReais,
+  distribuicaoSimuladoDoEstudo,
+  montarProva20DoEstudo,
+  montarSimuladoDoEstudo,
+  totalSimuladoDoEstudo,
+  type SimuladoEstudoMontado,
+} from "@/lib/prova-local";
 
 export type MateriaContada = {
   materia: string;
@@ -757,16 +768,24 @@ function formatarData(ts: number) {
  */
 function PainelRevisarEstudo({
   banca,
+  cargo,
+  estudo,
   estudoId,
   questoes,
 }: {
   banca: string;
+  cargo: string;
+  estudo: EstudoEdital | null;
   estudoId: string;
   questoes: QuestaoEstudo[];
 }) {
   const { leituras } = useLeituras();
-  const lidas = leiturasDoEstudo(leituras, banca, estudoId);
-  const { historico } = useRevisao();
+  // Regra única de pertencimento (revisao.ts): leitura antiga sem
+  // estudo registrado não entra neste estudo nem no outro da banca.
+  const ativo = { estudoId, banca };
+  const lidas = leituras.filter((l) => leituraPertenceAoEstudo(l, ativo));
+  const { historico, limparHistoricoDoEstudo } = useRevisao();
+  const antigos = historicoAntigoDaBanca(historico, ativo);
   const [indice, setIndice] = useState(0);
   const fila = useMemo(() => filaDeHoje(historico, null, banca, estudoId), [historico, banca, estudoId]);
   const resumo = useMemo(() => resumoPorMateria(historico, banca, estudoId), [historico, banca, estudoId]);
@@ -778,12 +797,44 @@ function PainelRevisarEstudo({
     registrarResposta(atual.questao, acertou, acertou ? (comSeguranca ? 2 : 1) : 0);
     setIndice((i) => i + 1);
   }
+  // Reforço só com questão real do acervo deste estudo (nada gerado
+  // por IA); já estando na fila, o histórico dela não é mexido.
+  function reforcar(materia: string, leituraId?: string, capitulo?: string) {
+    const jaNaFila = new Set(
+      Object.values(historico.cards).map((c) => c.questao.id),
+    );
+    const reforco = questoesReforcoLeitura(
+      { materia },
+      questoes.filter((q) => !jaNaFila.has(`${estudoId}:${q.id}`)),
+    );
+    if (!reforco.length) {
+      toast.error("Sem questão real desta matéria no acervo para reforçar.");
+      return;
+    }
+    const novas = adicionarNaRevisao(
+      reforco.map((q) => questaoRealParaRevisao(q, banca, estudoId)),
+    );
+    if (leituraId && novas) somarQuestoesGeradas(leituraId, novas);
+    toast.success(
+      capitulo
+        ? `${novas} questões reais de reforço da leitura “${capitulo}” na fila.`
+        : `${novas} questões reais de reforço adicionadas em ${materia}.`,
+    );
+    setIndice(0);
+  }
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-semibold text-muted-foreground">Concurso:</span>
-        <span className="rounded-full border border-accent bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">{banca}</span>
-      </div>
+      <section className="rounded-xl border border-border bg-card p-4 shadow-card">
+        <p className="font-display text-base font-bold">
+          Revisar — {banca}
+          {cargo ? ` · ${cargo}` : ""}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Fila, porcentagens e leituras só deste estudo. Para trocar de estudo, vá em Hoje &gt;
+          Meu objetivo.
+        </p>
+      </section>
+      {estudo && <ExplicacaoEspacada estudo={estudo} />}
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Brain className="size-4 text-primary" />
@@ -809,6 +860,33 @@ function PainelRevisarEstudo({
             ))}
           </ul>
         )}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button
+            onClick={() => {
+              const materia = materiaMaisFraca(historico, banca, estudoId);
+              if (!materia) {
+                toast.error("Sem histórico neste estudo ainda para apontar a matéria mais fraca.");
+                return;
+              }
+              reforcar(materia);
+            }}
+          >
+            Reforçar matéria mais fraca
+          </Button>
+          <Button
+            variant="outline"
+            disabled={!total}
+            onClick={() => {
+              limparHistoricoDoEstudo(ativo);
+              setIndice(0);
+              toast.success(
+                "Histórico deste estudo zerado. Os outros estudos e o histórico antigo não foram tocados.",
+              );
+            }}
+          >
+            <RotateCcw className="mr-2 size-4" /> Zerar histórico deste estudo
+          </Button>
+        </div>
       </section>
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-2 text-sm font-semibold">
@@ -831,21 +909,7 @@ function PainelRevisarEstudo({
                   size="sm"
                   variant="outline"
                   className="mt-2"
-                  onClick={() => {
-                    const reforco = questoesReforcoLeitura(l, questoes);
-                    if (!reforco.length) {
-                      toast.error("Sem questões reais desta matéria no acervo — nada inventado.");
-                      return;
-                    }
-                    reforco.forEach((q) =>
-                      registrarResposta(questaoRealParaRevisao(q, banca, estudoId), false, 0),
-                    );
-                    somarQuestoesGeradas(l.id, reforco.length);
-                    toast.success(
-                      `${reforco.length} questões reais de reforço da leitura “${l.capitulo}” na fila.`,
-                    );
-                    setIndice(0);
-                  }}
+                  onClick={() => reforcar(l.materia, l.id, l.capitulo)}
                 >
                   <Brain className="mr-2 size-4" /> Reforçar esta leitura
                 </Button>
@@ -859,9 +923,32 @@ function PainelRevisarEstudo({
       ) : (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           {total
-            ? "Revisão de hoje concluída. Volte no horário agendado."
-            : "Sua fila está vazia. Responda questões em Treinar, neste estudo, e elas entram aqui."}
+            ? "Revisão de hoje concluída. Volte no horário agendado ou reforce a matéria mais fraca com questões reais."
+            : "Sua fila está vazia neste estudo. Responda questões em Treinar, neste estudo, e elas entram aqui."}
         </p>
+      )}
+      {antigos.length > 0 && (
+        <section className="space-y-2 rounded-xl border border-dashed border-border bg-card p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <History className="size-4 text-primary" /> Histórico antigo da banca (sem estudo
+            registrado)
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Estes registros são de antes de o aplicativo guardar o estudo de cada questão. Eles
+            ficam guardados aqui, fora da fila e das porcentagens deste estudo — nada foi apagado
+            e nenhum cargo foi chutado para eles.
+          </p>
+          <ul className="space-y-1 text-xs text-muted-foreground">
+            {antigos.slice(0, 10).map((c, i) => (
+              <li key={c.questao.id || i}>
+                {c.materia} · {nomeBancaCanonico(c.questao.banca) || "sem banca registrada"} ·{" "}
+                {c.acertos} acerto(s), {c.erros} erro(s)
+                {c.ultimaRevisao ? ` · última revisão em ${formatarData(c.ultimaRevisao)}` : ""}
+              </li>
+            ))}
+            {antigos.length > 10 && <li>… e mais {antigos.length - 10} registro(s) antigos.</li>}
+          </ul>
+        </section>
       )}
     </div>
   );
@@ -869,67 +956,34 @@ function PainelRevisarEstudo({
 
 
 /**
- * Aba Prova no mesmo esboço do TJ SP: escolher a prova real e responder
- * questão por questão, verde/vermelha ao toque, placar no fim — só
- * questões desta banca e deste cargo.
+ * Lista de questões do estudo com correção verde/vermelha ao toque e
+ * placar — a mesma na Prova de 20, no Simulado completo e na prova
+ * real aberta. Só questões desta banca e deste cargo.
  */
-function ProvaDoEstudo({
+function ListaQuestoesEstudo({
   questoes,
-  provas,
   estudoId,
   banca,
+  respostas,
+  onResponder,
 }: {
   questoes: QuestaoEstudo[];
-  provas: [string, number][];
   estudoId: string;
   banca: string;
+  respostas: Record<string, string>;
+  onResponder: (q: QuestaoEstudo, letra: string, certa: boolean) => void;
 }) {
-  const [provaSel, setProvaSel] = useState<string | null>(null);
-  const [respostas, setRespostas] = useState<Record<string, string>>({});
-  const daProva = questoes.filter(
-    (q) => `${q.prova} ${q.ano} · ${q.cargo}` === provaSel,
-  );
-  const respondidas = daProva.filter((q) => respostas[q.id]);
+  const respondidas = questoes.filter((q) => respostas[q.id]);
   const acertos = respondidas.filter((q) => respostas[q.id] === q.gabarito).length;
-  if (!provaSel) {
-    return (
-      <div className="grid gap-2">
-        <p className="font-bold">Provas reais deste acervo — toque para fazer a prova</p>
-        {provas.map(([nome, n]) => (
-          <button
-            key={nome}
-            type="button"
-            onClick={() => {
-              setProvaSel(nome);
-              setRespostas({});
-            }}
-            className="rounded-lg border border-border px-3 py-2 text-left text-sm"
-          >
-            {nome} — {n} questões com gabarito
-          </button>
-        ))}
-      </div>
-    );
-  }
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-bold">{provaSel}</p>
-        <button
-          type="button"
-          onClick={() => setProvaSel(null)}
-          className="rounded-lg border border-border px-3 py-1.5 text-sm"
-        >
-          Trocar de prova
-        </button>
-      </div>
       <p className="text-sm text-muted-foreground">
-        {respondidas.length} de {daProva.length} respondidas · {acertos} acertos
-        {daProva.length && respondidas.length === daProva.length
-          ? ` · prova concluída: ${acertos}/${daProva.length}`
+        {respondidas.length} de {questoes.length} respondidas · {acertos} acertos
+        {questoes.length && respondidas.length === questoes.length
+          ? ` · prova concluída: ${acertos}/${questoes.length}`
           : ""}
       </p>
-      {daProva.map((q) => {
+      {questoes.map((q) => {
         const escolhida = respostas[q.id];
         return (
           <div key={q.id} className="grid gap-1.5 rounded-lg border border-border p-3">
@@ -953,10 +1007,7 @@ function ProvaDoEstudo({
                   key={letra}
                   type="button"
                   disabled={!!escolhida}
-                  onClick={() => {
-                    setRespostas((r) => ({ ...r, [q.id]: letra }));
-                    registrarResposta(questaoRealParaRevisao(q, banca, estudoId), certa);
-                  }}
+                  onClick={() => onResponder(q, letra, certa)}
                   className={
                     escolhida && certa
                       ? "rounded-lg border border-[#14532d] bg-[#dcfce7] px-3 py-2 text-left text-sm text-[#14532d]"
@@ -985,6 +1036,283 @@ function ProvaDoEstudo({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Aba Prova no mesmo esboço do TJ SP (correção 25/12/2026, defeito
+ * 5): os mesmos 3 cartões, na mesma ordem, nas 3 bancas — "Prova de
+ * 20 questões", "Prova em pares" e "Simulado completo" — só com o
+ * acervo e o Top 7 contado desta banca. Pares Cebraspe/FCC: lacuna
+ * nomeada, variante não se inventa. Simulado no formato do edital
+ * do cargo, montado do acervo com faltas por matéria declaradas e
+ * aviso "só objetivas — redação fora". Abaixo, "Provas reais deste
+ * acervo" agrupada por banca + prova + ano + cargo, sem deck de
+ * pares e com a coleta parcial nomeada.
+ */
+function ProvaDoEstudo({
+  questoes,
+  materias,
+  estudoId,
+  banca,
+  cargoNome,
+  totalQuestoesEdital,
+}: {
+  questoes: QuestaoEstudo[];
+  materias: MateriaContada[];
+  estudoId: string;
+  banca: string;
+  cargoNome: string;
+  totalQuestoesEdital: number | null;
+}) {
+  const [modo, setModo] = useState<"banco" | "pares" | "simulado">("banco");
+  const [materiaSel, setMateriaSel] = useState("");
+  const [prova20, setProva20] = useState<QuestaoEstudo[] | null>(null);
+  const [simulado, setSimulado] = useState<SimuladoEstudoMontado<QuestaoEstudo> | null>(null);
+  const [provaSel, setProvaSel] = useState<string | null>(null);
+  const [respostas, setRespostas] = useState<Record<string, string>>({});
+
+  const materia = materias.find((m) => m.materia === materiaSel) ?? materias[0];
+  const top7DaMateria = (m: MateriaContada | undefined) =>
+    [...(m?.assuntos ?? [])]
+      .sort((a, b) => b.questoes - a.questoes)
+      .slice(0, 7)
+      .map((a) => a.assunto);
+  const previa20 = materia
+    ? montarProva20DoEstudo(questoes, materia.materia, top7DaMateria(materia), 20)
+    : null;
+  const gruposProvas = useMemo(
+    () => agruparProvasReais(questoes, banca, (q) => Boolean(q.gabarito)),
+    [questoes, banca],
+  );
+  const grupoAberto = gruposProvas.find((g) => g.chave === provaSel) ?? null;
+  const totalSimulado = totalSimuladoDoEstudo({
+    banca,
+    cargoNome,
+    questoesEdital: totalQuestoesEdital,
+  });
+
+  function responder(q: QuestaoEstudo, letra: string, certa: boolean) {
+    if (respostas[q.id]) return;
+    setRespostas((r) => ({ ...r, [q.id]: letra }));
+    registrarResposta(questaoRealParaRevisao(q, banca, estudoId), certa);
+  }
+
+  function montarSimulado() {
+    if (!totalSimulado) return;
+    const distribuicao = distribuicaoSimuladoDoEstudo(
+      materias.map((m) => ({
+        materia: m.materia,
+        peso: m.assuntos.reduce((s, a) => s + a.questoes, 0),
+      })),
+      totalSimulado.total,
+    );
+    const top7PorMateria = Object.fromEntries(
+      materias.map((m) => [m.materia, top7DaMateria(m)]),
+    );
+    setSimulado(montarSimuladoDoEstudo(questoes, distribuicao, top7PorMateria));
+    setRespostas({});
+  }
+
+  const cartoes = [
+    { modo: "banco" as const, rotulo: "Prova de 20 questões" },
+    { modo: "pares" as const, rotulo: "Prova em pares" },
+    { modo: "simulado" as const, rotulo: "Simulado completo" },
+  ];
+
+  return (
+    <div className="grid gap-3">
+      <div className="no-print flex gap-2" role="tablist" aria-label="Modo da prova">
+        {cartoes.map((c) => (
+          <button
+            key={c.modo}
+            type="button"
+            role="tab"
+            aria-selected={modo === c.modo}
+            onClick={() => setModo(c.modo)}
+            className={`flex-1 rounded-lg border px-3 py-2 text-sm transition-colors ${
+              modo === c.modo
+                ? "border-primary bg-primary text-primary-foreground font-semibold"
+                : "border-border text-muted-foreground"
+            }`}
+          >
+            {c.rotulo}
+          </button>
+        ))}
+      </div>
+
+      {modo === "pares" ? (
+        <SecaoParesEstrategicos bancaAtual={banca} />
+      ) : modo === "simulado" ? (
+        <div className="grid gap-3">
+          <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+            <p className="text-sm font-semibold">
+              Simulado completo
+              {totalSimulado
+                ? ` — ${totalSimulado.total} questões objetivas no formato do edital deste cargo (${banca} · ${cargoNome})`
+                : ""}
+            </p>
+            {totalSimulado ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Montado do acervo deste estudo, principalmente do Top 7 contado da {banca}.
+                  Distribuição por matéria pela contagem da banca neste estudo — o edital
+                  guardado não traz questões por matéria. Só objetivas — redação fora.
+                </p>
+                <Button className="w-full" onClick={montarSimulado}>
+                  Montar simulado de {totalSimulado.total} questões
+                </Button>
+                {simulado && (
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <p className="font-semibold text-foreground">
+                      {simulado.questoes.length} de {totalSimulado.total} questões montadas
+                      {simulado.faltam
+                        ? ` — faltam ${simulado.faltam} questões no acervo desta banca.`
+                        : "."}
+                    </p>
+                    {Object.entries(simulado.porMateria).map(([nome, p]) => (
+                      <p key={nome}>
+                        {nome}: {p.escolhidas} de {p.alvo}
+                        {p.faltam
+                          ? ` — faltam ${p.faltam} questões desta matéria no acervo desta banca.`
+                          : ""}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Total de questões objetivas deste cargo ainda não confirmado no edital
+                guardado — o simulado não é montado com número inventado.
+              </p>
+            )}
+          </section>
+          {simulado && simulado.questoes.length > 0 && (
+            <ListaQuestoesEstudo
+              questoes={simulado.questoes}
+              estudoId={estudoId}
+              banca={banca}
+              respostas={respostas}
+              onResponder={responder}
+            />
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
+            <p className="text-sm text-muted-foreground">
+              20 questões da matéria escolhida, do acervo deste estudo, principalmente do
+              Top 7 contado da {banca}. Nunca completa com outra banca.
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {materias.map((m) => {
+                const total = montarProva20DoEstudo(questoes, m.materia, [], 20).disponiveis;
+                return (
+                  <button
+                    key={m.materia}
+                    type="button"
+                    onClick={() => {
+                      setMateriaSel(m.materia);
+                      setProva20(null);
+                    }}
+                    className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                      materia?.materia === m.materia
+                        ? "border-primary bg-primary text-primary-foreground font-semibold"
+                        : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    <span className="block font-semibold leading-snug">{m.materia}</span>
+                    <span className="mt-1 block text-[11px] font-semibold opacity-80">
+                      {total} questão(ões)
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {previa20 && previa20.textoFalta && (
+              <p className="rounded-lg border border-border bg-secondary p-3 text-xs leading-relaxed">
+                {previa20.textoFalta}
+              </p>
+            )}
+            <Button
+              className="w-full"
+              disabled={!materia || !previa20?.questoes.length}
+              onClick={() => {
+                if (!previa20) return;
+                setProva20(previa20.questoes);
+                setRespostas({});
+              }}
+            >
+              {materia
+                ? `Montar ${previa20?.questoes.length ?? 0} questões (${materia.materia})`
+                : "Selecione uma matéria"}
+            </Button>
+          </section>
+
+          {prova20 && (
+            <ListaQuestoesEstudo
+              questoes={prova20}
+              estudoId={estudoId}
+              banca={banca}
+              respostas={respostas}
+              onResponder={responder}
+            />
+          )}
+
+          <div className="grid gap-2">
+            <p className="font-bold">Provas reais deste acervo — toque para fazer a prova</p>
+            {gruposProvas.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Nenhuma prova real da {banca} coletada neste acervo ainda.
+              </p>
+            )}
+            {gruposProvas.map((g) => (
+              <button
+                key={g.chave}
+                type="button"
+                aria-pressed={provaSel === g.chave}
+                onClick={() => {
+                  setProvaSel(provaSel === g.chave ? null : g.chave);
+                  setRespostas({});
+                }}
+                className={`rounded-lg border px-3 py-2 text-left text-sm ${
+                  provaSel === g.chave
+                    ? "border-primary bg-primary text-primary-foreground font-semibold"
+                    : "border-border"
+                }`}
+              >
+                {g.rotulo} — {g.textoColeta}
+                {g.comGabarito < g.questoes.length
+                  ? ` (${g.comGabarito} com gabarito)`
+                  : " com gabarito"}
+              </button>
+            ))}
+          </div>
+          {grupoAberto && (
+            <div className="grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-bold">{grupoAberto.rotulo}</p>
+                <button
+                  type="button"
+                  onClick={() => setProvaSel(null)}
+                  className="rounded-lg border border-border px-3 py-1.5 text-sm"
+                >
+                  Trocar de prova
+                </button>
+              </div>
+              <ListaQuestoesEstudo
+                questoes={grupoAberto.questoes}
+                estudoId={estudoId}
+                banca={banca}
+                respostas={respostas}
+                onResponder={responder}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -1132,11 +1460,6 @@ export function EstudoComoTjSp({
   );
   const leis = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "leis");
   const basicas = todas.filter((m) => parteDaMateriaEstudo(m.materia) === "basicas");
-  const provas = useMemo(() => {
-    const mapa = new Map<string, number>();
-    for (const q of questoes) mapa.set(`${q.prova} ${q.ano} · ${q.cargo}`, (mapa.get(`${q.prova} ${q.ano} · ${q.cargo}`) ?? 0) + 1);
-    return [...mapa.entries()].sort((a, b) => b[1] - a[1]);
-  }, [questoes]);
 
   return (
     <div className="grid gap-3">
@@ -1155,6 +1478,7 @@ export function EstudoComoTjSp({
           <LeisEstudoEsboco
             materias={leis}
             banca={banca}
+            cargo={cargoNome}
             estudoId={estudoId}
             questoes={questoesConformes}
             questoesContagem={contagemConformes}
@@ -1208,7 +1532,16 @@ export function EstudoComoTjSp({
           </div>
           )}
           {aba === "Questões" && treino}
-          {aba === "Prova" && <ProvaDoEstudo questoes={questoes} provas={provas} estudoId={estudoId} banca={banca} />}
+          {aba === "Prova" && (
+            <ProvaDoEstudo
+              questoes={questoes}
+              materias={todas}
+              estudoId={estudoId}
+              banca={banca}
+              cargoNome={cargoNome}
+              totalQuestoesEdital={estudoEdital?.questoes ?? null}
+            />
+          )}
           {aba === "Padrões" && (
             <div className="grid gap-3">
             {/* Formas de pedir em todo o aplicativo (23/12/2026): tese
@@ -1275,7 +1608,7 @@ export function EstudoComoTjSp({
       {parte === "revisar" && (
         <div className="grid gap-3">
           {parteFixa && <AbasGrupo abas={ABAS_REVISAR} />}
-          <PainelRevisarEstudo banca={banca} estudoId={estudoId} questoes={questoesConformes} />
+          <PainelRevisarEstudo banca={banca} cargo={cargoNome} estudo={estudoEdital ?? null} estudoId={estudoId} questoes={questoesConformes} />
         </div>
       )}
 

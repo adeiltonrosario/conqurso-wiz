@@ -211,45 +211,6 @@ dizendo se a hipótese do candidato é válida, com que frequência o padrão ap
     );
   });
 
-export type LeiResumida = {
-  materia: string;
-  capitulo: string;
-  base_legal: string;
-  sintese: string[];
-  artigos: { referencia: string; texto: string; comentario: string }[];
-  pegadinhas: string[];
-  memorizar: string[];
-};
-
-export const resumirLei = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        materia: z.string().trim().min(2).max(400),
-        capitulo: z.string().trim().min(2).max(400),
-        banca: z.string().trim().max(30),
-        // O acervo pode trazer PDFs longos; cortamos em vez de rejeitar.
-        contexto: z
-          .string()
-          .trim()
-          .nullable()
-          .transform((v) => (v ? v.slice(0, 60000) : v)),
-      })
-      .parse(d),
-  )
-  .handler(async ({ data }) => {
-    return await runAIJson<LeiResumida>(
-      `Você é professor de legislação para concursos públicos brasileiros.
-Resuma APENAS o capítulo/tópico pedido do edital — não trate de outros capítulos da matéria.
-Traga a base legal exata (lei, artigos), uma síntese em tópicos curtos de leitura rápida,
-os artigos essenciais com texto enxuto e comentário do que a banca cobra, pegadinhas típicas e mnemônicos/pontos para memorizar.
-${COR_INSTRUCOES}
-Formato JSON: {"materia":string,"capitulo":string,"base_legal":string,"sintese":string[],"artigos":[{"referencia":string,"texto":string,"comentario":string}],"pegadinhas":string[],"memorizar":string[]}`,
-      `Matéria: ${data.materia}. Capítulo cobrado no edital: ${data.capitulo}. Banca: ${data.banca || "geral"}.
-${data.contexto ? `Conteúdo cadastrado pelo candidato (edital/leis):\n${data.contexto.slice(0, 12000)}` : ""}`,
-    );
-  });
-
 export type ArtigoIntegral = {
   referencia: string;
   /** Título do artigo (rubrica) que vem antes dele na lei, ex.: "Falso reconhecimento de firma ou letra" (CP, art. 300). */

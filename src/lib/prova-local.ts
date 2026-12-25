@@ -43,6 +43,7 @@ import {
   tituloDaQuestao,
 } from "./questoes-pdf";
 import { assuntoCanonico, corrigirAssuntoMisturado } from "./assunto-canonico";
+import { nomeBancaCanonico } from "./estudo-ativo";
 
 function chave(t: string) {
   return t
@@ -481,40 +482,371 @@ export function bancoLocal(edital: EditalEstado, acervo: Acervo, extras: Questao
   );
 }
 
-export type ProvaDoBanco = {
-  nome: string;
-  questoes: Questao[];
-  comGabarito: number;
-};
+/* ------------------------------------------------------------------ */
+/* Prova do estudo ativo — mesmo esboço nas 3 bancas (25/12/2026)      */
+/* ------------------------------------------------------------------ */
 
 /**
- * Provas reais presentes no banco, agrupadas pelo nome da prova —
- * tocar numa prova abre as questões dela, na ordem da prova (número),
- * como nas outras bancas. Questão sem prova de origem não entra.
+ * Questão é da banca do estudo ativo? Banca declarada diferente nunca
+ * entra (FCC/FUNDATEC do Caderno Muse 2 fora da Prova VUNESP, e
+ * vice-versa). Banca não declarada (cadastro antigo sem o campo) não
+ * é "outra banca": continua no acervo do dono, sem ser chamada de
+ * banca nenhuma.
  */
-export function provasDoBanco(banco: Questao[]): ProvaDoBanco[] {
-  const mapa = new Map<string, Questao[]>();
-  for (const q of banco) {
+export function questaoDaBancaDoEstudo(
+  bancaQuestao: string | null | undefined,
+  bancaEstudo: string,
+): boolean {
+  const daQuestao = nomeBancaCanonico(bancaQuestao);
+  if (!daQuestao) return true;
+  return daQuestao === nomeBancaCanonico(bancaEstudo);
+}
+
+/** Banco só com questões da banca do estudo ativo (sem outra banca). */
+export function filtrarBancoDaBanca<T extends { banca?: string | null }>(
+  banco: T[],
+  bancaEstudo: string,
+): T[] {
+  return banco.filter((q) => questaoDaBancaDoEstudo(q.banca, bancaEstudo));
+}
+
+/** Deck de pares não é prova real: fora da lista "Provas reais". */
+export function ehDeckDePares(q: { id: string; prova?: string | null; origem?: string | null }): boolean {
+  if (q.id.startsWith("par-")) return true;
+  const prova = (q.prova ?? "").trim();
+  const origem = (q.origem ?? "").trim();
+  return /^Prova Estratégica/i.test(prova) || /^Prova Estratégica/i.test(origem);
+}
+
+export type QuestaoProvaEstudo = {
+  id: string;
+  materia: string;
+  assunto?: string | null;
+  prova?: string | null;
+  ano?: number | null;
+  cargo?: string | null;
+  numero?: number | null;
+  banca?: string | null;
+  origem?: string | null;
+  gabarito?: string | null;
+};
+
+export type GrupoProvaReal<T extends QuestaoProvaEstudo> = {
+  /** Identidade do grupo: banca + prova + ano + cargo. */
+  chave: string;
+  banca: string;
+  nome: string;
+  ano: number | null;
+  cargo: string;
+  /** "VUNESP · Escrevente TJ SP 2025 · Escrevente" (partes que existem). */
+  rotulo: string;
+  questoes: T[];
+  comGabarito: number;
+  /** Coleta parcial nomeada: quantas questões desta prova há no acervo. */
+  textoColeta: string;
+};
+
+/** "1 questão coletada desta prova no acervo" / "N questões coletadas…". */
+export function textoColetaProva(n: number): string {
+  return n === 1
+    ? "1 questão coletada desta prova no acervo"
+    : `${n} questões coletadas desta prova no acervo`;
+}
+
+/**
+ * "Provas reais deste acervo" agrupadas por banca + prova + ano +
+ * cargo, só da banca do estudo ativo e sem deck de pares — mesmo
+ * agrupamento nas 3 bancas. Questão sem prova de origem não entra.
+ * `temGabaritoQuestao` decide a contagem com gabarito (formato do
+ * banco VUNESP × formato do estudo Cebraspe/FCC).
+ */
+export function agruparProvasReais<T extends QuestaoProvaEstudo>(
+  questoes: T[],
+  bancaEstudo: string,
+  temGabaritoQuestao: (q: T) => boolean,
+): GrupoProvaReal<T>[] {
+  const mapa = new Map<string, T[]>();
+  for (const q of questoes) {
     const nome = q.prova?.trim();
     if (!nome) continue;
-    const lista = mapa.get(nome) ?? [];
+    if (ehDeckDePares(q)) continue;
+    if (!questaoDaBancaDoEstudo(q.banca, bancaEstudo)) continue;
+    const banca = nomeBancaCanonico(q.banca) || nomeBancaCanonico(bancaEstudo);
+    const chaveGrupo = [banca, nome, q.ano ?? "", (q.cargo ?? "").trim()].join("|");
+    const lista = mapa.get(chaveGrupo) ?? [];
     lista.push(q);
-    mapa.set(nome, lista);
+    mapa.set(chaveGrupo, lista);
   }
-  return Array.from(mapa, ([nome, questoes]) => {
-    const ordenadas = [...questoes].sort(
+  return Array.from(mapa, ([chaveGrupo, lista]) => {
+    const ordenadas = [...lista].sort(
       (a, b) =>
         (a.numero ?? Number.MAX_SAFE_INTEGER) - (b.numero ?? Number.MAX_SAFE_INTEGER) ||
         a.materia.localeCompare(b.materia, "pt-BR"),
     );
-    return { nome, questoes: ordenadas, comGabarito: ordenadas.filter(temGabarito).length };
-  }).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    const primeira = ordenadas[0]!;
+    const banca = nomeBancaCanonico(primeira.banca) || nomeBancaCanonico(bancaEstudo);
+    const nome = primeira.prova!.trim();
+    const ano = primeira.ano ?? null;
+    const cargo = (primeira.cargo ?? "").trim();
+    const rotulo = [banca, ano && !nome.includes(String(ano)) ? `${nome} ${ano}` : nome, cargo]
+      .filter(Boolean)
+      .join(" · ");
+    return {
+      chave: chaveGrupo,
+      banca,
+      nome,
+      ano,
+      cargo,
+      rotulo,
+      questoes: ordenadas,
+      comGabarito: ordenadas.filter(temGabaritoQuestao).length,
+      textoColeta: textoColetaProva(ordenadas.length),
+    };
+  }).sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
 }
 
-/** Questões de uma prova do banco, na ordem da prova; vazia se não existe. */
-export function questoesDaProva(banco: Questao[], nome: string | null): Questao[] {
-  if (!nome) return [];
-  return provasDoBanco(banco).find((p) => p.nome === nome)?.questoes ?? [];
+export type ProvaDoBanco = GrupoProvaReal<Questao>;
+
+/**
+ * Provas reais do banco VUNESP (formato `Questao`), agrupadas por
+ * banca + prova + ano + cargo, sem deck de pares e sem questão de
+ * outra banca. Sem `bancaEstudo`, vale a banca do TJ SP (VUNESP).
+ */
+export function provasDoBanco(banco: Questao[], bancaEstudo = "VUNESP"): ProvaDoBanco[] {
+  return agruparProvasReais(banco, bancaEstudo, temGabarito);
+}
+
+/** Questões de uma prova do banco (pela chave do grupo ou pelo nome). */
+export function questoesDaProva(
+  banco: Questao[],
+  chaveOuNome: string | null,
+  bancaEstudo = "VUNESP",
+): Questao[] {
+  if (!chaveOuNome) return [];
+  const grupos = provasDoBanco(banco, bancaEstudo);
+  return (
+    grupos.find((p) => p.chave === chaveOuNome)?.questoes ??
+    grupos.find((p) => p.nome === chaveOuNome)?.questoes ??
+    []
+  );
+}
+
+/** Mesma matéria, sem caixa/acento (nome do estudo × nome da questão). */
+export function mesmaMateriaProva(a: string, b: string): boolean {
+  const ka = chave(a);
+  const kb = chave(b);
+  if (!ka || !kb) return false;
+  return ka === kb || ka.includes(kb) || kb.includes(ka);
+}
+
+/** Assunto da questão casa com um assunto do Top 7 contado da banca? */
+function assuntoNoTop7(assunto: string | null | undefined, top7Assuntos: string[]): boolean {
+  const a = chave(assunto ?? "");
+  if (!a) return false;
+  return top7Assuntos.some((t) => {
+    const kt = chave(t);
+    return kt.length >= 4 && (a === kt || a.includes(kt) || kt.includes(a));
+  });
+}
+
+export type Prova20Montada<T> = {
+  questoes: T[];
+  faltam: number;
+  disponiveis: number;
+  /** Falta declarada, ou "" quando completou o alvo. */
+  textoFalta: string;
+};
+
+/** Texto exato da falta da Prova de 20 (nunca completa com outra banca). */
+export function textoFaltaProva20(montadas: number, alvo = 20): string {
+  const faltam = Math.max(0, alvo - montadas);
+  if (!faltam) return "";
+  return faltam === 1
+    ? `${montadas} de ${alvo} — falta 1 questão desta matéria no acervo desta banca.`
+    : `${montadas} de ${alvo} — faltam ${faltam} questões desta matéria no acervo desta banca.`;
+}
+
+/**
+ * Prova de 20 do estudo Cebraspe/FCC: matéria escolhida, acervo do
+ * estudo, principalmente o Top 7 contado DA PRÓPRIA banca (3/4 das
+ * vagas para assuntos do Top 7, rodízio por assunto). Sem completar
+ * com outra banca: faltou, declara.
+ */
+export function montarProva20DoEstudo<T extends QuestaoProvaEstudo>(
+  questoes: T[],
+  materia: string,
+  top7Assuntos: string[],
+  alvo = 20,
+  excluirIds: Set<string> = new Set(),
+): Prova20Montada<T> {
+  const naMateria = questoes.filter(
+    (q) => mesmaMateriaProva(q.materia, materia) && !excluirIds.has(q.id),
+  );
+  const ordenar = (lista: T[]) =>
+    [...lista].sort(
+      (a, b) =>
+        (a.ano ?? 0) - (b.ano ?? 0) || (a.numero ?? 0) - (b.numero ?? 0),
+    );
+  const rodizio = (ordenadas: T[], n: number, jaEscolhidas: Set<string>) => {
+    const porAssunto = new Map<string, T[]>();
+    for (const q of ordenadas) {
+      if (jaEscolhidas.has(q.id)) continue;
+      const nomeAssunto = q.assunto ?? "—";
+      const lista = porAssunto.get(nomeAssunto) ?? [];
+      lista.push(q);
+      porAssunto.set(nomeAssunto, lista);
+    }
+    const filas = Array.from(porAssunto.values());
+    const escolhidas: T[] = [];
+    let restou = true;
+    while (escolhidas.length < n && restou) {
+      restou = false;
+      for (const fila of filas) {
+        const proxima = fila.shift();
+        if (!proxima) continue;
+        restou = true;
+        escolhidas.push(proxima);
+        if (escolhidas.length >= n) break;
+      }
+    }
+    return escolhidas;
+  };
+  const doTop7 = ordenar(naMateria.filter((q) => assuntoNoTop7(q.assunto, top7Assuntos)));
+  const dosOutros = ordenar(naMateria.filter((q) => !assuntoNoTop7(q.assunto, top7Assuntos)));
+  const escolhidas: T[] = [];
+  const ids = new Set<string>();
+  const pegar = (lista: T[], n: number) => {
+    if (n <= 0) return;
+    for (const q of rodizio(lista, n, ids)) {
+      ids.add(q.id);
+      escolhidas.push(q);
+    }
+  };
+  pegar(doTop7, Math.ceil((alvo * 3) / 4));
+  pegar(dosOutros, alvo - escolhidas.length);
+  pegar(doTop7, alvo - escolhidas.length);
+  return {
+    questoes: escolhidas,
+    faltam: Math.max(0, alvo - escolhidas.length),
+    disponiveis: naMateria.length,
+    textoFalta: textoFaltaProva20(escolhidas.length, alvo),
+  };
+}
+
+/**
+ * Total de objetivas do simulado do estudo, no formato do edital:
+ * 1) o total lido do edital guardado do estudo (`estudo.questoes`)
+ *    manda, quando existe;
+ * 2) sem ele, o formato conhecido do cargo: Cebraspe (Agente e
+ *    Policial Penal PE) 60 objetivas; FCC PGE-BA Assistente 100;
+ *    FCC TRT (Técnico/Analista) 60;
+ * 3) fora disso, null — total não confirmado não se inventa.
+ */
+export function totalSimuladoDoEstudo(estudo: {
+  banca: string;
+  cargoNome: string;
+  questoesEdital?: number | null;
+}): { total: number; fonte: "edital" | "formato-do-cargo" } | null {
+  if (estudo.questoesEdital && estudo.questoesEdital > 0) {
+    return { total: estudo.questoesEdital, fonte: "edital" };
+  }
+  const banca = nomeBancaCanonico(estudo.banca);
+  const cargo = chave(estudo.cargoNome);
+  if (banca === "Cebraspe") return { total: 60, fonte: "formato-do-cargo" };
+  if (banca === "FCC" && cargo.includes("assistente de procuradoria")) {
+    return { total: 100, fonte: "formato-do-cargo" };
+  }
+  if (banca === "FCC" && (cargo.includes("tecnico") || cargo.includes("analista"))) {
+    return { total: 60, fonte: "formato-do-cargo" };
+  }
+  return null;
+}
+
+/**
+ * Distribuição do simulado por matéria, proporcional à contagem da
+ * banca neste estudo (peso = questões contadas da matéria), mínimo 1
+ * por matéria do estudo, maior resto fecha o total. O edital
+ * guardado não traz questões por matéria — a tela declara isso.
+ */
+export function distribuicaoSimuladoDoEstudo(
+  materias: { materia: string; peso: number }[],
+  total: number,
+): Record<string, number> {
+  const distribuicao: Record<string, number> = {};
+  if (!materias.length || total <= 0) return distribuicao;
+  const pesoTotal = materias.reduce((s, m) => s + Math.max(0, m.peso), 0);
+  const brutos = materias.map((m) => {
+    const exato = pesoTotal > 0 ? (total * Math.max(0, m.peso)) / pesoTotal : total / materias.length;
+    return { materia: m.materia, exato, base: Math.max(1, Math.floor(exato)) };
+  });
+  let soma = brutos.reduce((s, b) => s + b.base, 0);
+  // Maior resto ganha as vagas que faltam; se o mínimo 1 estourou o
+  // total, tira de quem tem mais (nunca abaixo de 1).
+  const porResto = [...brutos].sort((a, b) => b.exato - b.base - (a.exato - a.base));
+  let i = 0;
+  while (soma < total && porResto.length) {
+    porResto[i % porResto.length]!.base += 1;
+    soma += 1;
+    i += 1;
+  }
+  const porMaior = [...brutos].sort((a, b) => b.base - a.base);
+  i = 0;
+  while (soma > total && porMaior.some((b) => b.base > 1)) {
+    const alvo = porMaior[i % porMaior.length]!;
+    if (alvo.base > 1) {
+      alvo.base -= 1;
+      soma -= 1;
+    }
+    i += 1;
+  }
+  for (const b of brutos) distribuicao[b.materia] = b.base;
+  return distribuicao;
+}
+
+export type SimuladoEstudoMontado<T> = {
+  questoes: T[];
+  porMateria: Record<string, { escolhidas: number; alvo: number; faltam: number }>;
+  faltam: number;
+};
+
+/**
+ * Simulado completo do estudo Cebraspe/FCC, montado do acervo do
+ * estudo na distribuição por matéria: cada matéria entra pela mesma
+ * regra da Prova de 20 (Top 7 da própria banca primeiro), sem repetir
+ * questão e sem outra banca. Falta por matéria declarada em
+ * `porMateria`; redação fora (a tela avisa "só objetivas").
+ */
+export function montarSimuladoDoEstudo<T extends QuestaoProvaEstudo>(
+  questoes: T[],
+  distribuicao: Record<string, number>,
+  top7PorMateria: Record<string, string[]>,
+): SimuladoEstudoMontado<T> {
+  const escolhidas: T[] = [];
+  const ids = new Set<string>();
+  const porMateria: SimuladoEstudoMontado<T>["porMateria"] = {};
+  for (const [materia, alvo] of Object.entries(distribuicao)) {
+    const montada = montarProva20DoEstudo(
+      questoes,
+      materia,
+      top7PorMateria[materia] ?? [],
+      alvo,
+      ids,
+    );
+    for (const q of montada.questoes) {
+      ids.add(q.id);
+      escolhidas.push(q);
+    }
+    porMateria[materia] = {
+      escolhidas: montada.questoes.length,
+      alvo,
+      faltam: montada.faltam,
+    };
+  }
+  return {
+    questoes: escolhidas,
+    porMateria,
+    faltam: Object.values(porMateria).reduce((s, p) => s + p.faltam, 0),
+  };
 }
 
 export type ProvaMontada = {
@@ -540,6 +872,13 @@ export function montarProvaLocal(
   materia: string,
   alvo: number,
   assunto?: string | null,
+  /**
+   * Top 7 de assuntos da banca do estudo, quando NÃO é a VUNESP:
+   * ordenar Cebraspe/FCC pelo Top 7 VUNESP seria a banca errada
+   * (correção 25/12/2026). Sem este parâmetro, vale o Top 7 VUNESP
+   * contado (TJ SP), como sempre.
+   */
+  top7AssuntosDaBanca?: string[],
 ): ProvaMontada {
   const naMateria = questoesDaMateria(banco, materia).filter(
     (q) => !assunto || q.assunto === assunto,
@@ -567,6 +906,7 @@ export function montarProvaLocal(
     (assunto.length >= 4 && rotulo.startsWith(assunto)) ||
     (rotulo.length >= 4 && assunto.startsWith(rotulo));
   const ehTop7 = (q: Questao) => {
+    if (top7AssuntosDaBanca) return assuntoNoTop7(q.assunto, top7AssuntosDaBanca);
     // Principalmente o Top 7: casa pelo número do artigo cobrado E
     // pelo rótulo do assunto (canônico) — um caminho não anula o
     // outro. Antes, assunto com número fora do Top 7 nem tentava o

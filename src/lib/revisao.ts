@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Questao } from "./ai.functions";
-import { filtrarBancasDosEstudos } from "./estudo-ativo";
+import { filtrarBancasDosEstudos, nomeBancaCanonico } from "./estudo-ativo";
+import { questoesReforcoLeitura } from "./reforco-leitura-estudo";
 
 /**
  * Repetição espaçada (algoritmo SM-2 simplificado, adaptado para concursos).
@@ -132,6 +133,35 @@ export function adicionarNaRevisao(questoes: Questao[]) {
   return novas;
 }
 
+/**
+ * Reforço do Revisar com questão REAL do acervo da banca do estudo
+ * ativo (25/12/2026, defeito 2: nada de gerar por IA). Pega até
+ * `quantidade` questões reais da matéria que ainda não estão no
+ * histórico deste estudo. Sem questão real da matéria, retorna
+ * lista vazia e a tela mostra a lacuna nomeada:
+ * "Sem questão real desta matéria no acervo para reforçar."
+ */
+export function selecionarReforcoReal(
+  pool: Questao[],
+  materia: string,
+  historico: HistoricoRevisao,
+  ativo: EstudoAtivoRevisao,
+  quantidade = 5,
+): Questao[] {
+  const bancaAtiva = nomeBancaCanonico(ativo.banca);
+  const jaNoEstudo = new Set(
+    cardsDoEstudo(historico, ativo).map((c) => c.questao.id).filter(Boolean),
+  );
+  const reais = pool.filter(
+    (q) =>
+      nomeBancaCanonico(q.banca) === bancaAtiva &&
+      q.alternativas.length >= 2 &&
+      q.alternativas.some((a) => a.correta) &&
+      !jaNoEstudo.has(q.id),
+  );
+  return questoesReforcoLeitura({ materia }, reais, quantidade);
+}
+
 export function removerCard(id: string) {
   const historico = lerHistorico();
   const cards = { ...historico.cards };
@@ -141,6 +171,24 @@ export function removerCard(id: string) {
 
 export function limparHistorico() {
   salvar(VAZIO);
+}
+
+/**
+ * "Zerar histórico deste estudo" (25/12/2026): apaga só os cards que
+ * pertencem ao estudo ativo pela regra única. Os outros estudos e o
+ * histórico antigo sem estudo registrado não são tocados. Ids e
+ * datas dos cards que ficam são preservados. Retorna quantos saíram.
+ */
+export function limparHistoricoDoEstudo(ativo: EstudoAtivoRevisao): number {
+  const historico = lerHistorico();
+  const cards: Record<string, CardRevisao> = {};
+  let removidos = 0;
+  for (const [id, card] of Object.entries(historico.cards)) {
+    if (cardPertenceAoEstudo(card, ativo)) removidos++;
+    else cards[id] = card;
+  }
+  if (removidos) salvar({ ...historico, cards });
+  return removidos;
 }
 
 export type ResumoMateria = {
@@ -165,13 +213,97 @@ export function bancasDoHistorico(historico: HistoricoRevisao): string[] {
   );
 }
 
+/**
+ * Estudo ativo para o Revisar (25/12/2026, defeito 4): edital+cargo.
+ * O TJ SP não é um estudo salvo em Meus editais; o id dele é "tj-sp",
+ * o mesmo da explicação espaçada e do Responder hoje.
+ */
+export type EstudoAtivoRevisao = { estudoId: string; banca: string };
+
+export const ESTUDO_REVISAO_TJ_SP: EstudoAtivoRevisao = { estudoId: "tj-sp", banca: "VUNESP" };
+
+/**
+ * REGRA ÚNICA DE PERTENCIMENTO do histórico (fila, %, vencidas,
+ * matéria mais fraca, leituras, zerar, dashboard, resumo do dia e
+ * erro anterior do Responder hoje usam esta regra, nenhuma outra):
+ *
+ * 1. Registro carimbado com estudo pertence só àquele estudo —
+ *    Agente e Penal são Cebraspe, mas não misturam; TRT 08, TRT 01
+ *    e PGE-BA são FCC, mas não misturam.
+ * 2. Registro antigo SEM carimbo de estudo só pertence quando não há
+ *    ambiguidade: banca VUNESP. No aplicativo há um único estudo
+ *    VUNESP (TJ SP Escrevente), então card/leitura VUNESP sem
+ *    carimbo é do Escrevente — é a fila antiga dele e não pode
+ *    sumir do Revisar. Leitura antiga sem banca também é do TJ SP:
+ *    só a tela de Leis do TJ registrava leitura sem carimbo; as de
+ *    Cebraspe/FCC sempre gravam banca+estudo.
+ * 3. Sem carimbo em banca com mais de um estudo (Cebraspe, FCC) é
+ *    ambíguo: não pertence a nenhum estudo, não entra em número
+ *    nenhum e fica visível no bloco "Histórico antigo da banca
+ *    (sem estudo registrado)" — sem apagar e sem chutar o cargo.
+ * 4. Card sem banca registrada não pertence a estudo nenhum (fica
+ *    no bloco antigo, nomeado como sem banca).
+ */
+export function cardPertenceAoEstudo(card: CardRevisao, ativo: EstudoAtivoRevisao): boolean {
+  const carimbo = (card.questao.estudo ?? "").trim();
+  if (carimbo) return carimbo === ativo.estudoId;
+  const banca = nomeBancaCanonico(card.questao.banca);
+  return banca === "VUNESP" && nomeBancaCanonico(ativo.banca) === "VUNESP";
+}
+
+/** Mesma regra para leitura de lei (ver cardPertenceAoEstudo). */
+export function leituraPertenceAoEstudo(
+  leitura: { banca?: string; estudoId?: string },
+  ativo: EstudoAtivoRevisao,
+): boolean {
+  const carimbo = (leitura.estudoId ?? "").trim();
+  if (carimbo) return carimbo === ativo.estudoId;
+  if (nomeBancaCanonico(ativo.banca) !== "VUNESP") return false;
+  const banca = nomeBancaCanonico(leitura.banca);
+  return banca === "" || banca === "VUNESP";
+}
+
+/** Cards do estudo ativo, pela regra única. */
+export function cardsDoEstudo(historico: HistoricoRevisao, ativo: EstudoAtivoRevisao): CardRevisao[] {
+  return Object.values(historico.cards).filter((c) => cardPertenceAoEstudo(c, ativo));
+}
+
+/**
+ * Histórico antigo da banca ativa: registro sem estudo carimbado que
+ * não pertence ao estudo ativo (ambíguo em Cebraspe/FCC, ou sem
+ * banca). Fora da fila e dos números; nada é apagado nem atribuído
+ * por chute. Registro de outra banca conhecida aparece no bloco
+ * antigo daquela banca, quando ela for a ativa.
+ */
+export function historicoAntigoDaBanca(
+  historico: HistoricoRevisao,
+  ativo: EstudoAtivoRevisao,
+): CardRevisao[] {
+  const bancaAtiva = nomeBancaCanonico(ativo.banca);
+  return Object.values(historico.cards)
+    .filter((c) => !(c.questao.estudo ?? "").trim())
+    .filter((c) => !cardPertenceAoEstudo(c, ativo))
+    .filter((c) => {
+      const banca = nomeBancaCanonico(c.questao.banca);
+      return banca === "" || banca === bancaAtiva;
+    })
+    .sort((a, b) => b.ultimaRevisao - a.ultimaRevisao);
+}
+
 function daBanca(card: CardRevisao, banca?: string | null): boolean {
   return !banca || bancaDoCard(card).toLowerCase() === banca.trim().toLowerCase();
 }
 
-/** Mesmo estudo (edital+cargo): Agente e Penal são Cebraspe, mas não misturam. */
-function doEstudo(card: CardRevisao, estudo?: string | null): boolean {
-  return !estudo || card.questao.estudo === estudo;
+/**
+ * Filtro das consultas do Revisar. Com estudo informado, vale a
+ * regra única de pertencimento (é assim que as telas chamam: banca
+ * + estudo ativo, TJ SP com estudoId "tj-sp"). Sem estudo, mantém o
+ * filtro antigo só por banca para chamadores legados.
+ */
+function noFiltro(card: CardRevisao, banca?: string | null, estudo?: string | null): boolean {
+  // estudo "" = banca/cargo sem estudo salvo: nada pertence, nada mistura.
+  if (estudo != null) return cardPertenceAoEstudo(card, { estudoId: estudo, banca: banca ?? "" });
+  return daBanca(card, banca);
 }
 
 export type QuestaoRealEstudo = {
@@ -214,7 +346,7 @@ export function resumoPorMateria(historico: HistoricoRevisao, banca?: string | n
   const agora = Date.now();
   const mapa = new Map<string, { resumo: ResumoMateria; rotulos: Map<string, number> }>();
   for (const card of Object.values(historico.cards)) {
-    if (!daBanca(card, banca) || !doEstudo(card, estudo)) continue;
+    if (!noFiltro(card, banca, estudo)) continue;
     const chave = chaveMateria(card.materia);
     const entrada =
       mapa.get(chave) ??
@@ -260,13 +392,13 @@ export function filaDeHoje(
   return Object.values(historico.cards)
     .filter((c) => c.proximaRevisao <= agora)
     .filter((c) => !materia || c.materia === materia)
-    .filter((c) => daBanca(c, banca) && doEstudo(c, estudo))
+    .filter((c) => noFiltro(c, banca, estudo))
     .sort((a, b) => b.erros - a.erros || a.facilidade - b.facilidade || a.proximaRevisao - b.proximaRevisao);
 }
 
 export function proximaData(historico: HistoricoRevisao, banca?: string | null, estudo?: string | null): number | null {
   const futuros = Object.values(historico.cards)
-    .filter((c) => daBanca(c, banca) && doEstudo(c, estudo))
+    .filter((c) => noFiltro(c, banca, estudo))
     .map((c) => c.proximaRevisao)
     .filter((t) => t > Date.now())
     .sort((a, b) => a - b);
@@ -289,11 +421,14 @@ export function materiaMaisFraca(historico: HistoricoRevisao, banca?: string | n
 export function resumoRespostasDoDia(
   historico: HistoricoRevisao,
   dataIso: string,
+  ativo?: EstudoAtivoRevisao,
 ): { revisadas: number; certas: number; erradas: number } {
   let revisadas = 0;
   let certas = 0;
   let erradas = 0;
   for (const card of Object.values(historico.cards)) {
+    // Resumo do dia é do estudo ativo (regra única de pertencimento).
+    if (ativo && !cardPertenceAoEstudo(card, ativo)) continue;
     if (!card.ultimaRevisao) continue;
     const d = new Date(card.ultimaRevisao);
     const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -317,5 +452,5 @@ export function useRevisao() {
     return () => window.removeEventListener("revisao:mudou", sync);
   }, []);
 
-  return { historico, registrarResposta, removerCard, limparHistorico };
+  return { historico, registrarResposta, removerCard, limparHistorico, limparHistoricoDoEstudo };
 }

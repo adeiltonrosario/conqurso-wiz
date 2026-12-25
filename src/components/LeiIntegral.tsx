@@ -827,7 +827,7 @@ export function LeiIntegralPainel({
     );
   };
 
-  /** Filtra os artigos ligados aos assuntos da matéria e favorita todos (sem IA). */
+  /** Filtra os artigos ligados aos assuntos da matéria (sem IA). */
   const filtrarPelosAssuntos = async () => {
     if (!topicos.length) {
       toast.error("Cadastre os assuntos desta matéria no Detalhamento do edital.");
@@ -860,8 +860,7 @@ export function LeiIntegralPainel({
           <ScrollText className="size-4 text-primary" /> Texto integral (Vade Mecum)
         </h2>
         <p className="text-xs text-muted-foreground">
-          Leitura literal dos artigos, com sumário em árvore, filtro por palavra-chave e marcação de
-          artigos para gerar questões só do que você marcou.
+          Marque os artigos para reler e reforçar com questões reais desta banca.
         </p>
       </header>
 
@@ -878,8 +877,8 @@ export function LeiIntegralPainel({
           <Star className="mr-1 inline size-3.5 fill-mark-yellow text-mark-yellow" fill="currentColor" /> Assuntos da matéria (★)
         </button>
         <p className="text-[11px] text-muted-foreground">
-          Sem IA: mantém só os artigos ligados aos assuntos de “{materia || "sua matéria"}” e
-          favorita todos.
+          Sem IA: mantém só os artigos ligados aos assuntos de “{materia || "sua matéria"}” para
+          reler e reforçar com questões reais desta banca.
         </p>
         {soAssuntos && (
           <button

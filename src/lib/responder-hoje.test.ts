@@ -164,3 +164,31 @@ describe("estado do dia", () => {
     expect(frase).toMatch(/Direito Penal/);
   });
 });
+
+describe("erro anterior por estudo — regra única (25/12/2026)", () => {
+  function cardErro(q: Questao): HistoricoRevisao["cards"][string] {
+    return {
+      questao: q, materia: q.materia, acertos: 0, erros: 2, facilidade: 2,
+      intervalo: 0, sequencia: 0, ultimaRevisao: 10, proximaRevisao: 20,
+    };
+  }
+
+  it("erro antigo sem estudo de outra banca não entra no TJ SP", () => {
+    const antigoCebraspe = questao("antigo-ceb", "Direito Penal", "Assunto A", "Cebraspe");
+    const historico: HistoricoRevisao = { cards: { "antigo-ceb": cardErro(antigoCebraspe) } };
+    const selecao = selecionar(poolCompleto(), historico);
+    expect(selecao.itens.some((i) => i.questao.id === "antigo-ceb")).toBe(false);
+    expect(selecao.faltam.revisao).toBe(1);
+  });
+
+  it("erro VUNESP sem carimbo entra no TJ; carimbado de outro estudo, não", () => {
+    const vunesp = questao("erro-vunesp", "Direito Penal");
+    const outro = { ...questao("erro-outro", "Direito Penal"), estudo: "estudo-agente" };
+    const historico: HistoricoRevisao = {
+      cards: { "erro-vunesp": cardErro(vunesp), "erro-outro": cardErro(outro) },
+    };
+    const selecao = selecionar(poolCompleto(), historico);
+    const revisao = selecao.itens.filter((i) => i.parte === "revisao");
+    expect(revisao.map((i) => i.questao.id)).toEqual(["erro-vunesp"]);
+  });
+});

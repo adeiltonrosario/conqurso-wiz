@@ -155,3 +155,35 @@ export function telaBloqueadaParaEstudoAtivo(pathname: string, modo: ModoHoje): 
 export function mensagemAudioBanca(banca: string | null): string {
   return `Aulas volante — áudio desta banca (${banca ?? "banca a confirmar"}) ainda não criado. Áudio VUNESP é só do TJ SP e não é reutilizado aqui.`;
 }
+
+/**
+ * Fonte única de banca/cargo das telas (correção 25/12/2026, defeito 5):
+ * o estudo ativo manda — banca/cargo gravados no filtro do concurso
+ * (Hoje > Meu objetivo). Nada de banca "prevista" da Trilha nem padrão
+ * FCC: sem banca/cargo escolhidos, o estudo é o TJ SP (VUNESP ·
+ * Escrevente), como em `modoHoje`. Trocar só em Hoje > Meu objetivo
+ * (e Meus editais); nas outras telas o cartão é travado.
+ */
+export function bancaDoEstudoAtivo(bancaAtiva: string | null | undefined): string {
+  return nomeBancaCanonico(bancaAtiva) || "VUNESP";
+}
+
+export function cargoDoEstudoAtivo(
+  bancaAtiva: string | null | undefined,
+  cargoAtivo: string | null | undefined,
+): string {
+  const cargo = (cargoAtivo ?? "").trim();
+  if (cargo) return cargo;
+  // Sem banca nem cargo escolhidos: TJ SP, Escrevente (padrão do app).
+  return nomeBancaCanonico(bancaAtiva) ? "" : "Escrevente";
+}
+
+/** Texto exato do cartão travado nas telas fora de Hoje/Meus editais. */
+export function textoEstudoAtivoTravado(
+  bancaAtiva: string | null | undefined,
+  cargoAtivo: string | null | undefined,
+): string {
+  const banca = bancaDoEstudoAtivo(bancaAtiva);
+  const cargo = cargoDoEstudoAtivo(bancaAtiva, cargoAtivo);
+  return `Banca e cargo do estudo ativo: ${banca}${cargo ? ` · ${cargo}` : ""} — para trocar, vá em Hoje > Meu objetivo.`;
+}

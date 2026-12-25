@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Brain, ChevronDown, ChevronRight, Loader2, Search, Star, Trash2 } from "lucide-react";
+import { Brain, ChevronDown, ChevronRight, Search, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -44,13 +44,10 @@ function combina(f: ArtigoFavorito, termo: string) {
  * da lei. Não depende de PDF carregado nem de IA.
  */
 export function FavoritosPainel({
-  onGerarQuestoes,
-  gerando = false,
-  podeGerar = true,
+  onReforcarQuestoesReais,
 }: {
-  onGerarQuestoes?: (trechos: string[]) => void;
-  gerando?: boolean;
-  podeGerar?: boolean;
+  /** Destino do favorito: reforço com questões reais da banca (sem gerar). */
+  onReforcarQuestoesReais?: (trechos: string[]) => void;
 }) {
   const { favoritos } = useFavoritos();
   const { ocultos } = useOcultos();
@@ -170,21 +167,13 @@ export function FavoritosPainel({
         })}
       </div>
 
-      {onGerarQuestoes && (
+      {onReforcarQuestoesReais && (
         <Button
           className="w-full"
-          disabled={gerando || !podeGerar || filtrados.length === 0}
-          onClick={() => onGerarQuestoes(filtrados.map(trechoDoFavorito))}
+          disabled={filtrados.length === 0}
+          onClick={() => onReforcarQuestoesReais(filtrados.map(trechoDoFavorito))}
         >
-          {gerando ? (
-            <>
-              <Loader2 className="mr-2 size-4 animate-spin" /> Criando questões dos favoritos…
-            </>
-          ) : (
-            <>
-              <Brain className="mr-2 size-4" /> Gerar questões dos favoritos
-            </>
-          )}
+          <Brain className="mr-2 size-4" /> Reforçar com questões reais dos favoritos
         </Button>
       )}
     </section>

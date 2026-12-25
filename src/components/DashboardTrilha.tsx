@@ -18,7 +18,7 @@ import {
   semanaDoDia,
   usePlanoVunesp,
 } from "@/lib/plano-vunesp";
-import { useRevisao } from "@/lib/revisao";
+import { ESTUDO_REVISAO_TJ_SP, useRevisao } from "@/lib/revisao";
 import { formatarTempo, totalDia, useTempoEstudo } from "@/lib/tempo-estudo";
 import { formatarData, hojeIso, useTrilha } from "@/lib/trilha";
 
@@ -44,7 +44,9 @@ export function DashboardTrilha({
   const { historico } = useRevisao();
   const { hoje } = useTempoEstudo();
   const resumo = resumoDashboard(trilha, hojeIso());
-  const { top3, maisFraca } = topDesempenho(historico);
+  // Dashboard da Hoje do TJ SP: desempenho só do estudo ativo
+  // (VUNESP · Escrevente), sem somar outro estudo nem histórico antigo.
+  const { top3, maisFraca } = topDesempenho(historico, ESTUDO_REVISAO_TJ_SP);
   const tempoHoje = totalDia(hoje);
   /**
    * Os dois cartões de contagem leem o PLANO (blocos), não as tarefas

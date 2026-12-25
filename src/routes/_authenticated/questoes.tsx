@@ -52,7 +52,8 @@ import { type Questao } from "@/lib/ai.functions";
 import { assuntoCanonico, corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
 import { resolverMateria } from "@/lib/resolver-materia";
 import { registrarResposta } from "@/lib/revisao";
-import { hojeIso, useBancaPrevista } from "@/lib/trilha";
+import { hojeIso } from "@/lib/trilha";
+import { bancaDoEstudoAtivo } from "@/lib/estudo-ativo";
 import { cargoPlanoDoCargoAtivo, planoDia } from "@/lib/plano-vunesp";
 import { aulaPrimeiro } from "@/lib/aulas-vunesp";
 import { paresDoFluxo } from "@/lib/direcao-plano";
@@ -62,7 +63,6 @@ import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
 import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
 import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
 import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
-import { BancaAtual } from "@/components/BancaAtual";
 import { SecaoExisteOuInventado } from "@/components/ExisteOuInventado";
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import { QuestoesPorLink } from "@/components/QuestoesPorLink";
@@ -464,7 +464,9 @@ function QuestoesPage() {
     materiaResolvida ? grupoDaMateria(edital, materiaResolvida) : "Conhecimento Geral",
   );
   const [materia, setMateria] = useState(materiaResolvida ?? "");
-  const { banca, definida: bancaDefinida } = useBancaPrevista();
+  // Fonte única de banca (25/12/2026): o estudo ativo manda — pares e
+  // rodadas desta tela são da banca dele, nunca da prevista da Trilha.
+  const banca = bancaDoEstudoAtivo(edital.bancaAtiva);
   /** O dia do plano de hoje — é ele que diz qual Par estudar em Treinar. */
   const diaHoje = planoDia(hojeIso());
 
@@ -854,8 +856,7 @@ function QuestoesPage() {
       descricao={`Questões do banco de ${materiaAtiva || "cada matéria"}, com gabarito e explicação.`}
     >
       <AbasGrupo abas={ABAS_TREINAR} />
-      <BancaAtual banca={banca} definida={bancaDefinida} />
-      <FiltroConcurso compacto />
+      <FiltroConcurso compacto travado />
       {/* Treinar simples e direta (21/12/2026): "Para onde ir", buscar por
           link e o banco de questões ficam ocultos nos bastidores, fechados.
           Nada é apagado: abrir "Bastidores" mostra os três blocos, inclusive
@@ -1175,7 +1176,8 @@ function QuestoesPage() {
         />
       </div>
 
-      {/* Prova em pares (v4, PC-BA) — logo abaixo, sem mexer no banco. */}
+      {/* Prova em pares no mesmo lugar nas 3 bancas: deck só onde há
+          pares da banca (VUNESP); Cebraspe/FCC, lacuna nomeada. */}
       <div id="prova-em-pares" className="scroll-mt-4">
         <SecaoParesEstrategicos
           bancaAtual={banca}

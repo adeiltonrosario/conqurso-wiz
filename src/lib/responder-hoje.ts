@@ -13,7 +13,7 @@
 import type { Questao } from "./ai.functions";
 import { mesmaMateriaEdital } from "./edital";
 import { bancaCombina } from "./estudo-ativo";
-import type { HistoricoRevisao } from "./revisao";
+import { cardPertenceAoEstudo, type HistoricoRevisao } from "./revisao";
 
 export type ParteResponderHoje = "basica" | "leis" | "revisao";
 
@@ -110,10 +110,15 @@ export function selecionarResponderHoje(entrada: EntradaSelecao): SelecaoRespond
     entrada;
   const notas: string[] = [];
 
+  // Regra única de pertencimento (revisao.ts): histórico de outro
+  // estudo — e erro antigo sem estudo de outra banca — não entra
+  // neste estudo, nem como revisão nem como "já acertada".
+  const ativo = { estudoId, banca };
+
   // Já acertada não volta: última resposta certa (sequência > 0).
   const acertadas = new Set(
     Object.values(historico.cards)
-      .filter((c) => c.sequencia > 0)
+      .filter((c) => c.sequencia > 0 && cardPertenceAoEstudo(c, ativo))
       .map((c) => c.questao.id),
   );
 
@@ -146,9 +151,7 @@ export function selecionarResponderHoje(entrada: EntradaSelecao): SelecaoRespond
         c.erros > 0 &&
         c.sequencia === 0 &&
         !escolhidas.has(c.questao.id) &&
-        (estudoId === "tj-sp"
-          ? !c.questao.estudo || bancaCombina(c.questao.banca, banca)
-          : c.questao.estudo === estudoId),
+        cardPertenceAoEstudo(c, ativo),
     )
     .sort((a, b) => b.erros - a.erros || b.ultimaRevisao - a.ultimaRevisao);
   const cardRevisao = errosAnteriores.find((c) => {

@@ -10,10 +10,13 @@
  * "Para ler e gravar" — o artigo da leitura escrito, as respostas certas
  * do par e a frase de gravar, quando o arquivo traz uma.
  *
- * A banca ativa decide o deck: AOCP → v4 (PC-BA); VUNESP → Fase 1 + Fase 2
+ * A banca do estudo ativo decide o deck: VUNESP → Fase 1 + Fase 2
  * (TJ SP, Escrevente e Oficial — a marca [AMBOS]/[ESCREVENTE]/[OFICIAL] de
- * cada par é mostrada no cartão). Outra banca → só o aviso para trocar o
- * concurso — o banco atual continua como está.
+ * cada par é mostrada no cartão). Correção 25/12/2026 (defeito 5):
+ * Cebraspe/FCC mostram lacuna nomeada no mesmo lugar (variante não se
+ * inventa) e o deck AOCP/PC-BA saiu da tela dos estudos atuais sem
+ * apagar dado nem resposta antiga. Rótulo padrão nunca chama outra
+ * banca de PC-BA.
  */
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Shuffle } from "lucide-react";
@@ -34,6 +37,7 @@ import {
   incisosQueDecidem,
   parConcluido,
   respostasCertasDoPar,
+  textoSemParesDaBanca,
   versaoParaQuestao,
   type DeckPares,
   type IncisoQueDecide,
@@ -42,6 +46,7 @@ import {
   type ParVersao,
 } from "@/lib/pares-estrategicos";
 import { linhaParesDoDiaRefs, textoParesTreinar } from "@/lib/direcao-plano";
+import { nomeBancaCanonico } from "@/lib/estudo-ativo";
 import { type ParRef } from "@/lib/plano-vunesp";
 import { registrarResposta } from "@/lib/revisao";
 
@@ -484,9 +489,9 @@ function SecaoDeck({
 }
 
 /**
- * Seção dos pares, para Treinar > Questões e para o modo "Prova em pares"
- * de Treinar > Prova. A banca ativa decide o deck: AOCP → v4 (PC-BA);
- * VUNESP → Fase 1 + Fase 2 (TJ SP).
+ * Seção dos pares, para Treinar > Questões e para o cartão "Prova em
+ * pares" de Treinar > Prova — mesmo lugar nas 3 bancas. Só a VUNESP
+ * tem deck (71 pares do TJ SP); Cebraspe/FCC, lacuna nomeada.
  */
 export function SecaoParesEstrategicos({
   bancaAtual,
@@ -538,19 +543,22 @@ export function SecaoParesEstrategicos({
     ([id, letra]) => letra.toUpperCase() === gabaritos.get(id),
   ).length;
 
-  const ehVunesp = bancaAtual.trim().toUpperCase() === "VUNESP";
+  const banca = nomeBancaCanonico(bancaAtual) || bancaAtual.trim();
+  const ehVunesp = banca === "VUNESP";
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
       <h2 className="font-display text-base font-bold">
-        Prova em pares — {ehVunesp ? "TJ SP (VUNESP)" : "PC-BA (AOCP)"}
+        Prova em pares{ehVunesp ? " — TJ SP (VUNESP)" : ""}
       </h2>
-      <div className="rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm leading-relaxed">
-        <p>{textoParesTreinar()}</p>
-        {paresDoDia !== undefined && (
-          <p className="mt-1 font-semibold">{linhaParesDoDiaRefs(paresDoDia)}</p>
-        )}
-      </div>
+      {ehVunesp && (
+        <div className="rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm leading-relaxed">
+          <p>{textoParesTreinar()}</p>
+          {paresDoDia !== undefined && (
+            <p className="mt-1 font-semibold">{linhaParesDoDiaRefs(paresDoDia)}</p>
+          )}
+        </div>
+      )}
       {decks.length > 0 ? (
         <>
           {ehVunesp && (
@@ -562,13 +570,6 @@ export function SecaoParesEstrategicos({
                   {acertos} acertos em {respondidas} versões respondidas.
                 </span>
               )}
-            </p>
-          )}
-          {!ehVunesp && respondidas > 0 && (
-            <p className="text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">
-                {acertos} acertos em {respondidas} versões respondidas.
-              </span>
             </p>
           )}
           <div className="space-y-6">
@@ -619,11 +620,7 @@ export function SecaoParesEstrategicos({
           </div>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Os pares são das provas PC-BA (banca AOCP) e TJ SP (banca VUNESP).
-          Troque o concurso no topo para AOCP · PC-BA ou VUNESP · TJ SP para
-          treinar — o banco atual continua como está.
-        </p>
+        <p className="text-sm text-muted-foreground">{textoSemParesDaBanca(banca)}</p>
       )}
     </section>
   );

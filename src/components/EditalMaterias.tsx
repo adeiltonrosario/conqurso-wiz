@@ -91,7 +91,6 @@ export function EditalMaterias() {
     removerCargo,
     adicionarBanca,
     removerBanca,
-    definirFiltro,
   } = useEdital();
   const extrair = useServerFn(extrairMateriasEdital);
   const [texto, setTexto] = useState<string | null>(null);
@@ -238,7 +237,7 @@ export function EditalMaterias() {
         </p>
       </div>
 
-      <FiltroConcurso />
+      <FiltroConcurso travado />
 
       <ImportarPlanilhaEdital />
 
@@ -509,14 +508,8 @@ export function EditalMaterias() {
 
       {ocultas > 0 && filtroAtivo && (
         <p className="rounded-lg border border-border bg-secondary/60 p-2 text-xs text-muted-foreground">
-          {ocultas} matéria(s) de outro concurso estão ocultas pelo filtro.{" "}
-          <button
-            type="button"
-            className="font-semibold text-accent underline"
-            onClick={() => definirFiltro({ banca: "", cargo: "" })}
-          >
-            Voltar para Todas/Todos
-          </button>
+          {ocultas} matéria(s) de outro concurso estão ocultas: esta tela mostra só as do
+          estudo ativo. Para trocar de estudo, vá em Hoje &gt; Meu objetivo.
         </p>
       )}
 
