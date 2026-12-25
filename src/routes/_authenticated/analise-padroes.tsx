@@ -32,6 +32,7 @@ import {
   PROMPT_AULA_APROFUNDADA,
   PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_LEITURA_RESUMIDA_CAPITULO,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_CONCEITO_PURO,
   PROMPT_MATEMATICA_TECELA,
@@ -232,7 +233,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -247,7 +248,7 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo") {
     setModeloPrompt(modelo);
     setPromptModelo(
       modelo === "aprofundada"
@@ -261,8 +262,10 @@ function AnalisePage() {
               : modelo === "matematica-razao-proporcao"
                 ? PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES
                 : modelo === "direito-linha-por-linha"
-                ? PROMPT_DIREITO_LINHA_POR_LINHA
-                : PROMPT_MENTOR,
+                  ? PROMPT_DIREITO_LINHA_POR_LINHA
+                  : modelo === "leitura-resumida-capitulo"
+                    ? PROMPT_LEITURA_RESUMIDA_CAPITULO
+                    : PROMPT_MENTOR,
     );
   }
   // Acesso direto por link (ex.: da aba Padrões da FCC/Cebraspe):
@@ -278,7 +281,9 @@ function AnalisePage() {
             ? "matematica-tecela"
             : hash === "#prompt-conceito-puro"
               ? "matematica-conceito-puro"
-              : null;
+              : hash === "#prompt-leitura-resumida"
+                ? "leitura-resumida-capitulo"
+                : null;
     if (modelo) trocarModeloPrompt(modelo);
     if (hash.startsWith("#prompt")) {
       document.getElementById("prompt-para-ia")?.scrollIntoView({ behavior: "smooth" });
@@ -397,7 +402,7 @@ function AnalisePage() {
             id="modelo-prompt-select"
             value={modeloPrompt}
             onChange={(e) =>
-              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha")
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo")
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
@@ -418,6 +423,9 @@ function AnalisePage() {
             <option value="direito-linha-por-linha">
               Prompt de Direito — linha por linha (filtro das alternativas e regra de ouro)
             </option>
+            <option value="leitura-resumida-capitulo">
+              Prompt — Leitura resumida de capítulo
+            </option>
           </select>
         </div>
 
@@ -436,6 +444,9 @@ function AnalisePage() {
           </button>
           <button type="button" onClick={() => trocarModeloPrompt("mentor")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
             Prompt do mentor
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("leitura-resumida-capitulo")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt — Leitura resumida de capítulo
           </button>
         </div>
 

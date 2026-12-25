@@ -6,6 +6,7 @@ import {
   PROMPT_AULA_APROFUNDADA,
   PROMPT_DIREITO_LINHA_POR_LINHA,
   PROMPT_LEGISLACAO_INTERNA,
+  PROMPT_LEITURA_RESUMIDA_CAPITULO,
   PROMPT_MATEMATICA_CONCEITO_PURO,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
   PROMPT_MATEMATICA_TECELA,
@@ -200,6 +201,35 @@ describe("PROMPT_MATEMATICA_CONCEITO_PURO", () => {
     expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("o que falta para chegar ao inteiro");
     expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("partes somam o inteiro");
     expect(PROMPT_MATEMATICA_CONCEITO_PURO).toContain("Não cite meu nome");
+  });
+});
+
+describe("PROMPT_LEITURA_RESUMIDA_CAPITULO", () => {
+  it("é o modelo do dono (25/12/2026): só leitura, estrutura única, sem inventar", () => {
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain(
+      "Você é professor de legislação para concursos públicos brasileiros.",
+    );
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain(
+      "É só leitura: NÃO gere questões, NÃO gere simulado e NÃO faça pergunta de verificação.",
+    );
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("Matéria: [MATÉRIA]");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("Capítulo / tópico do edital: [CAPÍTULO]");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("Banca: [BANCA]");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("Cargo: [CARGO]");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain(
+      "Resuma APENAS o capítulo/tópico pedido.",
+    );
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain(
+      "Contagem só de prova real contada. Nunca estime relevância.",
+    );
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("1. Síntese para leitura rápida");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("2. Artigos essenciais");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("3. Pegadinhas da banca");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("4. Para memorizar");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain("5. Questões reais deste capítulo");
+    expect(PROMPT_LEITURA_RESUMIDA_CAPITULO).toContain(
+      '"Regra de ouro: [a regra do capítulo em uma frase]."',
+    );
   });
 });
 

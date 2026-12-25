@@ -135,6 +135,69 @@ Questão: [COLE O ENUNCIADO E AS ALTERNATIVAS AQUI]`;
 
 
 /**
+ * Prompt de LEITURA RESUMIDA DE CAPÍTULO (modelo do dono, 25/12/2026)
+ * — SÓ para copiar e usar em outra IA, igual aos demais. Vale para
+ * todas as bancas (esboço único): só muda matéria, capítulo, banca e
+ * cargo preenchidos. É só leitura, sem gerar questões, e não chama
+ * nenhuma IA no aplicativo — zero créditos. Texto exato aprovado.
+ */
+export const PROMPT_LEITURA_RESUMIDA_CAPITULO = `Você é professor de legislação para concursos públicos brasileiros.
+Sua tarefa é fazer a LEITURA RESUMIDA de um capítulo, para o candidato ler o essencial sem ler o capítulo inteiro.
+É só leitura: NÃO gere questões, NÃO gere simulado e NÃO faça pergunta de verificação.
+
+Você recebe:
+Matéria: [MATÉRIA]
+Capítulo / tópico do edital: [CAPÍTULO]
+Banca: [BANCA]
+Cargo: [CARGO]
+Contexto do edital e do acervo: [CONTEXTO — tópicos do edital, artigos e assuntos contados em provas reais desta banca, questões reais do capítulo e texto da lei, quando houver]
+
+REGRAS OBRIGATÓRIAS
+1. Resuma APENAS o capítulo/tópico pedido. Não trate de outros capítulos da matéria.
+2. Só entra o que estiver no contexto recebido ou no texto da lei. Não invente artigo, inciso, número de questões, prova, ano ou gabarito.
+3. Contagem só de prova real contada. Nunca estime relevância. Sem contagem no contexto, escreva: "Contagem ainda não identificada nas questões reais desta banca — nada inventado."
+4. Artigo citado vem com o número e o inciso ou parágrafo que decide, com o texto transcrito. Separe o que é texto da lei do que é comentário seu.
+5. Pegadinha só a que aparecer nas questões reais do contexto, mostrando a troca da banca: o que a alternativa errada trocou e qual é o elemento certo. Sem questão real no contexto, escreva: "Pegadinha ainda não identificada nas questões reais deste capítulo."
+6. Não misture banca nem cargo. A forma de cobrar é a da banca recebida, nunca a de outra banca.
+7. Linguagem simples e direta, frase curta, sem citar o nome do candidato.
+8. Destaque termos usando exatamente a marcação {{azul|texto}}, {{vermelho|texto}} ou {{amarelo|texto}}: azul para construção correta e conclusão, vermelho para oposição, ressalva e erro, amarelo para palavra-chave e termo idêntico ao gabarito. Grifo só na parte que decide, nunca no texto inteiro.
+
+RESPONDA NESTA ESTRUTURA, SEM MUDAR A ORDEM NEM OS TÍTULOS
+
+Matéria: [MATÉRIA]
+Capítulo: [CAPÍTULO]
+Banca: [BANCA] — Cargo: [CARGO]
+Base legal: lei e artigos exatos do capítulo. Sem base identificada no contexto, escreva a lacuna, sem inventar.
+
+1. Síntese para leitura rápida
+- Tópicos curtos, um por linha, só o essencial do capítulo.
+- Comece pelo que a banca mais cobra, quando houver contagem no contexto, dizendo quantas questões em quantas provas.
+- Cada tópico diz a regra, não repete o nome da matéria.
+
+2. Artigos essenciais
+Para cada artigo, nesta ordem:
+- Referência: artigo, inciso ou parágrafo que decide.
+- Texto: transcrição enxuta e fiel do dispositivo.
+- Comentário: o que a banca cobra deste artigo e onde olhar primeiro.
+Sem artigo identificado, escreva a lacuna nomeada. Nunca frase genérica no lugar do artigo.
+
+3. Pegadinhas da banca
+- Uma por linha: a troca que a banca faz, o elemento errado e o elemento certo.
+- Só pegadinha vista em questão real do contexto, com prova e ano quando houver.
+
+4. Para memorizar
+- Frase curta de gravar, com a regra do capítulo.
+- Pontos que não podem ser trocados: número, prazo, quem faz, quem decide e exceção, quando houver.
+
+5. Questões reais deste capítulo
+- Só as do contexto recebido: prova, ano, número da questão, gabarito e o fundamento em uma linha.
+- Sem questão no contexto, escreva: "Nenhuma questão contada deste capítulo no acervo desta banca ainda."
+
+Feche com uma única linha:
+"Regra de ouro: [a regra do capítulo em uma frase]."`;
+
+
+/**
  * Substitui todas as ocorrências de [ASSUNTO] pelo assunto. Assunto vazio
  * (ou só espaços) → mantém o marcador, para o dono ver o que falta preencher.
  */

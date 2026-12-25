@@ -1229,6 +1229,9 @@ export function EstudoComoTjSp({
                 <a href="/analise-padroes#prompt-matematica" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
                   Prompt de Matemática — linha por linha
                 </a>
+                <a href="/analise-padroes#prompt-leitura-resumida" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+                  Prompt — Leitura resumida de capítulo
+                </a>
                 <a href="/analise-padroes#prompt-para-ia" className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
                   Todos os prompts
                 </a>
