@@ -749,6 +749,13 @@ export function LeisEstudoEsboco({
                 </span>
               )}
             </p>
+            {artigosCobrados.length < 7 && (
+              <p className="mb-2 text-xs text-muted-foreground">
+                Top 7 incompleto nesta lei: só {artigosCobrados.length} artigo(s) com evidência
+                questão↔artigo na {banca} — lacuna nomeada, sem completar com tema amplo nem
+                evidência inventada.
+              </p>
+            )}
             <ol className="grid gap-1">
               {artigosCobrados.slice(0, 7).map((a, i) => {
                 const nivel = nivelEstrelaAssunto(i, a.questoes);

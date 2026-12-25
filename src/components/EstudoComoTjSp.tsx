@@ -327,6 +327,13 @@ function Top7Materia({
         })}
       </ol>
       {materia.nota && <p className="text-xs text-muted-foreground">{materia.nota}</p>}
+      {mostrarArtigos && itensArtigo.length > 0 && itensArtigo.length < 7 && (
+        <p className="text-xs text-muted-foreground">
+          Top 7 incompleto nesta matéria: só {itensArtigo.length} artigo(s) com evidência
+          questão↔artigo na {banca} — lacuna nomeada, sem completar com tema amplo nem evidência
+          inventada.
+        </p>
+      )}
       {mostrarArtigos && (
         <p className="text-xs text-muted-foreground">
           Estudar do zero — nunca cobrados: sem lista conferida de artigos nunca cobrados nesta

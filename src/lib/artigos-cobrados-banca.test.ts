@@ -106,34 +106,34 @@ describe("artigos cobrados por banca", () => {
     expect(cons("Sobre nacionalidade, assinale a alternativa correta.")).toBeNull();
   });
 
-  it("Top 7 da CLT: só artigo da CLT, matéria comum junta (print 19/12/2026)", () => {
+  it("CLT auditada FCC/TRT (25/12/2026): só 193 e 461 repetem; 163/487/130 a zero", () => {
+    const fcc = (questoesTrt as never[]).map((x) => ({ ...(x as object), banca: "FCC" })) as never;
     const clt = artigosCobradosDaLei(
-      questoesTrt as never,
+      fcc,
       "Direito do Trabalho",
       "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+      "FCC",
     );
-    // Nenhum artigo de outra lei (Constituição) no Top 7 da CLT.
     expect(clt.every((a) => a.rotulo.endsWith("— CLT"))).toBe(true);
-    // Direito (Analista) + Noções (Técnico) contados juntos.
     expect(clt[0]).toMatchObject({ rotulo: "Art. 193 — CLT", questoes: 7 });
-    // Artigo com sufixo conta com o sufixo (75-B teletrabalho e
-    // 611-A prevalência do negociado), não como 75/611.
-    expect(clt.slice(0, 7).map((a) => a.rotulo)).toEqual([
-      "Art. 193 — CLT",
-      "Art. 75-B — CLT",
-      "Art. 461 — CLT",
-      "Art. 611-A — CLT",
-      "Art. 163 — CLT",
-      "Art. 139 — CLT",
-      "Art. 428 — CLT",
-    ]);
+    expect(clt[1]).toMatchObject({ rotulo: "Art. 461 — CLT", questoes: 4 });
+    const porRotulo = new Map(clt.map((a) => [a.rotulo, a.questoes]));
+    expect(porRotulo.get("Art. 75-B — CLT")).toBe(1);
+    expect(porRotulo.get("Art. 139 — CLT")).toBe(1);
+    expect(porRotulo.get("Art. 428 — CLT")).toBe(1);
+    // Tema amplo não estrela: caíram a zero na auditoria.
+    for (const n of ["163", "487", "130"]) expect(porRotulo.has(`Art. ${n} — CLT`)).toBe(false);
+    // Top 7 incompleto é lacuna nomeada na tela, não completado.
+    expect(clt.length).toBeLessThan(7);
   });
 
-  it("filtro 'Ver só o Top 7' na FCC deixa só os 7 primeiros da lei aberta", () => {
+  it("filtro 'Ver só o Top 7' na FCC deixa só os artigos evidenciados da lei aberta", () => {
+    const fcc = (questoesTrt as never[]).map((x) => ({ ...(x as object), banca: "FCC" })) as never;
     const clt = artigosCobradosDaLei(
-      questoesTrt as never,
+      fcc,
       "Direito do Trabalho",
       "Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943",
+      "FCC",
     );
     // Mesma regra do painel LeisEstudoEsboco: soTop7 && número fora
     // dos 7 primeiros cobrados da lei → artigo fora da leitura.
@@ -146,8 +146,8 @@ describe("artigos cobrados por banca", () => {
     expect(passa("Art. 75-B")).toBe(true);
     expect(passa("Art. 75")).toBe(false); // sufixo não é o artigo puro
     expect(passa("Art. 1º")).toBe(false);
-    expect(clt.length).toBeGreaterThan(7);
-    expect(passa(clt[7]!.rotulo)).toBe(false); // 8º cobrado fica fora
+    expect(passa("Art. 163")).toBe(false); // zero na auditoria
+    expect(passa("Art. 611-A")).toBe(false); // sem evidência ligada nesta contagem
   });
 
   it("matéria sem artigo identificado devolve vazio, sem inventar", () => {
@@ -257,8 +257,11 @@ describe("incisos cobrados da banca em Leis (FCC, 23/12/2026)", () => {
     const questoes = [
       q({
         materia: "Direito do Trabalho",
-        enunciado: "A convenção coletiva e o acordo coletivo de trabalho têm prevalência sobre a lei.",
-        alternativas: ["prevalece o negociado", "não", "talvez", "nunca", "sempre"],
+        enunciado: "Assinale a alternativa correta.",
+        alternativas: [
+          "a convenção coletiva e o acordo coletivo de trabalho têm prevalência sobre a lei",
+          "não", "talvez", "nunca", "sempre",
+        ],
         gabarito: "A",
       }),
     ];
@@ -327,15 +330,18 @@ describe("seção 19 do PRD — banca comprovada, sufixo, faixa e evidência", (
       "Lei nº 8.112, de 11 de dezembro de 1990",
       "FCC",
     );
-    expect(legislacao).toHaveLength(7);
-    expect(legislacao.map((a) => a.rotulo)).toContain("Art. 143 — Lei nº 8.112/1990");
+    // Auditoria FCC/TRT 25/12/2026: art. 143 tem zero questão
+    // ajustada — não acende como cobrado nem completa o filtro.
+    expect(legislacao.map((a) => a.rotulo)).not.toContain("Art. 143 — Lei nº 8.112/1990");
+    expect(legislacao[0]).toMatchObject({ rotulo: "Art. 20 — Lei nº 8.112/1990", questoes: 2 });
+    expect(legislacao.length).toBeLessThan(7);
     const adm = artigosCobradosDaLei(
       fcc,
       "Direito Administrativo",
       "Estatuto dos Servidores Públicos Federais — Lei nº 8.112/1990",
       "FCC",
     );
-    expect(adm[0]).toMatchObject({ rotulo: "Art. 143 — Lei nº 8.112/1990", questoes: 3, provas: 3 });
+    expect(adm.map((a) => a.rotulo)).not.toContain("Art. 143 — Lei nº 8.112/1990");
     expect(adm[0]?.referencias.join(" ")).toContain("gab.");
   });
 
