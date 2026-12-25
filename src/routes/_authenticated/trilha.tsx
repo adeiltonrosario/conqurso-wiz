@@ -20,6 +20,7 @@ import { FoquePrimeiro } from "@/components/FoquePrimeiro";
 import { PlanoEstudoAtivo } from "@/components/PlanoEstudoAtivo";
 import { PlanoVunesp } from "@/components/PlanoVunesp";
 import { RelogioEstudo } from "@/components/RelogioEstudo";
+import { ResponderHoje } from "@/components/ResponderHoje";
 import { LINK_CONVERSA_MUSE, conversaMuseDisponivel } from "@/lib/muse";
 
 import { bancasComMaterias, cargosDaBanca, useEdital } from "@/lib/edital";
@@ -361,6 +362,13 @@ function Pagina() {
           </div>
         </section>
       </div>
+
+      {/* Responder hoje (25/12/2026): abaixo do cartão do concurso,
+          antes dos passos do dia — responder primeiro, explicação
+          só depois de responder. */}
+      {(ehTjSp || (modo === "estudo" && estudoAtivo)) && (
+        <ResponderHoje estudo={modo === "estudo" ? (estudoAtivo ?? null) : null} />
+      )}
 
       {retomar && (
         <section className="rounded-xl border border-accent/40 bg-accent/10 p-4">
