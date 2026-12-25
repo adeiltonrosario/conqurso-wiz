@@ -407,10 +407,17 @@ export function LeiIntegralPainel({
 }) {
   const modeloTela = useModeloTela();
   const [sumarioAberto, setSumarioAberto] = useState(false);
+  const sumarioRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const alternar = () => setSumarioAberto((v) => !v);
-    window.addEventListener(EVENTO_SUMARIO_FILTROS, alternar);
-    return () => window.removeEventListener(EVENTO_SUMARIO_FILTROS, alternar);
+    // ☰ do topo em Leis: expande E rola a tela até o painel (ordem dele 25/12).
+    const abrirERolar = () => {
+      setSumarioAberto(true);
+      requestAnimationFrame(() => {
+        sumarioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    };
+    window.addEventListener(EVENTO_SUMARIO_FILTROS, abrirERolar);
+    return () => window.removeEventListener(EVENTO_SUMARIO_FILTROS, abrirERolar);
   }, []);
   const [termo, setTermo] = useState("");
   const [faixa, setFaixa] = useState("");
@@ -961,6 +968,7 @@ export function LeiIntegralPainel({
 
       {carregado && (
         <>
+          <div ref={sumarioRef} className="scroll-mt-24" aria-hidden="true" />
           {modeloTela === "novo" && (
             <button type="button" aria-expanded={sumarioAberto}
               onClick={() => setSumarioAberto((v) => !v)}
