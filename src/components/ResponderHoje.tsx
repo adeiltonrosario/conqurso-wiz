@@ -1,36 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Lock, Target } from "lucide-react";
-import { useAcervo } from "@/lib/acervo";
-import { corrigirAssuntoMisturado } from "@/lib/assunto-canonico";
+import { usePoolEstudoAtivo } from "@/lib/use-pool-estudo-ativo";
 import { todasAsMaterias, useEdital } from "@/lib/edital";
 import { parteDaMateriaEstudo } from "@/lib/estrutura-estudo";
 import { fundamentoQuestao } from "@/lib/fundamento-questao";
 import { parteDaMateria } from "@/lib/leis-resumidas";
-import {
-  daCadernoMuse,
-  daCadernoMuse2,
-  daCadernoMuse3,
-  daCadernoMuse4,
-  daCadernoMuse5,
-  daCadastrada,
-  questoesDosPares,
-  semEnunciadoRepetido,
-} from "@/lib/prova-local";
-import { questoesTreinaveis } from "@/lib/caderno-muse";
-import { questoesTreinaveis2 } from "@/lib/caderno-muse-2";
-import { questoesTreinaveis3 } from "@/lib/caderno-muse-3";
-import { questoesTreinaveis4 } from "@/lib/caderno-muse-4";
-import { questoesTreinaveis5 } from "@/lib/caderno-muse-5";
 import { grifoDoComando, resolverGrifoLei, separarComando } from "@/lib/direto-ao-ponto";
 import { planoDia, somarDiasIso } from "@/lib/plano-vunesp";
 import type { EstudoEdital } from "@/lib/plano-edital";
-import { lerHistorico, questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
+import { lerHistorico, registrarResposta } from "@/lib/revisao";
 import { hojeIso } from "@/lib/trilha";
 import type { Questao } from "@/lib/ai.functions";
-import { ehEstudoPcPeAgente, ehEstudoPolicialPenal } from "@/lib/analise-cebraspe";
-import { cargoFccDoAcervo } from "@/lib/analise-trt";
-import { ehEstudoPgeBaAssistente } from "@/lib/analise-pge-ba";
-import { questoesPgeBaAssistente } from "@/lib/questoes-pge-ba";
 import {
   chaveDiaResponderHoje,
   fraseParaGravar,
@@ -130,19 +110,6 @@ function contextoEstudo(estudo: EstudoEdital): Contexto {
   };
 }
 
-type QuestaoJson = {
-  id: string;
-  prova: string;
-  ano: number;
-  cargo: string;
-  numero: number;
-  materia: string;
-  assunto: string | null;
-  enunciado: string;
-  alternativas: string[];
-  gabarito: string;
-};
-
 /**
  * Bloco "Responder hoje — 15 questões" na tela Hoje (25/12/2026):
  * abaixo do cartão do concurso, antes dos passos do dia. Uma questão
@@ -150,13 +117,11 @@ type QuestaoJson = {
  * todas as bancas: trocar banca/cargo troca as questões.
  */
 export function ResponderHoje({ estudo }: { estudo: EstudoEdital | null }) {
-  const { acervo } = useAcervo();
   const { edital } = useEdital();
   const contexto = useMemo(
     () => (estudo ? contextoEstudo(estudo) : contextoTjSp(todasAsMaterias(edital))),
     [estudo, edital],
   );
-  const [poolEstudo, setPoolEstudo] = useState<Questao[] | null>(null);
   const [aberto, setAberto] = useState(false);
   const [textoAberto, setTextoAberto] = useState(false);
   const chave = chaveDiaResponderHoje(contexto.estudoId, hojeIso());
@@ -169,88 +134,7 @@ export function ResponderHoje({ estudo }: { estudo: EstudoEdital | null }) {
     return () => window.removeEventListener("responder-hoje:mudou", sync);
   }, [chave]);
 
-  // Acervo VUNESP: mesma fonte do Direto ao ponto.
-  const poolVunesp = useMemo(() => {
-    if (estudo) return [];
-    const mapa = new Map<string, Questao>();
-    for (const q of acervo.extraidas) mapa.set(q.id, q);
-    for (const q of acervo.questoes) {
-      const convertida = daCadastrada(edital, q);
-      if (!mapa.has(convertida.id)) mapa.set(convertida.id, convertida);
-    }
-    for (const q of questoesTreinaveis()) {
-      const c = daCadernoMuse(edital, q);
-      mapa.set(c.id, c);
-    }
-    for (const q of questoesTreinaveis2()) {
-      const c = daCadernoMuse2(edital, q);
-      mapa.set(c.id, c);
-    }
-    for (const q of questoesTreinaveis3()) {
-      const c = daCadernoMuse3(edital, q);
-      mapa.set(c.id, c);
-    }
-    for (const q of questoesTreinaveis4()) {
-      const c = daCadernoMuse4(edital, q);
-      mapa.set(c.id, c);
-    }
-    for (const q of questoesTreinaveis5()) {
-      const c = daCadernoMuse5(edital, q);
-      mapa.set(c.id, c);
-    }
-    for (const q of questoesDosPares(edital)) {
-      if (!mapa.has(q.id)) mapa.set(q.id, q);
-    }
-    return semEnunciadoRepetido(Array.from(mapa.values()).map(corrigirAssuntoMisturado));
-  }, [estudo, acervo.extraidas, acervo.questoes, edital]);
-
-  // Acervo do estudo ativo: só questões reais da banca dele.
-  useEffect(() => {
-    if (!estudo) return;
-    let vivo = true;
-    const converter = (qs: QuestaoJson[], banca: string) =>
-      qs.map((q) => questaoRealParaRevisao(q, banca, estudo.id));
-    (async () => {
-      let pool: Questao[] = [];
-      if (ehEstudoPgeBaAssistente(estudo)) {
-        const [anterior, acervoFcc] = await Promise.all([
-          import("@/lib/questoes-pge-ba-2013.json"),
-          import("@/lib/questoes-trt.json"),
-        ]);
-        pool = converter(
-          [
-            ...(anterior.default as QuestaoJson[]),
-            ...questoesPgeBaAssistente(acervoFcc.default as never),
-          ] as QuestaoJson[],
-          "FCC",
-        );
-      } else if (cargoFccDoAcervo(estudo)) {
-        const cargoFcc = cargoFccDoAcervo(estudo);
-        const cargoAcervo =
-          cargoFcc === "01"
-            ? "Analista Judiciário"
-            : cargoFcc === "09"
-              ? "Técnico TI"
-              : "Técnico Administrativo";
-        const todas = (await import("@/lib/questoes-trt.json")).default as QuestaoJson[];
-        pool = converter(
-          todas.filter((q) => q.cargo === cargoAcervo),
-          "FCC",
-        );
-      } else if (ehEstudoPcPeAgente(estudo) || ehEstudoPolicialPenal(estudo)) {
-        const modulo = ehEstudoPcPeAgente(estudo)
-          ? await import("@/lib/questoes-cebraspe-agente.json")
-          : await import("@/lib/questoes-cebraspe-penal.json");
-        pool = converter(modulo.default as QuestaoJson[], "Cebraspe");
-      }
-      if (vivo) setPoolEstudo(pool);
-    })();
-    return () => {
-      vivo = false;
-    };
-  }, [estudo]);
-
-  const pool = estudo ? poolEstudo : poolVunesp;
+  const pool = usePoolEstudoAtivo(estudo);
   const selecao: SelecaoResponderHoje | null = useMemo(() => {
     if (!pool) return null;
     return selecionarResponderHoje({

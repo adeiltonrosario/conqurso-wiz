@@ -13,6 +13,9 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { BotaoFinalizarEstudo } from "@/components/BotaoFinalizarEstudo";
 import { DirecaoPlano } from "@/components/DirecaoPlano";
+import { ExplicacaoEspacada } from "@/components/ExplicacaoEspacada";
+import { modoHoje } from "@/lib/estudo-ativo";
+import { useEstudos } from "@/lib/plano-edital";
 import { AbasGrupo } from "@/components/AbasGrupo";
 import { ABAS_REVISAR } from "@/lib/navegacao";
 import { BancaAtual } from "@/components/BancaAtual";
@@ -79,6 +82,8 @@ function RevisaoPage() {
   const [indice, setIndice] = useState(0);
   const { banca, definida: bancaDefinida } = useBancaPrevista();
   const { edital } = useEdital();
+  const estudos = useEstudos();
+  const { modo, estudo: estudoAtivo } = modoHoje(estudos, edital.bancaAtiva ?? "", edital.cargoAtivo ?? "");
   const diaHoje = planoDia(hojeIso());
   const gerar = useServerFn(gerarQuestoes);
 
@@ -216,6 +221,7 @@ function RevisaoPage() {
       <AbasGrupo abas={ABAS_REVISAR} />
       <BancaAtual banca={banca} definida={bancaDefinida} />
       <DirecaoPlano tela="revisar" />
+      <ExplicacaoEspacada estudo={modo === "estudo" ? (estudoAtivo ?? null) : null} />
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold text-muted-foreground">Concurso:</span>
         <button
