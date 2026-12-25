@@ -298,6 +298,96 @@ function blocoGravar(data: string): BlocoPlano {
   });
 }
 
+
+/**
+ * 2 matérias nas 2 horas líquidas — ordem do dono (25/12/2026):
+ * 1 matéria BÁSICA (blocos 1-2) + 1 matéria de LEI (blocos 3-4),
+ * pareadas do plano, com os assuntos normais do plano/Top 7 de cada
+ * uma. Dentro de Língua Portuguesa, reescrita de frase entra com foco
+ * aumentado, mas não sozinha.
+ */
+const MATERIAS_LEI = [
+  "Direito Constitucional",
+  "Direito Administrativo",
+  "Direito Penal",
+  "Direito Processual Penal",
+  "Direito Processual Civil",
+  "Legislação Interna",
+];
+function ehMateriaLei(materia: string): boolean {
+  return /Direito|Legislação|Legislacao/.test(materia);
+}
+function leiPareada(data: string): string {
+  const dia = Number(data.slice(8, 10)) || 1;
+  return MATERIAS_LEI[dia % MATERIAS_LEI.length]!;
+}
+function blocosPortuguesFocoReescrita(data: string): [BlocoPlano, BlocoPlano] {
+  return [
+    montarBloco(data, 0, {
+      tipo: "aprender",
+      titulo: "Língua Portuguesa — assunto de maior índice do Top 7 contado (matéria básica)",
+      objetivo: "Assunto normal do plano: ler a regra e onde a banca troca o texto.",
+      verificacao: "Qual é a regra que decide este assunto?",
+      recurso: { tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" },
+    }),
+    montarBloco(data, 1, {
+      tipo: "praticar",
+      titulo: "Língua Portuguesa — praticar com foco aumentado em reescrita de frase",
+      objetivo:
+        "Questões do assunto e de reescrita: mesmo sentido, norma certa; concordância, regência e colocação até o fim.",
+      verificacao: "Qual elemento a banca trocou na alternativa que você errou?",
+      recurso: { tipo: "caderno", materia: "Língua Portuguesa", rota: "/questoes" },
+    }),
+  ];
+}
+function blocosLeiPareada(data: string, lei: string): [BlocoPlano, BlocoPlano] {
+  return [
+    montarBloco(data, 2, {
+      tipo: "fixar",
+      titulo: `${lei} — assuntos de maiores índices (Top 7 contado): ler e resolver questões (matéria de lei)`,
+      objetivo: "Assuntos ordenados pela frequência nas provas (Top 7 contado): só o artigo cobrado, ler, resolver e dizer onde a banca troca o texto.",
+      verificacao: "Qual artigo decidiu a questão que você errou?",
+      recurso: { tipo: "leis", materia: lei, rota: "/leis" },
+    }),
+    montarBloco(data, 3, {
+      tipo: "gravar",
+      titulo: `${lei} — gravar os artigos e rever os erros (matéria de lei)`,
+      objetivo: "Você grava o artigo que decide e a frase do assunto.",
+      verificacao: "Diga o artigo que decide sem olhar.",
+      recurso: { tipo: "revisao", rota: "/revisao" },
+    }),
+  ];
+}
+/** Monta os 4 blocos: básica (1-2) + lei (3-4). */
+function blocosDuasMaterias(
+  data: string,
+  materia: string,
+  blocosDoDia: [BlocoPlano, BlocoPlano],
+): BlocoPlano[] {
+  if (ehMateriaLei(materia)) {
+    // Dia de lei: básica = Língua Portuguesa (assuntos normais + reescrita em foco); lei = matéria do dia.
+    const lei = blocosDoDia.map((b, i) => ({
+      ...b,
+      id: `${data}-${String.fromCharCode("C".charCodeAt(0) + i)}`,
+      tipo: (i === 0 ? "fixar" : "gravar") as BlocoPlano["tipo"],
+    }));
+    return [...blocosPortuguesFocoReescrita(data), ...lei];
+  }
+  // Dia de básica: assuntos normais do plano; em Português, reescrita
+  // com foco aumentado no bloco de praticar (não sozinha).
+  const basica: [BlocoPlano, BlocoPlano] = /Portuguesa/.test(materia)
+    ? [
+        blocosDoDia[0],
+        {
+          ...blocosDoDia[1],
+          titulo: `${blocosDoDia[1].titulo} + reescrita de frase (foco aumentado)`,
+          objetivo: `${blocosDoDia[1].objetivo} Reescrita: mesmo sentido, norma certa, ler até o fim.`,
+        },
+      ]
+    : blocosDoDia;
+  return [...basica, ...blocosLeiPareada(data, leiPareada(data))];
+}
+
 function diaPares(
   data: string,
   semana: number,
@@ -313,12 +403,10 @@ function diaPares(
     faseId,
     semana,
     pares,
-    blocos: [
+    blocos: blocosDuasMaterias(data, materia, [
       blocoAprenderPares(data, pares),
       blocoPraticarPares(data, pares),
-      blocoFixar(data, pares, materia),
-      blocoGravar(data),
-    ],
+    ]),
   };
 }
 
@@ -336,7 +424,7 @@ function diaRevisao(
     materia,
     faseId,
     semana,
-    blocos: [
+    blocos: blocosDuasMaterias(data, materia, [
       montarBloco(data, 0, {
         tipo: "aprender",
         titulo: `Rever os erros — ${foco}`,
@@ -351,21 +439,7 @@ function diaRevisao(
         verificacao: "Você acertou as que refez? A que errou de novo, anote o artigo.",
         recurso: { tipo: "revisao", rota: "/revisao" },
       }),
-      montarBloco(data, 2, {
-        tipo: "fixar",
-        titulo: `Fixar — Caderno Muse: ${materia} (10 questões)`,
-        objetivo: "Você fixa com 10 questões seguidas, sem consulta (ou todas as que houver na matéria).",
-        verificacao: "Quantas você acertou? As que errou voltam amanhã na revisão.",
-        recurso: { tipo: "caderno", materia, rota: "/questoes" },
-      }),
-      montarBloco(data, 3, {
-        tipo: "gravar",
-        titulo: "Gravar — revisão espaçada + frases da semana",
-        objetivo: "Você grava as frases dos pares da semana.",
-        verificacao: "Diga as frases de gravar da semana sem olhar.",
-        recurso: { tipo: "revisao", rota: "/revisao" },
-      }),
-    ],
+    ]),
   };
 }
 

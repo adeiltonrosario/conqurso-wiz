@@ -197,6 +197,14 @@ export function PlanoVunesp({
             </div>
           )}
 
+          {blocos.length === 4 && (
+            <p className="rounded-lg border border-border p-3 text-sm">
+              <span className="font-semibold">2 matérias nas 2 horas líquidas:</span> blocos 1–2,
+              matéria básica; blocos 3–4, matéria de lei — assuntos de maiores índices, pela frequência nas provas (Top 7 contado). Em Língua
+              Portuguesa, <strong>reescrita de frase</strong> com foco aumentado.
+            </p>
+          )}
+
           {blocos.length > 0 && (
             <FluxoDoDia
               dia={dia}
