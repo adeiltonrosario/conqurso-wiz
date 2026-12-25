@@ -370,8 +370,20 @@ function ProvaPage() {
     montadoPara.current = simuladoN;
     const guardada = lerTentativa(simuladoN);
     if (guardada && guardada.ids.length > 0) {
-      setTentativa(guardada);
-      setRespostas((r) => ({ ...r, ...guardada.respostas }));
+      // Tentativa guardada já expirada e SEM nenhuma resposta não
+      // nasceu: o cronômetro recomeça agora, com a mesma lista —
+      // nunca abrir o simulado já "Tempo esgotado" com 0 respondidas
+      // (conferência 25/12/2026). Expirada COM respostas é tentativa
+      // real encerrada e continua esgotada.
+      const expirada = guardada.inicio + DURACAO_SIMULADO_MINUTOS * 60_000 <= Date.now();
+      const semRespostas = Object.keys(guardada.respostas).length === 0;
+      const retomada =
+        expirada && semRespostas ? { ...guardada, inicio: Date.now() } : guardada;
+      if (retomada !== guardada) salvarTentativa(simuladoN, retomada);
+      setAgora(Date.now());
+      setTempoEsgotado(false);
+      setTentativa(retomada);
+      setRespostas((r) => ({ ...r, ...retomada.respostas }));
       return;
     }
     // Encadeia os simulados anteriores: nunca repetir a mesma versão;
@@ -398,6 +410,8 @@ function ProvaPage() {
       inicio: Date.now(),
     };
     salvarTentativa(simuladoN, nova);
+    setAgora(Date.now());
+    setTempoEsgotado(false);
     setTentativa(nova);
     if (montado.faltam > 0) {
       const detalhe = Object.entries(montado.porMateria)

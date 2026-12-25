@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   agruparProvasReais,
+  comIdsEstaveisQuestoesEstudo,
   distribuicaoSimuladoDoEstudo,
+  ehDeckDePares,
   filtrarBancoDaBanca,
   montarProva20DoEstudo,
   montarSimuladoDoEstudo,
@@ -207,5 +209,92 @@ describe("Seletor travado e fonte única de banca (defeito 3)", () => {
     expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
     expect(estudo).toContain("Só objetivas — redação fora.");
     expect(estudo).toContain("Provas reais deste acervo — toque para fazer a prova");
+  });
+});
+
+describe("Questão Cebraspe sem id não quebra a aba Prova (conferência 25/12/2026)", () => {
+  // Dado real do acervo: 103 das 280 questões do Agente e 97 das 153
+  // do Penal não têm id no JSON. A aba Prova quebrava em
+  // ehDeckDePares (q.id.startsWith de undefined).
+  const semId = (parcial: Record<string, unknown>) =>
+    ({
+      prova: "PC PE 2024",
+      ano: 2024,
+      cargo: "Agente de Polícia",
+      numero: 1,
+      materia: "Direito Penal",
+      assunto: "Crimes contra a pessoa",
+      banca: "Cebraspe",
+      gabarito: "A",
+      ...parcial,
+    }) as QuestaoProvaEstudo;
+
+  it("ehDeckDePares e agruparProvasReais aceitam questão sem id", () => {
+    expect(ehDeckDePares({ prova: "PC PE 2024" })).toBe(false);
+    const grupos = agruparProvasReais(
+      [semId({ numero: 2 }), semId({ numero: 1 }), q({ id: "AG-1", numero: 3 })],
+      "Cebraspe",
+      (x) => Boolean(x.gabarito),
+    );
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0]!.questoes).toHaveLength(3);
+  });
+
+  it("id estável nasce de prova+ano+cargo+número+matéria, sem colidir", () => {
+    const entrada = [
+      semId({ numero: 1 }),
+      semId({ numero: 1 }), // repetida no acervo: sufixo, sem colidir
+      semId({ numero: 2, prova: "SERES/PE 2022", ano: 2022, cargo: "Policial Penal" }),
+      q({ id: "AG-PCPE2024-Q01", numero: 3 }),
+    ];
+    const saida = comIdsEstaveisQuestoesEstudo(entrada);
+    expect(saida.every((x) => x.id)).toBe(true);
+    expect(new Set(saida.map((x) => x.id)).size).toBe(saida.length);
+    expect(saida[3]!.id).toBe("AG-PCPE2024-Q01"); // id existente não muda
+    // Estável: rodar de novo na mesma entrada dá os mesmos ids.
+    expect(comIdsEstaveisQuestoesEstudo(entrada).map((x) => x.id)).toEqual(
+      saida.map((x) => x.id),
+    );
+    // E a montagem inteira da aba Prova roda com esse dado:
+    const prova20 = montarProva20DoEstudo(saida, "Direito Penal", [], 20);
+    expect(prova20.questoes.length).toBeGreaterThan(0);
+    const simulado = montarSimuladoDoEstudo(saida, { "Direito Penal": 60 }, {});
+    expect(simulado.porMateria["Direito Penal"]!.faltam).toBeGreaterThan(0);
+  });
+
+  it("acervo real Cebraspe (Agente e Penal) monta Prova, pares e simulado 60", async () => {
+    const agente = (await import("./questoes-cebraspe-agente.json")).default as never[];
+    const penal = (await import("./questoes-cebraspe-penal.json")).default as never[];
+    for (const acervo of [agente, penal]) {
+      const questoes = comIdsEstaveisQuestoesEstudo(acervo as QuestaoProvaEstudo[]);
+      expect(questoes.every((x) => x.id)).toBe(true);
+      expect(new Set(questoes.map((x) => x.id)).size).toBe(questoes.length);
+      const grupos = agruparProvasReais(questoes, "Cebraspe", (x) => Boolean(x.gabarito));
+      expect(grupos.length).toBeGreaterThan(0);
+      expect(grupos.every((g) => g.banca === "Cebraspe")).toBe(true);
+      const materias = [...new Set(questoes.map((x) => x.materia))];
+      const distribuicao = distribuicaoSimuladoDoEstudo(
+        materias.map((materia) => ({
+          materia,
+          peso: questoes.filter((x) => x.materia === materia).length,
+        })),
+        60,
+      );
+      const simulado = montarSimuladoDoEstudo(questoes, distribuicao, {});
+      expect(simulado.questoes.length).toBeGreaterThan(0);
+      expect(simulado.questoes.length + simulado.faltam).toBe(60);
+    }
+  });
+
+  it("cargo gravado em maiúsculas aparece como nas outras telas", () => {
+    expect(textoEstudoAtivoTravado("VUNESP", "ESCREVENTE")).toBe(
+      "Banca e cargo do estudo ativo: VUNESP · Escrevente — para trocar, vá em Hoje > Meu objetivo.",
+    );
+    expect(textoEstudoAtivoTravado("Cebraspe", "POLICIAL PENAL DO ESTADO")).toContain(
+      "Cebraspe · Policial Penal do Estado —",
+    );
+    expect(textoEstudoAtivoTravado("FCC", "Técnico Judiciário — Área Administrativa")).toContain(
+      "FCC · Técnico Judiciário — Área Administrativa —",
+    );
   });
 });

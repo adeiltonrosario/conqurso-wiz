@@ -510,9 +510,16 @@ export function filtrarBancoDaBanca<T extends { banca?: string | null }>(
   return banco.filter((q) => questaoDaBancaDoEstudo(q.banca, bancaEstudo));
 }
 
-/** Deck de pares não é prova real: fora da lista "Provas reais". */
-export function ehDeckDePares(q: { id: string; prova?: string | null; origem?: string | null }): boolean {
-  if (q.id.startsWith("par-")) return true;
+/** Deck de pares não é prova real: fora da lista "Provas reais".
+ *  Questão do acervo Cebraspe pode vir SEM id (103 das 280 do Agente,
+ *  97 das 153 do Penal — conferência 25/12/2026 quebrou a aba Prova):
+ *  id ausente não é deck de pares e nunca pode derrubar a tela. */
+export function ehDeckDePares(q: {
+  id?: string | null;
+  prova?: string | null;
+  origem?: string | null;
+}): boolean {
+  if ((q.id ?? "").startsWith("par-")) return true;
   const prova = (q.prova ?? "").trim();
   const origem = (q.origem ?? "").trim();
   return /^Prova Estratégica/i.test(prova) || /^Prova Estratégica/i.test(origem);
@@ -530,6 +537,33 @@ export type QuestaoProvaEstudo = {
   origem?: string | null;
   gabarito?: string | null;
 };
+
+/**
+ * Id estável para questão do estudo que veio sem id no acervo
+ * (Cebraspe Agente/Penal): monta de prova+ano+cargo+número+matéria,
+ * sempre o mesmo para a mesma questão, e desempata repetição com
+ * sufixo. Id que já existe não muda; duplicado também ganha sufixo,
+ * para chave de lista/resposta nunca colidir. Sem isso, a aba Prova
+ * Cebraspe quebrava ao agrupar as provas reais (25/12/2026).
+ */
+export function comIdsEstaveisQuestoesEstudo<T extends QuestaoProvaEstudo>(questoes: T[]): T[] {
+  const usados = new Set<string>();
+  return questoes.map((q) => {
+    const base =
+      (q.id ?? "").trim() ||
+      ["sem-id", q.prova ?? "", q.ano ?? "", q.cargo ?? "", q.numero ?? "", q.materia ?? ""]
+        .join("|")
+        .trim();
+    let id = base;
+    let n = 2;
+    while (usados.has(id)) {
+      id = `${base}#${n}`;
+      n += 1;
+    }
+    usados.add(id);
+    return id === q.id ? q : { ...q, id };
+  });
+}
 
 export type GrupoProvaReal<T extends QuestaoProvaEstudo> = {
   /** Identidade do grupo: banca + prova + ano + cargo. */

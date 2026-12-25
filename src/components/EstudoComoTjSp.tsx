@@ -77,6 +77,7 @@ import {
 import { SecaoParesEstrategicos } from "@/components/ProvaEmPares";
 import {
   agruparProvasReais,
+  comIdsEstaveisQuestoesEstudo,
   distribuicaoSimuladoDoEstudo,
   montarProva20DoEstudo,
   montarSimuladoDoEstudo,
@@ -786,6 +787,14 @@ function PainelRevisarEstudo({
   const lidas = leituras.filter((l) => leituraPertenceAoEstudo(l, ativo));
   const { historico, limparHistoricoDoEstudo } = useRevisao();
   const antigos = historicoAntigoDaBanca(historico, ativo);
+  // Leitura antiga sem carimbo desta banca também fica no bloco
+  // antigo, fora dos números — igual à tela Revisar do TJ SP.
+  const leiturasAntigas = leituras.filter(
+    (l) =>
+      !leituraPertenceAoEstudo(l, ativo) &&
+      !(l.estudoId ?? "").trim() &&
+      nomeBancaCanonico(l.banca) === nomeBancaCanonico(banca),
+  );
   const [indice, setIndice] = useState(0);
   const fila = useMemo(() => filaDeHoje(historico, null, banca, estudoId), [historico, banca, estudoId]);
   const resumo = useMemo(() => resumoPorMateria(historico, banca, estudoId), [historico, banca, estudoId]);
@@ -927,7 +936,7 @@ function PainelRevisarEstudo({
             : "Sua fila está vazia neste estudo. Responda questões em Treinar, neste estudo, e elas entram aqui."}
         </p>
       )}
-      {antigos.length > 0 && (
+      {(antigos.length > 0 || leiturasAntigas.length > 0) && (
         <section className="space-y-2 rounded-xl border border-dashed border-border bg-card p-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <History className="size-4 text-primary" /> Histórico antigo da banca (sem estudo
@@ -947,6 +956,14 @@ function PainelRevisarEstudo({
               </li>
             ))}
             {antigos.length > 10 && <li>… e mais {antigos.length - 10} registro(s) antigos.</li>}
+            {leiturasAntigas.slice(0, 10).map((l) => (
+              <li key={l.id}>
+                Leitura antiga · {l.materia} · {l.capitulo}
+              </li>
+            ))}
+            {leiturasAntigas.length > 10 && (
+              <li>… e mais {leiturasAntigas.length - 10} leitura(s) antigas.</li>
+            )}
           </ul>
         </section>
       )}
@@ -1115,6 +1132,19 @@ function ProvaDoEstudo({
     setRespostas({});
   }
 
+  // Tocar em "Simulado completo" abre a montagem pronta, igual à
+  // VUNESP — não fica parado na lista esperando outro toque
+  // (conferência 25/12/2026: FCC/TRT 08 não abriu). Monta uma vez
+  // ao entrar no modo; o botão continua para remontar.
+  useEffect(() => {
+    if (modo !== "simulado" || simulado || !totalSimulado || questoes.length === 0) return;
+    montarSimulado();
+    requestAnimationFrame(() =>
+      document.getElementById("simulado-estudo")?.scrollIntoView({ behavior: "smooth" }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modo, totalSimulado?.total, questoes.length]);
+
   const cartoes = [
     { modo: "banco" as const, rotulo: "Prova de 20 questões" },
     { modo: "pares" as const, rotulo: "Prova em pares" },
@@ -1145,7 +1175,7 @@ function ProvaDoEstudo({
       {modo === "pares" ? (
         <SecaoParesEstrategicos bancaAtual={banca} />
       ) : modo === "simulado" ? (
-        <div className="grid gap-3">
+        <div className="grid gap-3" id="simulado-estudo">
           <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
             <p className="text-sm font-semibold">
               Simulado completo
@@ -1436,11 +1466,13 @@ export function EstudoComoTjSp({
 
   useEffect(() => {
     let vivo = true;
+    // Questão Cebraspe pode vir sem id no acervo: id estável na
+    // entrada, para nenhuma tela quebrar nem chave colidir.
     carregarQuestoes().then((qs) => {
-      if (vivo) setQuestoes(qs);
+      if (vivo) setQuestoes(comIdsEstaveisQuestoesEstudo(qs));
     });
     carregarQuestoesContagem?.().then((qs) => {
-      if (vivo) setQuestoesContagem(qs);
+      if (vivo) setQuestoesContagem(comIdsEstaveisQuestoesEstudo(qs));
     });
     return () => {
       vivo = false;

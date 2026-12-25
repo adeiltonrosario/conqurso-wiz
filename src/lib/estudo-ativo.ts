@@ -178,12 +178,33 @@ export function cargoDoEstudoAtivo(
   return nomeBancaCanonico(bancaAtiva) ? "" : "Escrevente";
 }
 
+/**
+ * Nome do cargo para EXIBIR, como nas outras telas: cargo gravado
+ * todo em maiúsculas ("ESCREVENTE") aparece "Escrevente". Só a
+ * exibição muda — o reconhecimento do estudo segue pelo nome
+ * gravado, sem tocar nele. Sigla curta (PE, BA, TJ, SP) fica.
+ */
+export function nomeCargoExibicao(cargo: string): string {
+  const nome = cargo.trim();
+  if (!nome || nome !== nome.toUpperCase() || !/[A-ZÀ-Ú]/.test(nome)) return nome;
+  const menores = new Set(["de", "da", "do", "das", "dos", "e"]);
+  return nome
+    .toLowerCase()
+    .split(/\s+/)
+    .map((palavra, i) => {
+      if (i > 0 && menores.has(palavra)) return palavra;
+      if (/^[a-z]{2}$/.test(palavra) && i > 0) return palavra.toUpperCase();
+      return palavra.charAt(0).toUpperCase() + palavra.slice(1);
+    })
+    .join(" ");
+}
+
 /** Texto exato do cartão travado nas telas fora de Hoje/Meus editais. */
 export function textoEstudoAtivoTravado(
   bancaAtiva: string | null | undefined,
   cargoAtivo: string | null | undefined,
 ): string {
   const banca = bancaDoEstudoAtivo(bancaAtiva);
-  const cargo = cargoDoEstudoAtivo(bancaAtiva, cargoAtivo);
+  const cargo = nomeCargoExibicao(cargoDoEstudoAtivo(bancaAtiva, cargoAtivo));
   return `Banca e cargo do estudo ativo: ${banca}${cargo ? ` · ${cargo}` : ""} — para trocar, vá em Hoje > Meu objetivo.`;
 }
