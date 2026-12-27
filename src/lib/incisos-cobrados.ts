@@ -15,6 +15,13 @@
  *   Adeilton): +3 incisos dourados, só em Direito Processual Civil —
  *   art. 3º, III e IV e art. 8º, § 1º, III. Total: 27. A mesma lei em
  *   Processual Penal não herda esses incisos (matéria no cadastro).
+ * - Ampliação do acervo 27/12/2026 (Escrevente 2017 + Oficial 2023,
+ *   documento ampliacao-acervo-recontagem.md): +11 incisos provados
+ *   (CPC 311, II e 154, IV; CF 5º, LXXI e XXXI, 12, I, a, 7º, XXVIII,
+ *   37, VII e 38, III; Lei 8.429 art. 9º, II e VIII; Lei 10.261
+ *   art. 266, I) e parágrafos provados citados no documento. Sem
+ *   gabarito no documento, a evidência fica prova/ano/questão — nada
+ *   inventado; onde nem a questão consta, a evidência diz isso.
  * - 14 incisos são só TREINADOS NA VARIANTE construída: dado preservado
  *   em `treinadosVariante`, sem estrela e sem contagem de cobrado.
  * - 28 incisos + 2 parágrafos NÃO têm evidência VUNESP suficiente
@@ -72,7 +79,7 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     1: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I"] },
     3: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["III"] },
     5: {
-      incisos: ["XI", "XII", "XXV", "XLIII", "XLVI", "XLVII, a", "LXIV", "LXX, a–b", "LXXIII", "LXXVI", "LXXVII"],
+      incisos: ["XI", "XII", "XXV", "XXXI", "XLIII", "XLVI", "XLVII, a", "LXIV", "LXX, a–b", "LXXI", "LXXIII", "LXXVI", "LXXVII"],
       paragrafos: [],
       // Pedido do senhor em 27/12/2026: XLII (racismo) e XLIV (grupos
       // armados) marcados; XLIII já é cobrado provado (estrela acima).
@@ -87,29 +94,33 @@ export const INCISOS_VUNESP: TabelaIncisos = {
       ],
       evidencias: {
         XI: "Escrevente 2025 Q31, gab. E",
+        XXXI: "Oficial 2023 Q48",
+        LXXI: "Escrevente 2017 Q45",
         LXIV: "Escrevente reaplicação 2024 Q45, gab. B (ordem Versão Imprensa)",
         LXXIII: "Escrevente 2025 Q32, gab. A; reaplicação 2024 Q46, gab. A",
         LXXVII: "Escrevente 2025 Q32, gab. A",
       },
     },
     7: {
-      incisos: ["VI", "XIV", "XXIII", "XXV", "XXIX", "parágrafo único, XXVI"],
+      incisos: ["VI", "XIV", "XXIII", "XXV", "XXVIII", "XXIX", "parágrafo único, XXVI"],
       paragrafos: [],
       evidencias: {
         VI: "Escrevente 2025 Q35, gab. E",
         XIV: "Escrevente 2025 Q35, gab. E",
+        XXVIII: "Escrevente 2017 Q46",
         XXIX: "Escrevente 2025 Q35, gab. E",
       },
     },
     // Top 7 Constitucional 27/12/2026: § 3º, IV (Oficial, outro
     // cargo) e § 3º, V (sem questão TJ SP) saem da estrela.
-    8: { incisos: ["VIII"], paragrafos: [], evidencias: { VIII: "Escrevente 2024-09-08 Q48, gab. E" } },
+    8: { incisos: ["VIII"], paragrafos: [], evidencias: { VIII: "Escrevente 2024-09-08 Q48, gab. E; Oficial 2023 Q50 (reforço)" } },
     12: {
-      incisos: ["I, c", "II, a", "§ 3º, II", "§ 3º, VI"],
+      incisos: ["I, a", "I, c", "II, a", "§ 3º, II", "§ 3º, VI"],
       paragrafos: ["§ 3º"],
       treinadosVariante: ["II, b", "§ 4º, I"],
       semEvidenciaVunesp: ["§ 3º, IV", "§ 3º, V", "§ 3º, VII"],
       evidencias: {
+        "I, a": "Escrevente 2017 Q47",
         "I, c": "Escrevente 2025 Q33, gab. D",
         "II, a": "Escrevente 2021 Q48, gab. D; 2024-09-08 Q47, gab. B",
         "§ 3º, II": "Escrevente 2021 Q49, gab. A",
@@ -118,13 +129,25 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
     14: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["§ 8º, II"] },
     37: {
-      incisos: ["XI", "XII", "XIII", "XVI, b"],
+      incisos: ["VII", "XI", "XII", "XIII", "XVI, b"],
       paragrafos: ["§ 6º", "§ 13"],
       semEvidenciaVunesp: ["VI", "XVII"],
-      evidencias: { XI: "Escrevente 2025 Q34, gab. B", XIII: "Escrevente reaplicação 2024-11-24 Q49, gab. D" },
+      evidencias: {
+        VII: "Ampliação 27/12/2026 (Escrevente 2017 e Oficial 2023; questão não consta no documento de recontagem)",
+        XI: "Escrevente 2025 Q34, gab. B",
+        XIII: "Escrevente reaplicação 2024-11-24 Q49, gab. D",
+        "XVI, b": "Escrevente 2024-09-08 Q49, gab. C; reforço na ampliação 27/12/2026 (questão não consta no documento)",
+      },
     },
-    38: { incisos: ["V"], paragrafos: [], evidencias: { V: "Escrevente 2024-09-08 Q50, gab. A" } },
-    39: { incisos: [], paragrafos: ["§ 9º"] },
+    38: {
+      incisos: ["III", "V"],
+      paragrafos: [],
+      evidencias: {
+        III: "Ampliação 27/12/2026 (Escrevente 2017 e Oficial 2023; questão não consta no documento de recontagem)",
+        V: "Escrevente 2024-09-08 Q50, gab. A",
+      },
+    },
+    39: { incisos: [], paragrafos: ["§ 7º", "§ 9º"] },
     40: { incisos: ["§ 1º, I", "§ 4º-C"], paragrafos: ["§ 2º", "§ 13"] },
     41: { incisos: [], paragrafos: ["§ 3º"] },
     92: { incisos: ["I-A", "II"], paragrafos: [], evidencias: { "I-A": "Escrevente 2023-05-28 Q50, gab. B", II: "Escrevente 2023-05-28 Q50, gab. B" } },
@@ -143,10 +166,14 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
     296: {
       incisos: ["§ 1º, II"],
-      paragrafos: [],
+      paragrafos: ["§ 2º"],
       treinadosVariante: ["I", "II"],
       evidencias: { "§ 1º, II": "Escrevente reaplicação 2024 Q25, gab. C" },
     },
+    // Parágrafos provados na ampliação 27/12/2026: 312, § 2º
+    // (Escrevente 2017 Q26) e 342, § 2º (Escrevente 2017 Q30).
+    312: { incisos: [], paragrafos: ["§ 2º"] },
+    342: { incisos: [], paragrafos: ["§ 2º"] },
   },
   "Código de Processo Civil (Lei 13.105/2015)": {
     // Top 7 de Direito Processual Civil TJ SP (27/12/2026, ordem do
@@ -157,24 +184,29 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     145: { incisos: ["I"], paragrafos: [], evidencias: { I: "Escrevente 2021 Q38, gab. C (Versão 2)" } },
     148: { incisos: ["II"], paragrafos: [], evidencias: { II: "Escrevente 2021 Q38, gab. C; 2023-05-28 Q38, gab. C" } },
     152: { incisos: ["III"], paragrafos: [], evidencias: { III: "Escrevente 2018 Q38, gab. E" } },
+    154: { incisos: ["IV"], paragrafos: [], evidencias: { IV: "Oficial 2023 Q40" } },
     155: { incisos: ["II"], paragrafos: [], evidencias: { II: "Escrevente 2024-09-08 Q38, gab. C (Versão 1)" } },
     212: { incisos: [], paragrafos: ["§ 2º"] },
     215: { incisos: ["I"], paragrafos: [], evidencias: { I: "Escrevente 2018 Q41, gab. B" } },
     231: { incisos: ["IX"], paragrafos: [], evidencias: { IX: "Escrevente 2023-05-28 Q39, gab. B" } },
     235: { incisos: [], paragrafos: ["§ 3º"] },
     244: { incisos: ["IV"], paragrafos: [], evidencias: { IV: "Escrevente 2021 Q39, gab. C (Versão 2)" } },
-    272: { incisos: [], paragrafos: ["§ 2º"] },
+    272: { incisos: [], paragrafos: ["§ 1º", "§ 2º"] },
     300: { incisos: [], paragrafos: ["§ 1º"] },
     304: { incisos: [], paragrafos: ["§ 1º", "§ 3º"] },
     308: { incisos: [], paragrafos: ["§ 2º"] },
     311: {
       // Divergência corrigida 27/12/2026: o inciso I não aparece nas
       // questões contadas do TJ SP (evidência é de outro cargo);
-      // provado no TJ SP é o IV.
-      incisos: ["IV"],
+      // provados no TJ SP são o II (Escrevente 2017 Q41, ampliação
+      // do acervo) e o IV.
+      incisos: ["II", "IV"],
       paragrafos: [],
       semEvidenciaVunesp: ["I"],
-      evidencias: { IV: "Escrevente reaplicação 2024-11-24 Q40, gab. D (Versão 4)" },
+      evidencias: {
+        II: "Escrevente 2017 Q41",
+        IV: "Escrevente reaplicação 2024-11-24 Q40, gab. D (Versão 4)",
+      },
     },
     325: { incisos: [], paragrafos: ["parágrafo único"] },
     332: { incisos: ["IV"], paragrafos: [], evidencias: { IV: "Escrevente 2018 Q44, gab. E" } },
@@ -244,9 +276,11 @@ export const INCISOS_VUNESP: TabelaIncisos = {
       incisos: ["IV"],
       paragrafos: [],
       treinadosVariante: ["I"],
-      evidencias: { IV: "Escrevente 2021 Q33, gab. C (Versão 2)" },
+      evidencias: { IV: "Escrevente 2021 Q33, gab. C (Versão 2); Escrevente 2017 Q34 (reforço)" },
     },
     403: { incisos: [], paragrafos: ["§ 3º"] },
+    // Parágrafo provado na ampliação 27/12/2026: Oficial 2023 Q37.
+    406: { incisos: [], paragrafos: ["§ 1º"] },
     414: { incisos: [], paragrafos: ["parágrafo único"] },
     421: { incisos: [], paragrafos: ["§ 1º"] },
     448: { incisos: [], paragrafos: ["§ 2º"] },
@@ -263,9 +297,13 @@ export const INCISOS_VUNESP: TabelaIncisos = {
   },
   "Lei nº 8.429/1992 (Improbidade Administrativa)": {
     9: {
-      incisos: ["I"],
+      incisos: ["I", "II", "VIII"],
       paragrafos: [],
-      evidencias: { I: "Escrevente 2025 Q41, gab. A; Oficial 2024 Q61, gab. C" },
+      evidencias: {
+        I: "Escrevente 2025 Q41, gab. A; Oficial 2024 Q61, gab. C",
+        II: "Oficial 2023 Q60",
+        VIII: "Escrevente 2018 Q57, gab. D (Versão 2); Escrevente 2017 Q56; Oficial 2023 Q61",
+      },
     },
     10: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["V", "XII"] },
     11: {
@@ -288,6 +326,11 @@ export const INCISOS_VUNESP: TabelaIncisos = {
         "§ 2º, I": "Escrevente 2025 Q36, gab. C",
         "§ 2º, II": "Escrevente 2025 Q36, gab. C",
       },
+    },
+    266: {
+      incisos: ["I"],
+      paragrafos: [],
+      evidencias: { I: "Escrevente 2017 Q55" },
     },
     242: {
       incisos: ["II", "VII"],

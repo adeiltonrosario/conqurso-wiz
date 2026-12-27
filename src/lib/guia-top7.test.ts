@@ -101,7 +101,7 @@ describe("guia-top7 — guias detalhados aprovados", () => {
 });
 
 describe("guia-top7 — tabela por questão dos Artigos cobrados", () => {
-  it("Falsidade documental: as 10 questões do exemplo aprovado, com gabarito e artigo", () => {
+  it("Falsidade documental: as 12 questões do exemplo (10 + ampliação 2017/Oficial 2023), com gabarito e artigo", () => {
     const linhas = parseQuestoesPorProva(
       item("Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)").exemplo,
     );
@@ -116,6 +116,9 @@ describe("guia-top7 — tabela por questão dos Artigos cobrados", () => {
       ["Escrevente 2025", "Q17", "D", "art. 293, IV"],
       ["Reaplicação 2024", "Q25", "E", "art. 296, §1º, II"],
       ["Reaplicação 2024", "Q26", "A", "art. 297"],
+      // Ampliação 27/12/2026: sem gabarito no documento — coluna vazia.
+      ["Escrevente 2017", "Q25", null, "art. 295"],
+      ["Oficial 2023", "Q27", null, "art. 296, § 2º"],
     ]);
     expect(linhas[0]?.cobrou).toMatch(/supressão de documento/i);
     expect(linhas[1]?.cobrou).toMatch(/falsidade ideológica/i);
@@ -185,15 +188,11 @@ describe("guia-top7 — tabela por questão dos Artigos cobrados", () => {
     const linhas = parseQuestoesPorProva(
       item("Crimes contra a Administração Pública — Funcionário contra a Administração (arts. 312 a 317)").exemplo,
     );
-    expect(linhas).toHaveLength(5);
+    // 5 antigas + 2 da ampliação 27/12/2026 (2017 Q26 e Oficial 2023 Q28).
+    expect(linhas).toHaveLength(7);
     expect(linhas.some((l) => l.prova === "Escrevente 2015")).toBe(false);
-    expect(linhas.at(-1)).toEqual({
-      prova: "Escrevente 2025",
-      questao: "Q19",
-      gabarito: "C",
-      artigo: "art. 313-A",
-      cobrou: expect.stringMatching(/inserção de dados falsos/i),
-    });
+    expect(linhas.at(-2)).toMatchObject({ prova: "Escrevente 2017", questao: "Q26", artigo: "art. 312, § 2º" });
+    expect(linhas.at(-1)).toMatchObject({ prova: "Oficial 2023", questao: "Q28", artigo: "art. 312, caput" });
   });
 
   it("sem exemplo ou sem citação de questão, não há tabela — a tela mostra o texto como estava", () => {
@@ -209,6 +208,8 @@ describe("guia-top7 — colunas da tabela Por prova (desenho aprovado 14/12/2026
     expect(nomeProvaComCargo("Reaplicação 2024")).toBe("Escrevente TJ SP 2024 (reaplicação)");
     expect(nomeProvaComCargo("Escrevente 2025")).toBe("Escrevente TJ SP 2025");
     expect(nomeProvaComCargo("Oficial 2024")).toBe("Oficial de Justiça TJ SP 2024");
+    expect(nomeProvaComCargo("Escrevente 2017")).toBe("Escrevente TJ SP 2017");
+    expect(nomeProvaComCargo("Oficial 2023")).toBe("Oficial de Justiça TJ SP 2023");
     expect(nomeProvaComCargo("Analista 2025")).toBe("Analista de Sistemas TJ SP 2025");
     expect(nomeProvaComCargo("Assistente 2024")).toBe("Assistente Social TJ SP 2024");
     expect(nomeProvaComCargo("Psicólogo 2024")).toBe("Psicólogo TJ SP 2024");

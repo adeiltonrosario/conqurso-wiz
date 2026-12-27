@@ -25,10 +25,10 @@ const PROC_CIVIL = "Direito Processual Civil";
 const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19 + Top 7 Processual Civil e Penal 27/12/2026: 64 incisos com estrela; variante e sem evidência separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 64, artigos: 36, leis: 8 });
+  it("seção 19 + Top 7 27/12/2026 + ampliação do acervo: 75 incisos com estrela; variante e sem evidência separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 75, artigos: 38, leis: 8 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 64,
+      mantidosOriginal: 75,
       treinadosVariante: 13,
       semEvidenciaVunesp: 31,
       paragrafosSemEvidenciaVunesp: 2,
@@ -43,14 +43,14 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
         total += incisosCobradosDoArtigo(lei, n, "VUNESP", materia).length;
       return total;
     };
-    expect(porLei(CF)).toBe(31);
+    expect(porLei(CF)).toBe(37);
     expect(porLei(CP)).toBe(1);
-    expect(porLei(CPC)).toBe(12);
+    expect(porLei(CPC)).toBe(14);
     expect(porLei(CPP)).toBe(9);
     expect(porLei("Lei 7.210/1984")).toBe(0);
     expect(porLei("Lei 8.069/1990")).toBe(0);
-    expect(porLei(IMPROBIDADE)).toBe(3);
-    expect(porLei(ESTATUTO_SP)).toBe(4);
+    expect(porLei(IMPROBIDADE)).toBe(5);
+    expect(porLei(ESTATUTO_SP)).toBe(5);
     expect(porLei("Lei 11.370/2009")).toBe(0);
     expect(porLei("Lei 12.209/2011")).toBe(0);
     expect(porLei(PCD)).toBe(0);
@@ -114,7 +114,7 @@ describe("incisosCobradosDoArtigo — amostras", () => {
   });
 
   it("incisos pendurados em parágrafo carregam o parágrafo no rótulo", () => {
-    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
+    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, a", "I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
     expect(incisosTreinadosVarianteDoArtigo(CF, 12)).toEqual(["II, b", "§ 4º, I"]);
     expect(incisosCobradosDoArtigo(CPP, 394)).toEqual(["§ 1º, II"]);
     expect(incisosTreinadosVarianteDoArtigo(CPP, 394)).toEqual(["§ 1º, I"]);
@@ -210,7 +210,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(64);
+    expect(contarIncisosCobrados().incisos).toBe(75);
   });
 });
 
@@ -270,7 +270,7 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
     ).toEqual([false, false, false, false, false]);
   });
 
-  it("CF art. 12: I, c original com estrela; II, b variante sem", () => {
+  it("CF art. 12: I, a e I, c originais com estrela; II, b variante sem", () => {
     expect(
       incisosCobradosPorParagrafo(CF, 12, [
         "I - texto",
@@ -281,7 +281,7 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
         "a) texto",
         "b) texto",
       ]),
-    ).toEqual([false, false, false, true, false, true, false]);
+    ).toEqual([false, true, false, true, false, true, false]);
   });
 
   it("CF art. 194: evidência só PC-BA — sem estrela VUNESP", () => {
@@ -529,8 +529,9 @@ describe("Top 7 Processual Civil — todos marcados e visíveis no filtro (27/12
     expect(incisosCobradosDoArtigo(CPC, 145)).toEqual(["I"]);
     expect(incisosCobradosDoArtigo(CPC, 144)).toEqual(["III"]);
     expect(incisosCobradosDoArtigo(CPC, 155)).toEqual(["II"]);
-    // Divergências: 311 só IV; 505, I fora; 356 é § 5º, não inciso II.
-    expect(incisosCobradosDoArtigo(CPC, 311)).toEqual(["IV"]);
+    // Divergências: 311 II (2017 Q41) e IV provados, I fora; 505, I
+    // fora; 356 é § 5º, não inciso II.
+    expect(incisosCobradosDoArtigo(CPC, 311)).toEqual(["II", "IV"]);
     expect(incisosCobradosDoArtigo(CPC, 505)).toEqual([]);
     expect(incisosCobradosDoArtigo(CPC, 356)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CPC, 356)).toEqual(["§ 5º"]);
@@ -543,7 +544,7 @@ describe("Top 7 Processual Civil — todos marcados e visíveis no filtro (27/12
 
   it("filtro Ver só o Top 7 mostra todos os artigos identificados de cada lei", () => {
     const cpc = artigosCobradosDaMateriaNaLei(PROC_CIVIL, CPC).top7;
-    for (const n of ["144","145","148","152","155","212","215","231","235","244","272","300","304","308","311","325","332","334","356","453","528","529","997","998","1004","1012","1021","1026"])
+    for (const n of ["144","145","148","152","154","155","212","215","219","231","235","244","255","272","300","304","308","311","325","332","334","356","453","528","529","997","998","1001","1004","1012","1021","1026"])
       expect(cpc.has(n), `CPC art. ${n}`).toBe(true);
     expect(cpc.has("505")).toBe(false);
     const jec = artigosCobradosDaMateriaNaLei(PROC_CIVIL, "Lei nº 9.099/1995").top7;
@@ -581,17 +582,17 @@ describe("Top 7 Processual Penal — todos marcados e visíveis no filtro (27/12
 
   it("filtro Ver só o Top 7 mostra todos os artigos identificados do CPP e da Lei 9.099", () => {
     const cpp = artigosCobradosDaMateriaNaLei(PROC_PENAL, CPP).top7;
-    for (const n of ["252","253","254","255","263","265","266","274","351","358","362","367","368","394","395","396","397","403","414","421","447","448","452","581","600","621","630","654"])
+    for (const n of ["252","253","254","255","261","263","265","266","274","351","353","358","362","367","368","394","395","396","397","403","406","414","421","447","448","452","581","600","616","621","622","630","654"])
       expect(cpp.has(n), `CPP art. ${n}`).toBe(true);
     const jecrim = artigosCobradosDaMateriaNaLei(PROC_PENAL, "Lei nº 9.099/1995").top7;
-    for (const n of ["60","66","74","82","89"]) expect(jecrim.has(n), `9.099 art. ${n}`).toBe(true);
+    for (const n of ["60","61","62","66","74","82","89"]) expect(jecrim.has(n), `9.099 art. ${n}`).toBe(true);
   });
 });
 
 describe("Top 7 Constitucional — marcados e visíveis no filtro (27/12/2026)", () => {
   it("incisos provados e divergências corrigidas", () => {
     expect(incisosCobradosDoArtigo(CF, 5)).toContain("LXX, a–b");
-    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
+    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, a", "I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
     expect(incisosCobradosDoArtigo(CF, 37)).toContain("XIII");
     expect(incisosCobradosDoArtigo(CF, 8)).toEqual(["VIII"]);
     expect(incisosCobradosDoArtigo(CF, 92)).toEqual(["I-A", "II"]);
@@ -629,6 +630,89 @@ describe("art. 5º XLII/XLIII/XLIV marcados a pedido do senhor (27/12/2026)", ()
       ], "VUNESP", "Direito Constitucional"),
     ).toEqual(["senhor", "inciso", "senhor"]);
     // Contagem de cobrados não cresce com a marca pessoal.
-    expect(contarIncisosCobrados("VUNESP").incisos).toBe(64);
+    expect(contarIncisosCobrados("VUNESP").incisos).toBe(75);
+  });
+});
+
+describe("ampliação do acervo (27/12/2026) — incisos e parágrafos novos provados", () => {
+  it("incisos novos com evidência prova/ano/questão do documento, sem gabarito inventado", () => {
+    expect(incisosCobradosDoArtigo(CPC, 311)).toEqual(["II", "IV"]);
+    expect(evidenciasIncisosDoArtigo(CPC, 311)).toContainEqual({
+      rotulo: "II",
+      evidencia: "Escrevente 2017 Q41",
+    });
+    expect(incisosCobradosDoArtigo(CPC, 154)).toEqual(["IV"]);
+    expect(evidenciasIncisosDoArtigo(CPC, 154)).toEqual([
+      { rotulo: "IV", evidencia: "Oficial 2023 Q40" },
+    ]);
+    expect(incisosCobradosDoArtigo(CF, 5)).toContain("LXXI");
+    expect(incisosCobradosDoArtigo(CF, 5)).toContain("XXXI");
+    expect(evidenciasIncisosDoArtigo(CF, 5)).toContainEqual({
+      rotulo: "LXXI",
+      evidencia: "Escrevente 2017 Q45",
+    });
+    expect(evidenciasIncisosDoArtigo(CF, 5)).toContainEqual({
+      rotulo: "XXXI",
+      evidencia: "Oficial 2023 Q48",
+    });
+    expect(evidenciasIncisosDoArtigo(CF, 12)).toContainEqual({
+      rotulo: "I, a",
+      evidencia: "Escrevente 2017 Q47",
+    });
+    expect(incisosCobradosDoArtigo(CF, 7)).toContain("XXVIII");
+    expect(evidenciasIncisosDoArtigo(CF, 7)).toContainEqual({
+      rotulo: "XXVIII",
+      evidencia: "Escrevente 2017 Q46",
+    });
+    expect(incisosCobradosDoArtigo(CF, 37)).toContain("VII");
+    expect(incisosCobradosDoArtigo(CF, 37)).toContain("XVI, b");
+    expect(incisosCobradosDoArtigo(CF, 38)).toEqual(["III", "V"]);
+    // Sem questão no documento, a evidência nomeia a lacuna.
+    const ev37 = evidenciasIncisosDoArtigo(CF, 37).find((e) => e.rotulo === "VII")!;
+    expect(ev37.evidencia).toContain("questão não consta no documento");
+    expect(ev37.evidencia).not.toContain("gab.");
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 9)).toEqual(["I", "II", "VIII"]);
+    expect(evidenciasIncisosDoArtigo(IMPROBIDADE, 9)).toContainEqual({
+      rotulo: "II",
+      evidencia: "Oficial 2023 Q60",
+    });
+    expect(
+      evidenciasIncisosDoArtigo(IMPROBIDADE, 9).find((e) => e.rotulo === "VIII")!.evidencia,
+    ).toContain("Escrevente 2017 Q56; Oficial 2023 Q61");
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 266)).toEqual(["I"]);
+    expect(evidenciasIncisosDoArtigo(ESTATUTO_SP, 266)).toEqual([
+      { rotulo: "I", evidencia: "Escrevente 2017 Q55" },
+    ]);
+    // Reforços: VIII do art. 8º e IV do CPP 397 ganham a prova nova.
+    expect(evidenciasIncisosDoArtigo(CF, 8)[0]!.evidencia).toContain("Oficial 2023 Q50");
+    expect(evidenciasIncisosDoArtigo(CPP, 397)[0]!.evidencia).toContain("Escrevente 2017 Q34");
+  });
+
+  it("parágrafos novos provados, separados do inciso dourado", () => {
+    expect(paragrafosCobradosDoArtigo(CPC, 272)).toEqual(["§ 1º", "§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(CPP, 406)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(CF, 39)).toEqual(["§ 7º", "§ 9º"]);
+    expect(paragrafosCobradosDoArtigo(CP, 296)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(CP, 312)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(CP, 342)).toEqual(["§ 2º"]);
+    // Parágrafo cobrado não vira inciso.
+    expect(incisosCobradosDoArtigo(CPP, 406)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CP, 342)).toEqual([]);
+  });
+
+  it("estrela dourada acende nos incisos novos e só neles", () => {
+    expect(
+      incisosCobradosPorParagrafo(CPC, 311, ["I - texto", "II - texto", "III - texto", "IV - texto"]),
+    ).toEqual([false, true, false, true]);
+    expect(incisosCobradosPorParagrafo(CPC, 154, ["III - texto", "IV - texto"])).toEqual([
+      false,
+      true,
+    ]);
+    expect(
+      incisosCobradosPorParagrafo(IMPROBIDADE, 9, ["I - texto", "II - texto", "VIII - texto", "IX - texto"]),
+    ).toEqual([true, true, true, false]);
+    expect(
+      incisosCobradosPorParagrafo(CF, 5, ["XXX - texto", "XXXI - texto", "LXX - texto", "LXXI - texto"]),
+    ).toEqual([false, true, false, true]);
   });
 });

@@ -142,7 +142,7 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
   it("itens novos de 2024: LIA arts. 13 e 16, Lei 10.261 art. 3º e Orientação Espacial e Temporal", () => {
     const item = (materia: string, artigo: string) =>
       itensDaMateria(materia).find((i) => i.artigo === artigo)!;
-    expect(item("Direito Administrativo", "Art. 13 (declaração de bens)").provas).toBe(1);
+    expect(item("Direito Administrativo", "Art. 13 (declaração de bens)").provas).toBe(2); // + Oficial 2023 Q62 (ampliação 27/12/2026)
     expect(item("Direito Administrativo", "Art. 16 (indisponibilidade de bens)").provas).toBe(1);
     expect(item("Direito Administrativo", "Art. 3º (conceito de funcionário público)").provas).toBe(1);
     const orientacao = item("Raciocínio Lógico", "Orientação Espacial e Temporal");
@@ -150,18 +150,18 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     expect(orientacao.questoes).toBe(2);
   });
 
-  it("Direito Constitucional tem o art. 5º no topo (18 em 6 provas) e o art. 92 como raro (1 em 6)", () => {
+  it("Direito Constitucional tem o art. 5º no topo (20 em 8 provas, ampliação 27/12/2026) e o art. 92 como raro (1 questão)", () => {
     const consti = itensDaMateria("Direito Constitucional");
     expect(consti[0]!.artigo).toContain("art. 5º");
-    expect(consti[0]!.provas).toBe(6);
-    expect(consti[0]!.questoes).toBe(18);
+    expect(consti[0]!.provas).toBe(8);
+    expect(consti[0]!.questoes).toBe(20);
     const art92 = consti.find((i) => i.artigo.includes("art. 92"))!;
     expect(art92.provas).toBe(1);
-    // Correção 05/12/2026: arts. 37–41 11→12 (entra a 2024-09-08 Q49),
-    // art. 12 5→6 (entra a 2023 Q51); art. 7º segue 5 em 5 provas.
-    expect(consti.find((i) => i.artigo.includes("arts. 37 a 41"))!.questoes).toBe(12);
-    expect(consti.find((i) => i.artigo.includes("art. 7º"))!.questoes).toBe(5);
-    expect(consti.find((i) => i.artigo.includes("art. 12"))!.questoes).toBe(6);
+    // Ampliação 27/12/2026 (Escrevente 2017 + Oficial 2023): arts.
+    // 37–41 12→17, art. 12 6→7 (2017 Q47), art. 7º 5→6 (2017 Q46).
+    expect(consti.find((i) => i.artigo.includes("arts. 37 a 41"))!.questoes).toBe(17);
+    expect(consti.find((i) => i.artigo.includes("art. 7º"))!.questoes).toBe(6);
+    expect(consti.find((i) => i.artigo.includes("art. 12"))!.questoes).toBe(7);
   });
 
   it("totais atualizados para a base de 6 provas Escrevente + Analista (2025) + 2024 oficial", () => {
@@ -217,10 +217,10 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     // tutela 4→5, procedimento comum 4→7, recursos 4→6, JEC 5→7.
     expect(
       item("Direito Penal", "Crimes contra a fé pública — Falsidade documental e de moeda (arts. 293 a 305)").provas,
-    ).toBe(6);
+    ).toBe(8);
     expect(
       item("Direito Penal", "Crimes contra a Administração Pública — Funcionário contra a Administração (arts. 312 a 317)").provas,
-    ).toBe(5);
+    ).toBe(7);
     expect(
       item("Direito Penal", "Crimes contra a fé pública — Fraude em certames de interesse público (art. 311-A)").provas,
     ).toBe(5);
@@ -229,17 +229,17 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     ).toBe(5);
     expect(
       item("Direito Processual Civil", "Tutela provisória — Tutela de urgência e da evidência (arts. 294 a 311)").provas,
-    ).toBe(5);
+    ).toBe(6);
     expect(
       item("Direito Processual Civil", "Procedimento comum — Petição, julgamento e cumprimento de sentença (arts. 318 a 538)").provas,
     ).toBe(7);
     expect(
       item("Direito Processual Civil", "Recursos — Apelação, agravo interno e embargos de declaração (arts. 994 a 1026)").provas,
-    ).toBe(6);
+    ).toBe(8);
     expect(
       item("Direito Processual Civil", "Juizados Especiais Cíveis — Procedimento (Lei 9.099/1995, arts. 3º a 19)").provas,
-    ).toBe(7);
-    expect(item("Direito Administrativo", "Arts. 9º e 11 (atos de improbidade)").provas).toBe(7);
+    ).toBe(9);
+    expect(item("Direito Administrativo", "Arts. 9º e 11 (atos de improbidade)").provas).toBe(9);
     expect(
       item("Estatuto da Pessoa com Deficiência", "Estatuto da Pessoa com Deficiência — Atendimento prioritário (arts. 1º a 13)").provas,
     ).toBe(5);
@@ -398,11 +398,12 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
 
   it("Direito Penal: Top 7 só com artigo exato evidenciado; faixa não expande (seção 19)", () => {
     const { top7, cobrados, niveis } = artigosCobradosDaMateria("Direito Penal");
-    expect(top7.size).toBe(23);
-    expect(cobrados.size).toBe(25);
-    for (const n of ["293", "294", "296", "297", "298", "299", "304", "305"]) expect(top7.has(n)).toBe(true);
-    // Dentro da faixa 293–305 sem evidência individual: sem estrela.
-    for (const n of ["295", "300", "301", "302", "303"]) expect(top7.has(n)).toBe(false);
+    expect(top7.size).toBe(25);
+    expect(cobrados.size).toBe(27);
+    for (const n of ["293", "294", "295", "296", "297", "298", "299", "304", "305"]) expect(top7.has(n)).toBe(true);
+    // Dentro da faixa 293–305 sem evidência individual: sem estrela
+    // (o 295 entrou na ampliação 27/12/2026, Escrevente 2017 Q25).
+    for (const n of ["300", "301", "302", "303"]) expect(top7.has(n)).toBe(false);
     for (const n of ["312", "313-A", "315", "316", "317"]) expect(top7.has(n)).toBe(true);
     // 313 e 314 nunca caíram sozinhos: faixa não os estrela.
     expect(top7.has("313")).toBe(false);
@@ -410,7 +411,7 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
     // Sufixo preservado: 311-A não vira 311.
     expect(top7.has("311-A")).toBe(true);
     expect(top7.has("311")).toBe(false);
-    for (const n of ["307", "308", "336", "337", "339", "344", "345", "347", "357"]) expect(top7.has(n)).toBe(true);
+    for (const n of ["307", "308", "336", "337", "339", "342", "344", "345", "347", "357"]) expect(top7.has(n)).toBe(true);
     for (const n of ["320", "319"]) {
       expect(top7.has(n)).toBe(false);
       expect(cobrados.has(n)).toBe(true);
@@ -549,7 +550,8 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
       top7.has(referenciaArtigo({ referencia, texto: "" } as ArtigoIntegral));
     expect(passa("Art. 320")).toBe(false); // cobrado, mas fora do Top 7 (8º)
     expect(passa("Art. 299")).toBe(true); // artigo exato evidenciado
-    expect(passa("Art. 295")).toBe(false); // na faixa, sem evidência individual
+    expect(passa("Art. 295")).toBe(true); // ampliação 27/12/2026: Escrevente 2017 Q25
+    expect(passa("Art. 300")).toBe(false); // na faixa, sem evidência individual
     expect(passa("Art. 312")).toBe(true);
     expect(passa("Art. 313")).toBe(false); // nunca caiu sozinho
     expect(passa("Art. 311-A")).toBe(true); // sufixo preservado
@@ -562,14 +564,14 @@ describe("números dos artigos cobrados — sumário do Vade Mecum", () => {
 });
 
 describe("casamento de matéria ignora caixa e apelidos (chaveMateria)", () => {
-  it("\"DIREITO PENAL\" devolve o mesmo Top 7 que \"Direito Penal\" (23 artigos exatos, inclui 339)", () => {
+  it("\"DIREITO PENAL\" devolve o mesmo Top 7 que \"Direito Penal\" (25 artigos exatos, inclui 339)", () => {
     const canonico = artigosCobradosDaMateria("Direito Penal");
     const caixaAlta = artigosCobradosDaMateria("DIREITO PENAL");
     expect([...caixaAlta.top7].sort()).toEqual([...canonico.top7].sort());
-    expect(caixaAlta.top7.size).toBe(23);
+    expect(caixaAlta.top7.size).toBe(25);
     expect(caixaAlta.top7.has("339")).toBe(true);
     expect([...caixaAlta.cobrados].sort()).toEqual([...canonico.cobrados].sort());
-    expect(caixaAlta.cobrados.size).toBe(25);
+    expect(caixaAlta.cobrados.size).toBe(27);
   });
 
   it("\"DIREITO PENAL\" devolve os mesmos itens e nunca cobrados que \"Direito Penal\"", () => {
@@ -665,19 +667,19 @@ describe("conjunto Top 7 por matéria — acréscimos verificados (lado VUNESP)"
   });
 
   it("Processo Civil corrigido (05/12/2026): ordem por questões contadas", () => {
-    // Contagens preenchidas a partir das provas contadas (Escrevente
-    // 2018, 2021, 2023-05-28, 2024-09-08, reaplicação 2024-11-24 e
-    // 2025 + Oficial 2024): procedimento comum 8q/7p; JEC 7q/7p;
-    // recursos 6q/6p; atos processuais 6q/6p; tutela 5q/5p; JEFP 5q/5p;
-    // 144–155 4q/4p; art. 382, §2º 1q/1p (fora do Top 7).
+    // Ampliação 27/12/2026 (Escrevente 2017 + Oficial 2023): JEC
+    // 9q/9p; atos 9q/8p; recursos 8q/8p; procedimento comum 8q/7p
+    // (sem acréscimo); tutela 6q/6p; sujeitos 5q/5p; JEFP 5q/5p;
+    // art. 382, §2º 1q/1p (fora do Top 7). A ordem do app é questões
+    // e depois provas — dentro do Top 7 a posição interna muda.
     expect(top7DaMateria("Direito Processual Civil").map((i) => i.artigo)).toEqual([
-      "Procedimento comum — Petição, julgamento e cumprimento de sentença (arts. 318 a 538)",
       "Juizados Especiais Cíveis — Procedimento (Lei 9.099/1995, arts. 3º a 19)",
-      "Recursos — Apelação, agravo interno e embargos de declaração (arts. 994 a 1026)",
       "Atos processuais — Citação, intimação e prazos (arts. 188 a 275)",
+      "Recursos — Apelação, agravo interno e embargos de declaração (arts. 994 a 1026)",
+      "Procedimento comum — Petição, julgamento e cumprimento de sentença (arts. 318 a 538)",
       "Tutela provisória — Tutela de urgência e da evidência (arts. 294 a 311)",
-      "Juizados Especiais da Fazenda Pública — Procedimento (Lei 12.153/2009)",
       "Sujeitos do processo — Impedimento e suspeição (arts. 144 a 155)",
+      "Juizados Especiais da Fazenda Pública — Procedimento (Lei 12.153/2009)",
     ]);
   });
 
@@ -687,7 +689,7 @@ describe("conjunto Top 7 por matéria — acréscimos verificados (lado VUNESP)"
     expect(top7.has("308")).toBe(true);
     expect(top7.has("311-A")).toBe(true);
     expect(top7.has("311")).toBe(false);
-    expect(top7.size).toBe(23);
+    expect(top7.size).toBe(25);
   });
 
   it("Constitucional acrescenta o art. 92", () => {
@@ -697,24 +699,28 @@ describe("conjunto Top 7 por matéria — acréscimos verificados (lado VUNESP)"
 
   it("CPP: faixa processual não expande o filtro — só artigo exato evidenciado (seção 19)", () => {
     const { top7, niveis } = artigosCobradosDaMateria("Direito Processual Penal");
-    // Antes: 236 números pela faixa. Agora: 33 artigos exatos.
-    expect(top7.size).toBe(33);
-    for (const n of ["394", "395", "396", "397", "403", "414", "421", "447", "448", "452", "367"]) expect(top7.has(n)).toBe(true);
-    for (const n of ["263", "265", "266", "274", "581", "600", "621", "630", "654"]) expect(top7.has(n)).toBe(true);
+    // Antes: 236 números pela faixa. Ampliação 27/12/2026: 40
+    // artigos exatos (entram 61, 62, 261, 353, 406, 616 e 622).
+    expect(top7.size).toBe(40);
+    for (const n of ["394", "395", "396", "397", "403", "406", "414", "421", "447", "448", "452", "367"]) expect(top7.has(n)).toBe(true);
+    for (const n of ["61", "62", "261", "263", "265", "266", "274", "353", "581", "600", "616", "621", "622", "630", "654"]) expect(top7.has(n)).toBe(true);
     // Dentro das faixas sem evidência individual: sem estrela.
-    for (const n of ["400", "500", "261", "262", "264", "267", "574", "575", "667"]) expect(top7.has(n)).toBe(false);
+    for (const n of ["400", "500", "262", "264", "267", "574", "575", "667"]) expect(top7.has(n)).toBe(false);
     expect(niveis.get("274")).toBe(3);
     expect(niveis.get("394")).toBe(5);
   });
 
   it("CPC: faixa não expande; 144–155 só nos artigos exatos (seção 19)", () => {
     const { top7, niveis } = artigosCobradosDaMateria("Direito Processual Civil");
-    expect(top7.size).toBe(38);
-    for (const n of ["144", "145", "148", "152", "155"]) {
+    // Ampliação 27/12/2026: entram 154, 219, 255 e 1.001 (38→42).
+    expect(top7.size).toBe(42);
+    for (const n of ["144", "145", "148", "152", "154", "155", "219", "255", "1001"]) {
       expect(top7.has(n)).toBe(true);
+    }
+    for (const n of ["144", "145", "148", "152", "154", "155"]) {
       expect(niveis.get(n)).toBe(3);
     }
-    for (const n of ["146", "147", "149", "150", "151", "153", "154", "318", "538", "994", "1026"]) {
+    for (const n of ["146", "147", "149", "150", "151", "153", "318", "538", "994", "1026"]) {
       if (n === "1026") continue;
       expect(top7.has(n)).toBe(false);
     }
@@ -724,11 +730,14 @@ describe("conjunto Top 7 por matéria — acréscimos verificados (lado VUNESP)"
 
 describe("ordem corrigida do Top 7 (05/12/2026) — contagem questão por questão", () => {
   it("Direito Processual Penal: 394–497 no topo; art. 274 por último", () => {
+    // Ampliação 27/12/2026: procedimento 15q/9p; JECrim e citação
+    // 8q/8p; impedimento 7q/7p; recursos 7q/5p; acusado 5q/5p;
+    // art. 274 1q/1p. Ordem do app: questões, depois provas.
     expect(top7DaMateria("Direito Processual Penal").map((i) => i.artigo)).toEqual([
       "Procedimento comum e Tribunal do Júri — Procedimento ordinário e sumário, júri e pronúncia (arts. 394 a 497)",
-      "Sujeitos do processo — Impedimento e suspeição do juiz (arts. 251 a 258)",
       "Juizados Especiais Criminais — Transação penal, suspensão condicional do processo e composição dos danos (Lei 9.099/1995, arts. 60 a 83, 88 e 89)",
       "Atos de comunicação — Citação e intimação do acusado (arts. 351 a 372)",
+      "Sujeitos do processo — Impedimento e suspeição do juiz (arts. 251 a 258)",
       "Recursos e ações de impugnação — Recursos, revisão criminal e habeas corpus (arts. 574 a 667)",
       "Sujeitos do processo — Acusado e defensor (arts. 261 a 267)",
       "Sujeitos do processo — Suspeição estendida aos serventuários (art. 274)",
@@ -745,7 +754,7 @@ describe("ordem corrigida do Top 7 (05/12/2026) — contagem questão por quest�
       "Direitos Sociais — Sindicatos (art. 8º)",
       "Poder Judiciário — Órgãos do Poder Judiciário (art. 92)",
     ]);
-    expect(top7.map((i) => i.questoes)).toEqual([18, 12, 6, 5, 1, 1]);
+    expect(top7.map((i) => i.questoes)).toEqual([20, 17, 7, 6, 2, 1]);
   });
 
   it("Legislação Interna: Sistema no topo; Res. 963 fecha o Top 7", () => {
@@ -759,8 +768,8 @@ describe("ordem corrigida do Top 7 (05/12/2026) — contagem questão por quest�
       "Res. TJSP 963/2025 (eproc)",
     ]);
     const sistema = itensDaMateria("Legislação Interna")[0]!;
-    expect(sistema.questoes).toBe(9);
-    expect(sistema.provas).toBe(5);
+    expect(sistema.questoes).toBe(11);
+    expect(sistema.provas).toBe(6);
   });
 
   it("Estatuto da PcD: atendimento prioritário (6q) e trabalho (2q)", () => {
@@ -945,19 +954,21 @@ describe("Lei 9.099/1995 — filtro Top 7 exato por matéria (classificação 25
     }
   });
 
-  it("Processual Penal: filtro da 9.099 = exatamente {60, 66, 74, 82, 89}, sem inventar 6º/7º", () => {
+  it("Processual Penal: filtro da 9.099 = exatamente {60, 61, 62, 66, 74, 82, 89} (61 e 62 da ampliação 27/12/2026)", () => {
     const { top7 } = artigosCobradosDaMateriaNaLei(
       "Direito Processual Penal",
       "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
     );
     expect([...top7].sort((a, b) => Number(a) - Number(b))).toEqual([
       "60",
+      "61",
+      "62",
       "66",
       "74",
       "82",
       "89",
     ]);
-    for (const fora of ["61", "62", "63", "69", "76", "83", "88"]) {
+    for (const fora of ["63", "69", "76", "83", "88"]) {
       expect(top7.has(fora)).toBe(false);
     }
   });
@@ -972,7 +983,7 @@ describe("Lei 9.099/1995 — filtro Top 7 exato por matéria (classificação 25
       "Direito Processual Penal",
       "Código de Processo Penal (DL 3.689/1941)",
     );
-    for (const n of ["60", "66", "74", "82", "89"]) expect(cpp.top7.has(n)).toBe(false);
+    for (const n of ["60", "61", "62", "66", "74", "82", "89"]) expect(cpp.top7.has(n)).toBe(false);
     // E a faixa do código não entra na lei aberta 9.099.
     const jec = artigosCobradosDaMateriaNaLei("Direito Processual Civil", "Lei nº 9.099/1995");
     for (const n of ["144", "212", "300", "311", "382", "1026"]) {
@@ -994,5 +1005,86 @@ describe("Lei 9.099/1995 — filtro Top 7 exato por matéria (classificação 25
     // prova + gabarito oficial, não Q39 gab. E.
     expect(jec.exemplo).toContain("2024-09-08 Q43, gabarito C na Versão 1 (art. 3º, IV");
     expect(jec.exemplo).not.toContain("Q39, gabarito E");
+  });
+});
+
+describe("ampliação do acervo e recontagem (27/12/2026) — Escrevente 2017 + Oficial 2023", () => {
+  const item = (materia: string, trecho: string) =>
+    itensDaMateria(materia).find((i) => i.artigo.includes(trecho))!;
+  const qp = (materia: string, trecho: string) => {
+    const i = item(materia, trecho);
+    return [i.questoes, i.provas];
+  };
+
+  it("contagens questões/provas do documento de recontagem, matéria por matéria", () => {
+    // Processual Civil
+    expect(qp("Direito Processual Civil", "Procedimento comum")).toEqual([8, 7]);
+    expect(qp("Direito Processual Civil", "Juizados Especiais Cíveis")).toEqual([9, 9]);
+    expect(qp("Direito Processual Civil", "Recursos —")).toEqual([8, 8]);
+    expect(qp("Direito Processual Civil", "Atos processuais")).toEqual([9, 8]);
+    expect(qp("Direito Processual Civil", "Tutela provisória")).toEqual([6, 6]);
+    expect(qp("Direito Processual Civil", "Fazenda Pública")).toEqual([5, 5]);
+    expect(qp("Direito Processual Civil", "Impedimento e suspeição (arts. 144")).toEqual([5, 5]);
+    // Processual Penal
+    expect(qp("Direito Processual Penal", "Tribunal do Júri")).toEqual([15, 9]);
+    expect(qp("Direito Processual Penal", "Impedimento e suspeição do juiz")).toEqual([7, 7]);
+    expect(qp("Direito Processual Penal", "Juizados Especiais Criminais")).toEqual([8, 8]);
+    expect(qp("Direito Processual Penal", "Citação e intimação")).toEqual([8, 8]);
+    expect(qp("Direito Processual Penal", "Recursos e ações")).toEqual([7, 5]);
+    expect(qp("Direito Processual Penal", "Acusado e defensor")).toEqual([5, 5]);
+    expect(qp("Direito Processual Penal", "Suspeição estendida")).toEqual([1, 1]);
+    // Constitucional
+    expect(qp("Direito Constitucional", "art. 5º")).toEqual([20, 8]);
+    expect(qp("Direito Constitucional", "arts. 37 a 41")).toEqual([17, 8]);
+    expect(qp("Direito Constitucional", "art. 12")).toEqual([7, 6]);
+    expect(qp("Direito Constitucional", "art. 7º")).toEqual([6, 6]);
+    expect(qp("Direito Constitucional", "art. 8º")).toEqual([2, 2]);
+    expect(qp("Direito Constitucional", "art. 92")).toEqual([1, 1]);
+    // Penal
+    expect(qp("Direito Penal", "Falsidade documental")).toEqual([12, 8]);
+    expect(qp("Direito Penal", "Administração da Justiça (arts. 339")).toEqual([9, 8]);
+    expect(qp("Direito Penal", "Funcionário contra a Administração (arts. 312")).toEqual([7, 7]);
+    // Administrativo
+    expect(qp("Direito Administrativo", "Arts. 9º e 11")).toEqual([13, 9]);
+    expect(qp("Direito Administrativo", "Processo disciplinar")).toEqual([9, 5]);
+    expect(qp("Direito Administrativo", "Penas disciplinares")).toEqual([7, 4]);
+    expect(qp("Direito Administrativo", "Representação, indisponibilidade")).toEqual([6, 5]);
+    expect(qp("Direito Administrativo", "Arts. 60 e 75")).toEqual([3, 2]);
+    expect(qp("Direito Administrativo", "Art. 13 (declaração")).toEqual([2, 2]);
+    // Legislação Interna
+    expect(qp("Legislação Interna", "Sistema Informatizado")).toEqual([11, 6]);
+    expect(qp("Legislação Interna", "Correições")).toEqual([5, 5]);
+    expect(qp("Legislação Interna", "Escrituração")).toEqual([5, 4]);
+  });
+
+  it("filtro Top 7 mostra todos os artigos identificados novos, lei por lei", () => {
+    const casos: [string, string, string[]][] = [
+      ["Direito Processual Penal", "Lei nº 9.099/1995", ["61", "62"]],
+      ["Direito Processual Civil", "Código de Processo Civil (Lei 13.105/2015)", ["154", "219", "255", "1001", "1021"]],
+      ["Direito Processual Penal", "Código de Processo Penal (DL 3.689/1941)", ["253", "261", "353", "406", "616", "622"]],
+      ["Direito Penal", "Código Penal (DL 2.848/1940)", ["295", "312", "342"]],
+      ["Direito Administrativo", "Lei nº 8.429/1992", ["9", "13", "15"]],
+      ["Direito Administrativo", "Lei nº 10.261/1968", ["57", "245", "248", "266"]],
+      ["Legislação Interna", "Normas da Corregedoria Geral da Justiça", ["92", "1224", "1237", "1238"]],
+    ];
+    for (const [materia, lei, artigos] of casos) {
+      const { top7 } = artigosCobradosDaMateriaNaLei(materia, lei);
+      for (const n of artigos) expect(top7.has(n), `${lei} art. ${n}`).toBe(true);
+    }
+  });
+
+  it("lacunas nomeadas no exemplo, sem inventar questão nem gabarito", () => {
+    const sistema = item("Legislação Interna", "Sistema Informatizado");
+    expect(sistema.exemplo).toContain("sem artigo identificado e não somaram");
+    const representacao = item("Direito Administrativo", "Representação, indisponibilidade");
+    expect(representacao.exemplo).toContain("redação anterior à Lei 14.230/2021");
+    expect(representacao.exemplo).toContain("não constam no documento de recontagem");
+    const jecrim = item("Direito Processual Penal", "Juizados Especiais Criminais");
+    expect(jecrim.exemplo).toContain("arts. 61 e 62, caput — números das questões não constam");
+    // Nenhum gabarito atribuído às questões novas sem gabarito no documento.
+    expect(item("Direito Processual Civil", "Tutela provisória").exemplo).toContain(
+      "Escrevente 2017 Q41 (art. 311, II",
+    );
+    expect(item("Direito Processual Civil", "Tutela provisória").exemplo).not.toContain("2017 Q41, gab");
   });
 });

@@ -106,7 +106,7 @@ function rotuloProva(rotulo: string): string {
  * o mais genérico (a ordem evita que "Escrevente 2025" vire "2025").
  */
 const ROTULOS_PROVA =
-  /(Reaplicação 2024(?:-11-24)?|reaplicação|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)/g;
+  /(Reaplicação 2024(?:-11-24)?|reaplicação|Analista 2025|Oficial 2024|Oficial 2023|Assistente 2024|Psicólogo 2024|Escrevente 2025|Escrevente 2017|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2017|2025|2024)/g;
 
 /** Corta as cláusulas "Não conta(m): ..." — questões citadas ali não valem. */
 function semNaoConta(texto: string): string {
@@ -219,7 +219,7 @@ export type LinhaQuestaoPorProva = {
 
 /** Rótulos de prova, do mais específico para o mais genérico. */
 const ROTULOS_QUESTAO =
-  /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)/g;
+  /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Oficial 2023|Assistente 2024|Psicólogo 2024|Escrevente 2025|Escrevente 2017|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2017|2025|2024)/g;
 
 /** Corta reconciliações e notas que não são citação de questão. */
 function cortarNotasFinais(texto: string): string {
@@ -349,7 +349,7 @@ function artigoECobrouDe(segmento: string): { artigo: string; cobrou: string } {
  */
 function parseGruposListados(texto: string): LinhaQuestaoPorProva[] {
   const rotuloGrupo =
-    /(Reaplicação 2024|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)\s*:\s*\d+\s*\(/g;
+    /(Reaplicação 2024|Analista 2025|Oficial 2024|Oficial 2023|Assistente 2024|Psicólogo 2024|Escrevente 2025|Escrevente 2017|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2017|2025|2024)\s*:\s*\d+\s*\(/g;
   const grupos = [...texto.matchAll(rotuloGrupo)];
   if (grupos.length === 0) return [];
   const linhas: LinhaQuestaoPorProva[] = [];
@@ -406,7 +406,7 @@ export function parseQuestoesPorProva(exemplo: string | undefined): LinhaQuestao
   if (listadas.length > 0) return dedupQuestoes(listadas);
 
   const citacao =
-    /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Assistente 2024|Psicólogo 2024|Escrevente 2025|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2025|2024)?\s*Q(\d{1,3})(?!\d)/g;
+    /(Reaplicação 2024-11-24|Reaplicação 2024|reaplicação|Analista 2025|Oficial 2024|Oficial 2023|Assistente 2024|Psicólogo 2024|Escrevente 2025|Escrevente 2017|2024-09-08|2024-11-24|2023-05-28|08\/09|2023|2021|2018|2017|2025|2024)?\s*Q(\d{1,3})(?!\d)/g;
   const ocorrencias = [...texto.matchAll(citacao)];
   if (ocorrencias.length === 0) return [];
   const linhas: LinhaQuestaoPorProva[] = [];
@@ -516,7 +516,9 @@ export function nomeProvaComCargo(prova: string): string {
   if (rotulo === "2024 (08/09)") return "Escrevente TJ SP 2024 (08/09)";
   if (rotulo === "Reaplicação 2024") return "Escrevente TJ SP 2024 (reaplicação)";
   if (rotulo === "Escrevente 2025") return "Escrevente TJ SP 2025";
+  if (rotulo === "Escrevente 2017") return "Escrevente TJ SP 2017";
   if (rotulo === "Oficial 2024") return "Oficial de Justiça TJ SP 2024";
+  if (rotulo === "Oficial 2023") return "Oficial de Justiça TJ SP 2023";
   if (rotulo === "Analista 2025") return "Analista de Sistemas TJ SP 2025";
   if (rotulo === "Assistente 2024") return "Assistente Social TJ SP 2024";
   if (rotulo === "Psicólogo 2024") return "Psicólogo TJ SP 2024";
