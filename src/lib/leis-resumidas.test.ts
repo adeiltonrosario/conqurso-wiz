@@ -25,6 +25,7 @@ import {
   top7DaMateria,
 } from "./leis-resumidas";
 import { numeroArtigo, referenciaArtigo } from "./vademecum";
+import { limparRevogadosDaLeitura } from "./limpeza-lei";
 import type { ArtigoIntegral } from "./ai.functions";
 
 /** Todas as matérias do edital do Escrevente (Anexo VIII, Edital nº 02/2026). */
@@ -1156,6 +1157,35 @@ describe("filtro Top 7 — Administrativo e Legislação Interna completos (27/1
     // Art. 182 ficou fora da contagem; 1197 puro não herda o 1197-B.
     expect(cobrados.has("182")).toBe(false);
     expect(top7.has("1197")).toBe(false);
+  });
+
+  it("Normas da Corregedoria: filtro visível mostra 29/29, com o art. 108 revogado", () => {
+    const { top7, cobrados } = artigosCobradosDaMateriaNaLei(
+      "Legislação Interna",
+      "Normas da Corregedoria Geral da Justiça",
+    );
+    // Texto oficial do art. 108 (cobrado em 2021 Q63, revogado pelo
+    // Provimento CG nº 27/2023); os demais entram vigentes.
+    const artigos = [...top7].map((ref) => ({
+      referencia: `Art. ${ref}`,
+      texto:
+        ref === "108"
+          ? "Os mandados que devam ser cumpridos pelos oficiais de justiça serão distribuídos, na forma regulada pela Corregedoria Geral da Justiça, aos que estiverem lotados ou à disposição das respectivas comarcas ou varas. (Revogado pelo Provimento CG Nº 27/2023)"
+          : "Texto vigente do artigo cobrado nas Normas da Corregedoria.",
+      paragrafos:
+        ref === "108"
+          ? [
+              "Parágrafo único. Os mandados de prisão não serão entregues aos oficiais de justiça, mas encaminhados ao Instituto de Identificação Ricardo Gumbleton Daunt - IIRGD. (Revogado pelo Provimento CG Nº 27/2023)",
+            ]
+          : [],
+    }));
+    const visiveis = limparRevogadosDaLeitura(artigos, cobrados).filter((a) =>
+      cobrados.has(referenciaArtigo(a)),
+    );
+    expect(ordenados(new Set(visiveis.map(referenciaArtigo)))).toEqual(ordenados(top7));
+    expect(visiveis).toHaveLength(29);
+    const art108 = visiveis.find((a) => referenciaArtigo(a) === "108");
+    expect(art108?.paragrafos[0]).toContain("IIRGD");
   });
 
   it("Res. 850 e Regimento: artigos cobrados identificados, fora do Top 7; LC 1.111 segue lacuna", () => {

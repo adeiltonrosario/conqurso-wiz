@@ -126,6 +126,44 @@ export function corrigirCodificacao(texto: string) {
   return restaurarPalavras(saida);
 }
 
+/** Referência exata do artigo ("1.197-B" → "1197-B"), como no filtro Top 7. */
+export function referenciaLimpezaArtigo(referencia: string): string {
+  const m = /art(?:igo)?\.?\s*(\d[\d.]*)(?:\s*-\s*([A-Z]))?/i.exec(referencia ?? "");
+  if (!m) return "";
+  const numero = m[1]!.replace(/\./g, "");
+  return m[2] ? `${numero}-${m[2].toUpperCase()}` : numero;
+}
+
+/**
+ * Limpeza da leitura sem apagar artigo cobrado revogado depois da prova.
+ * O art. 108 das Normas da Corregedoria foi cobrado no Escrevente 2021
+ * (Q63, parágrafo único) e revogado pelo Provimento CG nº 27/2023: a
+ * limpeza escondia o artigo e o filtro Top 7 mostrava 28 dos 29
+ * identificados, sem lacuna nomeada (27/12/2026). Classe inteira:
+ * artigo do conjunto cobrado (`manterRefs`) fica visível com a nota de
+ * revogação do texto oficial, e os parágrafos dele também (o parágrafo
+ * único é o que decide a questão); revogado fora do cobrado continua
+ * escondido, como antes.
+ */
+export function limparRevogadosDaLeitura<
+  T extends { referencia: string; texto: string; paragrafos?: string[] },
+>(artigos: T[], manterRefs: ReadonlySet<string>): T[] {
+  const saida: T[] = [];
+  for (const a of artigos) {
+    const revogado = ehRevogado(a.texto);
+    const manter = manterRefs.has(referenciaLimpezaArtigo(a.referencia));
+    if (revogado && !manter) continue;
+    saida.push({
+      ...a,
+      texto: limparRuidoLei(a.texto),
+      paragrafos: (a.paragrafos ?? [])
+        .filter((p) => (revogado && manter) || !ehRevogado(p))
+        .map(limparRuidoLei),
+    });
+  }
+  return saida;
+}
+
 /** Remove o lixo de rodapé/cabeçalho que sobra no texto extraído do PDF. */
 export function limparRuidoLei(texto: string) {
   let saida = corrigirCodificacao(texto ?? "");

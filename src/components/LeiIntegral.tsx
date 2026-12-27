@@ -25,7 +25,7 @@ import {
   reexibirTudo,
   useOcultos,
 } from "@/lib/ocultos";
-import { corrigirCodificacao, ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
+import { corrigirCodificacao, limparRevogadosDaLeitura } from "@/lib/limpeza-lei";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type ArtigoIntegral, type LeiIntegral as LeiIntegralTipo } from "@/lib/ai.functions";
@@ -453,6 +453,15 @@ export function LeiIntegralPainel({
   const [itemMapa, setItemMapa] = useState("");
   const { edital } = useEdital();
   const bancaAtiva = (edital.bancaAtiva ?? "").trim().toUpperCase();
+  /**
+   * Artigos cobrados desta lei a preservar mesmo revogados depois da
+   * prova (art. 108 das Normas da Corregedoria, 27/12/2026): o texto
+   * oficial tachado deles não sai na busca nem na limpeza da leitura.
+   */
+  const manterRevogadosDaLei = (tituloLei: string): string[] =>
+    bancaAtiva && bancaAtiva !== "VUNESP"
+      ? []
+      : [...artigosCobradosDaMateriaNaLei(materia, tituloLei).cobrados];
   const [soDoEdital, setSoDoEdital] = useState(true);
   const [limparPdf, setLimparPdf] = useState(true);
   const [mostrarOcultos, setMostrarOcultos] = useState(false);
@@ -552,7 +561,9 @@ export function LeiIntegralPainel({
     if (!catalogo || oficialTentadoRef.current.has(catalogo.url)) return false;
     oficialTentadoRef.current.add(catalogo.url);
     try {
-      const r = await buscarLeiPorUrl({ data: { url: catalogo.url } });
+      const r = await buscarLeiPorUrl({
+        data: { url: catalogo.url, manterRevogados: manterRevogadosDaLei(catalogo.titulo) },
+      });
       if (!r.ok) return false;
       const leis = lerVadeMecum(r.texto);
       if (!leis.some((l) => l.artigos.length > 0)) return false;
@@ -659,7 +670,9 @@ export function LeiIntegralPainel({
       const url = leiAberta.url ?? "";
       if (ehLinkReal(url)) {
         try {
-          const r = await buscarLeiPorUrl({ data: { url } });
+          const r = await buscarLeiPorUrl({
+            data: { url, manterRevogados: manterRevogadosDaLei(leiAberta.titulo) },
+          });
           if (!cancelado && r.ok) {
             const leis = lerVadeMecum(r.texto);
             if (leis.some((l) => l.artigos.length > 0)) {
@@ -742,7 +755,9 @@ export function LeiIntegralPainel({
       }
     }
     try {
-      const r = await buscarLeiPorUrl({ data: { url: opcao.url ?? "" } });
+      const r = await buscarLeiPorUrl({
+        data: { url: opcao.url ?? "", manterRevogados: manterRevogadosDaLei(opcao.titulo) },
+      });
       if (r.ok) {
         const leis = lerVadeMecum(r.texto);
         if (leis.some((l) => l.artigos.length > 0)) {
@@ -788,22 +803,51 @@ export function LeiIntegralPainel({
     definirLeiAtual(baseLegal || arquivoAtivo || null);
   }, [baseLegal, arquivoAtivo]);
 
+  /**
+   * Artigos cobrados (contados) da matéria — para marcar o sumário.
+   * Fonte: a leitura resumida contada (leis-resumidas.ts), não a incidência
+   * das questões importadas. Trocar a matéria recalcula os conjuntos.
+   */
+  const topsSumario = useMemo(
+    () =>
+      bancaAtiva && bancaAtiva !== "VUNESP"
+        ? { top7: new Set<string>(), top5: new Set<string>(), cobrados: new Set<string>(), niveis: new Map<string, NivelEstrela>() }
+        : artigosCobradosDaMateriaNaLei(materia, identidadeLei),
+    [materia, identidadeLei, bancaAtiva],
+  );
+
   const brutos = useMemo<ArtigoIntegral[]>(() => {
     const base =
       soCapitulo && capitulo.trim().length > 2
         ? artigosDoCapitulo(leiPdfAtiva?.artigos ?? [], capitulo)
         : (leiPdfAtiva?.artigos ?? []);
     if (!limparPdf) return base;
-    // Sem revogados/vetados e sem lixo de rodapé do PDF.
-    return base
-      .filter((a) => !ehRevogado(a.texto))
-      .map((a) => ({
-        ...a,
-        texto: limparRuidoLei(a.texto),
-        paragrafos: (a.paragrafos ?? []).filter((p) => !ehRevogado(p)).map(limparRuidoLei),
-      }))
-      .filter((a) => a.texto.trim().length > 2);
-  }, [leiPdfAtiva, capitulo, soCapitulo, limparPdf]);
+    // Sem revogados/vetados e sem lixo de rodapé do PDF — mas artigo
+    // cobrado revogado depois da prova fica (art. 108 das Normas,
+    // filtro 28/29 em 27/12/2026).
+    return limparRevogadosDaLeitura(base, topsSumario.cobrados).filter(
+      (a) => a.texto.trim().length > 2,
+    );
+  }, [leiPdfAtiva, capitulo, soCapitulo, limparPdf, topsSumario]);
+
+  /**
+   * Referências realmente visíveis na leitura (depois da limpeza).
+   * Presença para completação/lacuna conta o visível, não o texto
+   * bruto: artigo presente no bruto mas escondido pela limpeza
+   * contava como presente e a lacuna nem era nomeada (art. 108).
+   */
+  const refsVisiveis = useMemo(
+    () =>
+      new Set(
+        (limparPdf
+          ? limparRevogadosDaLeitura(leiPdfAtiva?.artigos ?? [], topsSumario.cobrados).filter(
+              (a) => a.texto.trim().length > 2,
+            )
+          : (leiPdfAtiva?.artigos ?? [])
+        ).map(referenciaArtigo),
+      ),
+    [leiPdfAtiva, limparPdf, topsSumario],
+  );
 
   const carregado = leisPdf.length > 0;
 
@@ -830,19 +874,6 @@ export function LeiIntegralPainel({
   const topicos = useMemo(() => topicosDaMateria(edital, materia), [edital, materia]);
 
   /**
-   * Artigos cobrados (contados) da matéria — para marcar o sumário.
-   * Fonte: a leitura resumida contada (leis-resumidas.ts), não a incidência
-   * das questões importadas. Trocar a matéria recalcula os conjuntos.
-   */
-  const topsSumario = useMemo(
-    () =>
-      bancaAtiva && bancaAtiva !== "VUNESP"
-        ? { top7: new Set<string>(), top5: new Set<string>(), cobrados: new Set<string>(), niveis: new Map<string, NivelEstrela>() }
-        : artigosCobradosDaMateriaNaLei(materia, identidadeLei),
-    [materia, identidadeLei, bancaAtiva],
-  );
-
-  /**
    * Artigo do Top 7 ausente no texto salvo: completa pelo texto
    * oficial da MESMA lei, só na leitura (defeito 25/12/2026: Lei
    * 9.099 salva sem o art. 3º, filtro com 6 de 7). O texto salvo e as
@@ -853,8 +884,7 @@ export function LeiIntegralPainel({
   const completaEmCursoRef = useRef(new Set<string>());
   useEffect(() => {
     if (!leiPdfAtiva || topsSumario.top7.size === 0) return;
-    const presentes = new Set(leiPdfAtiva.artigos.map(referenciaArtigo));
-    const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
+    const faltantes = [...topsSumario.top7].filter((n) => !refsVisiveis.has(n));
     if (!faltantes.length) {
       // Completado depois do aviso: lacuna antiga não fica contradizendo
       // a tela com o artigo já presente (CPP 396/654, 27/12/2026).
@@ -886,7 +916,9 @@ export function LeiIntegralPainel({
         // deixava o filtro cortado sem explicação (27/12/2026).
         const ano = catalogo.ano;
         const textos: string[] = [];
-        const r = await buscarLeiPorUrl({ data: { url: catalogo.url } }).catch(() => null);
+        const r = await buscarLeiPorUrl({
+          data: { url: catalogo.url, manterRevogados: faltantes },
+        }).catch(() => null);
         if (r?.ok) textos.push(r.texto);
         if (ano) {
           const r2 = catalogo.numero
@@ -959,7 +991,7 @@ export function LeiIntegralPainel({
       completaEmCursoRef.current.delete(chave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leiPdfAtiva, topsSumario, materia, identidadeLei]);
+  }, [leiPdfAtiva, topsSumario, materia, identidadeLei, refsVisiveis]);
 
   /** Trocar de matéria desliga o filtro Top 7: sem ele, uma matéria sem
       Top 7 contado ficaria com a lista vazia e o seletor escondido. */
@@ -1366,8 +1398,7 @@ export function LeiIntegralPainel({
                 )}
                 {soTop7 &&
                   (() => {
-                    const presentes = new Set((leiPdfAtiva?.artigos ?? brutos).map((a) => referenciaArtigo(a)));
-                    const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
+                    const faltantes = [...topsSumario.top7].filter((n) => !refsVisiveis.has(n));
                     return faltantes.length > 0 ? (
                       <span>
                         Artigo(s) do Top 7 não localizado(s) no texto integral aberto:{" "}

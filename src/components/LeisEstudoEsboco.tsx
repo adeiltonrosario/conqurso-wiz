@@ -39,7 +39,7 @@ import {
 } from "@/lib/capitulo-resumido";
 import { definirFocos, registrarLeitura, somarQuestoesGeradas } from "@/lib/leituras";
 import { questaoRealParaRevisao, registrarResposta } from "@/lib/revisao";
-import { ehRevogado, limparRuidoLei } from "@/lib/limpeza-lei";
+import { limparRevogadosDaLeitura } from "@/lib/limpeza-lei";
 import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
@@ -216,9 +216,16 @@ export function LeisEstudoEsboco({
     }
     setCarregando(true);
     try {
+      // Artigo cobrado revogado depois da prova fica no texto oficial
+      // tachado (art. 108 das Normas da Corregedoria, 27/12/2026).
+      const manterRevogados = materia
+        ? artigosCobradosDaLei(questoesContagem ?? questoes, materia.materia, lei.titulo, banca)
+            .map((a) => a.rotulo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1])
+            .filter((n): n is string => !!n)
+        : [];
       const r = lei.texto
         ? { ok: true as const, texto: lei.texto }
-        : await buscar({ data: { url: lei.url ?? "" } });
+        : await buscar({ data: { url: lei.url ?? "", manterRevogados } });
       if (!r.ok) {
         setErro(r.erro);
         return [];
@@ -256,21 +263,18 @@ export function LeisEstudoEsboco({
     const numero = m[1]!.replace(/\./g, "");
     return m[2] ? `${numero}-${m[2].toUpperCase()}` : numero;
   };
-  const visiveisIndexados = artigos
-    .map((artigo, indice) => ({
-      artigo: limparPdf
-        ? {
-            ...artigo,
-            texto: limparRuidoLei(artigo.texto),
-            paragrafos: (artigo.paragrafos ?? [])
-              .filter((par) => !ehRevogado(par))
-              .map(limparRuidoLei),
-          }
-        : artigo,
-      indice,
-    }))
+  // Limpeza sem apagar cobrado revogado depois da prova (art. 108
+  // das Normas da Corregedoria, 27/12/2026).
+  const visiveisIndexados = (
+    limparPdf
+      ? limparRevogadosDaLeitura(
+          artigos.map((artigo, indice) => ({ ...artigo, indice })),
+          numerosCobrados,
+        )
+      : artigos.map((artigo, indice) => ({ ...artigo, indice }))
+  )
+    .map(({ indice, ...artigo }) => ({ artigo, indice }))
     .filter(({ artigo: a }) => {
-    if (limparPdf && ehRevogado(a.texto)) return false;
     if (soCapitulo && capitulo.trim().length > 2) {
       const alvo = capitulo.trim().toLowerCase();
       const num = alvo.match(/art\.?\s*(\d+(?:-[A-Z])?)/i)?.[1];

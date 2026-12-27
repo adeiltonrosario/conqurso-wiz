@@ -6,6 +6,7 @@ import {
   incisosCobradosDoArtigo,
   incisosCobradosPorParagrafo,
   incisosTreinadosVarianteDoArtigo,
+  marcacaoCobradosPorParagrafo,
   paragrafosCobradosDoArtigo,
   resolverLeiIncisos,
   temIncisosCobrados,
@@ -811,6 +812,17 @@ describe("Top 7 Administrativo e Legislação Interna (27/12/2026)", () => {
   });
 
   it("marcação por parágrafo: inciso dourado e parágrafo cobrado separados", () => {
+    // Normas: 82, IV, 85, § 1º, II e 15, I são inciso dourado;
+    // a linha do § 1º do art. 85 é parágrafo cobrado, marca separada.
+    expect(
+      marcacaoCobradosPorParagrafo(NORMAS, 82, ["I - texto", "II - texto", "III - texto", "IV - texto"]),
+    ).toEqual([null, null, null, "inciso"]);
+    expect(
+      marcacaoCobradosPorParagrafo(NORMAS, 85, ["§ 1º - texto", "I - texto", "II - texto", "III - texto"]),
+    ).toEqual(["paragrafo", null, "inciso", null]);
+    expect(
+      marcacaoCobradosPorParagrafo(NORMAS, 15, ["I - texto", "II - texto", "III - texto", "§ 1º - texto"]),
+    ).toEqual(["inciso", null, null, "paragrafo"]);
     expect(
       incisosCobradosPorParagrafo(NORMAS, 85, ["§ 1º - texto", "I - texto", "II - texto", "III - texto"]),
     ).toEqual([true, false, true, false]);

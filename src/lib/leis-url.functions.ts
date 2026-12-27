@@ -79,7 +79,20 @@ async function baixar(url: string) {
 /** Baixa uma URL informada pelo candidato e devolve o texto da lei. */
 export const buscarLeiPorUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ url: urlSchema }).parse(d))
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        url: urlSchema,
+        // Artigos cobrados revogados depois da prova (ex.: art. 108
+        // das Normas da Corregedoria): o tachado oficial deles fica,
+        // senão a completação do Top 7 nunca os traz (27/12/2026).
+        manterRevogados: z
+          .array(z.string().trim().regex(/^\d+(-[A-Z])?$/))
+          .max(200)
+          .optional(),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     let r: Awaited<ReturnType<typeof baixar>>;
     try {
@@ -94,7 +107,8 @@ export const buscarLeiPorUrl = createServerFn({ method: "POST" })
           r.erro ||
           "Não foi possível acessar o conteúdo da legislação. Verifique o endereço eletrônico ou tente novamente.",
       };
-    const { html, tachados } = removerTachados(r.html!);
+    const manter = new Set(data.manterRevogados ?? []);
+    const { html, tachados } = removerTachados(r.html!, manter);
     const bruto = htmlParaTexto(html);
     if (bruto.length < 200) {
       return {
@@ -103,7 +117,11 @@ export const buscarLeiPorUrl = createServerFn({ method: "POST" })
       };
     }
     const inicio = bruto.search(/^(LEI|DECRETO|C[ÓO]DIGO|CONSTITUI)/m);
-    const { texto, relatorio } = consolidarTexto(inicio > 0 ? bruto.slice(inicio) : bruto, tachados);
+    const { texto, relatorio } = consolidarTexto(
+      inicio > 0 ? bruto.slice(inicio) : bruto,
+      tachados,
+      manter,
+    );
     if (!relatorio.artigosImportados) {
       return {
         ok: false as const,
