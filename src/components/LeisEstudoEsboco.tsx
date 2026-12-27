@@ -131,8 +131,8 @@ export function LeisEstudoEsboco({
   const chaveArtigo = (a: ArtigoIntegral) => `${materia?.materia ?? ""}|${leiAtiva?.titulo ?? ""}|${a.referencia}`;
 
   const leisDaSelecionada = useMemo(
-    () => (materia ? leisDaMateriaEstudo(materia.materia) : []),
-    [materia],
+    () => (materia ? leisDaMateriaEstudo(materia.materia, banca) : []),
+    [materia, banca],
   );
   const leiAtiva =
     leiSel && leisDaSelecionada.some((l) => l.titulo === leiSel.titulo)
@@ -480,7 +480,7 @@ export function LeisEstudoEsboco({
           <Label>Matérias com leis no edital</Label>
           <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
             {materias.map((m) => {
-              const leis = leisDaMateriaEstudo(m.materia);
+              const leis = leisDaMateriaEstudo(m.materia, banca);
               const aberta = abertaId === m.materia;
               const selecionada = materia.materia === m.materia;
               return (

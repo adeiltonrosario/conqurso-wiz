@@ -170,3 +170,47 @@ describe("completação de artigo ausente — lei salva só pelo nome", () => {
     ).toBeNull();
   });
 });
+
+describe("leis do TJ SP só na VUNESP — Lei 10.261 e Normas abrem/completam", () => {
+  it("Administrativo VUNESP tem Estatuto SP e Improbidade; outra banca não vaza SP", () => {
+    const vunesp = leisDaMateriaEstudo("Direito Administrativo", "VUNESP").map((l) => l.titulo);
+    expect(vunesp.some((t) => t.includes("10.261/1968"))).toBe(true);
+    expect(vunesp.some((t) => t.includes("8.429/1992"))).toBe(true);
+    for (const banca of ["CEBRASPE", "FCC", undefined]) {
+      const titulos = leisDaMateriaEstudo("Direito Administrativo", banca).map((l) => l.titulo);
+      expect(titulos.some((t) => t.includes("10.261"))).toBe(false);
+    }
+  });
+  it("Legislação Interna VUNESP é as Normas da Corregedoria com texto oficial TJSP", () => {
+    const leis = leisDaMateriaEstudo("Legislação Interna", "VUNESP");
+    expect(leis).toHaveLength(1);
+    expect(leis[0]?.titulo).toContain("Normas da Corregedoria");
+    expect(leis[0]?.url).toContain("tjsp.jus.br");
+    expect(
+      leisDaMateriaEstudo("Legislação Interna", "FCC").some((l) =>
+        l.titulo.includes("Corregedoria"),
+      ),
+    ).toBe(false);
+  });
+  it("completação casa Normas e Estatuto pelo nome salvo", async () => {
+    const { leiDoCatalogoParaCompletar } = await import("./leis-estudo");
+    const normas = leiDoCatalogoParaCompletar(
+      "Legislação Interna",
+      "Normas de Serviço Ofícios de Justiça Tomo I",
+      "VUNESP",
+    );
+    expect(normas?.url).toContain("NSCGJTomoICompleta");
+    const estatuto = leiDoCatalogoParaCompletar(
+      "Direito Administrativo",
+      "Estatuto dos Funcionários Públicos Civis do Estado",
+      "VUNESP",
+    );
+    expect(estatuto?.numero).toBe("10261");
+    expect(estatuto?.ano).toBe(1968);
+    expect(estatuto?.url).toContain("al.sp.gov.br");
+    // Sem banca VUNESP, lei de SP não completa em estudo de outra banca.
+    expect(
+      leiDoCatalogoParaCompletar("Legislação Interna", "Normas da Corregedoria", "FCC"),
+    ).toBeNull();
+  });
+});

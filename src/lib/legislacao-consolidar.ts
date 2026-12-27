@@ -52,7 +52,10 @@ export function removerTachados(html: string): { html: string; tachados: number 
 
 type Tipo = "estrutura" | "artigo" | "paragrafo" | "inciso" | "alinea" | "item" | "texto";
 
-const RE_ARTIGO = /^Art\.?\s*(\d+(?:\.\d+)*)\s*[º°o]?\s*(-\s*[A-Z]+)?(?![A-Za-z0-9])/i;
+// "Artigo 1° -" por extenso (Lei 10.261/1968 SP, Normas da
+// Corregedoria): sem o "igo" nenhum artigo era identificado e o texto
+// oficial não abria (27/12/2026).
+const RE_ARTIGO = /^Art(?:igo)?\.?\s*(\d+(?:\.\d+)*)\s*[º°o]?\s*(-\s*[A-Z]+)?(?![A-Za-z0-9])/i;
 const RE_PARAGRAFO = /^(§\s*(\d+)\s*[º°o]?(-\s*[A-Z]+)?|Par[áa]grafo\s+[úu]nico)/i;
 const RE_INCISO = /^([IVXLC]+)(-[A-Z])?\s*[-–—]\s*/;
 const RE_ALINEA = /^([a-z])(-[A-Z])?\s*\)\s*/;

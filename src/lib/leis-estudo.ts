@@ -17,6 +17,8 @@ export type LeiParaLer = {
   /** Texto oficial para ler dentro do app; null = sem endereço conferido. */
   url: string | null;
   nota?: string;
+  /** Nomes pelos quais o texto salvo pode estar chamado (casamento). */
+  apelidos?: string[];
 };
 
 const P = "https://www.planalto.gov.br/ccivil_03";
@@ -175,6 +177,27 @@ const RACISMO: LeiParaLer = {
   titulo: "Crimes de Preconceito de Raça ou de Cor — Lei nº 7.716/1989",
   url: lei("l7716"),
 };
+/**
+ * Leis do TJ SP (VUNESP): sem elas no catálogo o texto da Lei
+ * 10.261/1968 não abria e a completação das Normas da Corregedoria
+ * nem começava — arts. 310, 315 e 420 fora do filtro (27/12/2026).
+ * Só entram no estudo VUNESP: lei de outra banca não aparece.
+ */
+const ESTATUTO_SP: LeiParaLer = {
+  titulo: "Estatuto dos Funcionários Públicos Civis de SP — Lei nº 10.261/1968",
+  url: "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/lei-10261-28.10.1968.html",
+  apelidos: ["estatuto dos funcionarios", "10261"],
+};
+const NORMAS_CGJ: LeiParaLer = {
+  titulo: "Normas da Corregedoria Geral da Justiça (TJSP) — Tomo I",
+  url: "https://www.tjsp.jus.br/Corregedoria/Comunicados/NSCGJTomoICompleta",
+  apelidos: [
+    "normas da corregedoria",
+    "normas de servico",
+    "corregedoria geral da justica",
+    "nscgj",
+  ],
+};
 
 function semLink(titulo: string, nota: string): LeiParaLer {
   return { titulo, url: null, nota };
@@ -191,8 +214,9 @@ const norm = (s: string) =>
  * esboço em qualquer banca/cargo. Matéria sem lei catalogada devolve
  * lista vazia e a tela mostra o aviso honesto, sem inventar.
  */
-export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
+export function leisDaMateriaEstudo(materia: string, banca?: string): LeiParaLer[] {
   const m = norm(materia);
+  const vunesp = (banca ?? "").trim().toUpperCase() === "VUNESP";
   if (m.includes("execucao penal")) return [LEP, ESTAB_FEDERAL, CP];
   if (m.includes("processual penal") || m.includes("processo penal"))
     return [CPP, PRISAO_TEMPORARIA, INTERCEPTACAO, JUIZADOS];
@@ -225,7 +249,20 @@ export function leisDaMateriaEstudo(materia: string): LeiParaLer[] {
       ),
     ];
   if (m.includes("administrativo"))
-    return [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM, PPP, CONSORCIOS, CONCESSOES, ABUSO];
+    return vunesp
+      ? [ESTATUTO_SP, IMPROBIDADE, CF, LEI_8112, LICITACOES, PROCESSO_ADM, PPP, CONSORCIOS, CONCESSOES, ABUSO]
+      : [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM, PPP, CONSORCIOS, CONCESSOES, ABUSO];
+  if (m.includes("legislacao interna"))
+    return vunesp
+      ? [NORMAS_CGJ]
+      : [
+          LEI_8112,
+          CF,
+          semLink(
+            "Regimento Interno do tribunal deste edital",
+            "Norma local do tribunal: leia pelo site oficial do TRT do seu edital.",
+          ),
+        ];
   if (m.includes("legislacao estadual") || m.includes("legislacao de pernambuco"))
     return [
       semLink(
@@ -338,12 +375,13 @@ function nomeCanonicoLei(texto: string) {
     .trim();
 }
 
-function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string) {
+function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string, apelidos: string[] = []) {
   const nCat = numeroLeiTexto(tituloCatalogo);
   const nSalva = numeroLeiTexto(nomeSalvo);
   if (nCat && nSalva) return nCat === nSalva;
   const a = nomeCanonicoLei(tituloCatalogo);
   const b = nomeCanonicoLei(nomeSalvo);
+  if (apelidos.some((apelido) => b.includes(norm(apelido)))) return true;
   return b.length > 4 && (a === b || a.includes(b) || b.includes(a));
 }
 
@@ -358,11 +396,14 @@ function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string) {
 export function opcoesSeletorLei(
   materia: string,
   salvas: { nome: string; chars?: number | undefined; daMateria?: boolean | undefined }[],
+  banca?: string,
 ): OpcaoSeletorLei[] {
-  const catalogo = leisDaMateriaEstudo(materia).filter((l) => l.url);
+  const catalogo = leisDaMateriaEstudo(materia, banca).filter((l) => l.url);
   const usadas = new Set<string>();
   const daMateria: OpcaoSeletorLei[] = catalogo.map((lei) => {
-    const salva = salvas.find((s) => !usadas.has(s.nome) && mesmaLeiSalva(lei.titulo, s.nome));
+    const salva = salvas.find(
+      (s) => !usadas.has(s.nome) && mesmaLeiSalva(lei.titulo, s.nome, lei.apelidos),
+    );
     if (salva) {
       usadas.add(salva.nome);
       return {
@@ -421,9 +462,9 @@ export function leiSalvaCorrespondente(
  * arts. 396 e 654 ficaram fora do filtro (27/12/2026). Classe inteira:
  * qualquer código salvo só pelo nome (CP, CPP, CLT, CC, CPC).
  */
-export function leiDoCatalogoParaCompletar(materia: string, identidade: string) {
-  const catalogo = leisDaMateriaEstudo(materia).find(
-    (l) => l.url && mesmaLeiSalva(l.titulo, identidade),
+export function leiDoCatalogoParaCompletar(materia: string, identidade: string, banca?: string) {
+  const catalogo = leisDaMateriaEstudo(materia, banca).find(
+    (l) => l.url && mesmaLeiSalva(l.titulo, identidade, l.apelidos),
   );
   if (!catalogo?.url) return null;
   const numero = numeroLeiTexto(catalogo.titulo) || numeroLeiTexto(identidade);

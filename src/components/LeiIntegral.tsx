@@ -452,6 +452,7 @@ export function LeiIntegralPainel({
   const sugerido = useMemo(() => normaDoTopico(`${capitulo} ${materia}`), [capitulo, materia]);
   const [itemMapa, setItemMapa] = useState("");
   const { edital } = useEdital();
+  const bancaAtiva = (edital.bancaAtiva ?? "").trim().toUpperCase();
   const [soDoEdital, setSoDoEdital] = useState(true);
   const [limparPdf, setLimparPdf] = useState(true);
   const [mostrarOcultos, setMostrarOcultos] = useState(false);
@@ -528,8 +529,9 @@ export function LeiIntegralPainel({
       opcoesSeletorLei(
         materia,
         pdfsOrdenados.map((p) => ({ nome: p.nome, chars: p.chars, daMateria: daMateria.has(p.nome) })),
+        bancaAtiva || "VUNESP",
       ),
-    [materia, pdfsOrdenados, daMateria],
+    [materia, pdfsOrdenados, daMateria, bancaAtiva],
   );
 
   // Nunca abre automaticamente uma lei de outro concurso: só a escolhida ou a desta matéria.
@@ -538,6 +540,38 @@ export function LeiIntegralPainel({
     escolhidoValido ||
     leisDaMinhaMateria.nomes[0] ||
     (editalRestrito(edital) ? "" : pdfsOrdenados[0]?.nome || "");
+
+  /**
+   * Texto salvo que não abre (sem artigos localizados): cai para o
+   * texto oficial da MESMA lei pelo catálogo — a Lei 10.261/1968 salva
+   * não abria e nenhuma outra lei pode entrar no lugar (27/12/2026).
+   */
+  const oficialTentadoRef = useRef(new Set<string>());
+  const abrirOficialDaMesmaLei = async (nome: string): Promise<boolean> => {
+    const catalogo = leiDoCatalogoParaCompletar(materia, nome, bancaAtiva || "VUNESP");
+    if (!catalogo || oficialTentadoRef.current.has(catalogo.url)) return false;
+    oficialTentadoRef.current.add(catalogo.url);
+    try {
+      const r = await buscarLeiPorUrl({ data: { url: catalogo.url } });
+      if (!r.ok) return false;
+      const leis = lerVadeMecum(r.texto);
+      if (!leis.some((l) => l.artigos.length > 0)) return false;
+      setLeisPdf(leis);
+      setLeiPdfSel(leis[0]?.nome ?? "");
+      setFonte("link");
+      const total = leis.reduce((s, l) => s + l.artigos.length, 0);
+      toast.success(`${total} artigo(s) lidos do texto oficial de “${catalogo.titulo}”.`);
+      onCarregado?.({
+        materia,
+        capitulo,
+        base_legal: leis.map((l) => l.nome).join(" · "),
+        artigos: leis.flatMap((l) => l.artigos),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const mutPdf = useMutation({
     mutationFn: async ({ nome, item }: { nome: string; item: string }) => {
@@ -558,7 +592,9 @@ export function LeiIntegralPainel({
       setFonte("pdf");
 
       if (!leis.length) {
-        toast.error("Não foi possível localizar artigos neste PDF.");
+        void abrirOficialDaMesmaLei(nome).then((abriu) => {
+          if (!abriu) toast.error("Não foi possível localizar artigos neste PDF.");
+        });
         return;
       }
       const total = leis.reduce((s, l) => s + l.artigos.length, 0);
@@ -570,7 +606,11 @@ export function LeiIntegralPainel({
         artigos: leis.flatMap((l) => l.artigos),
       });
     },
-    onError: (e: Error) => toast.error(e.message || "Falha ao ler o PDF anexado."),
+    onError: (e: Error, { nome }) => {
+      void abrirOficialDaMesmaLei(nome).then((abriu) => {
+        if (!abriu) toast.error(e.message || "Falha ao ler o PDF anexado.");
+      });
+    },
   });
 
   /**
@@ -774,7 +814,6 @@ export function LeiIntegralPainel({
    * Fonte: a leitura resumida contada (leis-resumidas.ts), não a incidência
    * das questões importadas. Trocar a matéria recalcula os conjuntos.
    */
-  const bancaAtiva = (edital.bancaAtiva ?? "").trim().toUpperCase();
   const topsSumario = useMemo(
     () =>
       bancaAtiva && bancaAtiva !== "VUNESP"
@@ -808,7 +847,7 @@ export function LeiIntegralPainel({
     // Casa por número OU pelo nome: texto salvo só com o nome do código
     // ("Código de Processo Penal", sem 3.689) não casava e a completação
     // nem começava — arts. 396 e 654 fora do filtro (27/12/2026).
-    const catalogo = leiDoCatalogoParaCompletar(materia, identidadeLei);
+    const catalogo = leiDoCatalogoParaCompletar(materia, identidadeLei, bancaAtiva || "VUNESP");
     if (!catalogo) return;
     const chave = `${catalogo.numero || identidadeLei}|${materia}|${faltantes.join(",")}`;
     // Só marca como tentada DEPOIS de concluir: ao abrir a lei, o texto

@@ -5,13 +5,37 @@
 
 const RE_REVOGADO = /\(\s*(revogad[oa]s?|vetad[oa]s?|suprimid[oa]s?)\b/i;
 
-/** Dispositivo marcado como revogado, vetado ou suprimido (texto tachado no PDF). */
+/**
+ * Dispositivo marcado como revogado, vetado ou suprimido (texto tachado
+ * no PDF). A nota só revoga o dispositivo inteiro: parágrafo revogado
+ * dentro de artigo vigente NÃO apaga o artigo — o art. 1º da Lei
+ * 8.429/1992 tem o parágrafo único revogado e §§ vigentes, e sumia do
+ * filtro Top 7 como lacuna (27/12/2026). Classe inteira.
+ */
 export function ehRevogado(texto: string) {
   const t = (texto ?? "").trim();
   if (!t) return false;
-  if (RE_REVOGADO.test(t)) return true;
-  // "Art. 5º Revogado." sem parênteses, quando é praticamente o texto todo.
-  return /^(revogad[oa]s?|vetad[oa]s?)\b/i.test(t) && t.length < 80;
+  const nota = RE_REVOGADO.exec(t);
+  if (!nota) {
+    // "Art. 5º Revogado." sem parênteses, quando é praticamente o texto todo.
+    return /^(revogad[oa]s?|vetad[oa]s?)\b/i.test(t) && t.length < 80;
+  }
+  // Caput vigente antes do primeiro subdispositivo (§/parágrafo/inciso):
+  // a nota que vem depois é do subdispositivo, não do artigo.
+  const sub = /\n?\s*(§|Par[áa]grafo\s+(?:[úu]nico|\d)|[IVXLC]+\s*[-–—]\s)/.exec(t);
+  if (sub && sub.index > 0) {
+    const caput = t.slice(0, sub.index);
+    if (!RE_REVOGADO.test(caput) && caput.replace(/\([^)]*\)/g, "").trim().length > 30)
+      return false;
+  }
+  // Texto vigente substancial depois da nota (ex.: §§ incluídos após o
+  // parágrafo revogado): o dispositivo segue vivo.
+  const depois = t
+    .slice(nota.index)
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[\s.;:–—ºª°-]/g, "");
+  if (depois.length > 60) return false;
+  return true;
 }
 
 const RUIDO: RegExp[] = [

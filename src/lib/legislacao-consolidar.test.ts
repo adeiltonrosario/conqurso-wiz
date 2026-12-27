@@ -51,4 +51,14 @@ describe("importação de legislação consolidada", () => {
     const r = importar(`<p>Art. 1&ordm; Constitui&ccedil;&atilde;o, Pol&iacute;cia, disposi&ccedil;&otilde;es, compet&ecirc;ncia, p&uacute;blico.</p>`);
     expect(r.texto).toContain("Constituição, Polícia, disposições, competência, público.");
   });
+
+  it("'Artigo N' por extenso abre (Lei 10.261/1968 SP)", () => {
+    const r = importar(
+      `<p>Artigo 1° - Esta lei institui o regime jurídico dos funcionários públicos civis do Estado.</p>` +
+        `<p>Artigo 3° - Funcionário público é a pessoa legalmente investida em cargo público.</p>` +
+        `<p>Artigo 30 - A reintegração é o reingresso no serviço público.</p>`,
+    );
+    expect(r.relatorio.artigosImportados).toBe(3);
+    expect(r.texto).toContain("Artigo 30");
+  });
 });
