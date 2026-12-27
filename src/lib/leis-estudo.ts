@@ -321,13 +321,30 @@ const numeroLeiTexto = (texto: string) => {
   return m ? `${m[1]}${m[2] ?? ""}`.replace(/^0+/, "") : "";
 };
 
+/**
+ * Nome canônico para casar lei salva com o catálogo: apelido oficial da
+ * mesma lei vira o mesmo nome. "Constituição Federal de 1988" (salva) e
+ * "Constituição da República Federativa do Brasil de 1988" (catálogo)
+ * não se contêm uma na outra — sem o apelido a completação nem começava
+ * e o art. 37 ficou fora do filtro Constitucional (27/12/2026).
+ * Constituição estadual NÃO casa: só os apelidos exatos abaixo.
+ */
+function nomeCanonicoLei(texto: string) {
+  return norm(texto)
+    .replace(/\bconstituicao da republica federativa do brasil\b/g, "constituicao federal")
+    .replace(/\bcf\s*\/\s*88\b/g, "constituicao federal")
+    .replace(/\bde\s+(19|20)\d{2}\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string) {
   const nCat = numeroLeiTexto(tituloCatalogo);
   const nSalva = numeroLeiTexto(nomeSalvo);
   if (nCat && nSalva) return nCat === nSalva;
-  const a = norm(tituloCatalogo);
-  const b = norm(nomeSalvo);
-  return b.length > 4 && (a.includes(b) || b.includes(a));
+  const a = nomeCanonicoLei(tituloCatalogo);
+  const b = nomeCanonicoLei(nomeSalvo);
+  return b.length > 4 && (a === b || a.includes(b) || b.includes(a));
 }
 
 /**
@@ -410,6 +427,7 @@ export function leiDoCatalogoParaCompletar(materia: string, identidade: string) 
   );
   if (!catalogo?.url) return null;
   const numero = numeroLeiTexto(catalogo.titulo) || numeroLeiTexto(identidade);
-  const ano = Number(/\/(\d{4})\b/.exec(catalogo.titulo)?.[1] ?? 0);
+  // Ano vem de "/1988" ou de "de 1988" (Constituição, sem barra).
+  const ano = Number(/(?:\/|\bde\s+)(\d{4})\b/.exec(catalogo.titulo)?.[1] ?? 0);
   return { titulo: catalogo.titulo, url: catalogo.url, numero, ano };
 }

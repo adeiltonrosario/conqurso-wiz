@@ -157,4 +157,16 @@ describe("completação de artigo ausente — lei salva só pelo nome", () => {
       leiDoCatalogoParaCompletar("Direito Processual Penal", "Código de Processo Civil"),
     ).toBeNull();
   });
+  it("CF salva como 'Constituição Federal de 1988' casa com o título longo do catálogo (art. 37)", async () => {
+    const { leiDoCatalogoParaCompletar } = await import("./leis-estudo");
+    for (const identidade of ["Constituição Federal de 1988", "Constituição Federal", "CF/88"]) {
+      const r = leiDoCatalogoParaCompletar("Direito Constitucional", identidade);
+      expect(r?.url, identidade).toContain("constituicao/constituicao.htm");
+      expect(r?.ano, identidade).toBe(1988);
+    }
+    // Constituição estadual não é a Federal: não casa.
+    expect(
+      leiDoCatalogoParaCompletar("Direito Constitucional", "Constituição do Estado de São Paulo"),
+    ).toBeNull();
+  });
 });
