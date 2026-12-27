@@ -27,6 +27,7 @@ import {
   type CardProprio,
 } from "@/lib/cards";
 import type { Questao } from "@/lib/ai.functions";
+import { CARDS_ARTIGOS, cardArtigoParaQuestao, imagemDoCardArtigo } from "@/lib/flashcards-artigos";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
   head: () => ({
@@ -120,7 +121,11 @@ function FlashcardsPage() {
 
   const banco = useMemo(() => {
     const questoes = bancoLocal(edital, acervo).filter(temGabarito);
-    return [...meusCards.map(cardParaQuestao), ...questoes];
+    return [
+      ...CARDS_ARTIGOS.map(cardArtigoParaQuestao),
+      ...meusCards.map(cardParaQuestao),
+      ...questoes,
+    ];
   }, [edital, acervo, meusCards]);
 
   const mapaCards = useMemo(
@@ -146,6 +151,7 @@ function FlashcardsPage() {
 
   const atual = cartoes[indice];
   const cardAtual = atual ? mapaCards.get(atual.id) : undefined;
+  const cardArtigoAtual = atual ? imagemDoCardArtigo(atual.id) : undefined;
 
   function responder(acertou: boolean) {
     if (!atual) return;
@@ -303,6 +309,14 @@ function FlashcardsPage() {
               texto={atual.enunciado}
               className="mt-2 block whitespace-pre-wrap text-sm leading-relaxed"
             />
+            {cardArtigoAtual && !virado ? (
+              <img
+                src={cardArtigoAtual.imagem}
+                alt={cardArtigoAtual.alt}
+                className="mt-3 w-full rounded-xl border border-border"
+                loading="lazy"
+              />
+            ) : null}
 
             {virado ? (
               <div className="mt-4 space-y-2 rounded-xl bg-primary/5 p-3">

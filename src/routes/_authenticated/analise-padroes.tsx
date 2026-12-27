@@ -31,6 +31,8 @@ import { analisarPadroesLocal } from "@/lib/padroes-local";
 import {
   PROMPT_AULA_APROFUNDADA,
   PROMPT_DIREITO_LINHA_POR_LINHA,
+  PROMPT_IMAGEM_ARTIGO_SIMPLES,
+  PROMPT_IMAGEM_ARTIGO_INCISOS,
   PROMPT_LEGISLACAO_INTERNA,
   PROMPT_LEITURA_RESUMIDA_CAPITULO,
   PROMPT_MATEMATICA_RAZAO_PROPORCAO_PARTES,
@@ -233,7 +235,7 @@ function AnalisePage() {
   const [conteudo, setConteudo] = useState("");
   const [materia, setMateria] = useState("Todas");
   const [assuntoPrompt, setAssuntoPrompt] = useState("");
-  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo">("mentor");
+  const [modeloPrompt, setModeloPrompt] = useState<"mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo" | "imagem-artigo-simples" | "imagem-artigo-incisos">("mentor");
   const [promptModelo, setPromptModelo] = useState(PROMPT_MENTOR);
   const [copiado, setCopiado] = useState(false);
   const [analise, setAnalise] = useState<PadraoAnalise | null>(null);
@@ -248,7 +250,7 @@ function AnalisePage() {
   // Dois modelos: o do mentor e o da aula aprofundada (padrão do dono,
   // 11/12/2026 — 2 questões de provas diferentes, mapa alternativa por
   // alternativa). Trocar o modelo recarrega o texto do prompt.
-  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo") {
+  function trocarModeloPrompt(modelo: "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo" | "imagem-artigo-simples" | "imagem-artigo-incisos") {
     setModeloPrompt(modelo);
     setPromptModelo(
       modelo === "aprofundada"
@@ -265,6 +267,10 @@ function AnalisePage() {
                   ? PROMPT_DIREITO_LINHA_POR_LINHA
                   : modelo === "leitura-resumida-capitulo"
                     ? PROMPT_LEITURA_RESUMIDA_CAPITULO
+                    : modelo === "imagem-artigo-simples"
+                      ? PROMPT_IMAGEM_ARTIGO_SIMPLES
+                      : modelo === "imagem-artigo-incisos"
+                        ? PROMPT_IMAGEM_ARTIGO_INCISOS
                     : PROMPT_MENTOR,
     );
   }
@@ -283,6 +289,10 @@ function AnalisePage() {
               ? "matematica-conceito-puro"
               : hash === "#prompt-leitura-resumida"
                 ? "leitura-resumida-capitulo"
+                : hash === "#prompt-imagem-artigo"
+                  ? "imagem-artigo-simples"
+                  : hash === "#prompt-imagem-artigo-incisos"
+                    ? "imagem-artigo-incisos"
                 : null;
     if (modelo) trocarModeloPrompt(modelo);
     if (hash.startsWith("#prompt")) {
@@ -402,7 +412,7 @@ function AnalisePage() {
             id="modelo-prompt-select"
             value={modeloPrompt}
             onChange={(e) =>
-              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo")
+              trocarModeloPrompt(e.target.value as "mentor" | "aprofundada" | "legislacao-interna" | "matematica-tecela" | "matematica-conceito-puro" | "matematica-razao-proporcao" | "direito-linha-por-linha" | "leitura-resumida-capitulo" | "imagem-artigo-simples" | "imagem-artigo-incisos")
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
@@ -426,6 +436,12 @@ function AnalisePage() {
             <option value="leitura-resumida-capitulo">
               Prompt — Leitura resumida de capítulo
             </option>
+            <option value="imagem-artigo-simples">
+              Prompt — Imagem do artigo para flash card (simples, caput)
+            </option>
+            <option value="imagem-artigo-incisos">
+              Prompt — Imagem do artigo com incisos e parágrafos
+            </option>
           </select>
         </div>
 
@@ -447,6 +463,12 @@ function AnalisePage() {
           </button>
           <button type="button" onClick={() => trocarModeloPrompt("leitura-resumida-capitulo")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
             Prompt — Leitura resumida de capítulo
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("imagem-artigo-simples")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt — Imagem do artigo (simples)
+          </button>
+          <button type="button" onClick={() => trocarModeloPrompt("imagem-artigo-incisos")} className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-bold">
+            Prompt — Imagem do artigo com incisos
           </button>
         </div>
 

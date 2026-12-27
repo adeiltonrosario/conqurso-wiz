@@ -266,3 +266,49 @@ export function opcoesAssunto(edital: EditalEstado, materia: string): string[] {
   }
   return saida;
 }
+
+/**
+ * Prompt de IMAGEM DO ARTIGO (modelo do senhor, 27/12/2026): infográfico
+ * do artigo para flash card. Linha por linha, acesso direto em
+ * Treinar → Padrões (#prompt-imagem-artigo). Só para copiar; nada é
+ * enviado a IA no aplicativo — zero créditos.
+ */
+export const PROMPT_IMAGEM_ARTIGO_SIMPLES = `Crie um infográfico cinematográfico educativo do artigo [NÚMERO] do [CÓDIGO/LEI] ("[NOME DO CRIME/TEMA]"), em 16:9, para flash card de estudo.
+
+Linha por linha:
+1. No centro, personagem vilão antropomórfico formado pelos números do artigo: descreva como cada número forma o corpo (ex.: o primeiro número forma a cabeça angular, olhos estreitos e ameaçadores, sobrancelhas franzidas, sorriso malicioso e boné virado para trás; o número do meio forma o tronco azul robusto com rebites; o último forma as pernas angulares verdes). Luvas escuras sem dedos, sobretudo escuro rasgado com ferramentas nos bolsos, postura de vilão tramando, olhando para quem vê, sorriso maligno.
+2. O personagem mostra e opera, na cena do crime, os objetos do núcleo do artigo, gesturando com uma mão e segurando o instrumento principal na outra.
+3. Estações numeradas ao redor, cada uma com rótulo legível em português e caixa de chamada branca com seta explicando a função ilícita:
+   1. "[ESTAÇÃO 1]": [objeto/cenário]. Rótulo: "[o que faz no crime]".
+   2. "[ESTAÇÃO 2]": [objeto/cenário]. Rótulo: "[o que faz no crime]".
+   3. "[ESTAÇÃO 3]": [objeto/cenário]. Rótulo: "[o que faz no crime]".
+   4. Na bancada da frente: ferramentas e materiais com rótulo "[MATERIAIS] (ART. [NÚMERO])".
+4. Cabeçalho no topo, letras claras e legíveis em português: "ARTIGO [NÚMERO] DO [CÓDIGO/LEI]", com subtítulo com o texto do artigo: "[TEXTO DO ARTIGO]".
+5. Caixa de aviso: "CRIME: [NOME DO CRIME]" e "Pena: [PENA DO ARTIGO]".
+6. Ambiente dramático da cena do crime: paredes de tijolos, desenhos/blueprints presos na parede, engrenagens, canos, luminárias industriais com luz amarela quente, pilhas de papel suspeito e ferramentas. Ilustração cinematográfica rica, texturas, clima noir, personagem expressivo.
+
+Para adaptar a outro artigo:
+- Número do personagem: substitua o número e descreva como os números formam o corpo (ex.: Art. 155 Furto, Art. 171 Estelionato, Art. 121 Homicídio).
+- Título e subtítulo: troque pelo artigo desejado e pela descrição da lei.
+- Máquinas/elementos ao redor: troque as estações numeradas pelos objetos, ferramentas, cenários ou esquemas do núcleo do crime (ex.: Art. 171, computadores de golpe, cartões falsificados, documentos falsos; Art. 155, ferramentas de arrombamento).`;
+
+/** Prompt de imagem COM incisos/parágrafos, separado do simples (ordem dele). */
+export const PROMPT_IMAGEM_ARTIGO_INCISOS = `Crie um infográfico cinematográfico educativo do artigo [NÚMERO] do [CÓDIGO/LEI] ("[NOME DO CRIME/TEMA]"), em 16:9, para flash card de estudo.
+
+Linha por linha:
+1. No centro, personagem vilão antropomórfico formado pelos números do artigo: descreva como cada número forma o corpo (ex.: o primeiro número forma a cabeça angular, olhos estreitos e ameaçadores, sobrancelhas franzidas, sorriso malicioso e boné virado para trás; o número do meio forma o tronco azul robusto com rebites; o último forma as pernas angulares verdes). Luvas escuras sem dedos, sobretudo escuro rasgado com ferramentas nos bolsos, postura de vilão tramando, olhando para quem vê, sorriso maligno.
+2. O personagem mostra e opera, na cena do crime, os objetos do núcleo do artigo, gesturando com uma mão e segurando o instrumento principal na outra.
+3. Detalhe o artigo inteiro, não só resuma o caput: caput, parágrafo único/parágrafos e incisos, cada um em estação/caixa própria, com rótulo legível em português e caixa de chamada branca com seta para a ação/máquina:
+   - "CAPUT - [conduta do caput]": [objeto/cenário do núcleo do crime].
+   - "PARÁGRAFO ÚNICO - [conduta do parágrafo]" (ou "§ 1º - ...", "§ 2º - ...", um por parágrafo): [objeto/cenário].
+   - "INCISO I - [descrição do inciso]": [objeto/cenário]; "INCISO II - [descrição]": [objeto/cenário]; e assim por diante, um por inciso, sem juntar dois incisos na mesma caixa.
+   Exemplo: art. 157, § 2º: INCISO I arma, INCISO II concurso de pessoas, INCISO III transporte de valores. Exemplo: art. 294, parágrafo único: possuir/guardar/fabricar/adquirir escrituras, papéis de crédito, selos, marcas ou sinal público falsificado para circulação — mesma pena.
+   Na bancada da frente: ferramentas e materiais com rótulo "[MATERIAIS] (ART. [NÚMERO])".
+4. Cabeçalho no topo, letras claras e legíveis em português: "ARTIGO [NÚMERO] DO [CÓDIGO/LEI]", com subtítulo com o texto do artigo: "[TEXTO DO ARTIGO]".
+5. Caixa de aviso: "CRIME: [NOME DO CRIME]" e "Pena: [PENA DO ARTIGO]".
+6. Ambiente dramático da cena do crime: paredes de tijolos, desenhos/blueprints presos na parede, engrenagens, canos, luminárias industriais com luz amarela quente, pilhas de papel suspeito e ferramentas. Ilustração cinematográfica rica, texturas, clima noir, personagem expressivo.
+
+Para adaptar a outro artigo:
+- Número do personagem: substitua o número e descreva como os números formam o corpo (ex.: Art. 155 Furto, Art. 171 Estelionato, Art. 121 Homicídio).
+- Título e subtítulo: troque pelo artigo desejado e pela descrição da lei.
+- Máquinas/elementos ao redor: troque as estações numeradas pelos objetos, ferramentas, cenários ou esquemas do núcleo do crime (ex.: Art. 171, computadores de golpe, cartões falsificados, documentos falsos; Art. 155, ferramentas de arrombamento).`;
