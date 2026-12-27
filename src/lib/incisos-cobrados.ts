@@ -186,19 +186,63 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     13: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I", "II", "IV"] },
     226: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I", "II"] },
     243: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["II"] },
+    // Top 7 de Direito Processual Penal TJ SP (27/12/2026, ordem do
+    // senhor: marcar todos os artigos e incisos, visíveis no filtro):
+    // 41 questões contadas, 39 com artigo identificado questão a
+    // questão (documento processual-penal-incisos-cobrados.md).
+    // Divergências corrigidas: 394, § 1º, I, 397, I e 254, II são
+    // variante — sem estrela; provados são § 1º, II, 397, IV e
+    // 254, I e IV.
+    252: {
+      incisos: ["I", "III"],
+      paragrafos: [],
+      evidencias: {
+        I: "Escrevente 2024-09-08 Q31, gab. D (Versão 1)",
+        III: "Escrevente reaplicação 2024-11-24 Q31, gab. E (Versão 4)",
+      },
+    },
     254: {
-      incisos: ["IV"],
+      incisos: ["I", "IV"],
       paragrafos: [],
       treinadosVariante: ["II"],
-      evidencias: { IV: "Escrevente 2025 Q21, gab. A" },
+      evidencias: {
+        I: "Escrevente reaplicação 2024-11-24 Q33, gab. D (Versão 4)",
+        IV: "Escrevente 2025 Q21, gab. A",
+      },
     },
+    265: { incisos: [], paragrafos: ["§ 3º"] },
+    362: { incisos: [], paragrafos: ["parágrafo único"] },
     394: {
       incisos: ["§ 1º, II"],
-      paragrafos: [],
+      paragrafos: ["§ 4º"],
       treinadosVariante: ["§ 1º, I"],
-      evidencias: { "§ 1º, II": "Escrevente reaplicação 2024 Q35, gab. E" },
+      evidencias: { "§ 1º, II": "Escrevente reaplicação 2024-11-24 Q35, gab. B (Versão 4)" },
     },
-    397: { incisos: [], paragrafos: [], treinadosVariante: ["I"] },
+    395: {
+      incisos: ["I"],
+      paragrafos: [],
+      evidencias: { I: "Escrevente 2021 Q33, gab. C (Versão 2)" },
+    },
+    397: {
+      incisos: ["IV"],
+      paragrafos: [],
+      treinadosVariante: ["I"],
+      evidencias: { IV: "Escrevente 2021 Q33, gab. C (Versão 2)" },
+    },
+    403: { incisos: [], paragrafos: ["§ 3º"] },
+    414: { incisos: [], paragrafos: ["parágrafo único"] },
+    421: { incisos: [], paragrafos: ["§ 1º"] },
+    448: { incisos: [], paragrafos: ["§ 2º"] },
+    581: {
+      incisos: ["VIII"],
+      paragrafos: [],
+      evidencias: { VIII: "Escrevente 2024-09-08 Q35, gab. C (Versão 1)" },
+    },
+    621: {
+      incisos: ["III"],
+      paragrafos: [],
+      evidencias: { III: "Escrevente 2021 Q34, gab. D (Versão 2)" },
+    },
   },
   "Lei nº 8.429/1992 (Improbidade Administrativa)": {
     9: {
@@ -260,6 +304,14 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
     9: { incisos: [], paragrafos: ["§ 3º"], materias: ["Direito Processual Civil"] },
     13: { incisos: [], paragrafos: ["§ 2º"], materias: ["Direito Processual Civil"] },
+    // Parte penal (JECrim), Top 7 Processual Penal 27/12/2026: nenhum
+    // inciso decide — só parágrafo cobrado, sem estrela dourada, e sem
+    // vazar para Processual Civil (matéria no cadastro).
+    60: { incisos: [], paragrafos: ["parágrafo único"], materias: ["Direito Processual Penal"] },
+    66: { incisos: [], paragrafos: ["parágrafo único"], materias: ["Direito Processual Penal"] },
+    74: { incisos: [], paragrafos: ["parágrafo único"], materias: ["Direito Processual Penal"] },
+    82: { incisos: [], paragrafos: ["§ 2º"], materias: ["Direito Processual Penal"] },
+    89: { incisos: [], paragrafos: ["§ 2º"], materias: ["Direito Processual Penal"] },
   },
   "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)": {
     // A citação antiga (Fase 1 Par 45 Q87) não se confirmou na Fase 1:

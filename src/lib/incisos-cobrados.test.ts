@@ -25,10 +25,10 @@ const PROC_CIVIL = "Direito Processual Civil";
 const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19 + Top 7 Processual Civil 27/12/2026: 37 incisos com estrela; variante e sem evidência separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 37, artigos: 27, leis: 8 });
+  it("seção 19 + Top 7 Processual Civil e Penal 27/12/2026: 44 incisos com estrela; variante e sem evidência separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 44, artigos: 32, leis: 8 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 37,
+      mantidosOriginal: 44,
       treinadosVariante: 14,
       semEvidenciaVunesp: 30,
       paragrafosSemEvidenciaVunesp: 2,
@@ -46,7 +46,7 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
     expect(porLei(CF)).toBe(11);
     expect(porLei(CP)).toBe(1);
     expect(porLei(CPC)).toBe(12);
-    expect(porLei(CPP)).toBe(2);
+    expect(porLei(CPP)).toBe(9);
     expect(porLei("Lei 7.210/1984")).toBe(0);
     expect(porLei("Lei 8.069/1990")).toBe(0);
     expect(porLei(IMPROBIDADE)).toBe(3);
@@ -105,9 +105,9 @@ describe("incisosCobradosDoArtigo — amostras", () => {
     expect(incisosCobradosDoArtigo(ESTATUTO_SP, 242)).toEqual(["II", "VII"]);
   });
 
-  it("CPP art. 252: incisos I–IV só em distrator — nenhum inciso cobrado", () => {
-    expect(incisosCobradosDoArtigo(CPP, 252)).toEqual([]);
-    expect(temIncisosCobrados(CPP, 252)).toBe(false);
+  it("CPP art. 252: I e III decidem na original (Top 7 Penal 27/12/2026)", () => {
+    expect(incisosCobradosDoArtigo(CPP, 252)).toEqual(["I", "III"]);
+    expect(temIncisosCobrados(CPP, 252)).toBe(true);
   });
 
   it("Lei 11.370/2009 é de outra banca: preservada, fora da tela VUNESP", () => {
@@ -209,7 +209,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(37);
+    expect(contarIncisosCobrados().incisos).toBe(44);
   });
 });
 
@@ -549,5 +549,40 @@ describe("Top 7 Processual Civil — todos marcados e visíveis no filtro (27/12
     for (const n of ["3","8","9","12","13","16","19"]) expect(jec.has(n), `9.099 art. ${n}`).toBe(true);
     const jefp = artigosCobradosDaMateriaNaLei(PROC_CIVIL, "Lei nº 12.153/2009").top7;
     for (const n of ["2","3","7","8","13","18"]) expect(jefp.has(n), `12.153 art. ${n}`).toBe(true);
+  });
+});
+
+describe("Top 7 Processual Penal — todos marcados e visíveis no filtro (27/12/2026)", () => {
+  it("incisos cobrados do CPP, divergências corrigidas, parágrafos da Lei 9.099 penal", () => {
+    expect(incisosCobradosDoArtigo(CPP, 252)).toEqual(["I", "III"]);
+    expect(incisosCobradosDoArtigo(CPP, 254)).toEqual(["I", "IV"]);
+    expect(incisosCobradosDoArtigo(CPP, 394)).toEqual(["§ 1º, II"]);
+    expect(incisosCobradosDoArtigo(CPP, 395)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo(CPP, 397)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(CPP, 581)).toEqual(["VIII"]);
+    expect(incisosCobradosDoArtigo(CPP, 621)).toEqual(["III"]);
+    // Divergências: variante sem estrela.
+    expect(incisosTreinadosVarianteDoArtigo(CPP, 394)).toEqual(["§ 1º, I"]);
+    expect(incisosTreinadosVarianteDoArtigo(CPP, 397)).toEqual(["I"]);
+    expect(incisosTreinadosVarianteDoArtigo(CPP, 254)).toEqual(["II"]);
+    // Parágrafos cobrados, marca separada do inciso dourado.
+    expect(paragrafosCobradosDoArtigo(CPP, 362)).toEqual(["parágrafo único"]);
+    expect(paragrafosCobradosDoArtigo(CPP, 403)).toEqual(["§ 3º"]);
+    expect(paragrafosCobradosDoArtigo(CPP, 414)).toEqual(["parágrafo único"]);
+    expect(paragrafosCobradosDoArtigo(CPP, 448)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(CPP, 265)).toEqual(["§ 3º"]);
+    // Lei 9.099 parte penal: parágrafo só em Processual Penal.
+    expect(paragrafosCobradosDoArtigo(JEC, 60, "VUNESP", PROC_PENAL)).toEqual(["parágrafo único"]);
+    expect(paragrafosCobradosDoArtigo(JEC, 89, "VUNESP", PROC_PENAL)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(JEC, 60, "VUNESP", PROC_CIVIL)).toEqual([]);
+    expect(incisosCobradosDoArtigo(JEC, 60, "VUNESP", PROC_PENAL)).toEqual([]);
+  });
+
+  it("filtro Ver só o Top 7 mostra todos os artigos identificados do CPP e da Lei 9.099", () => {
+    const cpp = artigosCobradosDaMateriaNaLei(PROC_PENAL, CPP).top7;
+    for (const n of ["252","253","254","255","263","265","266","274","351","358","362","367","368","394","395","396","397","403","414","421","447","448","452","581","600","621","630","654"])
+      expect(cpp.has(n), `CPP art. ${n}`).toBe(true);
+    const jecrim = artigosCobradosDaMateriaNaLei(PROC_PENAL, "Lei nº 9.099/1995").top7;
+    for (const n of ["60","66","74","82","89"]) expect(jecrim.has(n), `9.099 art. ${n}`).toBe(true);
   });
 });
