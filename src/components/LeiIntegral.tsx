@@ -38,6 +38,7 @@ import { EVENTO_SUMARIO_FILTROS, useModeloTela } from "@/lib/modelo-tela";
 import {
   artigosDoCapitulo,
   artigosDosAssuntos,
+  completarArtigosAusentes,
   fatiarPorPaginas,
   lerFaixa,
   lerVadeMecum,
@@ -66,6 +67,11 @@ import {
 } from "@/lib/edital";
 import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import {
+  leiSalvaCorrespondente,
+  leisDaMateriaEstudo,
+  opcoesSeletorLei,
+} from "@/lib/leis-estudo";
+import {
   COR_ESTRELA,
   artigosCobradosDaMateriaNaLei,
   itensDaMateria,
@@ -77,7 +83,7 @@ import {
 import {
   evidenciasIncisosDoArtigo,
   incisosCobradosDoArtigo,
-  incisosCobradosPorParagrafo,
+  marcacaoCobradosPorParagrafo,
   incisosTreinadosVarianteDoArtigo,
 } from "@/lib/incisos-cobrados";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
@@ -452,6 +458,10 @@ export function LeiIntegralPainel({
   const [fonte, setFonte] = useState<"link" | "pdf" | null>(null);
   /** Aviso curto quando o link falha e a leitura cai para o PDF salvo. */
   const [avisoLink, setAvisoLink] = useState<string | null>(null);
+  /** Lei do catálogo oficial escolhida no seletor (valor "catalogo:<url>"). */
+  const [selecaoCatalogo, setSelecaoCatalogo] = useState("");
+  /** Artigo ausente no texto salvo, completado pelo texto oficial. */
+  const [avisoCompleta, setAvisoCompleta] = useState<string | null>(null);
   const { ocultos } = useOcultos();
 
   /** Normas do Vade Mecum cobradas pelo edital/banca/cargo em estudo. */
@@ -511,6 +521,16 @@ export function LeiIntegralPainel({
     [pdfsPermitidos, daMateria],
   );
 
+  /** Seletor: leis da matéria primeiro (salva ou catálogo oficial), depois as demais salvas. */
+  const opcoesLei = useMemo(
+    () =>
+      opcoesSeletorLei(
+        materia,
+        pdfsOrdenados.map((p) => ({ nome: p.nome, chars: p.chars, daMateria: daMateria.has(p.nome) })),
+      ),
+    [materia, pdfsOrdenados, daMateria],
+  );
+
   // Nunca abre automaticamente uma lei de outro concurso: só a escolhida ou a desta matéria.
   const escolhidoValido = arquivo && pdfsPermitidos.some((p) => p.nome === arquivo) ? arquivo : "";
   const arquivoAtivo =
@@ -561,6 +581,8 @@ export function LeiIntegralPainel({
    */
   const lidoRef = useRef("");
   useEffect(() => {
+    // Lei do catálogo aberta não é sobrescrita pela salva da matéria.
+    if (selecaoCatalogo) return;
     const alvo = arquivoAtivo;
     if (!alvo) {
       lidoRef.current = "";
@@ -573,7 +595,7 @@ export function LeiIntegralPainel({
     lidoRef.current = alvo;
     mutPdf.mutate({ nome: alvo, item: itemAtivo });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arquivoAtivo]);
+  }, [arquivoAtivo, selecaoCatalogo]);
 
   /**
    * Abrir uma lei da lista lê primeiro o LINK dela; se o link não
@@ -586,6 +608,10 @@ export function LeiIntegralPainel({
   const leiAbertaId = leiAberta?.id ?? "";
   useEffect(() => {
     if (!leiAberta) return;
+    const opcao = opcoesLei.find(
+      (o) => o.tipo === "catalogo" && o.url && o.url === (leiAberta.url ?? ""),
+    );
+    setSelecaoCatalogo(opcao?.valor ?? "");
     let cancelado = false;
     setAvisoLink(null);
     void (async () => {
@@ -616,20 +642,22 @@ export function LeiIntegralPainel({
         if (!cancelado) setAvisoLink("O link não abriu — mostrando o PDF salvo.");
       }
       if (cancelado) return;
-      // Fallback: PDF/texto salvo — o anexo da lei, ou a lei salva da matéria.
+      // Fallback: só o PDF/texto salvo da MESMA lei. Cair na primeira
+      // lei salva da matéria mostrava a Lei 9.099 ao abrir o CPC
+      // (defeito 25/12/2026) — lei diferente nunca substitui a aberta.
       const nomePdf =
-        (leiAberta.anexo && pdfsPermitidos.some((p) => p.nome === leiAberta.anexo)
-          ? leiAberta.anexo
-          : "") ||
-        leisDaMinhaMateria.nomes[0] ||
-        "";
+        leiSalvaCorrespondente(leiAberta, pdfsPermitidos) ?? "";
       setFonte("pdf");
       if (!nomePdf) {
         setLeisPdf([]);
         setLeiPdfSel("");
-        toast.error("O link não abriu e esta lei não tem PDF salvo.");
+        setAvisoLink(
+          `O link de “${leiAberta.titulo}” não abriu e não há texto salvo desta lei. Nenhuma outra lei foi mostrada no lugar.`,
+        );
+        toast.error("O link não abriu e esta lei não tem texto salvo.");
         return;
       }
+      setSelecaoCatalogo("");
       // Marca como já lido para o efeito do arquivo não recarregar o mesmo PDF.
       lidoRef.current = nomePdf;
       setArquivo(nomePdf);
@@ -644,6 +672,43 @@ export function LeiIntegralPainel({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leiAbertaId]);
+
+  /** Abre lei do catálogo oficial pelo link; se falhar, nenhuma outra lei entra no lugar. */
+  const abrirLeiCatalogo = async (valor: string) => {
+    const opcao = opcoesLei.find((o) => o.valor === valor);
+    if (!opcao?.url) return;
+    setSelecaoCatalogo(valor);
+    setAvisoLink(null);
+    setAvisoCompleta(null);
+    try {
+      const r = await buscarLeiPorUrl({ data: { url: opcao.url } });
+      if (r.ok) {
+        const leis = lerVadeMecum(r.texto);
+        if (leis.some((l) => l.artigos.length > 0)) {
+          setLeisPdf(leis);
+          setLeiPdfSel(leis[0]?.nome ?? "");
+          setFonte("link");
+          const total = leis.reduce((soma, l) => soma + l.artigos.length, 0);
+          toast.success(`${total} artigo(s) lidos do texto oficial.`);
+          onCarregado?.({
+            materia,
+            capitulo,
+            base_legal: leis.map((l) => l.nome).join(" · "),
+            artigos: leis.flatMap((l) => l.artigos),
+          });
+          return;
+        }
+      }
+    } catch {
+      // erro honesto abaixo
+    }
+    setLeisPdf([]);
+    setLeiPdfSel("");
+    setAvisoLink(
+      `O texto oficial de “${opcao.titulo}” não abriu agora. Nenhuma outra lei foi mostrada no lugar — toque em “Abrir lei” para tentar de novo.`,
+    );
+    toast.error("O texto oficial não abriu agora.");
+  };
 
   const leiPdfAtiva = leisPdf.find((l) => l.nome === leiPdfSel) ?? leisPdf[0];
   const baseLegal = leiPdfAtiva?.nome ?? "";
@@ -716,6 +781,58 @@ export function LeiIntegralPainel({
         : artigosCobradosDaMateriaNaLei(materia, identidadeLei),
     [materia, identidadeLei, bancaAtiva],
   );
+
+  /**
+   * Artigo do Top 7 ausente no texto salvo: completa pelo texto
+   * oficial da MESMA lei, só na leitura (defeito 25/12/2026: Lei
+   * 9.099 salva sem o art. 3º, filtro com 6 de 7). O texto salvo e as
+   * anotações do usuário não são alterados; se o oficial não abrir, a
+   * lacuna continua nomeada na tela.
+   */
+  const completaTentadaRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!leiPdfAtiva || topsSumario.top7.size === 0) return;
+    const presentes = new Set(leiPdfAtiva.artigos.map(referenciaArtigo));
+    const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
+    if (!faltantes.length) return;
+    const numero = (t: string) => /(\d{1,3})\.(\d{3})\b/.exec(t)?.slice(1).join("") ?? "";
+    const catalogo = leisDaMateriaEstudo(materia).find(
+      (l) => l.url && numero(l.titulo) && numero(l.titulo) === numero(identidadeLei),
+    );
+    if (!catalogo?.url) return;
+    const chave = `${identidadeLei}|${materia}|${faltantes.join(",")}`;
+    if (completaTentadaRef.current.has(chave)) return;
+    completaTentadaRef.current.add(chave);
+    let cancelado = false;
+    void (async () => {
+      try {
+        const r = await buscarLeiPorUrl({ data: { url: catalogo.url! } });
+        if (cancelado || !r.ok) return;
+        const oficiais = lerVadeMecum(r.texto);
+        const oficial =
+          oficiais.find((l) => numero(l.nome) === numero(identidadeLei)) ??
+          oficiais.sort((a, b) => b.artigos.length - a.artigos.length)[0];
+        if (!oficial) return;
+        const { artigos, completados } = completarArtigosAusentes(
+          leiPdfAtiva.artigos,
+          oficial.artigos,
+        );
+        if (!completados.length) return;
+        setLeisPdf((atuais) =>
+          atuais.map((l) => (l.nome === leiPdfAtiva.nome ? { ...l, artigos } : l)),
+        );
+        setAvisoCompleta(
+          `Artigo(s) ${completados.map((n) => `art. ${n}`).join(", ")} não estava(m) no texto salvo e foi(ram) completado(s) pelo texto oficial da mesma lei, só para leitura — seu texto salvo não foi alterado.`,
+        );
+      } catch {
+        // lacuna segue nomeada pelo aviso do filtro
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leiPdfAtiva, topsSumario, materia, identidadeLei]);
 
   /** Trocar de matéria desliga o filtro Top 7: sem ele, uma matéria sem
       Top 7 contado ficaria com a lista vazia e o seletor escondido. */
@@ -909,7 +1026,7 @@ export function LeiIntegralPainel({
           </p>
         )}
 
-      {pdfsPermitidos.length === 0 ? (
+      {pdfsPermitidos.length === 0 && opcoesLei.length === 0 ? (
         carregado ? null : (
           <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
             {editalRestrito(edital) && pdfsLei.length > 0
@@ -920,19 +1037,30 @@ export function LeiIntegralPainel({
       ) : (
         <div className="space-y-2">
           <select
-            value={arquivoAtivo}
+            value={selecaoCatalogo || arquivoAtivo}
             onChange={(e) => {
               setAvisoLink(null);
-              setArquivo(e.target.value);
+              setAvisoCompleta(null);
+              if (e.target.value.startsWith("catalogo:")) {
+                void abrirLeiCatalogo(e.target.value);
+              } else {
+                setSelecaoCatalogo("");
+                setArquivo(e.target.value);
+              }
             }}
             aria-label="Lei salva (PDF ou texto colado)"
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
-            {!arquivoAtivo && <option value="">Escolha a lei deste concurso…</option>}
-            {pdfsOrdenados.map((p) => (
-              <option key={p.nome} value={p.nome}>
-                {p.nome} ({p.chars.toLocaleString("pt-BR")} caracteres)
-                {daMateria.has(p.nome) ? " · desta matéria" : ""}
+            {!arquivoAtivo && !selecaoCatalogo && (
+              <option value="">Escolha a lei deste concurso…</option>
+            )}
+            {opcoesLei.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.titulo}
+                {o.tipo === "salva" && o.chars !== undefined
+                  ? ` (${o.chars.toLocaleString("pt-BR")} caracteres)`
+                  : " · texto oficial"}
+                {o.daMateria ? " · desta matéria" : ""}
               </option>
             ))}
           </select>
@@ -940,10 +1068,11 @@ export function LeiIntegralPainel({
           <Button
             variant={leisPdf.length ? "outline" : "default"}
             className="w-full"
-            disabled={mutPdf.isPending || !arquivoAtivo}
+            disabled={mutPdf.isPending || (!arquivoAtivo && !selecaoCatalogo)}
             onClick={() => {
               setAvisoLink(null);
-              mutPdf.mutate({ nome: arquivoAtivo, item: "" });
+              if (selecaoCatalogo) void abrirLeiCatalogo(selecaoCatalogo);
+              else mutPdf.mutate({ nome: arquivoAtivo, item: "" });
             }}
           >
             {mutPdf.isPending ? (
@@ -1021,6 +1150,11 @@ export function LeiIntegralPainel({
                 className="rounded-lg bg-mark-yellow/20 p-2 text-xs text-muted-foreground"
               >
                 {avisoLink}
+              </p>
+            )}
+            {avisoCompleta && (
+              <p className="rounded-lg bg-secondary p-2 text-xs text-muted-foreground">
+                {avisoCompleta}
               </p>
             )}
             <div className="relative">
@@ -1190,7 +1324,7 @@ export function LeiIntegralPainel({
                             const nivel: NivelEstrela =
                               topsSumario.niveis.get(referenciaArtigo(a)) ?? 0;
                             // Estrela dourada: incisos cobrados deste artigo.
-                            const incisoDourado = incisosCobradosPorParagrafo(
+                            const incisoDourado = marcacaoCobradosPorParagrafo(
                               baseLegal,
                               numeroArtigo(a),
                               a.paragrafos ?? [],
@@ -1424,10 +1558,16 @@ export function LeiIntegralPainel({
                                               <span
                                                 className={pOculto ? "line-through opacity-60" : ""}
                                               >
-                                                {incisoDourado[j] && (
+                                                {incisoDourado[j] === "inciso" && (
                                                   <Star
                                                     className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
-                                                    aria-label="Inciso cobrado em prova"
+                                                    aria-label="Inciso cobrado em prova (estrela dourada)"
+                                                  />
+                                                )}
+                                                {incisoDourado[j] === "paragrafo" && (
+                                                  <Star
+                                                    className="mr-1 inline size-3.5 text-amber-500"
+                                                    aria-label="Parágrafo cobrado em prova (marca separada, não é inciso)"
                                                   />
                                                 )}
                                                 <TextoOcultavel

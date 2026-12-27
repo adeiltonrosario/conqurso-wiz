@@ -853,3 +853,53 @@ export function artigosDosAssuntos(
 
   return { artigos: encontrados, assuntosCasados: casados.size };
 }
+
+/**
+ * Completa artigo ausente no texto salvo com o mesmo artigo do texto
+ * oficial da MESMA lei (defeito 25/12/2026: a Lei 9.099 salva na conta
+ * não tinha o art. 3º — capítulo II e direto o art. 4º — e o filtro
+ * Top 7 mostrava 6 de 7). Só entra artigo que falta, na posição da
+ * ordem oficial; artigo salvo nunca é sobrescrito nem duplicado, e o
+ * dado salvo do usuário não é alterado — a completação é só de leitura.
+ */
+export function completarArtigosAusentes(
+  salvos: ArtigoIntegral[],
+  oficiais: ArtigoIntegral[],
+): { artigos: ArtigoIntegral[]; completados: string[] } {
+  const presentes = new Set(salvos.map(referenciaArtigo));
+  const faltantes = oficiais.filter((a) => {
+    const ref = referenciaArtigo(a);
+    return ref && !presentes.has(ref);
+  });
+  if (!faltantes.length) return { artigos: salvos, completados: [] };
+  const artigos = [...salvos];
+  const completados: string[] = [];
+  for (const oficial of faltantes) {
+    const ref = referenciaArtigo(oficial);
+    const posOficial = oficiais.indexOf(oficial);
+    // Depois do último antecessor oficial presente; senão, antes do
+    // primeiro sucessor oficial presente; senão, no fim.
+    let destino = artigos.length;
+    let achouAntecessor = false;
+    for (let i = posOficial - 1; i >= 0; i--) {
+      const idx = artigos.findIndex((a) => referenciaArtigo(a) === referenciaArtigo(oficiais[i]!));
+      if (idx >= 0) {
+        destino = idx + 1;
+        achouAntecessor = true;
+        break;
+      }
+    }
+    if (!achouAntecessor) {
+      for (let i = posOficial + 1; i < oficiais.length; i++) {
+        const idx = artigos.findIndex((a) => referenciaArtigo(a) === referenciaArtigo(oficiais[i]!));
+        if (idx >= 0) {
+          destino = idx;
+          break;
+        }
+      }
+    }
+    artigos.splice(destino, 0, oficial);
+    completados.push(ref);
+  }
+  return { artigos, completados };
+}

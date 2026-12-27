@@ -482,3 +482,35 @@ describe("Lei 9.099/1995 — classificação aprovada em 25/12/2026 (dentro da m
     expect(incisosCobradosDoArtigo("LEI Nº 9.099", 3, "VUNESP", PROC_CIVIL)).toEqual(["III", "IV"]);
   });
 });
+
+describe("marcacaoCobradosPorParagrafo — parágrafo cobrado separado do inciso dourado", () => {
+  it("Lei 9.099 Civil: art. 9º § 3º e art. 13 § 2º são parágrafo; art. 3º III/IV e art. 8º § 1º III são inciso", async () => {
+    const { marcacaoCobradosPorParagrafo } = await import("./incisos-cobrados");
+    const JEC = "Lei nº 9.099/1995 (JEC)";
+    const CIVIL = "Direito Processual Civil";
+    expect(
+      marcacaoCobradosPorParagrafo(JEC, 9, ["§ 3º O mandato poderá ser verbal."], "VUNESP", CIVIL),
+    ).toEqual(["paragrafo"]);
+    expect(
+      marcacaoCobradosPorParagrafo(JEC, 13, ["§ 2º A prática de atos poderá ser solicitada."], "VUNESP", CIVIL),
+    ).toEqual(["paragrafo"]);
+    expect(
+      marcacaoCobradosPorParagrafo(
+        JEC,
+        3,
+        ["III - a ação de despejo para uso próprio;", "IV - as ações possessórias."],
+        "VUNESP",
+        CIVIL,
+      ),
+    ).toEqual(["inciso", "inciso"]);
+    expect(
+      marcacaoCobradosPorParagrafo(
+        JEC,
+        8,
+        ["§ 1º Somente serão admitidas:", "III - as pessoas jurídicas qualificadas."],
+        "VUNESP",
+        CIVIL,
+      ),
+    ).toEqual(["paragrafo", "inciso"]);
+  });
+});

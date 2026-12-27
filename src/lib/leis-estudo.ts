@@ -306,3 +306,92 @@ export function leisProcessualCivilComCatalogo<T extends LeiSelecionavel>(
     }));
   return [...salvas, ...faltantes];
 }
+
+export type OpcaoSeletorLei = {
+  valor: string;
+  titulo: string;
+  tipo: "salva" | "catalogo";
+  url?: string;
+  chars?: number;
+  daMateria: boolean;
+};
+
+const numeroLeiTexto = (texto: string) => {
+  const m = /(\d{1,3})\.(\d{3})\b/.exec(texto) ?? /\bl(\d{4,5})\.htm/i.exec(texto);
+  return m ? `${m[1]}${m[2] ?? ""}`.replace(/^0+/, "") : "";
+};
+
+function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string) {
+  const nCat = numeroLeiTexto(tituloCatalogo);
+  const nSalva = numeroLeiTexto(nomeSalvo);
+  if (nCat && nSalva) return nCat === nSalva;
+  const a = norm(tituloCatalogo);
+  const b = norm(nomeSalvo);
+  return b.length > 4 && (a.includes(b) || b.includes(a));
+}
+
+/**
+ * Opções do seletor "Lei salva" da tela Leis: as leis da matéria vêm
+ * primeiro, na ordem do catálogo oficial, usando a versão salva quando
+ * ela existe e completando com o texto oficial a que falta (defeito
+ * 25/12/2026: em Processual Civil o seletor listava 9.099 e 12.153
+ * salvas, mas nenhum CPC). As demais leis salvas seguem depois, sem
+ * duplicar a que o catálogo já representou.
+ */
+export function opcoesSeletorLei(
+  materia: string,
+  salvas: { nome: string; chars?: number | undefined; daMateria?: boolean | undefined }[],
+): OpcaoSeletorLei[] {
+  const catalogo = leisDaMateriaEstudo(materia).filter((l) => l.url);
+  const usadas = new Set<string>();
+  const daMateria: OpcaoSeletorLei[] = catalogo.map((lei) => {
+    const salva = salvas.find((s) => !usadas.has(s.nome) && mesmaLeiSalva(lei.titulo, s.nome));
+    if (salva) {
+      usadas.add(salva.nome);
+      return {
+        valor: salva.nome,
+        titulo: salva.nome,
+        tipo: "salva" as const,
+        ...(salva.chars !== undefined ? { chars: salva.chars } : {}),
+        daMateria: true,
+      };
+    }
+    return {
+      valor: `catalogo:${lei.url}`,
+      titulo: lei.titulo,
+      tipo: "catalogo" as const,
+      url: lei.url ?? "",
+      daMateria: true,
+    };
+  });
+  const outras = salvas
+    .filter((s) => !usadas.has(s.nome))
+    .map((s) => ({
+      valor: s.nome,
+      titulo: s.nome,
+      tipo: "salva" as const,
+      ...(s.chars !== undefined ? { chars: s.chars } : {}),
+      daMateria: !!s.daMateria,
+    }));
+  return [...daMateria, ...outras];
+}
+
+/**
+ * Lei salva correspondente à lei aberta pelo link — só a MESMA lei
+ * (anexo, número ou título). Sem correspondência, null: o fallback do
+ * link nunca cai na primeira lei salva da matéria (defeito
+ * 25/12/2026: abrir o CPC mostrava a Lei 9.099 salva).
+ */
+export function leiSalvaCorrespondente(
+  lei: { titulo: string; url?: string | undefined; anexo?: string | undefined },
+  salvas: { nome: string }[],
+): string | null {
+  const anexo = (lei.anexo ?? "").trim();
+  if (anexo && salvas.some((s) => s.nome === anexo)) return anexo;
+  const numero = numeroLeiTexto(lei.titulo) || numeroLeiTexto(lei.url ?? "");
+  const achada = salvas.find((s) => {
+    if (numero && numeroLeiTexto(s.nome) === numero) return true;
+    return mesmaLeiSalva(lei.titulo, s.nome);
+  });
+  return achada?.nome ?? null;
+}

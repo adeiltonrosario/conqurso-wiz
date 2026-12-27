@@ -493,9 +493,35 @@ export function incisosCobradosPorParagrafo(
   banca = "VUNESP",
   materia?: string,
 ): boolean[] {
+  return marcacaoCobradosPorParagrafo(lei, numeroArtigo, paragrafos, banca, materia).map(
+    (m) => m !== null,
+  );
+}
+
+export type MarcacaoCobrado = "inciso" | "paragrafo" | null;
+
+/**
+ * Marcação tipada por parágrafo (seção 19 do PRD): inciso cobrado é
+ * estrela dourada; parágrafo cobrado é marca separada, nunca exibida
+ * como inciso (Lei 9.099: art. 9º, § 3º e art. 13, § 2º são
+ * parágrafos cobrados; art. 3º, III/IV e art. 8º, § 1º, III, incisos).
+ */
+export function marcacaoCobradosPorParagrafo(
+  lei: string,
+  numeroArtigo: number,
+  paragrafos: string[],
+  banca = "VUNESP",
+  materia?: string,
+): MarcacaoCobrado[] {
   const entrada = entradaDoArtigo(lei, numeroArtigo, banca, materia);
-  if (!entrada) return paragrafos.map(() => false);
-  return marcarParagrafosCobrados(entrada, paragrafos);
+  if (!entrada) return paragrafos.map(() => null);
+  return marcarParagrafosCobrados(entrada, paragrafos).map((marcado, i) => {
+    if (!marcado) return null;
+    // Linha do § é parágrafo cobrado; linha do inciso é inciso dourado.
+    return /^§\s*\d+|^Parágrafo\s+único/i.test(paragrafos[i]!.trim())
+      ? "paragrafo"
+      : "inciso";
+  });
 }
 
 /** Mesma marcação com entrada de outra contagem (ex.: FCC). */

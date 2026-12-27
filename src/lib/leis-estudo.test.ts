@@ -95,3 +95,46 @@ describe("leis para ler das outras bancas — mesmo esboço VUNESP", () => {
     expect(leisDaMateriaEstudo("Informática")).toEqual([]);
   });
 });
+
+describe("seletor de lei da matéria — catálogo completa e fallback não troca de lei", () => {
+  it("Processual Civil: seletor lista CPC, 9.099 e 12.153 mesmo com só duas salvas", async () => {
+    const { opcoesSeletorLei } = await import("./leis-estudo");
+    const salvas = [
+      { nome: "Lei n.º 9.099/95", chars: 1000 },
+      { nome: "Lei n.º 12.153/2009", chars: 800 },
+      { nome: "Código Penal", chars: 2000 },
+    ];
+    const opcoes = opcoesSeletorLei("Direito Processual Civil", salvas);
+    const titulos = opcoes.map((o) => o.titulo);
+    expect(titulos.some((t) => t.includes("13.105/2015"))).toBe(true);
+    expect(titulos.some((t) => t.includes("9.099"))).toBe(true);
+    expect(titulos.some((t) => t.includes("12.153"))).toBe(true);
+    const cpc = opcoes.find((o) => o.titulo.includes("13.105"))!;
+    expect(cpc.tipo).toBe("catalogo");
+    expect(cpc.url).toContain("planalto");
+    expect(cpc.daMateria).toBe(true);
+    // Salva não duplica com o catálogo.
+    expect(opcoes.filter((o) => o.titulo.includes("9.099"))).toHaveLength(1);
+    expect(opcoes.filter((o) => o.titulo.includes("12.153"))).toHaveLength(1);
+  });
+
+  it("fallback do link só cai na lei salva correspondente, nunca na primeira da matéria", async () => {
+    const { leiSalvaCorrespondente } = await import("./leis-estudo");
+    const salvas = [{ nome: "Lei n.º 9.099/95" }, { nome: "Lei n.º 12.153/2009" }];
+    expect(
+      leiSalvaCorrespondente(
+        { titulo: "Código de Processo Civil — Lei nº 13.105/2015", url: "https://x/l13105.htm" },
+        salvas,
+      ),
+    ).toBeNull();
+    expect(
+      leiSalvaCorrespondente({ titulo: "Lei nº 9.099/1995", url: "https://x/l9099.htm" }, salvas),
+    ).toBe("Lei n.º 9.099/95");
+    expect(
+      leiSalvaCorrespondente(
+        { titulo: "Lei nº 12.153/2009", anexo: "Lei n.º 12.153/2009" },
+        salvas,
+      ),
+    ).toBe("Lei n.º 12.153/2009");
+  });
+});

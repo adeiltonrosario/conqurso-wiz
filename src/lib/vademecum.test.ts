@@ -451,3 +451,56 @@ describe("CP salvo conferido — 306 longo, 308/310 sem título, 312 Peculato, d
     expect(arvore[0]!.capitulos[0]!.nome).not.toContain("Falsificação do selo");
   });
 });
+
+describe("completarArtigosAusentes — texto salvo que omite artigo do edital", () => {
+  it("Lei 9.099 salva sem o art. 3º: completa pelo oficial na ordem, sem duplicar nem trocar o salvo", async () => {
+    const { completarArtigosAusentes } = await import("./vademecum");
+    const salva = lerVadeMecum(
+      [
+        "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+        "CAPÍTULO I",
+        "Disposições Gerais",
+        "Art. 1º Os Juizados Especiais Cíveis e Criminais serão criados pela União e pelos Estados.",
+        "Art. 2º O processo orientar-se-á pelos critérios da oralidade e da celeridade.",
+        "CAPÍTULO II",
+        "DOS JUIZADOS ESPECIAIS CÍVEIS",
+        "Art. 4º É competente o Juizado do foro do domicílio do réu.",
+        "Art. 8º Não poderão ser partes o incapaz e o preso.",
+      ].join("\n"),
+    )[0]!;
+    const oficial = lerVadeMecum(
+      [
+        "LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995",
+        "Art. 2º O processo orientar-se-á pelos critérios da oralidade, simplicidade e celeridade.",
+        "Capítulo II",
+        "Dos Juizados Especiais Cíveis",
+        "Seção I",
+        "Da Competência",
+        "Art. 3º O Juizado Especial Cível tem competência para conciliação, processo e julgamento das causas cíveis de menor complexidade, assim consideradas:",
+        "I - as causas cujo valor não exceda a quarenta vezes o salário mínimo;",
+        "III - a ação de despejo para uso próprio;",
+        "IV - as ações possessórias sobre bens imóveis.",
+        "§ 1º Compete ao Juizado Especial promover a execução dos seus julgados.",
+        "Art. 4º É competente o Juizado do foro do domicílio do réu.",
+      ].join("\n"),
+    )[0]!;
+    const { artigos, completados } = completarArtigosAusentes(salva.artigos, oficial.artigos);
+    expect(completados).toEqual(["3"]);
+    expect(artigos.map((a) => a.referencia)).toEqual([
+      "Art. 1º",
+      "Art. 2º",
+      "Art. 3º",
+      "Art. 4º",
+      "Art. 8º",
+    ]);
+    // O salvo não é sobrescrito: art. 2º continua o texto salvo.
+    expect(artigos[1]!.texto).toBe(salva.artigos[1]!.texto);
+    const art3 = artigos[2]!;
+    expect(art3.texto).toContain("menor complexidade");
+    expect(art3.paragrafos!.some((p) => p.startsWith("III -"))).toBe(true);
+    expect(art3.paragrafos!.some((p) => p.startsWith("IV -"))).toBe(true);
+    expect(art3.paragrafos!.some((p) => p.startsWith("§ 1º"))).toBe(true);
+    // Completar de novo não duplica.
+    expect(completarArtigosAusentes(artigos, oficial.artigos).completados).toEqual([]);
+  });
+});
