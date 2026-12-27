@@ -2072,6 +2072,328 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Sociedade civil pode participar?",
   "resposta": "Art. 37, parágrafo único, VII, da Lei 13.146/2015: possibilidade de participação de organizações da sociedade civil.",
   "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-332-iv-cpc", "artigo": "Art. 332, IV, do CPC", "imagem": "/flashcards/artigo-332-iv-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 332, IV, do CPC",
+  "pergunta": "Improcedência liminar por súmula de TJ?",
+  "resposta": "Art. 332, IV, do CPC: improcedência liminar quando o pedido contrariar súmula de tribunal de justiça sobre direito local.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-325-paragrafo-unico-cpc", "artigo": "Art. 325, parágrafo único, do CPC", "imagem": "/flashcards/artigo-325-paragrafo-unico-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 325, parágrafo único, do CPC",
+  "pergunta": "Pedido alternativo: como se formula?",
+  "resposta": "Art. 325, parágrafo único, do CPC: é lícito formular mais de um pedido em ordem subsidiária, para que o juiz conheça do posterior, se não acolher o anterior.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-334-paragrafo-10-cpc", "artigo": "Art. 334, § 10, do CPC", "imagem": "/flashcards/artigo-334-paragrafo-10-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 334, § 10, do CPC",
+  "pergunta": "Representante na audiência de conciliação?",
+  "resposta": "Art. 334, § 10, do CPC: a parte pode constituir representante, por meio de procuração específica, com poderes para negociar e transigir.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-356-paragrafo-5-cpc", "artigo": "Art. 356, § 5º, do CPC", "imagem": "/flashcards/artigo-356-paragrafo-5-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 356, § 5º, do CPC",
+  "pergunta": "Julgamento antecipado parcial: qual recurso?",
+  "resposta": "Art. 356, § 5º, do CPC: a decisão de julgamento antecipado parcial do mérito é impugnável por agravo de instrumento.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-453-paragrafo-1-cpc", "artigo": "Art. 453, § 1º, do CPC", "imagem": "/flashcards/artigo-453-paragrafo-1-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 453, § 1º, do CPC",
+  "pergunta": "Testemunha por videoconferência?",
+  "resposta": "Art. 453, § 1º, do CPC: é facultada a inquirição de testemunhas por videoconferência ou outro recurso tecnológico de transmissão de sons e imagens em tempo real.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-529-paragrafo-3-cpc", "artigo": "Art. 529, § 3º, do CPC", "imagem": "/flashcards/artigo-529-paragrafo-3-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 529, § 3º, do CPC",
+  "pergunta": "Alimentos descontados em folha: limite?",
+  "resposta": "Art. 529, § 3º, do CPC: no cumprimento de sentença de alimentos, parcela vencida + mensal não pode ultrapassar 50% dos ganhos líquidos.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-998-paragrafo-unico-cpc", "artigo": "Art. 998, parágrafo único, do CPC", "imagem": "/flashcards/artigo-998-paragrafo-unico-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 998, parágrafo único, do CPC",
+  "pergunta": "Desistência impede repercussão geral?",
+  "resposta": "Art. 998, parágrafo único, do CPC: a desistência do recurso não impede a análise de questão cuja repercussão geral já tenha sido reconhecida.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-1026-paragrafo-2-cpc", "artigo": "Art. 1.026, § 2º, do CPC", "imagem": "/flashcards/artigo-1026-paragrafo-2-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 1.026, § 2º, do CPC",
+  "pergunta": "Embargos protelatórios: multa?",
+  "resposta": "Art. 1.026, § 2º, do CPC: embargos de declaração manifestamente protelatórios, multa não excedente a 2% sobre o valor atualizado da causa.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-997-paragrafo-2-iii-cpc", "artigo": "Art. 997, § 2º, III, do CPC", "imagem": "/flashcards/artigo-997-paragrafo-2-iii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 997, § 2º, III, do CPC",
+  "pergunta": "Recurso adesivo e desistência do principal?",
+  "resposta": "Art. 997, § 2º, III, do CPC: o recurso adesivo não será conhecido se houver desistência do recurso principal.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-1012-paragrafo-1-v-cpc", "artigo": "Art. 1.012, § 1º, V, do CPC", "imagem": "/flashcards/artigo-1012-paragrafo-1-v-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 1.012, § 1º, V, do CPC",
+  "pergunta": "Apelação contra confirmação de tutela?",
+  "resposta": "Art. 1.012, § 1º, V, do CPC: apelação sem efeito suspensivo contra sentença que confirma, concede ou revoga tutela provisória.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-1021-paragrafo-5-cpc", "artigo": "Art. 1.021, § 5º, do CPC", "imagem": "/flashcards/artigo-1021-paragrafo-5-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 1.021, § 5º, do CPC",
+  "pergunta": "Agravo interno improcedente: outro recurso?",
+  "resposta": "Art. 1.021, § 5º, do CPC: outro recurso fica condicionado ao depósito prévio da multa do agravo interno manifestamente inadmissível ou improcedente.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-215-i-cpc", "artigo": "Art. 215, I, do CPC", "imagem": "/flashcards/artigo-215-i-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 215, I, do CPC",
+  "pergunta": "Férias forenses: o que processa?",
+  "resposta": "Art. 215, I, do CPC: nas férias forenses e feriados processam-se os procedimentos de jurisdição voluntária.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-244-iv-cpc", "artigo": "Art. 244, IV, do CPC", "imagem": "/flashcards/artigo-244-iv-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 244, IV, do CPC",
+  "pergunta": "Citação de doente grave?",
+  "resposta": "Art. 244, IV, do CPC: não se fará a citação de doente, enquanto grave o seu estado.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-231-ix-cpc", "artigo": "Art. 231, IX, do CPC", "imagem": "/flashcards/artigo-231-ix-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 231, IX, do CPC",
+  "pergunta": "Citação eletrônica: quando começa o prazo?",
+  "resposta": "Art. 231, IX, do CPC: na citação eletrônica, o dia do começo do prazo é o quinto dia útil seguinte à confirmação.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-272-paragrafo-2-cpc", "artigo": "Art. 272, § 2º, do CPC", "imagem": "/flashcards/artigo-272-paragrafo-2-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 272, § 2º, do CPC",
+  "pergunta": "Publicação da intimação: o que deve conter?",
+  "resposta": "Art. 272, § 2º, do CPC: sob pena de nulidade, a publicação conterá os nomes das partes e de seus advogados.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-272-paragrafo-1-cpc", "artigo": "Art. 272, § 1º, do CPC", "imagem": "/flashcards/artigo-272-paragrafo-1-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 272, § 1º, do CPC",
+  "pergunta": "Intimação pelo Diário eletrônico?",
+  "resposta": "Art. 272, § 1º, do CPC: os advogados serão intimados pelo Diário de Justiça eletrônico.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-212-paragrafo-2-cpc", "artigo": "Art. 212, § 2º, do CPC", "imagem": "/flashcards/artigo-212-paragrafo-2-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 212, § 2º, do CPC",
+  "pergunta": "Penhora fora do horário sem autorização?",
+  "resposta": "Art. 212, § 2º, do CPC: independentemente de autorização judicial, as citações, intimações e penhoras podem realizar-se fora do horário e em dias sem expediente forense.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-235-paragrafo-3-cpc", "artigo": "Art. 235, § 3º, do CPC", "imagem": "/flashcards/artigo-235-paragrafo-3-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 235, § 3º, do CPC",
+  "pergunta": "Juiz inerte: autos para quem?",
+  "resposta": "Art. 235, § 3º, do CPC: reconhecido o excesso de prazo, os autos são remetidos ao substituto legal do juiz, com designação de outro juiz em 10 dias.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-304-paragrafo-1-cpc", "artigo": "Art. 304, § 1º, do CPC", "imagem": "/flashcards/artigo-304-paragrafo-1-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 304, § 1º, do CPC",
+  "pergunta": "Tutela estabilizada: processo?",
+  "resposta": "Art. 304, § 1º, do CPC: concedida a tutela antecipada antecedente e não interposto recurso, o processo será extinto.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-308-paragrafo-2-cpc", "artigo": "Art. 308, § 2º, do CPC", "imagem": "/flashcards/artigo-308-paragrafo-2-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 308, § 2º, do CPC",
+  "pergunta": "Tutela cautelar antecedente e pedido principal?",
+  "resposta": "Art. 308, § 2º, do CPC: a causa de pedir pode ser aditada no momento de formulação do pedido principal.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-300-paragrafo-1-cpc", "artigo": "Art. 300, § 1º, do CPC", "imagem": "/flashcards/artigo-300-paragrafo-1-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 300, § 1º, do CPC",
+  "pergunta": "Tutela de urgência exige caução?",
+  "resposta": "Art. 300, § 1º, do CPC: para concessão da tutela de urgência, o juiz pode exigir caução real ou fidejussória idônea.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-304-paragrafo-3-cpc", "artigo": "Art. 304, § 3º, do CPC", "imagem": "/flashcards/artigo-304-paragrafo-3-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 304, § 3º, do CPC",
+  "pergunta": "Tutela estabilizada conserva efeitos?",
+  "resposta": "Art. 304, § 3º, do CPC: a tutela antecipada estabilizada conservará seus efeitos enquanto não revista, reformada ou invalidada.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-311-iv-cpc", "artigo": "Art. 311, IV, do CPC", "imagem": "/flashcards/artigo-311-iv-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 311, IV, do CPC",
+  "pergunta": "Tutela da evidência com prova documental?",
+  "resposta": "Art. 311, IV, do CPC: tutela da evidência quando a inicial for instruída com prova documental suficiente e o réu não opuser prova capaz de gerar dúvida razoável.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-311-ii-cpc", "artigo": "Art. 311, II, do CPC", "imagem": "/flashcards/artigo-311-ii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 311, II, do CPC",
+  "pergunta": "Tutela da evidência por tese firmada?",
+  "resposta": "Art. 311, II, do CPC: tutela da evidência quando as alegações puderem ser comprovadas documentalmente e houver tese firmada em casos repetitivos ou súmula vinculante.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-152-iii-cpc", "artigo": "Art. 152, III, do CPC", "imagem": "/flashcards/artigo-152-iii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 152, III, do CPC",
+  "pergunta": "Escrivão comparece às audiências?",
+  "resposta": "Art. 152, III, do CPC: incumbe ao escrivão ou chefe de secretaria comparecer às audiências.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-148-ii-cpc", "artigo": "Art. 148, II, do CPC", "imagem": "/flashcards/artigo-148-ii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 148, II, do CPC",
+  "pergunta": "Impedimento/suspeição do chefe de secretaria?",
+  "resposta": "Art. 148, II, do CPC: aplicam-se os motivos de impedimento e suspeição ao chefe de secretaria.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-145-i-cpc", "artigo": "Art. 145, I, do CPC", "imagem": "/flashcards/artigo-145-i-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 145, I, do CPC",
+  "pergunta": "Juiz amigo íntimo: suspeito?",
+  "resposta": "Art. 145, I, do CPC: há suspeição do juiz amigo íntimo ou inimigo de qualquer das partes ou de seus advogados.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-144-iii-cpc", "artigo": "Art. 144, III, do CPC", "imagem": "/flashcards/artigo-144-iii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 144, III, do CPC",
+  "pergunta": "Primo do juiz é parte: impedido?",
+  "resposta": "Art. 144, III, do CPC: impedimento quando cônjuge, companheiro ou parente até o terceiro grau for parte; primo é quarto grau.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-155-ii-cpc", "artigo": "Art. 155, II, do CPC", "imagem": "/flashcards/artigo-155-ii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 155, II, do CPC",
+  "pergunta": "Chefe de secretaria responde por intimação errada?",
+  "resposta": "Art. 155, II, do CPC: o escrivão, chefe de secretaria e oficial de justiça respondem civil e regressivamente quando praticarem ato nulo com dolo ou culpa.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-154-iv-cpc", "artigo": "Art. 154, IV, do CPC", "imagem": "/flashcards/artigo-154-iv-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 154, IV, do CPC",
+  "pergunta": "Oficial de justiça pode avaliar?",
+  "resposta": "Art. 154, IV, do CPC: incumbe ao oficial de justiça efetuar avaliações.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-219-caput-cpc", "artigo": "Art. 219 do CPC", "imagem": "/flashcards/artigo-219-caput-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 219 do CPC",
+  "pergunta": "Prazos contam dias úteis?",
+  "resposta": "Art. 219 do CPC: na contagem de prazo em dias, computar-se-ão somente os dias úteis.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-255-caput-cpc", "artigo": "Art. 255 do CPC", "imagem": "/flashcards/artigo-255-caput-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 255 do CPC",
+  "pergunta": "Citação por edital: requisitos?",
+  "resposta": "Art. 255 do CPC: são requisitos da citação por edital a afirmação do autor ou certidão do oficial, publicação na rede mundial e prazo de 20 a 60 dias.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-1001-caput-cpc", "artigo": "Art. 1.001 do CPC", "imagem": "/flashcards/artigo-1001-caput-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 1.001 do CPC",
+  "pergunta": "Despacho admite recurso?",
+  "resposta": "Art. 1.001 do CPC: dos despachos não cabe recurso.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-3-iii-lei-9099", "artigo": "Art. 3º, III, da Lei 9.099/1995", "imagem": "/flashcards/artigo-3-iii-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 3º, III, da Lei 9.099/1995",
+  "pergunta": "Despejo para uso próprio no JECível?",
+  "resposta": "Art. 3º, III, da Lei 9.099/1995 (dentro de Direito Processual Civil): Juizado Especial Cível competente para ação de despejo para uso próprio.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-3-iv-lei-9099", "artigo": "Art. 3º, IV, da Lei 9.099/1995", "imagem": "/flashcards/artigo-3-iv-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 3º, IV, da Lei 9.099/1995",
+  "pergunta": "Possessórias no JECível até quanto?",
+  "resposta": "Art. 3º, IV, da Lei 9.099/1995 (dentro de Direito Processual Civil): ações possessórias sobre bens imóveis de valor não excedente a 40 salários mínimos.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-8-paragrafo-1-iii-lei-9099", "artigo": "Art. 8º, § 1º, III, da Lei 9.099/1995", "imagem": "/flashcards/artigo-8-paragrafo-1-iii-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 8º, § 1º, III, da Lei 9.099/1995",
+  "pergunta": "OSCIP pode propor ação no Juizado?",
+  "resposta": "Art. 8º, § 1º, III, da Lei 9.099/1995 (dentro de Direito Processual Civil): organizações da sociedade civil de interesse público podem propor ação perante o Juizado Especial.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-13-paragrafo-2-lei-9099", "artigo": "Art. 13, § 2º, da Lei 9.099/1995", "imagem": "/flashcards/artigo-13-paragrafo-2-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 13, § 2º, da Lei 9.099/1995",
+  "pergunta": "Atos noturnos ou em outra comarca?",
+  "resposta": "Art. 13, § 2º, da Lei 9.099/1995 (dentro de Direito Processual Civil): atos processuais podem realizar-se em horário noturno e em qualquer dia da semana; em outra comarca, por meio idôneo de comunicação.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-16-caput-lei-9099", "artigo": "Art. 16 da Lei 9.099/1995", "imagem": "/flashcards/artigo-16-caput-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 16 da Lei 9.099/1995",
+  "pergunta": "Sessão de conciliação em quantos dias?",
+  "resposta": "Art. 16 da Lei 9.099/1995 (dentro de Direito Processual Civil): registrado o pedido, a Secretaria designará sessão de conciliação em 15 dias.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-9-paragrafo-3-lei-9099", "artigo": "Art. 9º, § 3º, da Lei 9.099/1995", "imagem": "/flashcards/artigo-9-paragrafo-3-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 9º, § 3º, da Lei 9.099/1995",
+  "pergunta": "Mandato verbal ao advogado?",
+  "resposta": "Art. 9º, § 3º, da Lei 9.099/1995 (dentro de Direito Processual Civil): o mandato ao advogado pode ser verbal, salvo quanto aos poderes especiais.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-19-caput-lei-9099", "artigo": "Art. 19 da Lei 9.099/1995", "imagem": "/flashcards/artigo-19-caput-lei-9099.webp",
+  "alt": "Juiz no tribunal — Art. 19 da Lei 9.099/1995",
+  "pergunta": "Comunicação dos atos nos Juizados?",
+  "resposta": "Art. 19 da Lei 9.099/1995 (dentro de Direito Processual Civil): as intimações serão feitas na forma prevista para citação ou por qualquer outro meio idôneo.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-2-paragrafo-1-i-lei-12153", "artigo": "Art. 2º, § 1º, I, da Lei 12.153/2009", "imagem": "/flashcards/artigo-2-paragrafo-1-i-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 2º, § 1º, I, da Lei 12.153/2009",
+  "pergunta": "Demarcação no Juizado da Fazenda?",
+  "resposta": "Art. 2º, § 1º, I, da Lei 12.153/2009 (dentro de Direito Processual Civil): não se incluem na competência do Juizado Especial da Fazenda Pública as ações de demarcação.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-3-caput-lei-12153", "artigo": "Art. 3º da Lei 12.153/2009", "imagem": "/flashcards/artigo-3-caput-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 3º da Lei 12.153/2009",
+  "pergunta": "Cautelares de ofício no JEFP?",
+  "resposta": "Art. 3º da Lei 12.153/2009 (dentro de Direito Processual Civil): o juiz pode, de ofício, deferir providências cautelares e antecipatórias.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-7-caput-lei-12153", "artigo": "Art. 7º da Lei 12.153/2009", "imagem": "/flashcards/artigo-7-caput-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 7º da Lei 12.153/2009",
+  "pergunta": "Prazo em dobro para a Fazenda?",
+  "resposta": "Art. 7º da Lei 12.153/2009 (dentro de Direito Processual Civil): não haverá prazo diferenciado para a prática de qualquer ato processual pelas pessoas jurídicas de direito público.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-8-caput-lei-12153", "artigo": "Art. 8º da Lei 12.153/2009", "imagem": "/flashcards/artigo-8-caput-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 8º da Lei 12.153/2009",
+  "pergunta": "Representantes podem transigir?",
+  "resposta": "Art. 8º da Lei 12.153/2009 (dentro de Direito Processual Civil): os representantes judiciais das pessoas jurídicas de direito público podem conciliar, transigir ou desistir.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-18-paragrafo-1-lei-12153", "artigo": "Art. 18, § 1º, da Lei 12.153/2009", "imagem": "/flashcards/artigo-18-paragrafo-1-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 18, § 1º, da Lei 12.153/2009",
+  "pergunta": "Uniformização entre Turmas do mesmo Estado?",
+  "resposta": "Art. 18, § 1º, da Lei 12.153/2009 (dentro de Direito Processual Civil): divergência entre Turmas do mesmo Estado, reunião conjunta das Turmas em conflito.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-13-paragrafo-6-lei-12153", "artigo": "Art. 13, § 6º, da Lei 12.153/2009", "imagem": "/flashcards/artigo-13-paragrafo-6-lei-12153.webp",
+  "alt": "Juiz no tribunal — Art. 13, § 6º, da Lei 12.153/2009",
+  "pergunta": "Saque de pequeno valor sem alvará?",
+  "resposta": "Art. 13, § 6º, da Lei 12.153/2009 (dentro de Direito Processual Civil): o levantamento pode ser feito pessoalmente pelo beneficiário, independentemente de alvará.",
+  "materia": "Direito Processual Civil"
  }
 ];
 CARDS_ARTIGOS.push(...CARDS_TOP7);
