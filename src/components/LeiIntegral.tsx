@@ -371,7 +371,7 @@ function Sumario({
                                               aria-hidden
                                             />
                                           ) : null}
-                                          {incisosCobradosDoArtigo(lei, numeroArtigo(artigo), "VUNESP", materia).length > 0 ? (
+                                          {incisosCobradosDoArtigo(lei, referenciaArtigo(artigo), "VUNESP", materia).length > 0 ? (
                                             <Star
                                               className="size-3 fill-amber-400 text-amber-400"
                                               fill="currentColor"
@@ -1394,26 +1394,26 @@ export function LeiIntegralPainel({
                             // Estrela dourada: incisos cobrados deste artigo.
                             const incisoDourado = marcacaoCobradosPorParagrafo(
                               baseLegal,
-                              numeroArtigo(a),
+                              referenciaArtigo(a),
                               a.paragrafos ?? [],
                               bancaAtiva || "VUNESP",
                               materia,
                             );
                             const incisosVariante = incisosTreinadosVarianteDoArtigo(
                               baseLegal,
-                              numeroArtigo(a),
+                              referenciaArtigo(a),
                               bancaAtiva || "VUNESP",
                               materia,
                             );
                             const marcadosSenhor = incisosMarcadosPeloSenhorDoArtigo(
                               baseLegal,
-                              numeroArtigo(a),
+                              referenciaArtigo(a),
                               bancaAtiva || "VUNESP",
                               materia,
                             );
                             const evidenciasInciso = evidenciasIncisosDoArtigo(
                               baseLegal,
-                              numeroArtigo(a),
+                              referenciaArtigo(a),
                               bancaAtiva || "VUNESP",
                               materia,
                             );

@@ -258,7 +258,7 @@ export function montarCapituloResumidoVunesp(entrada: {
     const incisos = [
       ...new Set(
         exatos.flatMap((n) =>
-          incisosCobradosDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca, item.materia).map(
+          incisosCobradosDoArtigo(item.lei, n, banca, item.materia).map(
             (inciso) => `art. ${n}, ${inciso}`,
           ),
         ),
@@ -267,7 +267,7 @@ export function montarCapituloResumidoVunesp(entrada: {
     const variante = [
       ...new Set(
         exatos.flatMap((n) =>
-          incisosTreinadosVarianteDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca, item.materia).map(
+          incisosTreinadosVarianteDoArtigo(item.lei, n, banca, item.materia).map(
             (inciso) => `art. ${n}, ${inciso}`,
           ),
         ),
@@ -276,7 +276,7 @@ export function montarCapituloResumidoVunesp(entrada: {
     const evidencias = [
       ...new Set(
         exatos.flatMap((n) =>
-          evidenciasIncisosDoArtigo(item.lei, Number(n.replace(/-.*$/, "")), banca, item.materia).map(
+          evidenciasIncisosDoArtigo(item.lei, n, banca, item.materia).map(
             (e) => `${e.rotulo}: ${e.evidencia}`,
           ),
         ),

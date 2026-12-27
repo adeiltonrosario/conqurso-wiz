@@ -205,9 +205,25 @@ describe("leitura resumida — só o que foi cobrado (Escrevente TJ-SP)", () => 
     expect(item("Noções de Informática", "Correio eletrônico (envio, anexos, Cc/Cco, spam)").questoes).toBe(11);
     expect(item("Noções de Informática", "MS Teams (chats, reuniões e equipes)").questoes).toBe(10);
     expect(item("Noções de Informática", "OneDrive (armazenamento e compartilhamento)").questoes).toBe(3);
-    // Atualidades: política 10+1=11, internacional 10+1=11.
-    expect(item("Atualidades", "Política nacional e Judiciário").questoes).toBe(11);
-    expect(item("Atualidades", "Internacional").questoes).toBe(11);
+    // Atualidades (recontagem questão por questão 27/12/2026 nos 28
+    // contados): Internacional 13, Política 9, Saúde 3, Ciência 3 —
+    // soma fecha os 28 e o empate 11 × 11 não existia.
+    expect(item("Atualidades", "Internacional").questoes).toBe(13);
+    expect(item("Atualidades", "Internacional").provas).toBe(7);
+    expect(item("Atualidades", "Política nacional e Judiciário").questoes).toBe(9);
+    expect(item("Atualidades", "Política nacional e Judiciário").provas).toBe(6);
+    expect(item("Atualidades", "Saúde").questoes).toBe(3);
+    expect(item("Atualidades", "Ciência e tecnologia").questoes).toBe(3);
+    expect(item("Atualidades", "Ciência e tecnologia").provas).toBe(2);
+    expect(itensDaMateria("Atualidades").map((i) => i.artigo)).toEqual([
+      "Internacional",
+      "Política nacional e Judiciário",
+      "Saúde",
+      "Ciência e tecnologia",
+    ]);
+    expect(
+      itensDaMateria("Atualidades").reduce((soma, i) => soma + (i.questoes ?? 0), 0),
+    ).toBe(28);
     // Direito Penal (correção 05/12/2026, contagem questão por questão):
     // fé pública 10q/6p, funcionário 5q/5p, 311-A 5q/5p, 307/308 5q/5p,
     // 339–347 6q/6p, 328–337 3q/3p. Improbidade 9º/11 3→7 (entram 2023 Q52,
@@ -1055,6 +1071,11 @@ describe("ampliação do acervo e recontagem (27/12/2026) — Escrevente 2017 + 
     expect(qp("Legislação Interna", "Sistema Informatizado")).toEqual([11, 6]);
     expect(qp("Legislação Interna", "Correições")).toEqual([5, 5]);
     expect(qp("Legislação Interna", "Escrituração")).toEqual([5, 4]);
+    // Atualidades (recontagem 27/12/2026): 13/9/3/3 nos 28 contados.
+    expect(qp("Atualidades", "Internacional")).toEqual([13, 7]);
+    expect(qp("Atualidades", "Política nacional")).toEqual([9, 6]);
+    expect(qp("Atualidades", "Saúde")).toEqual([3, 2]);
+    expect(qp("Atualidades", "Ciência e tecnologia")).toEqual([3, 2]);
   });
 
   it("filtro Top 7 mostra todos os artigos identificados novos, lei por lei", () => {
@@ -1086,5 +1107,64 @@ describe("ampliação do acervo e recontagem (27/12/2026) — Escrevente 2017 + 
       "Escrevente 2017 Q41 (art. 311, II",
     );
     expect(item("Direito Processual Civil", "Tutela provisória").exemplo).not.toContain("2017 Q41, gab");
+  });
+});
+
+describe("filtro Top 7 — Administrativo e Legislação Interna completos (27/12/2026)", () => {
+  const ordenados = (conjunto: Set<string>) =>
+    [...conjunto].sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+
+  it("Lei 8.429/1992: filtro mostra todos os artigos identificados do Top 7", () => {
+    const { top7, cobrados } = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "LEI Nº 8.429, DE 2 DE JUNHO DE 1992",
+    );
+    expect(ordenados(top7)).toEqual(["1", "2", "7", "8", "9", "11", "12", "13", "15", "16", "17"]);
+    // Fora do Top 7, cobrados sem estrela de Top 7: art. 10 e art. 23.
+    expect(cobrados.has("10")).toBe(true);
+    expect(cobrados.has("23")).toBe(true);
+    expect(top7.has("10")).toBe(false);
+    expect(top7.has("23")).toBe(false);
+  });
+
+  it("Lei 10.261/1968: filtro mostra todos os artigos identificados do Top 7", () => {
+    const { top7, cobrados } = artigosCobradosDaMateriaNaLei(
+      "Direito Administrativo",
+      "LEI Nº 10.261, DE 28 DE OUTUBRO DE 1968",
+    );
+    expect(ordenados(top7)).toEqual([
+      "30", "31", "57", "60", "75", "245", "248", "256", "257", "259", "261",
+      "266", "267-B", "282", "283", "287", "311", "314", "321",
+    ]);
+    // Art. 3º cobrado fora do Top 7; art. 267 puro não herda o 267-B.
+    expect(cobrados.has("3")).toBe(true);
+    expect(top7.has("3")).toBe(false);
+    expect(top7.has("267")).toBe(false);
+  });
+
+  it("Normas da Corregedoria: filtro mostra todos os 29 artigos identificados", () => {
+    const { top7, cobrados } = artigosCobradosDaMateriaNaLei(
+      "Legislação Interna",
+      "Normas da Corregedoria Geral da Justiça",
+    );
+    expect(ordenados(top7)).toEqual([
+      "6", "8", "9", "13", "15", "49", "53", "54", "55", "82", "84", "85", "91",
+      "92", "97", "108", "164", "167", "310", "315", "420", "1193", "1197-B",
+      "1220", "1221", "1224", "1225", "1237", "1238",
+    ]);
+    expect(top7.size).toBe(29);
+    // Art. 182 ficou fora da contagem; 1197 puro não herda o 1197-B.
+    expect(cobrados.has("182")).toBe(false);
+    expect(top7.has("1197")).toBe(false);
+  });
+
+  it("Legislação Interna sem artigo exato: lacuna nomeada, filtro vazio sem inventar", () => {
+    for (const lei of ["Resolução TJSP nº 850/2021", "Lei Complementar nº 1.111/2010", "Regimento Interno do TJSP"]) {
+      const { top7, cobrados } = artigosCobradosDaMateriaNaLei("Legislação Interna", lei);
+      expect(top7.size, lei).toBe(0);
+      expect(cobrados.size, lei).toBe(0);
+    }
+    const res963 = artigosCobradosDaMateriaNaLei("Legislação Interna", "Resolução TJSP nº 963/2025");
+    expect(ordenados(res963.top7)).toEqual(["11"]);
   });
 });

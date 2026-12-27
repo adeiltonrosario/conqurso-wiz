@@ -1031,9 +1031,9 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     lei: "Edital 2027, Anexo VIII — Bloco III, item 1",
     artigo: "Política nacional e Judiciário",
     resumo: "Política e Judiciário: a resposta está no próprio texto da questão — a alternativa errada troca um detalhe (lugar, data, número, órgão).",
-    provas: 4,
-    questoes: 11,
-    exemplo: "2018 Q65 (posse da ministra Cristiane Brasil suspensa pelo STF), Q68 (ação civil pública contra o bloco 'Porão do DOPS') e Q69 (massacre no Ceará, PMs no RN); 2023 Q67 (ataques no RN) e Q68 (protesto contra o Novo Ensino Médio); 2024-09-08 Q67 (lei da 'saidinha', Lei 14.843/2024); reaplicação Q66, gabarito B (Tema 1072 do STF, licença da mãe não gestante); 2025 Q48, gabarito E (IR — isenção até R$ 5 mil/mês). Assistente 2024 Q54 — não identificado (só rótulo). Faltam 2 questões para fechar as 11 do app.",
+    provas: 6,
+    questoes: 9,
+    exemplo: "2018 Q65, gab. E (posse da ministra Cristiane Brasil suspensa; recurso ao STF questionou a competência do STJ), Q68, gab. E (ação civil pública contra o bloco 'Porão do DOPS' — impedir apologia à tortura) e Q69, gab. A (massacre em casa de forró no Ceará e fim da paralisação de PMs no RN); 2023 Q67, gab. E (ataques criminosos em cidades do RN) e Q68, gab. B (protesto contra o Novo Ensino Médio); 2024-09-08 Q67, gab. D (lei da 'saidinha', Lei 14.843/2024); reaplicação Q66, gab. B (Tema 1072 do STF, licença da mãe não gestante); 2025 Q48, gab. E (IR — isenção até R$ 5 mil/mês); Psicólogo 2024 Q54, gab. D (reforma tributária aprovada no Senado — cashback de impostos). Recontagem questão por questão 27/12/2026 nos 28 contados: 9 em 6 provas — a Assistente 2024 Q54 é Internacional (Conselho de Segurança da ONU), não Política; o empate 11 × 11 não existia.",
   },
   {
     materia: "Atualidades",
@@ -1041,9 +1041,9 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     lei: "Edital 2027, Anexo VIII — Bloco III, item 1",
     artigo: "Internacional",
     resumo: "Fatos internacionais: leia o enunciado com atenção — 'segundo a OMS/Anvisa/STF' cobra a tese do órgão, não a manchete.",
-    provas: 4,
-    questoes: 11,
-    exemplo: "2018 Q67 (Banco Mundial — Doing Business no Chile) e Q70 (Turquia × curdos na Síria); 2021 Q65 (papa Francisco no Iraque); 2023 Q65 (greve dos garis em Paris — reforma da Previdência de Macron) e Q66 (quebra do Silicon Valley Bank); 2024-09-08 Q65 (condenação de Trump), Q66 (Zelensky e Lei Marcial) e Q68 (GNL da Petrobras para a Argentina); 2025 Q47, gab. D (Israel × Irã, 12/06/2025) e Q49, gab. A (BRICS e o yuan); Oficial 2024 Q80, gab. A (acordo UE–Mercosul: Alemanha e Espanha). A 2021 Q66 (Cúpula do Clima) está contada em Ciência e tecnologia.",
+    provas: 7,
+    questoes: 13,
+    exemplo: "2018 Q67, gab. B (Banco Mundial — Doing Business no Chile, manipulação política de dados) e Q70, gab. B (Turquia × milícias curdas na Síria); 2021 Q65, gab. A (papa Francisco em Mossul — viagem ao Iraque) e Q67, gab. C (quadro de Picasso recuperado na Grécia — cultura internacional, contado aqui); 2023 Q65, gab. E (greve dos garis em Paris — reforma da Previdência de Macron, 62 → 64 anos) e Q66, gab. D (quebra do Silicon Valley Bank); 2024-09-08 Q65, gab. A (condenação de Trump por fraude contábil), Q66, gab. A (Zelensky segue no cargo — Ucrânia sob Lei Marcial) e Q68, gab. B (Petrobras vende GNL para a Argentina); 2025 Q47, gab. D (Israel × Irã, 12/06/2025) e Q49, gab. A (BRICS e o dólar — China quer o yuan); Oficial 2024 Q80, gab. A (acordo UE–Mercosul: Alemanha e Espanha a favor); Assistente 2024 Q54, gab. E (fim da presidência rotativa do Brasil no Conselho de Segurança da ONU — substituído pela China). Recontagem questão por questão 27/12/2026 nos 28 contados: 13 em 7 provas — Internacional lidera, sem empate com Política. A 2021 Q66 (Cúpula do Clima) está contada em Ciência e tecnologia.",
   },
   {
     materia: "Atualidades",
@@ -1061,9 +1061,9 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     lei: "Edital 2027, Anexo VIII — Bloco III, item 1",
     artigo: "Ciência e tecnologia",
     resumo: "Ciência e tecnologia: o fato novo do ano (satélite, descoberta, lançamento) com o dado exato.",
-    provas: 1,
-    questoes: 2,
-    exemplo: "2021 Q66, gab. B (Cúpula do Clima — neutralidade até 2050) e Q68, gab. E (satélite Amazônia 1 — monitorar a agricultura). Ressalva: a Q66 é classificada aqui como Ciência (meio ambiente/clima) para fechar os 2 em 1 prova do app; pode ser contada como Internacional — nesse caso Ciência seria Q68 + reaplicação Q65 (terremoto).",
+    provas: 2,
+    questoes: 3,
+    exemplo: "2021 Q66, gab. B (Cúpula do Clima — Brasil, neutralidade até 2050) e Q68, gab. E (satélite Amazônia 1 — monitorar a agricultura); reaplicação Q65, gab. A (terremoto de 6,6 Richter, o maior já registrado no Brasil — ocorreu na Amazônia). Recontagem questão por questão 27/12/2026 nos 28 contados: 3 em 2 provas — clima, satélite e terremoto são Ciência, não é ou/ou.",
   },
 ];
 

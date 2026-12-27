@@ -212,6 +212,16 @@ describe("macros diretos — o que estudar primeiro", () => {
     expect(macro("contas-matematica").provas).toBe(9);
     expect(macro("noticiario").questoes).toBe(22);
     expect(macro("noticiario").provas).toBe(9);
+    // Recontagem 27/12/2026: 22 = Internacional 13 + Política 9 (sem empate).
+    expect(macro("noticiario").itens).toEqual([
+      "Internacional — 13 questões",
+      "Política nacional e Judiciário — 9 questões",
+    ]);
+    expect(macro("noticiario").pesoTexto).toBe("22 das 28 questões de Atualidades em 9 provas");
+    expect(relevanciaTopicoContada("Atualidades", "Internacional")).toBe(46.4);
+    expect(relevanciaTopicoContada("Atualidades", "Política nacional")).toBe(32.1);
+    expect(relevanciaTopicoContada("Atualidades", "Saúde")).toBe(10.7);
+    expect(relevanciaTopicoContada("Atualidades", "Ciência e tecnologia")).toBe(10.7);
     expect(macro("normas-corregedoria").provas).toBe(6);
     expect(macro("improbidade").provas).toBe(6);
     expect(macro("improbidade").questoesPorProvaMin).toBe(2);

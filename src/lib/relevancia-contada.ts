@@ -321,13 +321,15 @@ const REGRAS_TOPICOS: RegraPesoTopico[] = [
   { materia: "Raciocínio Lógico", chaves: ["diagrama"], questoes: 10, totalMateria: 80, fonte: "LEITURA_RESUMIDA: Diagramas lógicos e conjuntos, 10 em 7 provas (9 + Oficial Q90)" },
   { materia: "Raciocínio Lógico", chaves: ["conjunto"], questoes: 10, totalMateria: 80, fonte: "LEITURA_RESUMIDA: Diagramas lógicos e conjuntos, 10 em 7 provas" },
   { materia: "Raciocínio Lógico", chaves: ["orientacao", "espacial"], questoes: 2, totalMateria: 80, fonte: "LEITURA_RESUMIDA: Orientação Espacial e Temporal, 2 em 2 provas (Assistente Q62, Psicólogo Q61)" },
-  /* Atualidades — total 28 */
-  { materia: "Atualidades", chaves: ["politica"], questoes: 11, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Política nacional e Judiciário, 11 em 4 provas (10 + Assistente Q54)" },
-  { materia: "Atualidades", chaves: ["judiciario"], questoes: 11, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Política nacional e Judiciário, 11 em 4 provas" },
-  { materia: "Atualidades", chaves: ["internacional"], questoes: 11, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Internacional, 11 em 4 provas (10 + Oficial Q80)" },
-  { materia: "Atualidades", chaves: ["saude"], questoes: 3, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Saúde, 3 em 5 PDFs (0 em 2025)" },
-  { materia: "Atualidades", chaves: ["ciencia"], questoes: 2, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Ciência e tecnologia, 2 em 5 PDFs (0 em 2025)" },
-  { materia: "Atualidades", chaves: ["tecnologia"], questoes: 2, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Ciência e tecnologia, 2 em 5 PDFs (0 em 2025)" },
+  /* Atualidades — total 28 (recontagem questão por questão
+     27/12/2026: Internacional 13, Política 9, Saúde 3, Ciência 3 —
+     o empate 11 × 11 não existia; soma fecha os 28) */
+  { materia: "Atualidades", chaves: ["politica"], questoes: 9, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Política nacional e Judiciário, 9 em 6 provas (recontagem 27/12/2026; Assistente Q54 é Internacional)" },
+  { materia: "Atualidades", chaves: ["judiciario"], questoes: 9, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Política nacional e Judiciário, 9 em 6 provas (recontagem 27/12/2026)" },
+  { materia: "Atualidades", chaves: ["internacional"], questoes: 13, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Internacional, 13 em 7 provas (recontagem 27/12/2026; entram 2021 Q67 e Assistente Q54)" },
+  { materia: "Atualidades", chaves: ["saude"], questoes: 3, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Saúde, 3 em 2 provas (0 em 2025)" },
+  { materia: "Atualidades", chaves: ["ciencia"], questoes: 3, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Ciência e tecnologia, 3 em 2 provas (recontagem 27/12/2026; entra reaplicação Q65, terremoto)" },
+  { materia: "Atualidades", chaves: ["tecnologia"], questoes: 3, totalMateria: 28, fonte: "LEITURA_RESUMIDA: Ciência e tecnologia, 3 em 2 provas (recontagem 27/12/2026)" },
 ];
 
 /** Peso contado de um tópico dentro da matéria, ou undefined (sem contagem). */
@@ -553,8 +555,8 @@ export const MACROS_ESCREVENTE: MacroEstudo[] = [
     materias: ["Atualidades"],
     descricao: "A resposta está no próprio texto da questão — a errada troca um detalhe (lugar, data, número, órgão).",
     itens: [
-      "Política nacional e Judiciário — 11 questões",
-      "Internacional — 11 questões",
+      "Internacional — 13 questões",
+      "Política nacional e Judiciário — 9 questões",
     ],
     questoes: 22,
     provas: 9,

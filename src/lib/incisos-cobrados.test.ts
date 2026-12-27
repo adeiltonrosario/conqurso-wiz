@@ -21,16 +21,19 @@ const IMPROBIDADE = "Lei nº 8.429/1992 (Improbidade Administrativa)";
 const ESTATUTO_SP = "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)";
 const PCD = "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)";
 const JEC = "Lei nº 9.099/1995 (JEC)";
+const NORMAS = "Normas da Corregedoria Geral da Justiça (TJSP)";
 const PROC_CIVIL = "Direito Processual Civil";
 const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19 + Top 7 27/12/2026 + ampliação do acervo: 75 incisos com estrela; variante e sem evidência separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 75, artigos: 38, leis: 8 });
+  it("seção 19 + Top 7 27/12/2026 + ampliação do acervo: 86 incisos com estrela; variante e sem evidência separados", () => {
+    // 75 + 8 de Administrativo + 3 das Normas da Corregedoria
+    // (Top 7 Adm/Interna/Atualidades, 27/12/2026).
+    expect(contarIncisosCobrados()).toEqual({ incisos: 86, artigos: 45, leis: 9 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 75,
+      mantidosOriginal: 86,
       treinadosVariante: 13,
-      semEvidenciaVunesp: 31,
+      semEvidenciaVunesp: 33,
       paragrafosSemEvidenciaVunesp: 2,
       preservadosOutraBanca: 24,
     });
@@ -49,8 +52,9 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
     expect(porLei(CPP)).toBe(9);
     expect(porLei("Lei 7.210/1984")).toBe(0);
     expect(porLei("Lei 8.069/1990")).toBe(0);
-    expect(porLei(IMPROBIDADE)).toBe(5);
-    expect(porLei(ESTATUTO_SP)).toBe(5);
+    expect(porLei(IMPROBIDADE)).toBe(8);
+    expect(porLei(ESTATUTO_SP)).toBe(10);
+    expect(porLei(NORMAS)).toBe(3);
     expect(porLei("Lei 11.370/2009")).toBe(0);
     expect(porLei("Lei 12.209/2011")).toBe(0);
     expect(porLei(PCD)).toBe(0);
@@ -96,8 +100,9 @@ describe("incisosCobradosDoArtigo — amostras", () => {
     expect(temIncisosCobrados(CP, 312)).toBe(false);
   });
 
-  it("Lei 8.429/1992 art. 11: só VI na original VUNESP (VII era PC-BA)", () => {
-    expect(incisosCobradosDoArtigo(IMPROBIDADE, 11)).toEqual(["VI"]);
+  it("Lei 8.429/1992 art. 11: II, III e VI provados (VII era PC-BA, sem estrela)", () => {
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 11)).toEqual(["II", "III", "VI"]);
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 11)).toEqual(["§ 4º"]);
   });
 
   it("Lei 10.261/1968 art. 242: II e VII", () => {
@@ -210,7 +215,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(75);
+    expect(contarIncisosCobrados().incisos).toBe(86);
   });
 });
 
@@ -219,7 +224,7 @@ describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos
     expect(incisosCobradosDoArtigo("CONSTITUIÇÃO FEDERAL", 5)).toEqual(incisosCobradosDoArtigo(CF, 5));
     expect(incisosCobradosDoArtigo("CÓDIGO PENAL", 296)).toEqual(["§ 1º, II"]);
     expect(incisosCobradosDoArtigo("CÓDIGO DE PROCESSO PENAL", 394)).toEqual(["§ 1º, II"]);
-    expect(incisosCobradosDoArtigo("LEI Nº 8.429/1992", 11)).toEqual(["VI"]);
+    expect(incisosCobradosDoArtigo("LEI Nº 8.429/1992", 11)).toEqual(["II", "III", "VI"]);
     expect(incisosCobradosDoArtigo("Lei nº 11.370/2009", 90)).toEqual(incisosCobradosDoArtigo("Lei 11.370/2009", 90));
     expect(resolverLeiIncisos("  constituição federal de 1988 ")).toBe(CF);
     expect(resolverLeiIncisos("Lei Orgânica da Polícia Civil do Estado da Bahia")).toBe("Lei 11.370/2009");
@@ -630,7 +635,7 @@ describe("art. 5º XLII/XLIII/XLIV marcados a pedido do senhor (27/12/2026)", ()
       ], "VUNESP", "Direito Constitucional"),
     ).toEqual(["senhor", "inciso", "senhor"]);
     // Contagem de cobrados não cresce com a marca pessoal.
-    expect(contarIncisosCobrados("VUNESP").incisos).toBe(75);
+    expect(contarIncisosCobrados("VUNESP").incisos).toBe(86);
   });
 });
 
@@ -714,5 +719,103 @@ describe("ampliação do acervo (27/12/2026) — incisos e parágrafos novos pro
     expect(
       incisosCobradosPorParagrafo(CF, 5, ["XXX - texto", "XXXI - texto", "LXX - texto", "LXXI - texto"]),
     ).toEqual([false, true, false, true]);
+  });
+});
+
+describe("Top 7 Administrativo e Legislação Interna (27/12/2026)", () => {
+  it("Administrativo: 8 incisos provados ganham estrela, com evidência", () => {
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 12)).toEqual(["I", "III"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 256)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 257)).toEqual(["IV", "V"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 259)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 261)).toEqual(["II"]);
+    expect(evidenciasIncisosDoArtigo(ESTATUTO_SP, 257)).toEqual([
+      { rotulo: "IV", evidencia: "Escrevente 2023-05-28 Q55, gab. E (Versão 3)" },
+      { rotulo: "V", evidencia: "Escrevente 2023-05-28 Q56, gab. C (Versão 3)" },
+    ]);
+    // Conferem os que já tinham estrela; 242 fora dos itens contados
+    // segue marcado (divergência mantida nomeada).
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 9)).toEqual(["I", "II", "VIII"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 266)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo(ESTATUTO_SP, 242)).toEqual(["II", "VII"]);
+  });
+
+  it("Administrativo: parágrafos provados são marca separada, nunca inciso", () => {
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 1)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 12)).toEqual(["§ 3º"]);
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 16)).toEqual(["§ 6º", "§ 9º"]);
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 23)).toEqual(["§ 5º"]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, 60)).toEqual(["§ 1º", "§ 4º"]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, 282)).toEqual(["§ 3º"]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, 283)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, 287)).toEqual(["§ 2º"]);
+    // Art. 17, § 4º/§ 7º: redação revogada — sem marca no texto atual.
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 17)).toEqual([]);
+    // Art. 13, § 3º só em distrator: sem marca.
+    expect(paragrafosCobradosDoArtigo(IMPROBIDADE, 13)).toEqual([]);
+    expect(incisosCobradosDoArtigo(IMPROBIDADE, 16)).toEqual([]);
+  });
+
+  it("artigo com sufixo não marca o artigo puro: 267-B, § 2º ≠ art. 267", () => {
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, "267-B")).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, 267)).toEqual([]);
+    expect(paragrafosCobradosDoArtigo(ESTATUTO_SP, "1.197-B")).toEqual([]);
+  });
+
+  it("Normas da Corregedoria: entrada nova, 3 incisos provados com evidência", () => {
+    expect(incisosCobradosDoArtigo(NORMAS, 82)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(NORMAS, 85)).toEqual(["§ 1º, II"]);
+    expect(incisosCobradosDoArtigo(NORMAS, 15)).toEqual(["I"]);
+    expect(evidenciasIncisosDoArtigo(NORMAS, 82)).toEqual([
+      { rotulo: "IV", evidencia: "Escrevente reaplicação 2024-11-24 Q61, gab. E (Versão 4)" },
+    ]);
+    // Art. 15, II e III sem estrela limpa (sindicância só em alternativa).
+    expect(incisosCobradosDoArtigo(NORMAS, 15)).not.toContain("II");
+    expect(incisosCobradosDoArtigo(NORMAS, 15)).not.toContain("III");
+    // Outra banca não herda.
+    expect(incisosCobradosDoArtigo(NORMAS, 82, "Cebraspe")).toEqual([]);
+    expect(incisosCobradosDoArtigo(NORMAS, 82, "FCC")).toEqual([]);
+  });
+
+  it("Normas da Corregedoria: parágrafos provados; mandados do Oficial sem marca", () => {
+    expect(paragrafosCobradosDoArtigo(NORMAS, 6)).toEqual(["§ 1º", "§ 4º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 15)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 49)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 54)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 55)).toEqual(["§ 3º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 84)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 85)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 91)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 108)).toEqual(["parágrafo único"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 164)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 1220)).toEqual(["parágrafo único"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 1221)).toEqual(["§ 1º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 1224)).toEqual(["§ 2º"]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 1238)).toEqual(["§ 3º"]);
+    // Oficial 2024 (outro cargo): sem marca, divergência mantida.
+    expect(paragrafosCobradosDoArtigo(NORMAS, 310)).toEqual([]);
+    expect(paragrafosCobradosDoArtigo(NORMAS, 315)).toEqual([]);
+  });
+
+  it("Normas da Corregedoria: aliases resolvem para a mesma entrada", () => {
+    for (const nome of [
+      "Normas da Corregedoria Geral da Justiça (TJSP)",
+      "Normas da Corregedoria Geral da Justiça",
+      "Normas da Corregedoria Geral de Justiça",
+      "Normas da Corregedoria Geral de Justiça, Tomo I",
+      "Normas da Corregedoria",
+    ]) {
+      expect(resolverLeiIncisos(nome), nome).toBe(NORMAS);
+      expect(incisosCobradosDoArtigo(nome, 82), nome).toEqual(["IV"]);
+    }
+  });
+
+  it("marcação por parágrafo: inciso dourado e parágrafo cobrado separados", () => {
+    expect(
+      incisosCobradosPorParagrafo(NORMAS, 85, ["§ 1º - texto", "I - texto", "II - texto", "III - texto"]),
+    ).toEqual([true, false, true, false]);
+    expect(
+      incisosCobradosPorParagrafo(ESTATUTO_SP, 257, ["IV - texto", "V - texto", "VI - texto"]),
+    ).toEqual([true, true, false]);
   });
 });

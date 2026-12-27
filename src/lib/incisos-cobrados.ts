@@ -22,6 +22,20 @@
  *   art. 266, I) e parágrafos provados citados no documento. Sem
  *   gabarito no documento, a evidência fica prova/ano/questão — nada
  *   inventado; onde nem a questão consta, a evidência diz isso.
+ * - Top 7 Administrativo, Legislação Interna e Atualidades
+ *   (27/12/2026, documentos administrativo-incisos-cobrados.md,
+ *   legislacao-interna-incisos-cobrados.md e
+ *   atualidades-assuntos-cobrados.md): +8 incisos provados de
+ *   Administrativo sem estrela (Lei 8.429 art. 11, II e III e
+ *   art. 12, III; Lei 10.261 art. 256, IV, 257, IV e V, 259, I e
+ *   261, II) e +3 das Normas da Corregedoria, que não tinham
+ *   entrada nesta tabela (art. 82, IV, art. 85, § 1º, II e
+ *   art. 15, I), com os parágrafos provados das duas matérias.
+ *   Divergências mantidas, sem chute: art. 242, II e VII da
+ *   Lei 10.261 (estrela fora dos itens contados), art. 15, II e III
+ *   das Normas (sindicância só em alternativa — sem estrela limpa)
+ *   e art. 17, § 4º/§ 7º da Lei 8.429 na redação revogada (sem
+ *   marca no texto atual).
  * - 14 incisos são só TREINADOS NA VARIANTE construída: dado preservado
  *   em `treinadosVariante`, sem estrela e sem contagem de cobrado.
  * - 28 incisos + 2 parágrafos NÃO têm evidência VUNESP suficiente
@@ -67,7 +81,11 @@ export type IncisosDoArtigo = {
   materias?: string[];
 };
 
-type TabelaIncisos = Record<string, Record<number, IncisosDoArtigo>>;
+/**
+ * Chave do artigo é a referência exata em texto ("267-B" não vira
+ * "267"): artigo com sufixo não marca o artigo puro de mesmo número.
+ */
+type TabelaIncisos = Record<string, Record<string, IncisosDoArtigo>>;
 
 /**
  * VUNESP — só o que a auditoria confirmou na questão original ganha
@@ -296,6 +314,13 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
   },
   "Lei nº 8.429/1992 (Improbidade Administrativa)": {
+    // Top 7 Administrativo 27/12/2026: parágrafos que decidem
+    // (art. 1º, § 2º; art. 11, § 4º; art. 12, § 3º; art. 16, § 6º e
+    // § 9º; art. 23, § 5º) e incisos provados sem estrela (art. 11,
+    // II e III; art. 12, III). Art. 17, § 4º e § 7º foram cobrados
+    // na redação anterior à Lei 14.230/2021 — sem marca no texto
+    // atual, divergência mantida nomeada.
+    1: { incisos: [], paragrafos: ["§ 2º"] },
     9: {
       incisos: ["I", "II", "VIII"],
       paragrafos: [],
@@ -307,18 +332,33 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
     10: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["V", "XII"] },
     11: {
-      incisos: ["VI"],
-      paragrafos: [],
+      incisos: ["II", "III", "VI"],
+      paragrafos: ["§ 4º"],
       semEvidenciaVunesp: ["VII"],
-      evidencias: { VI: "Escrevente reaplicação 2024 Q57, gab. E (ordem Qconcursos)" },
+      evidencias: {
+        II: "Escrevente 2021 Q59, gab. A (Versão 2)",
+        III: "Escrevente 2018 Q58, gab. D (Versão 2)",
+        VI: "Escrevente reaplicação 2024 Q57, gab. E (ordem Qconcursos)",
+      },
     },
     12: {
-      incisos: ["I"],
-      paragrafos: [],
-      evidencias: { I: "Escrevente 2025 Q41, gab. A" },
+      incisos: ["I", "III"],
+      paragrafos: ["§ 3º"],
+      evidencias: {
+        I: "Escrevente 2025 Q41, gab. A",
+        III: "Escrevente 2021 Q59, gab. A (Versão 2)",
+      },
     },
+    16: { incisos: [], paragrafos: ["§ 6º", "§ 9º"] },
+    23: { incisos: [], paragrafos: ["§ 5º"] },
   },
   "Lei nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis de SP)": {
+    // Top 7 Administrativo 27/12/2026: incisos provados sem estrela
+    // (256, IV; 257, IV e V; 259, I; 261, II) e parágrafos que
+    // decidem (60, § 1º e § 4º; 267-B, § 2º; 282, § 3º; 283, § 1º;
+    // 287, § 2º). Art. 242, II e VII segue com estrela fora dos
+    // itens contados do Top 7 — divergência mantida nomeada.
+    60: { incisos: [], paragrafos: ["§ 1º", "§ 4º"] },
     75: {
       incisos: ["§ 2º, I", "§ 2º, II"],
       paragrafos: [],
@@ -327,11 +367,38 @@ export const INCISOS_VUNESP: TabelaIncisos = {
         "§ 2º, II": "Escrevente 2025 Q36, gab. C",
       },
     },
+    256: {
+      incisos: ["IV"],
+      paragrafos: [],
+      evidencias: { IV: "Escrevente 2018 Q53, gab. A (Versão 2)" },
+    },
+    257: {
+      incisos: ["IV", "V"],
+      paragrafos: [],
+      evidencias: {
+        IV: "Escrevente 2023-05-28 Q55, gab. E (Versão 3)",
+        V: "Escrevente 2023-05-28 Q56, gab. C (Versão 3)",
+      },
+    },
+    259: {
+      incisos: ["I"],
+      paragrafos: [],
+      evidencias: { I: "Escrevente 2021 Q53, gab. B (Versão 2)" },
+    },
+    261: {
+      incisos: ["II"],
+      paragrafos: [],
+      evidencias: { II: "Escrevente 2021 Q53, gab. B (Versão 2)" },
+    },
     266: {
       incisos: ["I"],
       paragrafos: [],
       evidencias: { I: "Escrevente 2017 Q55" },
     },
+    "267-B": { incisos: [], paragrafos: ["§ 2º"] },
+    282: { incisos: [], paragrafos: ["§ 3º"] },
+    283: { incisos: [], paragrafos: ["§ 1º"] },
+    287: { incisos: [], paragrafos: ["§ 2º"] },
     242: {
       incisos: ["II", "VII"],
       paragrafos: [],
@@ -378,6 +445,45 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     // sem evidência localizada, sem estrela — lacuna nomeada.
     9: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["VII"] },
   },
+  // Legislação Interna (27/12/2026): as Normas da Corregedoria não
+  // tinham entrada nesta tabela. Incisos que decidem, provados no
+  // Escrevente: art. 82, IV; art. 85, § 1º, II; art. 15, I. Os
+  // demais itens decidem por caput ou parágrafo (marca separada).
+  // Art. 15, II e III: citados na evidência de 2021 Q61, mas a
+  // sindicância só aparece em alternativa — sem estrela limpa,
+  // preservados em semEvidenciaVunesp até conferir a original.
+  // Mandados do Oficial 2024 (art. 310, § 4º e art. 315, § 2º) são
+  // de outro cargo: sem marca, divergência mantida nomeada.
+  "Normas da Corregedoria Geral da Justiça (TJSP)": {
+    6: { incisos: [], paragrafos: ["§ 1º", "§ 4º"] },
+    15: {
+      incisos: ["I"],
+      paragrafos: ["§ 1º"],
+      semEvidenciaVunesp: ["II", "III"],
+      evidencias: { I: "Escrevente 2024-09-08 Q61, gab. C (Versão 1)" },
+    },
+    49: { incisos: [], paragrafos: ["§ 1º"] },
+    54: { incisos: [], paragrafos: ["§ 2º"] },
+    55: { incisos: [], paragrafos: ["§ 3º"] },
+    82: {
+      incisos: ["IV"],
+      paragrafos: [],
+      evidencias: { IV: "Escrevente reaplicação 2024-11-24 Q61, gab. E (Versão 4)" },
+    },
+    84: { incisos: [], paragrafos: ["§ 1º"] },
+    85: {
+      incisos: ["§ 1º, II"],
+      paragrafos: ["§ 1º"],
+      evidencias: { "§ 1º, II": "Escrevente 2023-05-28 Q64, gab. A (Versão 3)" },
+    },
+    91: { incisos: [], paragrafos: ["§ 2º"] },
+    108: { incisos: [], paragrafos: ["parágrafo único"] },
+    164: { incisos: [], paragrafos: ["§ 2º"] },
+    1220: { incisos: [], paragrafos: ["parágrafo único"] },
+    1221: { incisos: [], paragrafos: ["§ 1º"] },
+    1224: { incisos: [], paragrafos: ["§ 2º"] },
+    1238: { incisos: [], paragrafos: ["§ 3º"] },
+  },
 };
 
 /**
@@ -420,7 +526,7 @@ export const INCISOS_COBRADOS: TabelaIncisos = (() => {
     for (const [lei, porArtigo] of Object.entries(tabela)) {
       unida[lei] ??= {};
       for (const [artigo, entrada] of Object.entries(porArtigo)) {
-        const atual = (unida[lei][Number(artigo)] ??= { incisos: [], paragrafos: [] });
+        const atual = (unida[lei][artigo] ??= { incisos: [], paragrafos: [] });
         for (const rotulo of entrada[campo] ?? []) {
           if (/^§ \d+º$/.test(rotulo)) {
             if (!atual.paragrafos.includes(rotulo)) atual.paragrafos.push(rotulo);
@@ -503,6 +609,17 @@ const ALIAS_LEI: [string, string[]][] = [
     "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)",
     ["Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)", "Lei 13.146/2015"],
   ],
+  [
+    "Normas da Corregedoria Geral da Justiça (TJSP)",
+    [
+      "Normas da Corregedoria Geral da Justiça (TJSP)",
+      "Normas da Corregedoria Geral da Justiça",
+      "Normas da Corregedoria Geral de Justiça",
+      "Normas da Corregedoria Geral da Justiça, Tomo I",
+      "Normas da Corregedoria Geral de Justiça, Tomo I",
+      "Normas da Corregedoria",
+    ],
+  ],
 ];
 
 const MAPA_ALIAS = new Map<string, string>();
@@ -552,9 +669,16 @@ export function resolverLeiIncisos(lei: string): string | null {
 
 const bancaCanonica = (banca: string) => banca.trim().toUpperCase();
 
+/** Referência exata do artigo: número puro ou com sufixo ("267-B"). */
+export type ReferenciaArtigo = number | string;
+
+function chaveArtigo(numeroArtigo: ReferenciaArtigo): string {
+  return String(numeroArtigo).replace(/[\s.]/g, "").toUpperCase();
+}
+
 function entradaDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca: string,
   materia?: string,
 ): IncisosDoArtigo | null {
@@ -564,7 +688,7 @@ function entradaDoArtigo(
   if (bancaCanonica(banca) !== "VUNESP") return null;
   const canonico = resolverLeiIncisos(lei);
   if (!canonico) return null;
-  const entrada = INCISOS_VUNESP[canonico]?.[numeroArtigo] ?? null;
+  const entrada = INCISOS_VUNESP[canonico]?.[chaveArtigo(numeroArtigo)] ?? null;
   if (entrada?.materias) {
     const atual = materia ? normalizarLei(materia) : "";
     if (!entrada.materias.some((m) => normalizarLei(m) === atual)) return null;
@@ -575,7 +699,7 @@ function entradaDoArtigo(
 /** Incisos cobrados na questão ORIGINAL da banca (estrela dourada). */
 export function incisosCobradosDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): string[] {
@@ -585,7 +709,7 @@ export function incisosCobradosDoArtigo(
 /** Parágrafos cobrados na original da banca, separados dos incisos. */
 export function paragrafosCobradosDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): string[] {
@@ -595,7 +719,7 @@ export function paragrafosCobradosDoArtigo(
 /** Incisos só treinados na variante: rótulo próprio, sem estrela. */
 export function incisosTreinadosVarianteDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): string[] {
@@ -605,7 +729,7 @@ export function incisosTreinadosVarianteDoArtigo(
 /** Evidência da original de cada inciso mantido. */
 export function evidenciasIncisosDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): { rotulo: string; evidencia: string }[] {
@@ -619,7 +743,7 @@ export function evidenciasIncisosDoArtigo(
 /** `true` quando o artigo tem inciso cobrado na original da banca. */
 export function temIncisosCobrados(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): boolean {
@@ -634,7 +758,7 @@ const RE_ALINEA = /^([a-z])\)\s/;
 /** Estrela dourada por parágrafo: só original da banca marca. */
 export function incisosCobradosPorParagrafo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   paragrafos: string[],
   banca = "VUNESP",
   materia?: string,
@@ -649,7 +773,7 @@ export type MarcacaoCobrado = "inciso" | "paragrafo" | "senhor" | null;
 /** Incisos marcados a pedido do senhor: pessoal, fora da contagem. */
 export function incisosMarcadosPeloSenhorDoArtigo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   banca = "VUNESP",
   materia?: string,
 ): string[] {
@@ -664,7 +788,7 @@ export function incisosMarcadosPeloSenhorDoArtigo(
  */
 export function marcacaoCobradosPorParagrafo(
   lei: string,
-  numeroArtigo: number,
+  numeroArtigo: ReferenciaArtigo,
   paragrafos: string[],
   banca = "VUNESP",
   materia?: string,
