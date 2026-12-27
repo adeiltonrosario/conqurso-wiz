@@ -3,9 +3,9 @@ import { CARDS_ARTIGOS, cardArtigoParaQuestao, imagemDoCardArtigo } from "./flas
 
 describe("flash cards de artigo com imagem", () => {
   it("Top 7 Penal VUNESP: 40 artigos, sem o revogado 346", () => {
-    expect(CARDS_ARTIGOS).toHaveLength(230);
+    expect(CARDS_ARTIGOS).toHaveLength(252);
     const ids = CARDS_ARTIGOS.map((c) => c.id);
-    expect(new Set(ids).size).toBe(230);
+    expect(new Set(ids).size).toBe(252);
     expect(ids).not.toContain("artigo-346-cp");
     for (const esperado of ["artigo-294-cp", "artigo-296-cp", "artigo-300-cp", "artigo-311-a-cp", "artigo-312-cp", "artigo-344-cp", "artigo-357-cp", "artigo-144-cpc"]) {
       expect(ids).toContain(esperado);

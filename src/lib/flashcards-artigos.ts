@@ -1745,14 +1745,14 @@ const CARDS_TOP7: CardArtigo[] = [
   "id": "artigo-9-lei-13146", "artigo": "Art. 9º da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-lei-13146.webp",
   "alt": "Atendimento prioritário — Art. 9º Lei 13.146",
   "pergunta": "O atendimento prioritário e a prioridade processual se estendem ao acompanhante?",
-  "resposta": "Art. 9º da Lei 13.146/2015: atendimento prioritário, sobretudo para proteção e socorro (II) e tramitação processual e procedimentos judiciais e administrativos (VII). § 1º: os direitos do caput são extensivos ao acompanhante da pessoa com deficiência ou ao seu atendente pessoal, EXCETO quanto ao inciso VII — a prioridade processual NÃO se estende ao acompanhante.",
+  "resposta": "Art. 9º da Lei 13.146/2015: atendimento prioritário, sobretudo proteção e socorro (I), atendimento ao público (II), recursos humanos/tecnológicos (III), transporte acessível (IV), informação/comunicação acessível (V), restituição do imposto de renda (VI) e tramitação processual (VII). § 1º: direitos extensivos ao acompanhante/atendente pessoal, EXCETO incisos VI e VII.",
   "materia": "Estatuto da Pessoa com Deficiência"
  },
  {
   "id": "artigo-11-lei-13146", "artigo": "Art. 11 da Lei 13.146/2015", "imagem": "/flashcards/artigo-11-lei-13146.webp",
   "alt": "Pesquisa científica — Art. 11 Lei 13.146: consentimento prévio, livre e esclarecido",
   "pergunta": "Pessoa com deficiência pode ser submetida a pesquisa científica sem consentimento?",
-  "resposta": "Art. 11 da Lei 13.146/2015: a pessoa com deficiência não poderá ser submetida a intervenção clínica ou cirúrgica, a tratamento ou a institucionalização forçada. Parágrafo único: o consentimento prévio, livre e esclarecido da pessoa com deficiência é indispensável para a realização de tratamento, procedimento, hospitalização e pesquisa científica.",
+  "resposta": "Art. 11 da Lei 13.146/2015: a pessoa com deficiência não poderá ser obrigada a se submeter a intervenção clínica ou cirúrgica, a tratamento ou a institucionalização forçada. Parágrafo único: o consentimento da pessoa com deficiência em situação de curatela poderá ser suprido, na forma da lei. O consentimento prévio, livre e esclarecido é o art. 12.",
   "materia": "Estatuto da Pessoa com Deficiência"
  },
  {
@@ -1767,6 +1767,160 @@ const CARDS_TOP7: CardArtigo[] = [
   "alt": "Colocação competitiva — Art. 37 Lei 13.146: perfil vocacional",
   "pergunta": "O que deve ser respeitado na colocação competitiva da pessoa com deficiência?",
   "resposta": "Art. 37 da Lei 13.146/2015: constitui modo de inclusão da pessoa com deficiência no trabalho a colocação competitiva, em igualdade de oportunidades com as demais pessoas. Parágrafo único, III: deve haver respeito ao perfil vocacional e ao interesse da pessoa com deficiência.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-i-lei-13146", "artigo": "Art. 6º, I, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-i-lei-13146.webp",
+  "alt": "Casar e constituir união estável — Art. 6º, I, da Lei 13.146/2015",
+  "pergunta": "A deficiência afeta casar e constituir união estável?",
+  "resposta": "Art. 6º, I, da Lei 13.146/2015: a deficiência não afeta a plena capacidade civil, inclusive para casar-se e constituir união estável.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-ii-lei-13146", "artigo": "Art. 6º, II, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-ii-lei-13146.webp",
+  "alt": "Direitos sexuais e reprodutivos — Art. 6º, II, da Lei 13.146/2015",
+  "pergunta": "A deficiência afeta direitos sexuais e reprodutivos?",
+  "resposta": "Art. 6º, II, da Lei 13.146/2015: a deficiência não afeta a plena capacidade civil, inclusive para exercer direitos sexuais e reprodutivos.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-iii-lei-13146", "artigo": "Art. 6º, III, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-iii-lei-13146.webp",
+  "alt": "Decidir número de filhos — Art. 6º, III, da Lei 13.146/2015",
+  "pergunta": "Quem decide o número de filhos?",
+  "resposta": "Art. 6º, III, da Lei 13.146/2015: exercer o direito de decidir sobre o número de filhos e ter acesso a informações sobre reprodução e planejamento familiar.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-iv-lei-13146", "artigo": "Art. 6º, IV, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-iv-lei-13146.webp",
+  "alt": "Conservar fertilidade — Art. 6º, IV, da Lei 13.146/2015",
+  "pergunta": "Esterilização compulsória é permitida?",
+  "resposta": "Art. 6º, IV, da Lei 13.146/2015: conservar sua fertilidade, sendo vedada a esterilização compulsória.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-v-lei-13146", "artigo": "Art. 6º, V, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-v-lei-13146.webp",
+  "alt": "Família e convivência — Art. 6º, V, da Lei 13.146/2015",
+  "pergunta": "A deficiência afeta família e convivência?",
+  "resposta": "Art. 6º, V, da Lei 13.146/2015: exercer o direito à família e à convivência familiar e comunitária.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-vi-lei-13146", "artigo": "Art. 6º, VI, da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-vi-lei-13146.webp",
+  "alt": "Guarda, tutela, curatela e adoção — Art. 6º, VI, da Lei 13.146/2015",
+  "pergunta": "A deficiência impede guarda e adoção?",
+  "resposta": "Art. 6º, VI, da Lei 13.146/2015: exercer guarda, tutela, curatela e adoção, como adotante ou adotando, em igualdade de oportunidades.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-i-lei-13146", "artigo": "Art. 9º, I, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-i-lei-13146.webp",
+  "alt": "Proteção e socorro — Art. 9º, I, da Lei 13.146/2015",
+  "pergunta": "Qual é o inciso I do atendimento prioritário?",
+  "resposta": "Art. 9º, I, da Lei 13.146/2015: atendimento prioritário sobretudo para proteção e socorro em quaisquer circunstâncias.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-ii-lei-13146", "artigo": "Art. 9º, II, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-ii-lei-13146.webp",
+  "alt": "Atendimento ao público — Art. 9º, II, da Lei 13.146/2015",
+  "pergunta": "Onde há atendimento prioritário?",
+  "resposta": "Art. 9º, II, da Lei 13.146/2015: atendimento em todas as instituições e serviços de atendimento ao público.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-iii-lei-13146", "artigo": "Art. 9º, III, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-iii-lei-13146.webp",
+  "alt": "Recursos humanos e tecnológicos — Art. 9º, III, da Lei 13.146/2015",
+  "pergunta": "O que garante atendimento em igualdade?",
+  "resposta": "Art. 9º, III, da Lei 13.146/2015: disponibilização de recursos humanos e tecnológicos que garantam atendimento em igualdade de condições.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-iv-lei-13146", "artigo": "Art. 9º, IV, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-iv-lei-13146.webp",
+  "alt": "Transporte acessível — Art. 9º, IV, da Lei 13.146/2015",
+  "pergunta": "O que o inciso IV exige no transporte?",
+  "resposta": "Art. 9º, IV, da Lei 13.146/2015: pontos de parada, estações e terminais acessíveis de transporte coletivo e segurança no embarque e desembarque.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-v-lei-13146", "artigo": "Art. 9º, V, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-v-lei-13146.webp",
+  "alt": "Informação e comunicação acessível — Art. 9º, V, da Lei 13.146/2015",
+  "pergunta": "Qual é o inciso V do art. 9º?",
+  "resposta": "Art. 9º, V, da Lei 13.146/2015: acesso a informações e disponibilização de recursos de comunicação acessíveis.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-vi-lei-13146", "artigo": "Art. 9º, VI, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-vi-lei-13146.webp",
+  "alt": "Restituição do imposto de renda — Art. 9º, VI, da Lei 13.146/2015",
+  "pergunta": "Restituição do IR tem prioridade?",
+  "resposta": "Art. 9º, VI, da Lei 13.146/2015: atendimento prioritário no recebimento de restituição de imposto de renda. Não se estende ao acompanhante (§ 1º).",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-vii-lei-13146", "artigo": "Art. 9º, VII, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-vii-lei-13146.webp",
+  "alt": "Tramitação processual prioritária — Art. 9º, VII, da Lei 13.146/2015",
+  "pergunta": "Processo da pessoa com deficiência tem prioridade?",
+  "resposta": "Art. 9º, VII, da Lei 13.146/2015: tramitação processual e procedimentos judiciais e administrativos em que for parte ou interessada, em todos os atos e diligências. Não se estende ao acompanhante (§ 1º).",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-paragrafo-1-lei-13146", "artigo": "Art. 9º, § 1º, da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-paragrafo-1-lei-13146.webp",
+  "alt": "Acompanhante: exceção VI e VII — Art. 9º, § 1º, da Lei 13.146/2015",
+  "pergunta": "Prioridade se estende ao acompanhante?",
+  "resposta": "Art. 9º, § 1º, da Lei 13.146/2015: direitos extensivos ao acompanhante ou atendente pessoal, EXCETO incisos VI (restituição IR) e VII (tramitação processual).",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-12-lei-13146", "artigo": "Art. 12 da Lei 13.146/2015", "imagem": "/flashcards/artigo-12-lei-13146.webp",
+  "alt": "Consentimento prévio, livre e esclarecido — Art. 12 da Lei 13.146/2015",
+  "pergunta": "Consentimento é indispensável para pesquisa?",
+  "resposta": "Art. 12 da Lei 13.146/2015: o consentimento prévio, livre e esclarecido é indispensável para tratamento, procedimento, hospitalização e pesquisa científica.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-i-lei-13146", "artigo": "Art. 37, parágrafo único, I, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-i-lei-13146.webp",
+  "alt": "Prioridade maior dificuldade — Art. 37, parágrafo único, I, da Lei 13.146/2015",
+  "pergunta": "Quem tem prioridade no trabalho com apoio?",
+  "resposta": "Art. 37, parágrafo único, I, da Lei 13.146/2015: prioridade à pessoa com deficiência com maior dificuldade de inserção no campo de trabalho.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-ii-lei-13146", "artigo": "Art. 37, parágrafo único, II, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-ii-lei-13146.webp",
+  "alt": "Suportes individualizados — Art. 37, parágrafo único, II, da Lei 13.146/2015",
+  "pergunta": "O que são suportes no trabalho com apoio?",
+  "resposta": "Art. 37, parágrafo único, II, da Lei 13.146/2015: suportes individualizados, tecnologia assistiva, agente facilitador e apoio no ambiente de trabalho.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-iii-lei-13146", "artigo": "Art. 37, parágrafo único, III, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-iii-lei-13146.webp",
+  "alt": "Perfil vocacional — Art. 37, parágrafo único, III, da Lei 13.146/2015",
+  "pergunta": "O que respeitar na colocação apoiada?",
+  "resposta": "Art. 37, parágrafo único, III, da Lei 13.146/2015: respeito ao perfil vocacional e ao interesse da pessoa com deficiência apoiada.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-iv-lei-13146", "artigo": "Art. 37, parágrafo único, IV, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-iv-lei-13146.webp",
+  "alt": "Apoio aos empregadores — Art. 37, parágrafo único, IV, da Lei 13.146/2015",
+  "pergunta": "Empregador recebe apoio?",
+  "resposta": "Art. 37, parágrafo único, IV, da Lei 13.146/2015: aconselhamento e apoio aos empregadores para inclusão e superação de barreiras, inclusive atitudinais.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-v-lei-13146", "artigo": "Art. 37, parágrafo único, V, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-v-lei-13146.webp",
+  "alt": "Avaliações periódicas — Art. 37, parágrafo único, V, da Lei 13.146/2015",
+  "pergunta": "Trabalho com apoio é avaliado?",
+  "resposta": "Art. 37, parágrafo único, V, da Lei 13.146/2015: realização de avaliações periódicas.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-vi-lei-13146", "artigo": "Art. 37, parágrafo único, VI, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-vi-lei-13146.webp",
+  "alt": "Articulação intersetorial — Art. 37, parágrafo único, VI, da Lei 13.146/2015",
+  "pergunta": "Políticas públicas se articulam?",
+  "resposta": "Art. 37, parágrafo único, VI, da Lei 13.146/2015: articulação intersetorial das políticas públicas.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-vii-lei-13146", "artigo": "Art. 37, parágrafo único, VII, da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-vii-lei-13146.webp",
+  "alt": "Sociedade civil — Art. 37, parágrafo único, VII, da Lei 13.146/2015",
+  "pergunta": "Sociedade civil pode participar?",
+  "resposta": "Art. 37, parágrafo único, VII, da Lei 13.146/2015: possibilidade de participação de organizações da sociedade civil.",
   "materia": "Estatuto da Pessoa com Deficiência"
  }
 ];
