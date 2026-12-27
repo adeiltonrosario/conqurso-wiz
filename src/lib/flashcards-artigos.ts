@@ -847,6 +847,114 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Constitucional"
  },
  {
+  "id": "artigo-5-xi-cf",
+  "artigo": "Art. 5º, XI, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xi-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XI, CF: Casa: asilo inviolável",
+  "pergunta": "O que diz o art. 5º, XI, da Constituição Federal?",
+  "resposta": "Art. 5º, XI, da Constituição Federal — Casa: asilo inviolável: a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xii-cf",
+  "artigo": "Art. 5º, XII, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xii-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XII, CF: Sigilo das comunicações",
+  "pergunta": "O que diz o art. 5º, XII, da Constituição Federal?",
+  "resposta": "Art. 5º, XII, da Constituição Federal — Sigilo das comunicações: é inviolável o sigilo da correspondência e das comunicações telegráficas, de dados e das comunicações telefônicas, salvo, no último caso, por ordem judicial, nas hipóteses e na forma que a lei estabelecer para fins de investigação criminal ou instrução processual penal.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xxv-cf",
+  "artigo": "Art. 5º, XXV, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xxv-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XXV, CF: Perigo público: uso da propriedade",
+  "pergunta": "O que diz o art. 5º, XXV, da Constituição Federal?",
+  "resposta": "Art. 5º, XXV, da Constituição Federal — Perigo público: uso da propriedade: no caso de iminente perigo público, a autoridade competente poderá usar de propriedade particular, assegurada ao proprietário indenização ulterior, se houver dano.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xlii-cf",
+  "artigo": "Art. 5º, XLII, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xlii-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XLII, CF: Racismo: crime inafiançável e imprescritível",
+  "pergunta": "O que diz o art. 5º, XLII, da Constituição Federal?",
+  "resposta": "Art. 5º, XLII, da Constituição Federal — Racismo: crime inafiançável e imprescritível: a prática do racismo constitui crime inafiançável e imprescritível, sujeito à pena de reclusão, nos termos da lei.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xliii-cf",
+  "artigo": "Art. 5º, XLIII, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xliii-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XLIII, CF: Tortura, tráfico, terrorismo e hediondos",
+  "pergunta": "O que diz o art. 5º, XLIII, da Constituição Federal?",
+  "resposta": "Art. 5º, XLIII, da Constituição Federal — Tortura, tráfico, terrorismo e hediondos: a lei considerará crimes inafiançáveis e insuscetíveis de graça ou anistia a prática da tortura, o tráfico ilícito de entorpecentes e drogas afins, o terrorismo e os definidos como crimes hediondos, por eles respondendo os mandantes, os executores e os que, podendo evitá-los, se omitirem.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xlvi-cf",
+  "artigo": "Art. 5º, XLVI, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xlvi-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XLVI, CF: Individualização da pena",
+  "pergunta": "O que diz o art. 5º, XLVI, da Constituição Federal?",
+  "resposta": "Art. 5º, XLVI, da Constituição Federal — Individualização da pena: a lei regulará a individualização da pena e adotará, entre outras: privação ou restrição da liberdade; perda de bens; multa; prestação social alternativa; suspensão ou interdição de direitos.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-xlvii-a-cf",
+  "artigo": "Art. 5º, XLVII, a, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-xlvii-a-cf.webp",
+  "alt": "Cidadãos — Art. 5º, XLVII, a, CF: Sem pena de morte",
+  "pergunta": "O que diz o art. 5º, XLVII, a, da Constituição Federal?",
+  "resposta": "Art. 5º, XLVII, a, da Constituição Federal — Sem pena de morte: não haverá pena de morte, salvo em caso de guerra declarada.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-lxiv-cf",
+  "artigo": "Art. 5º, LXIV, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-lxiv-cf.webp",
+  "alt": "Cidadãos — Art. 5º, LXIV, CF: Preso: identificação dos responsáveis",
+  "pergunta": "O que diz o art. 5º, LXIV, da Constituição Federal?",
+  "resposta": "Art. 5º, LXIV, da Constituição Federal — Preso: identificação dos responsáveis: o preso tem direito à identificação dos responsáveis por sua prisão ou por seu interrogatório policial.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-lxx-cf",
+  "artigo": "Art. 5º, LXX, a e b, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-lxx-cf.webp",
+  "alt": "Cidadãos — Art. 5º, LXX, a e b, CF: Mandado de segurança coletivo",
+  "pergunta": "O que diz o art. 5º, LXX, a e b, da Constituição Federal?",
+  "resposta": "Art. 5º, LXX, a e b, da Constituição Federal — Mandado de segurança coletivo: o mandado de segurança coletivo pode ser impetrado por partido político com representação no Congresso Nacional e por organização sindical, entidade de classe ou associação legalmente constituída e em funcionamento há pelo menos 1 ano, em defesa dos interesses de seus membros ou associados.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-lxxiii-cf",
+  "artigo": "Art. 5º, LXXIII, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-lxxiii-cf.webp",
+  "alt": "Cidadãos — Art. 5º, LXXIII, CF: Ação popular",
+  "pergunta": "O que diz o art. 5º, LXXIII, da Constituição Federal?",
+  "resposta": "Art. 5º, LXXIII, da Constituição Federal — Ação popular: qualquer cidadão é parte legítima para propor ação popular que vise a anular ato lesivo ao patrimônio público ou de entidade de que o Estado participe, à moralidade administrativa, ao meio ambiente e ao patrimônio histórico e cultural, ficando o autor, salvo comprovada má-fé, isento de custas judiciais e do ônus da sucumbência.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-lxxvi-cf",
+  "artigo": "Art. 5º, LXXVI, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-lxxvi-cf.webp",
+  "alt": "Cidadãos — Art. 5º, LXXVI, CF: Certidões gratuitas aos pobres",
+  "pergunta": "O que diz o art. 5º, LXXVI, da Constituição Federal?",
+  "resposta": "Art. 5º, LXXVI, da Constituição Federal — Certidões gratuitas aos pobres: são gratuitos para os reconhecidamente pobres, na forma da lei: o registro civil de nascimento e a certidão de óbito.",
+  "materia": "Direito Constitucional"
+ },
+ {
+  "id": "artigo-5-lxxvii-cf",
+  "artigo": "Art. 5º, LXXVII, da Constituição Federal",
+  "imagem": "/flashcards/artigo-5-lxxvii-cf.webp",
+  "alt": "Cidadãos — Art. 5º, LXXVII, CF: Habeas corpus e habeas data gratuitos",
+  "pergunta": "O que diz o art. 5º, LXXVII, da Constituição Federal?",
+  "resposta": "Art. 5º, LXXVII, da Constituição Federal — Habeas corpus e habeas data gratuitos: são gratuitas as ações de habeas corpus e habeas data, e, na forma da lei, os atos necessários ao exercício da cidadania.",
+  "materia": "Direito Constitucional"
+ },
+ {
   "id": "artigo-7-cf",
   "artigo": "Art. 7º da Constituição Federal",
   "imagem": "/flashcards/artigo-7-cf.webp",
