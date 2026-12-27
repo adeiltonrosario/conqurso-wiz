@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { htmlParaTexto } from "./html-texto";
 import { consolidarTexto, removerTachados } from "./legislacao-consolidar";
-import { lerVadeMecum, referenciaArtigo } from "./vademecum";
 
-function importar(html: string, manterArtigos: ReadonlySet<string> = new Set()) {
-  const { html: limpo, tachados } = removerTachados(html, manterArtigos);
-  return consolidarTexto(htmlParaTexto(limpo), tachados, manterArtigos);
+function importar(html: string) {
+  const { html: limpo, tachados } = removerTachados(html);
+  return consolidarTexto(htmlParaTexto(limpo), tachados);
 }
 
 describe("importação de legislação consolidada", () => {
@@ -51,38 +50,6 @@ describe("importação de legislação consolidada", () => {
   it("preserva acentos e cedilha", () => {
     const r = importar(`<p>Art. 1&ordm; Constitui&ccedil;&atilde;o, Pol&iacute;cia, disposi&ccedil;&otilde;es, compet&ecirc;ncia, p&uacute;blico.</p>`);
     expect(r.texto).toContain("Constituição, Polícia, disposições, competência, público.");
-  });
-
-  it("Normas Tomo I: art. 108 cobrado revogado fica com parágrafo único; vizinhos revogados saem", () => {
-    // Trecho no formato do texto oficial TJSP (NSCGJTomoICompleta):
-    // arts. 106 a 110 tachados, revogados pelo Provimento CG 27/2023.
-    const html = `
-      <p>Art. 105 - Os mandados de citação, intimação e demais atos a serem cumpridos pelos Oficiais de Justiça submetem-se às regras previstas no Capítulo VII destas Normas de Serviço. (Alterado pelo Provimento CG Nº 27/2023)</p>
-      <p><strike>Art. 107. Os mandados serão entregues ou encaminhados aos encarregados das diligências mediante a respectiva carga.</strike> (Revogado pelo Provimento CG Nº 27/2023)</p>
-      <p><strike>Art. 108. Os mandados que devam ser cumpridos pelos oficiais de justiça serão distribuídos, na forma regulada pela Corregedoria Geral da Justiça, aos que estiverem lotados ou à disposição das respectivas comarcas ou varas.</strike> (Revogado pelo Provimento CG Nº 27/2023)</p>
-      <p><strike>Parágrafo único. Os mandados de prisão não serão entregues aos oficiais de justiça, mas encaminhados ao Instituto de Identificação Ricardo Gumbleton Daunt - IIRGD.</strike> (Revogado pelo Provimento CG Nº 27/2023)</p>
-      <p><strike>Art. 109. Nas certidões de expedição e de entrega dos mandados, constarão o nome do oficial de justiça a quem confiado o mandado e a data da respectiva carga.</strike> (Revogado pelo Provimento CG Nº 27/2023)</p>
-      <p>Art. 111. A lavratura de ofícios observará as regras de escrituração dispostas na Seção VII do presente capítulo.</p>`;
-    // Sem pedir o cobrado, o tachado some inteiro (defeito 28/29).
-    expect(importar(html).texto).not.toContain("Art. 108");
-    const r = importar(html, new Set(["108"]));
-    expect(r.texto).toContain("Art. 108. Os mandados que devam ser cumpridos");
-    expect(r.texto).toContain("Parágrafo único. Os mandados de prisão não serão entregues");
-    expect(r.texto).toContain("IIRGD");
-    expect(r.texto).toContain("Revogado pelo Provimento CG Nº 27/2023");
-    expect(r.texto).toContain("Art. 105");
-    expect(r.texto).toContain("Art. 111");
-    expect(r.texto).not.toContain("Art. 107");
-    expect(r.texto).not.toContain("Art. 109");
-    // E parseia como artigo para a completação/filtro: 108 presente,
-    // parágrafo único junto, vizinhos revogados ausentes.
-    const artigos = lerVadeMecum(r.texto).flatMap((l) => l.artigos);
-    const refs = artigos.map(referenciaArtigo);
-    expect(refs).toContain("108");
-    expect(refs).not.toContain("107");
-    expect(refs).not.toContain("109");
-    const art108 = artigos.find((a) => referenciaArtigo(a) === "108");
-    expect((art108?.paragrafos ?? []).join(" ")).toContain("IIRGD");
   });
 
   it("'Artigo N' por extenso abre (Lei 10.261/1968 SP)", () => {

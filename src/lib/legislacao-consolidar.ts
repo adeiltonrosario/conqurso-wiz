@@ -30,84 +30,22 @@ function fimDoElemento(html: string, inicio: number, tag: string) {
   return html.length;
 }
 
-const RE_ARTIGO_TEXTO = /Art(?:igo)?\.?\s*(\d[\d.]*)(?:\s*-\s*([A-Z]))?/i;
-
-function referenciaDoTrecho(texto: string): string {
-  const m = RE_ARTIGO_TEXTO.exec(texto);
-  if (!m) return "";
-  const numero = m[1]!.replace(/\./g, "");
-  return m[2] ? `${numero}-${m[2].toUpperCase()}` : numero;
-}
-
-/**
- * Retira do HTML todo conteúdo tachado. Devolve o HTML limpo e quantos
- * trechos saíram. Artigo cobrado revogado depois da prova
- * (`manterArtigos`, ex.: art. 108 das Normas da Corregedoria, cobrado
- * em 2021 e revogado pelo Provimento CG nº 27/2023) NÃO sai: o texto
- * oficial tachado é a única fonte dele e a completação do Top 7 nunca
- * o trazia — filtro com 28 dos 29 identificados (27/12/2026). Os
- * parágrafos/incisos tachados desse artigo ficam junto; tachado de
- * qualquer outro artigo continua fora.
- */
-export function removerTachados(
-  html: string,
-  manterArtigos: ReadonlySet<string> = new Set(),
-): { html: string; tachados: number } {
+/** Retira do HTML todo conteúdo tachado. Devolve o HTML limpo e quantos trechos saíram. */
+export function removerTachados(html: string): { html: string; tachados: number } {
   let tachados = 0;
   let saida = html;
   const abertura =
     /<(strike|del|s)\b[^>]*>|<([a-z][a-z0-9]*)\b[^>]*style\s*=\s*["'][^"']*line-through[^"']*["'][^>]*>/i;
-  let contextoArtigo = "";
-  let ultimoIndice = 0;
   for (let guarda = 0; guarda < 20000; guarda++) {
     const m = abertura.exec(saida);
     if (!m) break;
     const tag = (m[1] ?? m[2] ?? "").toLowerCase();
     const fim = fimDoElemento(saida, m.index, tag);
     const trecho = saida.slice(m.index, fim);
-    const textoTrecho = trecho.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (manterArtigos.size) {
-      // Artigo vigente imediatamente antes deste tachado (contexto).
-      const antes = saida
-        .slice(ultimoIndice, m.index)
-        .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
-        .replace(/<[^>]+>/g, " ");
-      // Só cabeçalho de artigo no começo da linha muda o contexto;
-      // referência cruzada no meio do texto ("c/c art. 420") não.
-      for (const achado of antes.matchAll(
-        /(?:^|\n)\s*Art(?:igo)?\.?\s*(\d[\d.]*)(?:\s*-\s*([A-Z]))?/gi,
-      )) {
-        const numero = achado[1]!.replace(/\./g, "");
-        contextoArtigo = achado[2] ? `${numero}-${achado[2].toUpperCase()}` : numero;
-      }
-    }
-    const artigoDoTrecho = /^\s*Art(?:igo)?\.?\s*\d/i.test(textoTrecho)
-      ? referenciaDoTrecho(textoTrecho)
-      : "";
-    const manter =
-      manterArtigos.size > 0 &&
-      (artigoDoTrecho
-        ? manterArtigos.has(artigoDoTrecho)
-        : manterArtigos.has(contextoArtigo));
-    if (artigoDoTrecho) contextoArtigo = artigoDoTrecho;
-    if (manter) {
-      // Desembrulha o tachado e mantém o texto oficial como está.
-      const desembrulhado =
-        "\n" +
-        trecho
-          .replace(/<\/?(strike|del|s)\b[^>]*>/gi, "")
-          .replace(/<([a-z][a-z0-9]*)\b[^>]*style\s*=\s*["'][^"']*line-through[^"']*["'][^>]*>/gi, "")
-          .replace(/<\/span>/gi, "") +
-        "\n";
-      saida = saida.slice(0, m.index) + desembrulhado + saida.slice(fim);
-      ultimoIndice = m.index + desembrulhado.length;
-      continue;
-    }
-    if (/[A-Za-zÀ-ú0-9]/.test(textoTrecho)) tachados++;
+    if (/[A-Za-zÀ-ú0-9]/.test(trecho.replace(/<[^>]+>/g, ""))) tachados++;
     // Mantém a quebra de bloco para não colar dispositivos vizinhos.
     const bloco = /^(p|div|li|tr|td|table)$/.test(tag) || TAGS_TACHADO.includes(tag) ? "\n" : " ";
     saida = saida.slice(0, m.index) + bloco + saida.slice(fim);
-    ultimoIndice = m.index + bloco.length;
   }
   return { html: saida, tachados };
 }
@@ -155,11 +93,7 @@ const NIVEL: Record<string, number> = { artigo: 1, paragrafo: 2, inciso: 3, alin
 const RUIDO_CABECALHO =
   /^(presidência da república|casa civil|subchefia para assuntos jurídicos|senado federal|lexml( brasil)?|diário oficial( da união)?|texto compilado|mensagem de veto|vigência|regulamento|conversão da medida provisória.*|este texto não substitui o publicado.*)$/i;
 
-export function consolidarTexto(
-  texto: string,
-  tachados = 0,
-  manterArtigos: ReadonlySet<string> = new Set(),
-): { texto: string; relatorio: RelatorioLei } {
+export function consolidarTexto(texto: string, tachados = 0): { texto: string; relatorio: RelatorioLei } {
   const linhas = texto
     .split("\n")
     .map((l) => l.trim())
@@ -210,20 +144,8 @@ export function consolidarTexto(
 
     if (ehRevogado(linha, c.rotulo)) {
       revogados++;
-      const anterior = posicao.get(chave);
-      // Artigo cobrado revogado depois da prova fica (ver
-      // removerTachados): sem redação vigente do mesmo dispositivo,
-      // a linha revogada é o texto oficial dele. Se já há redação
-      // vigente, ela manda e a revogada não a apaga.
-      if (manterArtigos.has(caminho[1]!)) {
-        if (anterior === undefined) {
-          posicao.set(chave, saida.length);
-          saida.push(linha);
-          if (c.tipo === "artigo") artigosVigentes.add(c.id);
-        }
-        continue;
-      }
       pularAte = nivel;
+      const anterior = posicao.get(chave);
       if (anterior !== undefined) saida[anterior] = null;
       posicao.delete(chave);
       continue;

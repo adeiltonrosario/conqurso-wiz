@@ -776,7 +776,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Normas da Corregedoria Geral da Justiça (TJSP)",
     artigo: "Normas da Corregedoria — Mandados judiciais",
-    artigosExatos: ["108", "310", "315", "420"],
+    artigosExatos: ["310", "315", "420"],
     resumo: "Mandados judiciais: cumprimento, prazos e devolução, como diz a norma.",
     provas: 2,
     questoes: 3,

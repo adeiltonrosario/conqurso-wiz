@@ -477,7 +477,7 @@ export const INCISOS_VUNESP: TabelaIncisos = {
       evidencias: { "§ 1º, II": "Escrevente 2023-05-28 Q64, gab. A (Versão 3)" },
     },
     91: { incisos: [], paragrafos: ["§ 2º"] },
-    108: { incisos: [], paragrafos: ["parágrafo único"] },
+    // art. 108 revogado: fora dos marcados (ordem do senhor 27/12/2026)
     164: { incisos: [], paragrafos: ["§ 2º"] },
     1220: { incisos: [], paragrafos: ["parágrafo único"] },
     1221: { incisos: [], paragrafos: ["§ 1º"] },
