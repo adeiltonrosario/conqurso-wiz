@@ -42,10 +42,12 @@ export function LeisParaLer({ materias }: { materias: string[] }) {
     setErro(null);
     setBusca("");
     setMostrar(50);
-    if (!lei.url) return;
+    if (!lei.url && !lei.texto) return;
     setCarregando(true);
     try {
-      const r = await buscar({ data: { url: lei.url } });
+      const r = lei.texto
+        ? { ok: true as const, texto: lei.texto }
+        : await buscar({ data: { url: lei.url ?? "" } });
       if (!r.ok) {
         setErro(r.erro);
         return;
@@ -128,7 +130,7 @@ export function LeisParaLer({ materias }: { materias: string[] }) {
                               {lei.titulo}
                             </button>
                             <span className="text-muted-foreground">
-                              {lei.url ? "lê do link oficial" : "sem link conferido"}
+                              {lei.texto ? "texto oficial no aplicativo" : lei.url ? "lê do link oficial" : "sem link conferido"}
                             </span>
                             {lei.url && (
                               <a

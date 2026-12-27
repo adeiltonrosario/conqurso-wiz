@@ -11,6 +11,11 @@
  * Lei estadual/local sem endereço oficial conferido entra só com o
  * título e o aviso honesto — link nunca é inventado.
  */
+import textoRes850 from "./textos-tjsp/resolucao-850-2021.txt?raw";
+import textoRes963 from "./textos-tjsp/resolucao-963-2025.txt?raw";
+import textoRegimentoTjsp from "./textos-tjsp/regimento-interno-tjsp.txt?raw";
+
+
 
 export type LeiParaLer = {
   titulo: string;
@@ -19,6 +24,8 @@ export type LeiParaLer = {
   nota?: string;
   /** Nomes pelos quais o texto salvo pode estar chamado (casamento). */
   apelidos?: string[];
+  /** Texto oficial embutido no aplicativo (PDF oficial do TJSP, 27/12/2026). */
+  texto?: string;
 };
 
 const P = "https://www.planalto.gov.br/ccivil_03";
@@ -188,6 +195,24 @@ const ESTATUTO_SP: LeiParaLer = {
   url: "https://www.al.sp.gov.br/repositorio/legislacao/lei/1968/lei-10261-28.10.1968.html",
   apelidos: ["estatuto dos funcionarios", "10261"],
 };
+const RES_850_TJSP: LeiParaLer = {
+  titulo: "Resolução TJSP nº 850/2021 (teletrabalho)",
+  url: "https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/196070",
+  texto: textoRes850,
+  apelidos: ["850/2021", "resolucao 850", "teletrabalho"],
+};
+const RES_963_TJSP: LeiParaLer = {
+  titulo: "Resolução TJSP nº 963/2025 (eproc)",
+  url: "https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/229313",
+  texto: textoRes963,
+  apelidos: ["963/2025", "resolucao 963", "eproc"],
+};
+const REGIMENTO_TJSP: LeiParaLer = {
+  titulo: "Regimento Interno do Tribunal de Justiça de São Paulo",
+  url: "https://www.tjsp.jus.br/download/portal/biblioteca/biblioteca/legislacao/regimentointernotjsp.pdf",
+  texto: textoRegimentoTjsp,
+  apelidos: ["regimento interno do tjsp", "regimento interno do tribunal de justica"],
+};
 const NORMAS_CGJ: LeiParaLer = {
   titulo: "Normas da Corregedoria Geral da Justiça (TJSP) — Tomo I",
   url: "https://www.tjsp.jus.br/Corregedoria/Comunicados/NSCGJTomoICompleta",
@@ -254,7 +279,7 @@ export function leisDaMateriaEstudo(materia: string, banca?: string): LeiParaLer
       : [CF, LEI_8112, LICITACOES, IMPROBIDADE, PROCESSO_ADM, PPP, CONSORCIOS, CONCESSOES, ABUSO];
   if (m.includes("legislacao interna"))
     return vunesp
-      ? [NORMAS_CGJ]
+      ? [NORMAS_CGJ, RES_963_TJSP, RES_850_TJSP, REGIMENTO_TJSP]
       : [
           LEI_8112,
           CF,
@@ -349,6 +374,7 @@ export type OpcaoSeletorLei = {
   titulo: string;
   tipo: "salva" | "catalogo";
   url?: string;
+  texto?: string;
   chars?: number;
   daMateria: boolean;
 };
@@ -398,7 +424,7 @@ export function opcoesSeletorLei(
   salvas: { nome: string; chars?: number | undefined; daMateria?: boolean | undefined }[],
   banca?: string,
 ): OpcaoSeletorLei[] {
-  const catalogo = leisDaMateriaEstudo(materia, banca).filter((l) => l.url);
+  const catalogo = leisDaMateriaEstudo(materia, banca).filter((l) => l.url || l.texto);
   const usadas = new Set<string>();
   const daMateria: OpcaoSeletorLei[] = catalogo.map((lei) => {
     const salva = salvas.find(
@@ -415,10 +441,11 @@ export function opcoesSeletorLei(
       };
     }
     return {
-      valor: `catalogo:${lei.url}`,
+      valor: `catalogo:${lei.url ?? lei.titulo}`,
       titulo: lei.titulo,
       tipo: "catalogo" as const,
       url: lei.url ?? "",
+      ...(lei.texto ? { texto: lei.texto } : {}),
       daMateria: true,
     };
   });

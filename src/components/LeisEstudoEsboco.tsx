@@ -210,13 +210,15 @@ export function LeisEstudoEsboco({
     setMostrar(50);
     setEmFoco(null);
     setAbertosSumario([]);
-    if (!lei.url) {
+    if (!lei.url && !lei.texto) {
       setErro("Esta lei ainda não tem endereço oficial conferido — sem link inventado.");
       return [];
     }
     setCarregando(true);
     try {
-      const r = await buscar({ data: { url: lei.url } });
+      const r = lei.texto
+        ? { ok: true as const, texto: lei.texto }
+        : await buscar({ data: { url: lei.url ?? "" } });
       if (!r.ok) {
         setErro(r.erro);
         return [];
@@ -532,7 +534,7 @@ export function LeisEstudoEsboco({
                               {lei.titulo}
                             </button>
                             <span className="text-muted-foreground">
-                              {lei.url ? "lê do link oficial" : "sem link conferido"}
+                              {lei.texto ? "texto oficial no aplicativo" : lei.url ? "lê do link oficial" : "sem link conferido"}
                             </span>
                             {lei.url && (
                               <a

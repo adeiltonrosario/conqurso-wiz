@@ -181,16 +181,29 @@ describe("leis do TJ SP só na VUNESP — Lei 10.261 e Normas abrem/completam", 
       expect(titulos.some((t) => t.includes("10.261"))).toBe(false);
     }
   });
-  it("Legislação Interna VUNESP é as Normas da Corregedoria com texto oficial TJSP", () => {
+  it("Legislação Interna VUNESP: Normas + Res. 963/850 e Regimento com texto oficial embutido", async () => {
     const leis = leisDaMateriaEstudo("Legislação Interna", "VUNESP");
-    expect(leis).toHaveLength(1);
+    expect(leis).toHaveLength(4);
     expect(leis[0]?.titulo).toContain("Normas da Corregedoria");
     expect(leis[0]?.url).toContain("tjsp.jus.br");
-    expect(
-      leisDaMateriaEstudo("Legislação Interna", "FCC").some((l) =>
-        l.titulo.includes("Corregedoria"),
-      ),
-    ).toBe(false);
+    const { lerVadeMecum } = await import("./vademecum");
+    const esperado: [string, string[]][] = [
+      ["850/2021", ["3", "8"]],
+      ["963/2025", ["11"]],
+      ["Regimento Interno", ["134"]],
+    ];
+    for (const [trecho, artigos] of esperado) {
+      const lei = leis.find((l) => l.titulo.includes(trecho));
+      expect(lei?.texto, trecho).toBeTruthy();
+      const refs = lerVadeMecum(lei!.texto!)
+        .flatMap((l) => l.artigos)
+        .map((a) => a.referencia.replace(/\D/g, ""));
+      for (const n of artigos) expect(refs, `${trecho} art. ${n}`).toContain(n);
+    }
+    for (const banca of ["FCC", "CEBRASPE", undefined]) {
+      const titulos = leisDaMateriaEstudo("Legislação Interna", banca).map((l) => l.titulo);
+      expect(titulos.some((t) => /Corregedoria|850\/2021|963\/2025/.test(t))).toBe(false);
+    }
   });
   it("completação casa Normas e Estatuto pelo nome salvo", async () => {
     const { leiDoCatalogoParaCompletar } = await import("./leis-estudo");

@@ -818,4 +818,13 @@ describe("Top 7 Administrativo e Legislação Interna (27/12/2026)", () => {
       incisosCobradosPorParagrafo(ESTATUTO_SP, 257, ["IV - texto", "V - texto", "VI - texto"]),
     ).toEqual([true, true, false]);
   });
+  it("Res. 850/963 e Regimento: caput/parágrafo cobrados, sem inciso inventado", () => {
+    expect(paragrafosCobradosDoArtigo("Resolução TJSP nº 850/2021", 8)).toEqual(["§ 2º"]);
+    expect(resolverLeiIncisos("Resolução nº 963/2025")).toBe("Res. TJSP nº 963/2025");
+    expect(resolverLeiIncisos("Regimento Interno do Tribunal de Justiça de São Paulo")).toBe(
+      "Regimento Interno do TJSP",
+    );
+    expect(incisosCobradosDoArtigo("Res. TJSP nº 850/2021", 3)).toEqual([]);
+    expect(paragrafosCobradosDoArtigo("Res. TJSP nº 850/2021", 8, "FCC")).toEqual([]);
+  });
 });

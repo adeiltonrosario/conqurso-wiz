@@ -1158,12 +1158,17 @@ describe("filtro Top 7 — Administrativo e Legislação Interna completos (27/1
     expect(top7.has("1197")).toBe(false);
   });
 
-  it("Legislação Interna sem artigo exato: lacuna nomeada, filtro vazio sem inventar", () => {
-    for (const lei of ["Resolução TJSP nº 850/2021", "Lei Complementar nº 1.111/2010", "Regimento Interno do TJSP"]) {
-      const { top7, cobrados } = artigosCobradosDaMateriaNaLei("Legislação Interna", lei);
-      expect(top7.size, lei).toBe(0);
-      expect(cobrados.size, lei).toBe(0);
-    }
+  it("Res. 850 e Regimento: artigos cobrados identificados, fora do Top 7; LC 1.111 segue lacuna", () => {
+    const res850 = artigosCobradosDaMateriaNaLei("Legislação Interna", "Resolução TJSP nº 850/2021");
+    expect(ordenados(res850.cobrados)).toEqual(["3", "8"]);
+    expect(res850.top7.size).toBe(0);
+    expect(res850.niveis.get("8")).toBe(1);
+    const regimento = artigosCobradosDaMateriaNaLei("Legislação Interna", "Regimento Interno do TJSP");
+    expect(ordenados(regimento.cobrados)).toEqual(["134"]);
+    expect(regimento.top7.size).toBe(0);
+    const lc = artigosCobradosDaMateriaNaLei("Legislação Interna", "Lei Complementar nº 1.111/2010");
+    expect(lc.top7.size).toBe(0);
+    expect(lc.cobrados.size).toBe(0);
     const res963 = artigosCobradosDaMateriaNaLei("Legislação Interna", "Resolução TJSP nº 963/2025");
     expect(ordenados(res963.top7)).toEqual(["11"]);
   });

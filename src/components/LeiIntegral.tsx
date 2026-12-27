@@ -717,12 +717,32 @@ export function LeiIntegralPainel({
   /** Abre lei do catálogo oficial pelo link; se falhar, nenhuma outra lei entra no lugar. */
   const abrirLeiCatalogo = async (valor: string) => {
     const opcao = opcoesLei.find((o) => o.valor === valor);
-    if (!opcao?.url) return;
+    if (!opcao?.url && !opcao?.texto) return;
     setSelecaoCatalogo(valor);
     setAvisoLink(null);
     setAvisoCompleta(null);
+    // Texto oficial embutido no aplicativo (Res. 850/2021, Res.
+    // 963/2025 e Regimento Interno do TJSP, PDFs oficiais de
+    // 27/12/2026): abre direto, sem depender do link.
+    if (opcao.texto) {
+      const leis = lerVadeMecum(opcao.texto).map((l) => ({ ...l, nome: opcao.titulo }));
+      if (leis.some((l) => l.artigos.length > 0)) {
+        setLeisPdf(leis);
+        setLeiPdfSel(leis[0]?.nome ?? "");
+        setFonte("link");
+        const total = leis.reduce((soma, l) => soma + l.artigos.length, 0);
+        toast.success(`${total} artigo(s) lidos do texto oficial.`);
+        onCarregado?.({
+          materia,
+          capitulo,
+          base_legal: leis.map((l) => l.nome).join(" · "),
+          artigos: leis.flatMap((l) => l.artigos),
+        });
+        return;
+      }
+    }
     try {
-      const r = await buscarLeiPorUrl({ data: { url: opcao.url } });
+      const r = await buscarLeiPorUrl({ data: { url: opcao.url ?? "" } });
       if (r.ok) {
         const leis = lerVadeMecum(r.texto);
         if (leis.some((l) => l.artigos.length > 0)) {
@@ -957,7 +977,7 @@ export function LeiIntegralPainel({
    */
   useEffect(() => {
     if (!leiPdfAtiva) return;
-    const temTop7 = brutos.some((a) => topsSumario.top7.has(referenciaArtigo(a)));
+    const temTop7 = brutos.some((a) => topsSumario.cobrados.has(referenciaArtigo(a)));
     setSoTop7(temTop7);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leiPdfAtiva]);
@@ -985,7 +1005,7 @@ export function LeiIntegralPainel({
         if (soMarcados && !marcados.includes(`${artigo.referencia} — ${artigo.texto}`))
           return false;
         if (soFavoritos && !chavesFavoritas.has(chaveFavorito(baseLegal, artigo))) return false;
-        if (soTop7 && !topsSumario.top7.has(referenciaArtigo(artigo))) return false;
+        if (soTop7 && !topsSumario.cobrados.has(referenciaArtigo(artigo))) return false;
         if (soAssuntos && !chavesAssuntos.has(chaveArtigo(baseLegal, artigo))) return false;
         if (modoLeitura !== "todos") {
           const inc = incidencia.mapa.get(numeroArtigo(artigo));
@@ -1339,7 +1359,7 @@ export function LeiIntegralPainel({
                   />
                   Ver só o Top 7 (★)
                 </label>
-                {topsSumario.top7.size === 0 && (
+                {topsSumario.cobrados.size === 0 && (
                   <span>
                     Top 7 desta matéria ainda não contado nesta lei — nada inventado.
                   </span>

@@ -484,6 +484,21 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     1224: { incisos: [], paragrafos: ["§ 2º"] },
     1238: { incisos: [], paragrafos: ["§ 3º"] },
   },
+  // Resoluções e Regimento do TJSP (27/12/2026, PDFs oficiais
+  // embutidos): decidem por caput/parágrafo, sem inciso dourado.
+  // Res. 850/2021: Escrevente 2025 Q43, gab. C (arts. 3º, caput, e
+  // 8º, § 2º). Res. 963/2025: Q42, gab. E (art. 11, caput).
+  // Regimento Interno: Q45, gab. A (art. 134, caput).
+  "Res. TJSP nº 850/2021": {
+    3: { incisos: [], paragrafos: [] },
+    8: { incisos: [], paragrafos: ["§ 2º"] },
+  },
+  "Res. TJSP nº 963/2025": {
+    11: { incisos: [], paragrafos: [] },
+  },
+  "Regimento Interno do TJSP": {
+    134: { incisos: [], paragrafos: [] },
+  },
 };
 
 /**
@@ -620,6 +635,9 @@ const ALIAS_LEI: [string, string[]][] = [
       "Normas da Corregedoria",
     ],
   ],
+  ["Res. TJSP nº 850/2021", ["Res. TJSP nº 850/2021", "Resolução TJSP nº 850/2021", "Resolução nº 850/2021"]],
+  ["Res. TJSP nº 963/2025", ["Res. TJSP nº 963/2025", "Resolução TJSP nº 963/2025", "Resolução nº 963/2025"]],
+  ["Regimento Interno do TJSP", ["Regimento Interno do TJSP", "Regimento Interno do Tribunal de Justiça de São Paulo"]],
 ];
 
 const MAPA_ALIAS = new Map<string, string>();
