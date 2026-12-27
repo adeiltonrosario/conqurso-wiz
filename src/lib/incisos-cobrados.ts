@@ -66,7 +66,7 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     1: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I"] },
     3: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["III"] },
     5: {
-      incisos: ["XI", "LXIV", "LXXIII", "LXXVII"],
+      incisos: ["XI", "XII", "XXV", "XLIII", "XLVI", "XLVII, a", "LXIV", "LXX, a–b", "LXXIII", "LXXVI", "LXXVII"],
       paragrafos: [],
       treinadosVariante: [
         "X",
@@ -75,7 +75,6 @@ export const INCISOS_VUNESP: TabelaIncisos = {
         "XLVII, c",
         "LXVIII",
         "LXIX",
-        "LXX, a–b",
       ],
       evidencias: {
         XI: "Escrevente 2025 Q31, gab. E",
@@ -85,7 +84,7 @@ export const INCISOS_VUNESP: TabelaIncisos = {
       },
     },
     7: {
-      incisos: ["VI", "XIV", "XXIX"],
+      incisos: ["VI", "XIV", "XXIII", "XXV", "XXIX", "parágrafo único, XXVI"],
       paragrafos: [],
       evidencias: {
         VI: "Escrevente 2025 Q35, gab. E",
@@ -93,24 +92,33 @@ export const INCISOS_VUNESP: TabelaIncisos = {
         XXIX: "Escrevente 2025 Q35, gab. E",
       },
     },
+    // Top 7 Constitucional 27/12/2026: § 3º, IV (Oficial, outro
+    // cargo) e § 3º, V (sem questão TJ SP) saem da estrela.
+    8: { incisos: ["VIII"], paragrafos: [], evidencias: { VIII: "Escrevente 2024-09-08 Q48, gab. E" } },
     12: {
-      incisos: ["I, c", "§ 3º, IV", "§ 3º, V"],
-      paragrafos: [],
+      incisos: ["I, c", "II, a", "§ 3º, II", "§ 3º, VI"],
+      paragrafos: ["§ 3º"],
       treinadosVariante: ["II, b", "§ 4º, I"],
-      semEvidenciaVunesp: ["§ 3º, VII"],
+      semEvidenciaVunesp: ["§ 3º, IV", "§ 3º, V", "§ 3º, VII"],
       evidencias: {
         "I, c": "Escrevente 2025 Q33, gab. D",
-        "§ 3º, IV": "Oficial 2024 Q47, gab. E",
-        "§ 3º, V": "Escrevente 2025 Q33, gab. D",
+        "II, a": "Escrevente 2021 Q48, gab. D; 2024-09-08 Q47, gab. B",
+        "§ 3º, II": "Escrevente 2021 Q49, gab. A",
+        "§ 3º, VI": "Escrevente 2024-09-08 Q47, gab. B",
       },
     },
     14: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["§ 8º, II"] },
     37: {
-      incisos: ["XI"],
-      paragrafos: [],
-      semEvidenciaVunesp: ["VI", "XIII", "XVII"],
-      evidencias: { XI: "Escrevente 2025 Q34, gab. B" },
+      incisos: ["XI", "XII", "XIII", "XVI, b"],
+      paragrafos: ["§ 6º", "§ 13"],
+      semEvidenciaVunesp: ["VI", "XVII"],
+      evidencias: { XI: "Escrevente 2025 Q34, gab. B", XIII: "Escrevente reaplicação 2024-11-24 Q49, gab. D" },
     },
+    38: { incisos: ["V"], paragrafos: [], evidencias: { V: "Escrevente 2024-09-08 Q50, gab. A" } },
+    39: { incisos: [], paragrafos: ["§ 9º"] },
+    40: { incisos: ["§ 1º, I", "§ 4º-C"], paragrafos: ["§ 2º", "§ 13"] },
+    41: { incisos: [], paragrafos: ["§ 3º"] },
+    92: { incisos: ["I-A", "II"], paragrafos: [], evidencias: { "I-A": "Escrevente 2023-05-28 Q50, gab. B", II: "Escrevente 2023-05-28 Q50, gab. B" } },
     194: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["parágrafo único, I"] },
     226: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["§ 2º"] },
   },

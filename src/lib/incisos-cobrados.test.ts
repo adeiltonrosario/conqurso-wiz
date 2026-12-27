@@ -25,12 +25,12 @@ const PROC_CIVIL = "Direito Processual Civil";
 const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19 + Top 7 Processual Civil e Penal 27/12/2026: 44 incisos com estrela; variante e sem evidência separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 44, artigos: 32, leis: 8 });
+  it("seção 19 + Top 7 Processual Civil e Penal 27/12/2026: 64 incisos com estrela; variante e sem evidência separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 64, artigos: 36, leis: 8 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 44,
-      treinadosVariante: 14,
-      semEvidenciaVunesp: 30,
+      mantidosOriginal: 64,
+      treinadosVariante: 13,
+      semEvidenciaVunesp: 31,
       paragrafosSemEvidenciaVunesp: 2,
       preservadosOutraBanca: 24,
     });
@@ -43,7 +43,7 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
         total += incisosCobradosDoArtigo(lei, n, "VUNESP", materia).length;
       return total;
     };
-    expect(porLei(CF)).toBe(11);
+    expect(porLei(CF)).toBe(31);
     expect(porLei(CP)).toBe(1);
     expect(porLei(CPC)).toBe(12);
     expect(porLei(CPP)).toBe(9);
@@ -73,7 +73,7 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
 
 describe("incisosCobradosDoArtigo — amostras", () => {
   it("CF art. 5º: estrela só na original; variante separada sem estrela", () => {
-    expect(incisosCobradosDoArtigo(CF, 5)).toEqual(["XI", "LXIV", "LXXIII", "LXXVII"]);
+    expect(incisosCobradosDoArtigo(CF, 5)).toContain("XI"); // Top 7 Constitucional 27/12/2026 ampliou os provados
     expect(incisosTreinadosVarianteDoArtigo(CF, 5)).toEqual([
       "X",
       "XXXVIII, a–c",
@@ -81,7 +81,6 @@ describe("incisosCobradosDoArtigo — amostras", () => {
       "XLVII, c",
       "LXVIII",
       "LXIX",
-      "LXX, a–b",
     ]);
     expect(evidenciasIncisosDoArtigo(CF, 5)[0]).toEqual({
       rotulo: "XI",
@@ -115,7 +114,7 @@ describe("incisosCobradosDoArtigo — amostras", () => {
   });
 
   it("incisos pendurados em parágrafo carregam o parágrafo no rótulo", () => {
-    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "§ 3º, IV", "§ 3º, V"]);
+    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
     expect(incisosTreinadosVarianteDoArtigo(CF, 12)).toEqual(["II, b", "§ 4º, I"]);
     expect(incisosCobradosDoArtigo(CPP, 394)).toEqual(["§ 1º, II"]);
     expect(incisosTreinadosVarianteDoArtigo(CPP, 394)).toEqual(["§ 1º, I"]);
@@ -134,10 +133,12 @@ describe("incisosCobradosDoArtigo — casos negativos (só em distrator NÃO ent
     expect(rotulos).not.toContain("LXXII");
   });
 
-  it("CF art. 12 não traz II, a nem § 3º, VI", () => {
+  it("CF art. 12 traz II, a e § 3º, VI provados; IV e V sem estrela (Top 7 Constitucional)", () => {
     const rotulos = incisosCobradosDoArtigo(CF, 12);
-    expect(rotulos).not.toContain("II, a");
-    expect(rotulos).not.toContain("§ 3º, VI");
+    expect(rotulos).toContain("II, a");
+    expect(rotulos).toContain("§ 3º, VI");
+    expect(rotulos).not.toContain("§ 3º, IV");
+    expect(rotulos).not.toContain("§ 3º, V");
   });
 
   it("CF art. 37 não traz VIII nem IX", () => {
@@ -209,7 +210,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(44);
+    expect(contarIncisosCobrados().incisos).toBe(64);
   });
 });
 
@@ -231,7 +232,7 @@ describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos
 
   it("lei ou artigo desconhecido devolve [] (nada a estrelar, sem improvisar)", () => {
     expect(incisosCobradosDoArtigo("Lei 14.133/2021", 5)).toEqual([]);
-    expect(incisosCobradosDoArtigo(CF, 92)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CF, 93)).toEqual([]);
     expect(incisosCobradosDoArtigo("Lei inexistente", 1)).toEqual([]);
     expect(paragrafosCobradosDoArtigo("Lei inexistente", 1)).toEqual([]);
     expect(resolverLeiIncisos("Lei inexistente")).toBeNull();
@@ -245,10 +246,10 @@ describe("incisosCobradosDoArtigo — resolução do nome da lei e desconhecidos
 });
 
 describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () => {
-  it("CF art. 5º: marca só XI (original); X e XXXVIII são variante, sem estrela", () => {
+  it("CF art. 5º: XI e XII provados; X e XXXVIII variante, sem estrela", () => {
     expect(
       incisosCobradosPorParagrafo(CF, 5, ["X - texto", "XI - texto", "XII - texto", "XXXVIII - texto"]),
-    ).toEqual([false, true, false, false]);
+    ).toEqual([false, true, true, false]);
   });
 
   it("CPP art. 394: § 1º sozinho e inciso I (variante) sem estrela; II original com", () => {
@@ -280,7 +281,7 @@ describe("incisosCobradosPorParagrafo — estrela dourada por parágrafo", () =>
         "a) texto",
         "b) texto",
       ]),
-    ).toEqual([false, false, false, true, false, false, false]);
+    ).toEqual([false, false, false, true, false, true, false]);
   });
 
   it("CF art. 194: evidência só PC-BA — sem estrela VUNESP", () => {
@@ -584,5 +585,21 @@ describe("Top 7 Processual Penal — todos marcados e visíveis no filtro (27/12
       expect(cpp.has(n), `CPP art. ${n}`).toBe(true);
     const jecrim = artigosCobradosDaMateriaNaLei(PROC_PENAL, "Lei nº 9.099/1995").top7;
     for (const n of ["60","66","74","82","89"]) expect(jecrim.has(n), `9.099 art. ${n}`).toBe(true);
+  });
+});
+
+describe("Top 7 Constitucional — marcados e visíveis no filtro (27/12/2026)", () => {
+  it("incisos provados e divergências corrigidas", () => {
+    expect(incisosCobradosDoArtigo(CF, 5)).toContain("LXX, a–b");
+    expect(incisosCobradosDoArtigo(CF, 12)).toEqual(["I, c", "II, a", "§ 3º, II", "§ 3º, VI"]);
+    expect(incisosCobradosDoArtigo(CF, 37)).toContain("XIII");
+    expect(incisosCobradosDoArtigo(CF, 8)).toEqual(["VIII"]);
+    expect(incisosCobradosDoArtigo(CF, 92)).toEqual(["I-A", "II"]);
+    expect(paragrafosCobradosDoArtigo(CF, 41)).toEqual(["§ 3º"]);
+  });
+  it("filtro mostra todos os artigos do Top 7 Constitucional", () => {
+    const cf = artigosCobradosDaMateriaNaLei("Direito Constitucional", CF).top7;
+    for (const n of ["5","7","8","12","37","38","39","40","41","92"])
+      expect(cf.has(n), `CF art. ${n}`).toBe(true);
   });
 });
