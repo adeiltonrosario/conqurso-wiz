@@ -25,7 +25,7 @@ const RE_MARCADOR = new RegExp(
     // artigo — também em maiúsculas e com espaço antes do ponto, formas
     // do texto salvo/PDF ("ART. 3º", "Art . 3º"); referência cruzada em
     // minúsculas ("art. 275") continua sem virar artigo.
-    "(?<artigo>(?:Art(?:igo)?|ART(?:IGO)?)\\s*\\.?\\s*\\d+[º°]?(?:-[A-Z])?)",
+    "(?<artigo>(?:Art(?:igo)?|ART(?:IGO)?)\\s*\\.?\\s*\\d+(?:\\.\\d+)*[º°]?(?:-[A-Z])?)",
   ].join("|"),
   "gu",
 );
@@ -210,7 +210,7 @@ function extrairRubricas(texto: string) {
     (inteiro, prefixo: string, frase: string, offset: number) => {
       // Frase logo depois de "Art. N." é o caput do artigo, não título
       // do seguinte — sem esta guarda o artigo curto sumia do parse.
-      if (/(?:Art(?:igo)?|ART(?:IGO)?)\s*\.?\s*\d+[º°]?\s*[.\-–—]?\s*$/.test(emLinhas.slice(0, offset)))
+      if (/(?:Art(?:igo)?|ART(?:IGO)?)\s*\.?\s*\d+(?:\.\d+)*[º°]?\s*[.\-–—]?\s*$/.test(emLinhas.slice(0, offset)))
         return inteiro;
       const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
       if (!ehRubrica(limpa, emLinhas.slice(0, offset))) return inteiro;
@@ -448,8 +448,8 @@ function repararRubricas(leis: LeiDoPdf[]) {
  */
 function separarArtigosFundidos(leis: LeiDoPdf[]) {
   const numeroDe = (referencia: string) => {
-    const m = /(\d+)/.exec(referencia);
-    return m ? Number(m[1]) : NaN;
+    const m = /(\d[\d.]*)/.exec(referencia);
+    return m ? Number(m[1]!.replace(/\./g, "")) : NaN;
   };
   for (const lei of leis) {
     for (let i = 0; i < lei.artigos.length; i++) {
@@ -715,8 +715,8 @@ export function montarArvoreLei<T extends ArtigoIndexado>(itens: T[]): NoTituloL
 
 /** Número do artigo (para filtro por faixa, ex.: 312-327). */
 export function numeroArtigo(a: ArtigoIntegral) {
-  const n = /(\d+)/.exec(a.referencia);
-  return n ? Number(n[1]) : NaN;
+  const n = /(\d[\d.]*)/.exec(a.referencia);
+  return n ? Number(n[1]!.replace(/\./g, "")) : NaN;
 }
 
 /**
@@ -865,24 +865,64 @@ export function artigosDosAssuntos(
 export function completarArtigosAusentes(
   salvos: ArtigoIntegral[],
   oficiais: ArtigoIntegral[],
+  somente?: string[],
 ): { artigos: ArtigoIntegral[]; completados: string[] } {
   const presentes = new Set(salvos.map(referenciaArtigo));
-  const faltantes = oficiais.filter((a) => {
+  const alvo = somente ? new Set(somente) : null;
+  const faltantes: ArtigoIntegral[] = oficiais.filter((a) => {
     const ref = referenciaArtigo(a);
-    return ref && !presentes.has(ref);
+    return ref && !presentes.has(ref) && (!alvo || alvo.has(ref));
   });
+  // Artigo do Top 7 fundido no anterior no texto oficial parseado
+  // (cabeçalho de capítulo/seção grudado): extrai o trecho pelo
+  // cabeçalho "Art. N" dentro do texto/parágrafos do artigo anterior.
+  if (alvo) {
+    const achados = new Set(faltantes.map(referenciaArtigo));
+    for (const ref of alvo) {
+      if (presentes.has(ref) || achados.has(ref)) continue;
+      const num = ref.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      const cab = new RegExp(
+        `(?:^|\\s)(?:ART(?:IGO)?|Art(?:igo)?)\\s*\\.?\\s*(?:${ref}|${num.replace(/\./g, "\\.")})[º°]?\\s*[-–—:.]?\\s+`,
+      );
+      for (const oficial of oficiais) {
+        const segmentos = [oficial.texto, ...(oficial.paragrafos ?? [])];
+        let extraido: ArtigoIntegral | null = null;
+        for (let i = 0; i < segmentos.length && !extraido; i++) {
+          const m = cab.exec(segmentos[i]!);
+          if (!m) continue;
+          const depois = segmentos[i]!.slice(m.index + m[0].length).trim();
+          if (depois.length < 10) continue;
+          const corpo = [depois, ...segmentos.slice(i + 1)].join(" ");
+          const { texto: caput, paragrafos } = partirCorpo(corpo);
+          extraido = {
+            referencia: `Art. ${num}${Number(ref) <= 9 ? "º" : ""}`,
+            texto: caput,
+            paragrafos,
+            ...(oficial.titulo ? { titulo: oficial.titulo } : {}),
+            ...(oficial.capitulo_lei ? { capitulo_lei: oficial.capitulo_lei } : {}),
+            ...(oficial.secao ? { secao: oficial.secao } : {}),
+          };
+        }
+        if (extraido) {
+          faltantes.push(extraido);
+          break;
+        }
+      }
+    }
+  }
   if (!faltantes.length) return { artigos: salvos, completados: [] };
   const artigos = [...salvos];
   const completados: string[] = [];
+  const ordemOficial = new Map(oficiais.map((a, i) => [referenciaArtigo(a), i]));
   for (const oficial of faltantes) {
     const ref = referenciaArtigo(oficial);
-    const posOficial = oficiais.indexOf(oficial);
-    // Depois do último antecessor oficial presente; senão, antes do
-    // primeiro sucessor oficial presente; senão, no fim.
+    if (artigos.some((a) => referenciaArtigo(a) === ref)) continue;
+    const posOficial = ordemOficial.get(ref) ?? (Number(ref) || 0);
     let destino = artigos.length;
     let achouAntecessor = false;
     for (let i = posOficial - 1; i >= 0; i--) {
-      const idx = artigos.findIndex((a) => referenciaArtigo(a) === referenciaArtigo(oficiais[i]!));
+      const refAnt = referenciaArtigo(oficiais[i]!);
+      const idx = artigos.findIndex((a) => referenciaArtigo(a) === refAnt);
       if (idx >= 0) {
         destino = idx + 1;
         achouAntecessor = true;
@@ -890,13 +930,10 @@ export function completarArtigosAusentes(
       }
     }
     if (!achouAntecessor) {
-      for (let i = posOficial + 1; i < oficiais.length; i++) {
-        const idx = artigos.findIndex((a) => referenciaArtigo(a) === referenciaArtigo(oficiais[i]!));
-        if (idx >= 0) {
-          destino = idx;
-          break;
-        }
-      }
+      // Sem antecessor oficial presente: entra pela ordem numérica.
+      const n = Number(ref.replace(/\D/g, ""));
+      const idx = artigos.findIndex((a) => numeroArtigo(a) > n);
+      destino = idx >= 0 ? idx : artigos.length;
     }
     artigos.splice(destino, 0, oficial);
     completados.push(ref);

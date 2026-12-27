@@ -504,3 +504,50 @@ describe("completarArtigosAusentes — texto salvo que omite artigo do edital", 
     expect(completarArtigosAusentes(artigos, oficial.artigos).completados).toEqual([]);
   });
 });
+
+describe("filtro Top 7 mostra todos — milhar e completação (27/12/2026)", () => {
+  it("CPC: Art. 1.004/1.012/1.021/1.026 não viram Art. 1", async () => {
+    const { referenciaArtigo, numeroArtigo } = await import("./vademecum");
+    const lei = lerVadeMecum(
+      [
+        "LEI Nº 13.105, DE 16 DE MARÇO DE 2015",
+        "Art. 997. Cada parte interporá o recurso independentemente.",
+        "Art. 998. O recorrente poderá desistir do recurso.",
+        "Art. 1.004. O prazo para interposição de recurso conta-se da data da intimação.",
+        "Art. 1.012. A apelação terá efeito suspensivo.",
+        "Art. 1.021. Contra decisão monocrática caberá agravo interno.",
+        "Art. 1.026. Os embargos de declaração não possuem efeito suspensivo.",
+      ].join("\n"),
+    )[0]!;
+    expect(lei.artigos.map(referenciaArtigo)).toEqual([
+      "997", "998", "1004", "1012", "1021", "1026",
+    ]);
+    expect(lei.artigos.map(numeroArtigo)).toEqual([997, 998, 1004, 1012, 1021, 1026]);
+  });
+
+  it("completa só os faltantes do Top 7, inclusive fundido no anterior do oficial", async () => {
+    const { completarArtigosAusentes, referenciaArtigo } = await import("./vademecum");
+    const salva = lerVadeMecum(
+      [
+        "LEI Nº 12.153, DE 22 DE DEZEMBRO DE 2009",
+        "Art. 2º Compete ao Juizado Especial da Fazenda Pública processar causas.",
+        "Art. 3º O juiz poderá, de ofício, deferir providências cautelares.",
+        "Art. 7º Não haverá prazo em dobro para a Fazenda Pública.",
+        "Art. 8º Os representantes judiciais poderão conciliar e transigir.",
+        "Art. 13. Tratando-se de obrigação de pequeno valor, o pagamento será feito.",
+      ].join("\n"),
+    )[0]!;
+    const oficial = lerVadeMecum(
+      [
+        "LEI Nº 12.153, DE 22 DE DEZEMBRO DE 2009",
+        "Art. 13. Tratando-se de obrigação de pequeno valor, o pagamento será feito no prazo. Art. 18. É cabível o pedido de uniformização de interpretação de lei quando houver divergência entre decisões sobre questões de direito material.",
+        "Art. 19. Aplica-se subsidiariamente o disposto na Lei dos Juizados Especiais.",
+        "Art. 20. Esta Lei entra em vigor na data de sua publicação oficial.",
+      ].join("\n"),
+    )[0]!;
+    const { artigos, completados } = completarArtigosAusentes(salva.artigos, oficial.artigos, ["18"]);
+    expect(completados).toEqual(["18"]);
+    expect(artigos.map(referenciaArtigo)).toEqual(["2", "3", "7", "8", "13", "18"]);
+    expect(artigos.at(-1)!.texto).toContain("uniformização");
+  });
+});

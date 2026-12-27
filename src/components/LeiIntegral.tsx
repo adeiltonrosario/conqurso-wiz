@@ -65,7 +65,7 @@ import {
   useEdital,
   type LinkLei,
 } from "@/lib/edital";
-import { buscarLeiPorUrl } from "@/lib/leis-url.functions";
+import { buscarLeiOficial, buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import {
   leiSalvaCorrespondente,
   leisDaMateriaEstudo,
@@ -812,28 +812,61 @@ export function LeiIntegralPainel({
     let cancelado = false;
     void (async () => {
       try {
-        const r = await buscarLeiPorUrl({ data: { url: catalogo.url! } });
-        if (!r.ok) return;
-        const oficiais = lerVadeMecum(r.texto);
-        const oficial =
-          oficiais.find((l) => numero(l.nome) === numero(identidadeLei)) ??
-          oficiais.sort((a, b) => b.artigos.length - a.artigos.length)[0];
-        if (!oficial || cancelado) return;
-        completaTentadaRef.current.add(chave);
+        // Duas vias oficiais: endereço do catálogo e, se ele não abrir
+        // ou vier sem os artigos faltantes, a busca oficial por
+        // número/ano (Planalto + espelho do Senado). Falha silenciosa
+        // deixava o filtro cortado sem explicação (27/12/2026).
+        const ano = Number(/(\d{4})/.exec(catalogo.titulo)?.[1] ?? 0);
+        const textos: string[] = [];
+        const r = await buscarLeiPorUrl({ data: { url: catalogo.url! } }).catch(() => null);
+        if (r?.ok) textos.push(r.texto);
+        if (ano) {
+          const r2 = await buscarLeiOficial({
+            data: { numero: numero(identidadeLei), ano },
+          }).catch(() => null);
+          if (r2?.ok && !textos.includes(r2.texto)) textos.push(r2.texto);
+        }
+        let oficial: ReturnType<typeof lerVadeMecum>[number] | undefined;
+        for (const texto of textos) {
+          const oficiais = lerVadeMecum(texto);
+          const candidato =
+            oficiais.find((l) => numero(l.nome) === numero(identidadeLei)) ??
+            oficiais.sort((a, b) => b.artigos.length - a.artigos.length)[0];
+          if (!candidato) continue;
+          const refs = new Set(candidato.artigos.map(referenciaArtigo));
+          oficial = candidato;
+          if (faltantes.every((n) => refs.has(n))) break;
+        }
+        if (cancelado) return;
+        if (!oficial) {
+          setAvisoCompleta(
+            `Artigo(s) ${faltantes.map((n) => `art. ${n}`).join(", ")} do Top 7 não está(ão) no texto salvo e o texto oficial da mesma lei não abriu agora — lacuna nomeada, nada inventado. Abra a lei de novo para tentar outra vez.`,
+          );
+          return;
+        }
         // Completa sobre a lei ATUAL da tela (pelo número), não sobre a
         // cópia capturada quando a busca começou.
         let completados: string[] = [];
         setLeisPdf((atuais) =>
           atuais.map((l) => {
             if (numero(l.nome) !== numero(identidadeLei) && l.nome !== leiPdfAtiva.nome) return l;
-            const r2 = completarArtigosAusentes(l.artigos, oficial.artigos);
+            const r2 = completarArtigosAusentes(l.artigos, oficial.artigos, faltantes);
             completados = r2.completados;
             return r2.completados.length ? { ...l, artigos: r2.artigos } : l;
           }),
         );
+        const restantes = faltantes.filter((n) => !completados.includes(n));
+        if (!restantes.length) completaTentadaRef.current.add(chave);
         if (completados.length) {
           setAvisoCompleta(
-            `Artigo(s) ${completados.map((n) => `art. ${n}`).join(", ")} não estava(m) no texto salvo e foi(ram) completado(s) pelo texto oficial da mesma lei, só para leitura — seu texto salvo não foi alterado.`,
+            `Artigo(s) ${completados.map((n) => `art. ${n}`).join(", ")} não estava(m) no texto salvo e foi(ram) completado(s) pelo texto oficial da mesma lei, só para leitura — seu texto salvo não foi alterado.` +
+              (restantes.length
+                ? ` Ainda falta(m) ${restantes.map((n) => `art. ${n}`).join(", ")}: lacuna nomeada, nada inventado.`
+                : ""),
+          );
+        } else if (restantes.length) {
+          setAvisoCompleta(
+            `Artigo(s) ${restantes.map((n) => `art. ${n}`).join(", ")} do Top 7 não foi(ram) localizado(s) nem no texto oficial aberto — lacuna nomeada, nada inventado.`,
           );
         }
       } catch {
