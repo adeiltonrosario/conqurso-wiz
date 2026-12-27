@@ -568,6 +568,69 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Processual Penal"
  },
  {
+  "id": "artigo-252-i-cpp", "artigo": "Art. 252, I, do CPP", "imagem": "/flashcards/artigo-252-i-cpp.webp",
+  "alt": "Personagens-chave — Art. 252, I, do CPP",
+  "pergunta": "Parente do juiz atuou no caso: ele pode julgar?",
+  "resposta": "Art. 252, I, do CPP — impedimento: juiz não exerce jurisdição se cônjuge ou parente até 3º grau tiver funcionado como defensor/advogado, MP, autoridade policial, auxiliar da justiça ou perito.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-252-iii-cpp", "artigo": "Art. 252, III, do CPP", "imagem": "/flashcards/artigo-252-iii-cpp.webp",
+  "alt": "Personagens-chave — Art. 252, III, do CPP",
+  "pergunta": "Juiz já se pronunciou em outra instância: pode julgar?",
+  "resposta": "Art. 252, III, do CPP — impedimento: tiver funcionado como juiz de outra instância, pronunciando-se de fato ou de direito sobre a questão.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-254-i-cpp", "artigo": "Art. 254, I, do CPP", "imagem": "/flashcards/artigo-254-i-cpp.webp",
+  "alt": "Personagens-chave — Art. 254, I, do CPP",
+  "pergunta": "Juiz amigo íntimo ou inimigo capital: suspeito?",
+  "resposta": "Art. 254, I, do CPP — suspeição: juiz amigo íntimo ou inimigo capital de qualquer das partes.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-254-iv-cpp", "artigo": "Art. 254, IV, do CPP", "imagem": "/flashcards/artigo-254-iv-cpp.webp",
+  "alt": "Personagens-chave — Art. 254, IV, do CPP",
+  "pergunta": "Juiz aconselhou uma parte: suspeito?",
+  "resposta": "Art. 254, IV, do CPP — suspeição: juiz tiver aconselhado qualquer das partes.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-394-paragrafo-1-ii-cpp", "artigo": "Art. 394, § 1º, II, do CPP", "imagem": "/flashcards/artigo-394-paragrafo-1-ii-cpp.webp",
+  "alt": "Personagens-chave — Art. 394, § 1º, II, do CPP",
+  "pergunta": "Quando o procedimento é sumário?",
+  "resposta": "Art. 394, § 1º, II, do CPP: procedimento sumário quando a sanção máxima cominada for inferior a 4 anos de pena privativa de liberdade.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-395-i-cpp", "artigo": "Art. 395, I, do CPP", "imagem": "/flashcards/artigo-395-i-cpp.webp",
+  "alt": "Personagens-chave — Art. 395, I, do CPP",
+  "pergunta": "Denúncia inepta: o que faz o juiz?",
+  "resposta": "Art. 395, I, do CPP: a denúncia ou queixa será rejeitada quando for manifestamente inepta.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-397-iv-cpp", "artigo": "Art. 397, IV, do CPP", "imagem": "/flashcards/artigo-397-iv-cpp.webp",
+  "alt": "Personagens-chave — Art. 397, IV, do CPP",
+  "pergunta": "Fato não é infração penal: absolvição sumária?",
+  "resposta": "Art. 397, IV, do CPP: juiz absolve sumariamente quando o fato narrado evidentemente não constitui infração penal.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-581-viii-cpp", "artigo": "Art. 581, VIII, do CPP", "imagem": "/flashcards/artigo-581-viii-cpp.webp",
+  "alt": "Personagens-chave — Art. 581, VIII, do CPP",
+  "pergunta": "Prescrição decretada: cabe recurso em sentido estrito?",
+  "resposta": "Art. 581, VIII, do CPP: cabe recurso em sentido estrito da decisão que decretar a prescrição ou julgar, por outro modo, extinta a punibilidade.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-621-iii-cpp", "artigo": "Art. 621, III, do CPP", "imagem": "/flashcards/artigo-621-iii-cpp.webp",
+  "alt": "Personagens-chave — Art. 621, III, do CPP",
+  "pergunta": "Novas provas de inocência: revisão criminal?",
+  "resposta": "Art. 621, III, do CPP: revisão criminal quando, após a sentença, se descobrirem novas provas de inocência do condenado ou de circunstância que determine ou autorize diminuição especial da pena.",
+  "materia": "Direito Processual Penal"
+ },
+ {
   "id": "artigo-1-lei-8429",
   "artigo": "Art. 1 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-1-lei-8429.webp",
