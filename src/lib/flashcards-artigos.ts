@@ -631,6 +631,48 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Processual Penal"
  },
  {
+  "id": "artigo-60-paragrafo-unico-lei-9099", "artigo": "Art. 60, parágrafo único, da Lei 9.099/1995", "imagem": "/flashcards/artigo-60-paragrafo-unico-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 60, parágrafo único, da Lei 9.099/1995",
+  "pergunta": "Processos reunidos no juízo comum ou no júri: valem transação e composição?",
+  "resposta": "Art. 60, parágrafo único, da Lei 9.099/1995 (dentro de Direito Processual Penal): na reunião de processos, perante o juízo comum ou o tribunal do júri, decorrentes da aplicação das regras de conexão e continência, observar-se-ão os institutos da transação penal e da composição dos danos civis. Caput: o Juizado Especial Criminal tem competência para conciliação, julgamento e execução das infrações penais de menor potencial ofensivo.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-66-paragrafo-unico-lei-9099", "artigo": "Art. 66, parágrafo único, da Lei 9.099/1995", "imagem": "/flashcards/artigo-66-paragrafo-unico-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 66, parágrafo único, da Lei 9.099/1995",
+  "pergunta": "Acusado não encontrado para citação no JECrim: para onde vão as peças?",
+  "resposta": "Art. 66, parágrafo único, da Lei 9.099/1995 (dentro de Direito Processual Penal): não encontrado o acusado para ser citado, o Juiz encaminhará as peças existentes ao Juízo comum para adoção do procedimento previsto em lei. Caput: a citação será pessoal e far-se-á no próprio Juizado, sempre que possível, ou por mandado.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-74-caput-lei-9099", "artigo": "Art. 74, caput, da Lei 9.099/1995", "imagem": "/flashcards/artigo-74-caput-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 74, caput, da Lei 9.099/1995",
+  "pergunta": "Composição dos danos civis homologada: qual é a eficácia?",
+  "resposta": "Art. 74, caput, da Lei 9.099/1995 (dentro de Direito Processual Penal): a composição dos danos civis será reduzida a escrito e, homologada pelo Juiz mediante sentença irrecorrível, terá eficácia de título a ser executado no juízo civil competente.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-74-paragrafo-unico-lei-9099", "artigo": "Art. 74, parágrafo único, da Lei 9.099/1995", "imagem": "/flashcards/artigo-74-paragrafo-unico-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 74, parágrafo único, da Lei 9.099/1995",
+  "pergunta": "Acordo homologado na ação privada ou condicionada: o que acarreta?",
+  "resposta": "Art. 74, parágrafo único, da Lei 9.099/1995 (dentro de Direito Processual Penal): tratando-se de ação penal de iniciativa privada ou de ação penal pública condicionada à representação, o acordo homologado acarreta a renúncia ao direito de queixa ou representação.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-82-paragrafo-2-lei-9099", "artigo": "Art. 82, § 2º, da Lei 9.099/1995", "imagem": "/flashcards/artigo-82-paragrafo-2-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 82, § 2º, da Lei 9.099/1995",
+  "pergunta": "Apelação no JECrim: qual o prazo da resposta escrita do recorrido?",
+  "resposta": "Art. 82, § 2º, da Lei 9.099/1995 (dentro de Direito Processual Penal): o recorrido será intimado para oferecer resposta escrita no prazo de dez dias. Caput: da decisão de rejeição da denúncia ou queixa e da sentença caberá apelação, julgada por turma de três Juízes em exercício no primeiro grau.",
+  "materia": "Direito Processual Penal"
+ },
+ {
+  "id": "artigo-89-paragrafo-2-lei-9099", "artigo": "Art. 89, § 2º, da Lei 9.099/1995", "imagem": "/flashcards/artigo-89-paragrafo-2-lei-9099.webp",
+  "alt": "Personagens-chave no Juizado Especial Criminal — Art. 89, § 2º, da Lei 9.099/1995",
+  "pergunta": "Suspensão condicional do processo: o juiz pode fixar outras condições?",
+  "resposta": "Art. 89, § 2º, da Lei 9.099/1995 (dentro de Direito Processual Penal): o Juiz poderá especificar outras condições a que fica subordinada a suspensão, desde que adequadas ao fato e à situação pessoal do acusado. Caput: pena mínima igual ou inferior a um ano, o Ministério Público poderá propor a suspensão do processo por dois a quatro anos.",
+  "materia": "Direito Processual Penal"
+ },
+ {
   "id": "artigo-1-lei-8429",
   "artigo": "Art. 1 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-1-lei-8429.webp",
