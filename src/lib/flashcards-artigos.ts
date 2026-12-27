@@ -640,6 +640,204 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Administrativo"
  },
  {
+  "id": "artigo-10-lei-8429",
+  "artigo": "Art. 10 da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10 da Lei 8.429/1992: Dano ao erário (lesão ao erário)",
+  "pergunta": "O que é o ato de improbidade que causa dano/lesão ao erário?",
+  "resposta": "Art. 10 da Lei 8.429/1992 — Dano ao erário (lesão ao erário): qualquer ação ou omissão dolosa que enseje, efetiva e comprovadamente, perda patrimonial, desvio, apropriação, malbaratamento ou dilapidação dos bens ou haveres das entidades do art. 1º. Exige dolo e perda patrimonial efetiva e comprovada; sem perda efetiva pela inobservância de formalidades, não há ressarcimento (§ 1º); mera perda da atividade econômica não é improbidade, salvo dolo com essa finalidade (§ 2º). Inciso XXI revogado — fora. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-i-lei-8429",
+  "artigo": "Art. 10, I, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-i-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, I, da Lei 8.429/1992: Dano ao erário — Incorporação indevida ao patrimônio particular",
+  "pergunta": "O que diz o Art. 10, I, da Lei 8.429/1992?",
+  "resposta": "Art. 10, I, da Lei 8.429/1992 — Dano ao erário: Incorporação indevida ao patrimônio particular: facilitar ou concorrer, por qualquer forma, para a indevida incorporação ao patrimônio particular, de pessoa física ou jurídica, de bens, de rendas, de verbas ou de valores integrantes do acervo patrimonial das entidades referidas no art. 1º desta Lei. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-ii-lei-8429",
+  "artigo": "Art. 10, II, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-ii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, II, da Lei 8.429/1992: Dano ao erário — Privado utiliza bem/verba pública sem formalidades",
+  "pergunta": "O que diz o Art. 10, II, da Lei 8.429/1992?",
+  "resposta": "Art. 10, II, da Lei 8.429/1992 — Dano ao erário: Privado utiliza bem/verba pública sem formalidades: permitir ou concorrer para que pessoa física ou jurídica privada utilize bens, rendas, verbas ou valores integrantes do acervo patrimonial das entidades mencionadas no art. 1º desta lei, sem a observância das formalidades legais ou regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-iii-lei-8429",
+  "artigo": "Art. 10, III, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-iii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, III, da Lei 8.429/1992: Dano ao erário — Doar bem/verba pública sem formalidades",
+  "pergunta": "O que diz o Art. 10, III, da Lei 8.429/1992?",
+  "resposta": "Art. 10, III, da Lei 8.429/1992 — Dano ao erário: Doar bem/verba pública sem formalidades: doar à pessoa física ou jurídica bem como ao ente despersonalizado, ainda que de fins educativos ou assistências, bens, rendas, verbas ou valores do patrimônio de qualquer das entidades mencionadas no art. 1º desta lei, sem observância das formalidades legais e regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-iv-lei-8429",
+  "artigo": "Art. 10, IV, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-iv-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, IV, da Lei 8.429/1992: Dano ao erário — Alienar bem público abaixo do mercado",
+  "pergunta": "O que diz o Art. 10, IV, da Lei 8.429/1992?",
+  "resposta": "Art. 10, IV, da Lei 8.429/1992 — Dano ao erário: Alienar bem público abaixo do mercado: permitir ou facilitar a alienação, permuta ou locação de bem integrante do patrimônio de qualquer das entidades referidas no art. 1º desta lei, ou ainda a prestação de serviço por parte delas, por preço inferior ao de mercado. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-v-lei-8429",
+  "artigo": "Art. 10, V, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-v-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, V, da Lei 8.429/1992: Dano ao erário — Comprar acima do mercado — superfaturamento",
+  "pergunta": "O que diz o Art. 10, V, da Lei 8.429/1992?",
+  "resposta": "Art. 10, V, da Lei 8.429/1992 — Dano ao erário: Comprar acima do mercado — superfaturamento: permitir ou facilitar a aquisição, permuta ou locação de bem ou serviço por preço superior ao de mercado. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-vi-lei-8429",
+  "artigo": "Art. 10, VI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-vi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, VI, da Lei 8.429/1992: Dano ao erário — Operação financeira sem normas ou garantia inidônea",
+  "pergunta": "O que diz o Art. 10, VI, da Lei 8.429/1992?",
+  "resposta": "Art. 10, VI, da Lei 8.429/1992 — Dano ao erário: Operação financeira sem normas ou garantia inidônea: realizar operação financeira sem observância das normas legais e regulamentares ou aceitar garantia insuficiente ou inidônea. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-vii-lei-8429",
+  "artigo": "Art. 10, VII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-vii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, VII, da Lei 8.429/1992: Dano ao erário — Benefício administrativo/fiscal sem formalidades",
+  "pergunta": "O que diz o Art. 10, VII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, VII, da Lei 8.429/1992 — Dano ao erário: Benefício administrativo/fiscal sem formalidades: conceder benefício administrativo ou fiscal sem a observância das formalidades legais ou regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-viii-lei-8429",
+  "artigo": "Art. 10, VIII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-viii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, VIII, da Lei 8.429/1992: Dano ao erário — Frustrar licitação ou dispensá-la indevidamente",
+  "pergunta": "O que diz o Art. 10, VIII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, VIII, da Lei 8.429/1992 — Dano ao erário: Frustrar licitação ou dispensá-la indevidamente: frustrar a licitude de processo licitatório ou de processo seletivo para celebração de parcerias com entidades sem fins lucrativos, ou dispensá-los indevidamente, acarretando perda patrimonial efetiva. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-ix-lei-8429",
+  "artigo": "Art. 10, IX, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-ix-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, IX, da Lei 8.429/1992: Dano ao erário — Despesa não autorizada",
+  "pergunta": "O que diz o Art. 10, IX, da Lei 8.429/1992?",
+  "resposta": "Art. 10, IX, da Lei 8.429/1992 — Dano ao erário: Despesa não autorizada: ordenar ou permitir a realização de despesas não autorizadas em lei ou regulamento. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-x-lei-8429",
+  "artigo": "Art. 10, X, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-x-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, X, da Lei 8.429/1992: Dano ao erário — Arrecadação ilícita e conservação do patrimônio",
+  "pergunta": "O que diz o Art. 10, X, da Lei 8.429/1992?",
+  "resposta": "Art. 10, X, da Lei 8.429/1992 — Dano ao erário: Arrecadação ilícita e conservação do patrimônio: agir ilicitamente na arrecadação de tributo ou de renda, bem como no que diz respeito à conservação do patrimônio público. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xi-lei-8429",
+  "artigo": "Art. 10, XI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XI, da Lei 8.429/1992: Dano ao erário — Liberar verba pública irregular — direcionamento indevido",
+  "pergunta": "O que diz o Art. 10, XI, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XI, da Lei 8.429/1992 — Dano ao erário: Liberar verba pública irregular — direcionamento indevido: liberar verba pública sem a estrita observância das normas pertinentes ou influir de qualquer forma para a sua aplicação irregular. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xii-lei-8429",
+  "artigo": "Art. 10, XII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XII, da Lei 8.429/1992: Dano ao erário — Terceiro se enriquece ilicitamente",
+  "pergunta": "O que diz o Art. 10, XII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XII, da Lei 8.429/1992 — Dano ao erário: Terceiro se enriquece ilicitamente: permitir, facilitar ou concorrer para que terceiro se enriqueça ilicitamente. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xiii-lei-8429",
+  "artigo": "Art. 10, XIII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xiii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XIII, da Lei 8.429/1992: Dano ao erário — Uso de bens/servidores em obra ou serviço particular",
+  "pergunta": "O que diz o Art. 10, XIII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XIII, da Lei 8.429/1992 — Dano ao erário: Uso de bens/servidores em obra ou serviço particular: permitir que se utilize, em obra ou serviço particular, veículos, máquinas, equipamentos ou material de qualquer natureza, de propriedade ou à disposição de qualquer das entidades mencionadas no art. 1º desta lei, bem como o trabalho de servidor público, empregados ou terceiros contratados por essas entidades. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xiv-lei-8429",
+  "artigo": "Art. 10, XIV, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xiv-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XIV, da Lei 8.429/1992: Dano ao erário — Gestão associada sem formalidades",
+  "pergunta": "O que diz o Art. 10, XIV, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XIV, da Lei 8.429/1992 — Dano ao erário: Gestão associada sem formalidades: celebrar contrato ou outro instrumento que tenha por objeto a prestação de serviços públicos por meio da gestão associada sem observar as formalidades previstas na lei. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xv-lei-8429",
+  "artigo": "Art. 10, XV, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xv-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XV, da Lei 8.429/1992: Dano ao erário — Rateio de consórcio sem dotação ou formalidades",
+  "pergunta": "O que diz o Art. 10, XV, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XV, da Lei 8.429/1992 — Dano ao erário: Rateio de consórcio sem dotação ou formalidades: celebrar contrato de rateio de consórcio público sem suficiente e prévia dotação orçamentária, ou sem observar as formalidades previstas na lei. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xvi-lei-8429",
+  "artigo": "Art. 10, XVI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xvi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XVI, da Lei 8.429/1992: Dano ao erário — Verba de parceria incorporada ao patrimônio particular",
+  "pergunta": "O que diz o Art. 10, XVI, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XVI, da Lei 8.429/1992 — Dano ao erário: Verba de parceria incorporada ao patrimônio particular: facilitar ou concorrer, por qualquer forma, para a incorporação, ao patrimônio particular de pessoa física ou jurídica, de bens, rendas, verbas ou valores públicos transferidos pela administração pública a entidades privadas mediante celebração de parcerias, sem a observância das formalidades legais ou regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xvii-lei-8429",
+  "artigo": "Art. 10, XVII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xvii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XVII, da Lei 8.429/1992: Dano ao erário — Privado utiliza verba de parceria sem formalidades",
+  "pergunta": "O que diz o Art. 10, XVII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XVII, da Lei 8.429/1992 — Dano ao erário: Privado utiliza verba de parceria sem formalidades: permitir ou concorrer para que pessoa física ou jurídica privada utilize bens, rendas, verbas ou valores públicos transferidos pela administração pública a entidade privada mediante celebração de parcerias, sem a observância das formalidades legais ou regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xviii-lei-8429",
+  "artigo": "Art. 10, XVIII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xviii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XVIII, da Lei 8.429/1992: Dano ao erário — Celebrar parceria sem formalidades",
+  "pergunta": "O que diz o Art. 10, XVIII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XVIII, da Lei 8.429/1992 — Dano ao erário: Celebrar parceria sem formalidades: celebrar parcerias da administração pública com entidades privadas sem a observância das formalidades legais ou regulamentares aplicáveis à espécie. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xix-lei-8429",
+  "artigo": "Art. 10, XIX, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xix-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XIX, da Lei 8.429/1992: Dano ao erário — Ilícito em parceria: celebração, fiscalização e contas",
+  "pergunta": "O que diz o Art. 10, XIX, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XIX, da Lei 8.429/1992 — Dano ao erário: Ilícito em parceria: celebração, fiscalização e contas: agir para a configuração de ilícito na celebração, na fiscalização e na análise das prestações de contas de parcerias firmadas pela administração pública com entidades privadas. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xx-lei-8429",
+  "artigo": "Art. 10, XX, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xx-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XX, da Lei 8.429/1992: Dano ao erário — Liberar recurso de parceria irregular",
+  "pergunta": "O que diz o Art. 10, XX, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XX, da Lei 8.429/1992 — Dano ao erário: Liberar recurso de parceria irregular: liberar recursos de parcerias firmadas pela administração pública com entidades privadas sem a estrita observância das normas pertinentes ou influir de qualquer forma para a sua aplicação irregular. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-10-xxii-lei-8429",
+  "artigo": "Art. 10, XXII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-10-xxii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 10, XXII, da Lei 8.429/1992: Dano ao erário — Benefício tributário contrário à LC 116/2003 (ISS)",
+  "pergunta": "O que diz o Art. 10, XXII, da Lei 8.429/1992?",
+  "resposta": "Art. 10, XXII, da Lei 8.429/1992 — Dano ao erário: Benefício tributário contrário à LC 116/2003 (ISS): conceder, aplicar ou manter benefício financeiro ou tributário contrário ao que dispõem o caput e o § 1º do art. 8º-A da Lei Complementar nº 116, de 31 de julho de 2003. Sanção (art. 12, II): perda dos bens ou valores acrescidos ilicitamente, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 12 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
   "id": "artigo-11-lei-8429",
   "artigo": "Art. 11 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-11-lei-8429.webp",
@@ -682,6 +880,15 @@ const CARDS_TOP7: CardArtigo[] = [
   "alt": "Servidor na repartição — Art. 12, I, da Lei 8.429/1992: Sanções do enriquecimento ilícito (art. 9º)",
   "pergunta": "O que diz o Art. 12, I, da Lei 8.429/1992?",
   "resposta": "Art. 12, I, da Lei 8.429/1992 — Sanções do enriquecimento ilícito (art. 9º): perda dos bens ou valores acrescidos ilicitamente ao patrimônio, perda da função pública, suspensão dos direitos políticos até 14 anos, pagamento de multa civil equivalente ao valor do acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios ou incentivos fiscais ou creditícios, direta ou indiretamente, ainda que por intermédio de pessoa jurídica da qual seja sócio majoritário, pelo prazo não superior a 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-12-ii-lei-8429",
+  "artigo": "Art. 12, II, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-12-ii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 12, II, da Lei 8.429/1992: Sanções do dano ao erário (art. 10)",
+  "pergunta": "O que diz o Art. 12, II, da Lei 8.429/1992?",
+  "resposta": "Art. 12, II, da Lei 8.429/1992 — Sanções do dano ao erário (art. 10): perda dos bens ou valores acrescidos ilicitamente ao patrimônio, se concorrer esta circunstância, perda da função pública, suspensão dos direitos políticos até 12 anos, pagamento de multa civil equivalente ao valor do dano e proibição de contratar com o poder público ou receber benefícios ou incentivos fiscais ou creditícios, direta ou indiretamente, ainda que por intermédio de pessoa jurídica da qual seja sócio majoritário, pelo prazo não superior a 12 anos.",
   "materia": "Direito Administrativo"
  },
  {
