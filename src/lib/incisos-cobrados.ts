@@ -132,24 +132,54 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     },
   },
   "Código de Processo Civil (Lei 13.105/2015)": {
+    // Top 7 de Direito Processual Civil TJ SP (27/12/2026, ordem do
+    // senhor: marcar todos os artigos e incisos, visíveis no filtro):
+    // 41 questões contadas, 40 com artigo identificado questão a
+    // questão (documento processual-civil-incisos-cobrados.md).
+    144: { incisos: ["III"], paragrafos: [], evidencias: { III: "Escrevente 2023-05-28 Q38, gab. C" } },
+    145: { incisos: ["I"], paragrafos: [], evidencias: { I: "Escrevente 2021 Q38, gab. C (Versão 2)" } },
+    148: { incisos: ["II"], paragrafos: [], evidencias: { II: "Escrevente 2021 Q38, gab. C; 2023-05-28 Q38, gab. C" } },
+    152: { incisos: ["III"], paragrafos: [], evidencias: { III: "Escrevente 2018 Q38, gab. E" } },
+    155: { incisos: ["II"], paragrafos: [], evidencias: { II: "Escrevente 2024-09-08 Q38, gab. C (Versão 1)" } },
+    212: { incisos: [], paragrafos: ["§ 2º"] },
+    215: { incisos: ["I"], paragrafos: [], evidencias: { I: "Escrevente 2018 Q41, gab. B" } },
+    231: { incisos: ["IX"], paragrafos: [], evidencias: { IX: "Escrevente 2023-05-28 Q39, gab. B" } },
+    235: { incisos: [], paragrafos: ["§ 3º"] },
+    244: { incisos: ["IV"], paragrafos: [], evidencias: { IV: "Escrevente 2021 Q39, gab. C (Versão 2)" } },
+    272: { incisos: [], paragrafos: ["§ 2º"] },
+    300: { incisos: [], paragrafos: ["§ 1º"] },
+    304: { incisos: [], paragrafos: ["§ 1º", "§ 3º"] },
+    308: { incisos: [], paragrafos: ["§ 2º"] },
     311: {
-      incisos: ["I", "IV"],
+      // Divergência corrigida 27/12/2026: o inciso I não aparece nas
+      // questões contadas do TJ SP (evidência é de outro cargo);
+      // provado no TJ SP é o IV.
+      incisos: ["IV"],
       paragrafos: [],
-      evidencias: {
-        I: "Paulínia 2025 Q39, gab. A (VUNESP, outro cargo — origem marcada)",
-        IV: "Escrevente reaplicação 2024 Q40, gab. C",
-      },
+      semEvidenciaVunesp: ["I"],
+      evidencias: { IV: "Escrevente reaplicação 2024-11-24 Q40, gab. D (Versão 4)" },
     },
+    325: { incisos: [], paragrafos: ["parágrafo único"] },
+    332: { incisos: ["IV"], paragrafos: [], evidencias: { IV: "Escrevente 2018 Q44, gab. E" } },
+    334: { incisos: [], paragrafos: ["§ 10º"] },
     // Na original quem decide é o § 5º; o inciso II é hipótese do
     // enunciado/eliminação — sem evidência suficiente para estrela.
-    356: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["II"] },
-    505: {
-      incisos: ["I"],
-      paragrafos: [],
-      evidencias: {
-        I: "Paulínia 2025 Q42, gab. E (VUNESP, outro cargo — origem marcada)",
-      },
-    },
+    356: { incisos: [], paragrafos: ["§ 5º"], semEvidenciaVunesp: ["II"] },
+    453: { incisos: [], paragrafos: ["§ 1º"] },
+    // Divergência corrigida 27/12/2026: evidência do 505, I é de
+    // outro cargo (Paulínia 2025 Q42) — fora do TJ SP, sem estrela.
+    505: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I"] },
+    529: { incisos: [], paragrafos: ["§ 3º"] },
+    997: { incisos: ["§ 2º, III"], paragrafos: ["§ 2º"], evidencias: { "§ 2º, III": "Escrevente 2023-05-28 Q42, gab. C" } },
+    998: { incisos: [], paragrafos: ["parágrafo único"] },
+    1012: { incisos: ["§ 1º, V"], paragrafos: ["§ 1º", "§ 2º"], evidencias: { "§ 1º, V": "Escrevente 2024-09-08 Q42, gab. E (Versão 1)" } },
+    1021: { incisos: [], paragrafos: ["§ 5º"] },
+    1026: { incisos: [], paragrafos: ["§ 2º"] },
+  },
+  "Lei nº 12.153/2009 (JEFP)": {
+    2: { incisos: ["§ 1º, I"], paragrafos: ["§ 1º"], materias: ["Direito Processual Civil"], evidencias: { "§ 1º, I": "Escrevente 2021 Q44, gab. B (Versão 2)" } },
+    13: { incisos: [], paragrafos: ["§ 6º"], materias: ["Direito Processual Civil"] },
+    18: { incisos: [], paragrafos: ["§ 1º"], materias: ["Direito Processual Civil"] },
   },
   "Código de Processo Penal (DL 3.689/1941)": {
     6: { incisos: [], paragrafos: [], semEvidenciaVunesp: ["I"] },
@@ -352,6 +382,10 @@ const ALIAS_LEI: [string, string[]][] = [
       "Lei 9.099/1995",
       "Juizados Especiais Cíveis e Criminais — Lei nº 9.099/1995",
     ],
+  ],
+  [
+    "Lei nº 12.153/2009 (JEFP)",
+    ["Lei nº 12.153/2009 (JEFP)", "Lei nº 12.153/2009", "Lei 12.153/2009", "Lei n.º 12.153 de 22/12/2009"],
   ],
   [
     "Lei nº 13.146/2015 (Estatuto da Pessoa com Deficiência)",

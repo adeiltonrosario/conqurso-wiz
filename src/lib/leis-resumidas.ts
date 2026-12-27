@@ -463,7 +463,7 @@ export const LEITURA_RESUMIDA: ItemLeitura[] = [
     bloco: "BLOCO II",
     lei: "Lei nº 12.153/2009 (JEFP)",
     artigo: "Juizados Especiais da Fazenda Pública — Procedimento (Lei 12.153/2009)",
-    artigosExatos: ["2", "3", "7", "8", "18"],
+    artigosExatos: ["2", "3", "7", "8", "13", "18"],
     resumo: "Juizado Especial da Fazenda Pública: ações contra a Fazenda até 60 salários mínimos.",
     provas: 5,
     questoes: 5,

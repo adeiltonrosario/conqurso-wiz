@@ -25,12 +25,12 @@ const PROC_CIVIL = "Direito Processual Civil";
 const PROC_PENAL = "Direito Processual Penal";
 
 describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-fonte", () => {
-  it("seção 19: 27 incisos com estrela (24 da auditoria + 3 da Lei 9.099); variante e sem evidência separados", () => {
-    expect(contarIncisosCobrados()).toEqual({ incisos: 27, artigos: 16, leis: 7 });
+  it("seção 19 + Top 7 Processual Civil 27/12/2026: 37 incisos com estrela; variante e sem evidência separados", () => {
+    expect(contarIncisosCobrados()).toEqual({ incisos: 37, artigos: 27, leis: 8 });
     expect(contarClassificacaoIncisosVunesp()).toEqual({
-      mantidosOriginal: 27,
+      mantidosOriginal: 37,
       treinadosVariante: 14,
-      semEvidenciaVunesp: 28,
+      semEvidenciaVunesp: 30,
       paragrafosSemEvidenciaVunesp: 2,
       preservadosOutraBanca: 24,
     });
@@ -45,7 +45,7 @@ describe("incisosCobradosDoArtigo — contagens reconciliadas com o arquivo-font
     };
     expect(porLei(CF)).toBe(11);
     expect(porLei(CP)).toBe(1);
-    expect(porLei(CPC)).toBe(3);
+    expect(porLei(CPC)).toBe(12);
     expect(porLei(CPP)).toBe(2);
     expect(porLei("Lei 7.210/1984")).toBe(0);
     expect(porLei("Lei 8.069/1990")).toBe(0);
@@ -209,7 +209,7 @@ describe("incisosCobradosDoArtigo — as 2 decisões de dupla seção e as promo
     expect(paragrafosCobradosDoArtigo(CF, 226)).toEqual([]);
     expect(incisosCobradosDoArtigo(CP, 24)).toEqual([]);
     expect(paragrafosCobradosDoArtigo(CP, 24)).toEqual([]);
-    expect(contarIncisosCobrados().incisos).toBe(27);
+    expect(contarIncisosCobrados().incisos).toBe(37);
   });
 });
 
@@ -512,5 +512,42 @@ describe("marcacaoCobradosPorParagrafo — parágrafo cobrado separado do inciso
         CIVIL,
       ),
     ).toEqual(["paragrafo", "inciso"]);
+  });
+});
+
+describe("Top 7 Processual Civil — todos marcados e visíveis no filtro (27/12/2026)", () => {
+  it("incisos cobrados do CPC e das leis 9.099/12.153, divergências corrigidas", () => {
+    expect(incisosCobradosDoArtigo(CPC, 332)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(CPC, 997)).toEqual(["§ 2º, III"]);
+    expect(incisosCobradosDoArtigo(CPC, 1012)).toEqual(["§ 1º, V"]);
+    expect(incisosCobradosDoArtigo(CPC, 215)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo(CPC, 244)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(CPC, 231)).toEqual(["IX"]);
+    expect(incisosCobradosDoArtigo(CPC, 152)).toEqual(["III"]);
+    expect(incisosCobradosDoArtigo(CPC, 148)).toEqual(["II"]);
+    expect(incisosCobradosDoArtigo(CPC, 145)).toEqual(["I"]);
+    expect(incisosCobradosDoArtigo(CPC, 144)).toEqual(["III"]);
+    expect(incisosCobradosDoArtigo(CPC, 155)).toEqual(["II"]);
+    // Divergências: 311 só IV; 505, I fora; 356 é § 5º, não inciso II.
+    expect(incisosCobradosDoArtigo(CPC, 311)).toEqual(["IV"]);
+    expect(incisosCobradosDoArtigo(CPC, 505)).toEqual([]);
+    expect(incisosCobradosDoArtigo(CPC, 356)).toEqual([]);
+    expect(paragrafosCobradosDoArtigo(CPC, 356)).toEqual(["§ 5º"]);
+    expect(paragrafosCobradosDoArtigo(CPC, 334)).toEqual(["§ 10º"]);
+    expect(paragrafosCobradosDoArtigo(CPC, 304)).toEqual(["§ 1º", "§ 3º"]);
+    expect(incisosCobradosDoArtigo("Lei nº 12.153/2009", 2, "VUNESP", PROC_CIVIL)).toEqual(["§ 1º, I"]);
+    expect(paragrafosCobradosDoArtigo("Lei nº 12.153/2009", 13, "VUNESP", PROC_CIVIL)).toEqual(["§ 6º"]);
+    expect(incisosCobradosDoArtigo(JEC, 3, "VUNESP", PROC_CIVIL)).toEqual(["III", "IV"]);
+  });
+
+  it("filtro Ver só o Top 7 mostra todos os artigos identificados de cada lei", () => {
+    const cpc = artigosCobradosDaMateriaNaLei(PROC_CIVIL, CPC).top7;
+    for (const n of ["144","145","148","152","155","212","215","231","235","244","272","300","304","308","311","325","332","334","356","453","528","529","997","998","1004","1012","1021","1026"])
+      expect(cpc.has(n), `CPC art. ${n}`).toBe(true);
+    expect(cpc.has("505")).toBe(false);
+    const jec = artigosCobradosDaMateriaNaLei(PROC_CIVIL, "Lei nº 9.099/1995").top7;
+    for (const n of ["3","8","9","12","13","16","19"]) expect(jec.has(n), `9.099 art. ${n}`).toBe(true);
+    const jefp = artigosCobradosDaMateriaNaLei(PROC_CIVIL, "Lei nº 12.153/2009").top7;
+    for (const n of ["2","3","7","8","13","18"]) expect(jefp.has(n), `12.153 art. ${n}`).toBe(true);
   });
 });
