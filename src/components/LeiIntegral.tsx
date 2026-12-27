@@ -790,6 +790,7 @@ export function LeiIntegralPainel({
    * lacuna continua nomeada na tela.
    */
   const completaTentadaRef = useRef(new Set<string>());
+  const completaEmCursoRef = useRef(new Set<string>());
   useEffect(() => {
     if (!leiPdfAtiva || topsSumario.top7.size === 0) return;
     const presentes = new Set(leiPdfAtiva.artigos.map(referenciaArtigo));
@@ -800,36 +801,50 @@ export function LeiIntegralPainel({
       (l) => l.url && numero(l.titulo) && numero(l.titulo) === numero(identidadeLei),
     );
     if (!catalogo?.url) return;
-    const chave = `${identidadeLei}|${materia}|${faltantes.join(",")}`;
-    if (completaTentadaRef.current.has(chave)) return;
-    completaTentadaRef.current.add(chave);
+    const chave = `${numero(identidadeLei)}|${materia}|${faltantes.join(",")}`;
+    // Só marca como tentada DEPOIS de concluir: ao abrir a lei, o texto
+    // salvo carrega em etapas e a identidade muda no meio da busca; a
+    // versão anterior marcava antes e o cancelamento bloqueava a
+    // completação para sempre (art. 3º da Lei 9.099 ausente mesmo após
+    // publicar, 27/12/2026).
+    if (completaTentadaRef.current.has(chave) || completaEmCursoRef.current.has(chave)) return;
+    completaEmCursoRef.current.add(chave);
     let cancelado = false;
     void (async () => {
       try {
         const r = await buscarLeiPorUrl({ data: { url: catalogo.url! } });
-        if (cancelado || !r.ok) return;
+        if (!r.ok) return;
         const oficiais = lerVadeMecum(r.texto);
         const oficial =
           oficiais.find((l) => numero(l.nome) === numero(identidadeLei)) ??
           oficiais.sort((a, b) => b.artigos.length - a.artigos.length)[0];
-        if (!oficial) return;
-        const { artigos, completados } = completarArtigosAusentes(
-          leiPdfAtiva.artigos,
-          oficial.artigos,
-        );
-        if (!completados.length) return;
+        if (!oficial || cancelado) return;
+        completaTentadaRef.current.add(chave);
+        // Completa sobre a lei ATUAL da tela (pelo número), não sobre a
+        // cópia capturada quando a busca começou.
+        let completados: string[] = [];
         setLeisPdf((atuais) =>
-          atuais.map((l) => (l.nome === leiPdfAtiva.nome ? { ...l, artigos } : l)),
+          atuais.map((l) => {
+            if (numero(l.nome) !== numero(identidadeLei) && l.nome !== leiPdfAtiva.nome) return l;
+            const r2 = completarArtigosAusentes(l.artigos, oficial.artigos);
+            completados = r2.completados;
+            return r2.completados.length ? { ...l, artigos: r2.artigos } : l;
+          }),
         );
-        setAvisoCompleta(
-          `Artigo(s) ${completados.map((n) => `art. ${n}`).join(", ")} não estava(m) no texto salvo e foi(ram) completado(s) pelo texto oficial da mesma lei, só para leitura — seu texto salvo não foi alterado.`,
-        );
+        if (completados.length) {
+          setAvisoCompleta(
+            `Artigo(s) ${completados.map((n) => `art. ${n}`).join(", ")} não estava(m) no texto salvo e foi(ram) completado(s) pelo texto oficial da mesma lei, só para leitura — seu texto salvo não foi alterado.`,
+          );
+        }
       } catch {
-        // lacuna segue nomeada pelo aviso do filtro
+        // lacuna segue nomeada pelo aviso do filtro; nova abertura tenta de novo
+      } finally {
+        completaEmCursoRef.current.delete(chave);
       }
     })();
     return () => {
       cancelado = true;
+      completaEmCursoRef.current.delete(chave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leiPdfAtiva, topsSumario, materia, identidadeLei]);
