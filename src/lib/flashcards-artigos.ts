@@ -1718,6 +1718,56 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "O que cai em Atualidades — Ciência e Tecnologia?",
   "resposta": "Tema de Atualidades no acervo contado: 3 questões em 2 provas. Cai ciência e tecnologia — revisar os fatos científicos e tecnológicos de repercussão no período, ligando o fato à instituição, à descoberta ou à inovação anunciada.",
   "materia": "Atualidades"
+ },
+ // Estatuto da Pessoa com Deficiência (Lei 13.146/2015) — Bloco III do edital, ao lado de Atualidades; faltava nos cards (senhor, 27/12/2026). Artigos cobrados nas provas contadas.
+ {
+  "id": "artigo-4-lei-13146", "artigo": "Art. 4º da Lei 13.146/2015", "imagem": "/flashcards/artigo-4-lei-13146.webp",
+  "alt": "Pessoa com deficiência — Art. 4º Lei 13.146: igualdade de oportunidades",
+  "pergunta": "A pessoa com deficiência é obrigada a fruir benefícios de ação afirmativa?",
+  "resposta": "Art. 4º, § 2º, da Lei 13.146/2015: a pessoa com deficiência não é obrigada à fruição de benefícios decorrentes de ação afirmativa. Caput: toda pessoa com deficiência tem direito à igualdade de oportunidades com as demais pessoas e não sofrerá nenhuma espécie de discriminação.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-5-lei-13146", "artigo": "Art. 5º da Lei 13.146/2015", "imagem": "/flashcards/artigo-5-lei-13146.webp",
+  "alt": "Criança e adolescente com deficiência — Art. 5º Lei 13.146: especialmente vulneráveis",
+  "pergunta": "Quem é especialmente vulnerável no Estatuto?",
+  "resposta": "Art. 5º, parágrafo único, da Lei 13.146/2015: para fins da proteção contra negligência, discriminação, exploração, violência, tortura, crueldade, opressão e tratamento desumano ou degradante, são considerados especialmente vulneráveis a criança, o adolescente, a mulher e o idoso com deficiência.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-6-lei-13146", "artigo": "Art. 6º da Lei 13.146/2015", "imagem": "/flashcards/artigo-6-lei-13146.webp",
+  "alt": "Pessoa com deficiência decidindo — Art. 6º Lei 13.146: capacidade civil plena",
+  "pergunta": "A deficiência afeta a plena capacidade civil da pessoa?",
+  "resposta": "Art. 6º da Lei 13.146/2015: a deficiência não afeta a plena capacidade civil da pessoa, inclusive para casar e constituir união estável, exercer direitos sexuais e reprodutivos, decidir sobre o número de filhos, conservar sua fertilidade, exercer o direito à guarda e à adoção, entre outros.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-9-lei-13146", "artigo": "Art. 9º da Lei 13.146/2015", "imagem": "/flashcards/artigo-9-lei-13146.webp",
+  "alt": "Atendimento prioritário — Art. 9º Lei 13.146",
+  "pergunta": "O atendimento prioritário e a prioridade processual se estendem ao acompanhante?",
+  "resposta": "Art. 9º da Lei 13.146/2015: atendimento prioritário, sobretudo para proteção e socorro (II) e tramitação processual e procedimentos judiciais e administrativos (VII). § 1º: os direitos do caput são extensivos ao acompanhante da pessoa com deficiência ou ao seu atendente pessoal, EXCETO quanto ao inciso VII — a prioridade processual NÃO se estende ao acompanhante.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-11-lei-13146", "artigo": "Art. 11 da Lei 13.146/2015", "imagem": "/flashcards/artigo-11-lei-13146.webp",
+  "alt": "Pesquisa científica — Art. 11 Lei 13.146: consentimento prévio, livre e esclarecido",
+  "pergunta": "Pessoa com deficiência pode ser submetida a pesquisa científica sem consentimento?",
+  "resposta": "Art. 11 da Lei 13.146/2015: a pessoa com deficiência não poderá ser submetida a intervenção clínica ou cirúrgica, a tratamento ou a institucionalização forçada. Parágrafo único: o consentimento prévio, livre e esclarecido da pessoa com deficiência é indispensável para a realização de tratamento, procedimento, hospitalização e pesquisa científica.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-35-lei-13146", "artigo": "Art. 35 da Lei 13.146/2015", "imagem": "/flashcards/artigo-35-lei-13146.webp",
+  "alt": "Trabalho e cooperativismo — Art. 35 Lei 13.146",
+  "pergunta": "Como o poder público implementa o direito ao trabalho da pessoa com deficiência?",
+  "resposta": "Art. 35 da Lei 13.146/2015: é finalidade primordial das políticas públicas de trabalho e emprego promover e garantir condições de acesso e de permanência da pessoa com deficiência no campo de trabalho. Parágrafo único: os programas de estímulo ao empreendedorismo e ao trabalho autônomo, inclusive o cooperativismo e o associativismo, devem prever a participação da pessoa com deficiência e a disponibilização de linhas de crédito, quando necessárias.",
+  "materia": "Estatuto da Pessoa com Deficiência"
+ },
+ {
+  "id": "artigo-37-lei-13146", "artigo": "Art. 37 da Lei 13.146/2015", "imagem": "/flashcards/artigo-37-lei-13146.webp",
+  "alt": "Colocação competitiva — Art. 37 Lei 13.146: perfil vocacional",
+  "pergunta": "O que deve ser respeitado na colocação competitiva da pessoa com deficiência?",
+  "resposta": "Art. 37 da Lei 13.146/2015: constitui modo de inclusão da pessoa com deficiência no trabalho a colocação competitiva, em igualdade de oportunidades com as demais pessoas. Parágrafo único, III: deve haver respeito ao perfil vocacional e ao interesse da pessoa com deficiência.",
+  "materia": "Estatuto da Pessoa com Deficiência"
  }
 ];
 CARDS_ARTIGOS.push(...CARDS_TOP7);
