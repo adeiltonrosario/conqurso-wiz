@@ -2394,6 +2394,51 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Saque de pequeno valor sem alvará?",
   "resposta": "Art. 13, § 6º, da Lei 12.153/2009 (dentro de Direito Processual Civil): o levantamento pode ser feito pessoalmente pelo beneficiário, independentemente de alvará.",
   "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-237-i-cpc",
+  "artigo": "Art. 237, I, do CPC",
+  "imagem": "/flashcards/artigo-237-i-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 237, I, do CPC: Carta de ordem",
+  "pergunta": "O que diz o art. 237, I, do CPC? Quando se expede carta de ordem, e de quem para quem?",
+  "resposta": "Art. 237, I, do CPC — Carta de ordem: expede-se carta de ordem para que órgão jurisdicional subordinado pratique ato de comunicação ou de execução. É o tribunal que ordena ao juízo a ele vinculado (subordinado). Ressalva honesta: na contagem VUNESP, só o art. 368 do CPP (carta rogatória) está provado (Escrevente 2021, Q32, gabarito A); este card do art. 237 do CPC é de estudo, a pedido do senhor, sem estrela nem contagem inventada.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-237-ii-cpc",
+  "artigo": "Art. 237, II, do CPC",
+  "imagem": "/flashcards/artigo-237-ii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 237, II, do CPC: Carta precatória",
+  "pergunta": "O que diz o art. 237, II, do CPC? Quando se expede carta precatória, e de quem para quem?",
+  "resposta": "Art. 237, II, do CPC — Carta precatória: expede-se carta precatória para que órgão jurisdicional brasileiro pratique ou determine o cumprimento, na área de sua competência territorial, de ato relacionado a pedido de cooperação judiciária formulado por órgão jurisdicional nacional. É de um juízo nacional para outro juízo nacional. Ressalva honesta: na contagem VUNESP, só o art. 368 do CPP (carta rogatória) está provado (Escrevente 2021, Q32, gabarito A); este card do art. 237 do CPC é de estudo, a pedido do senhor, sem estrela nem contagem inventada.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-237-iii-cpc",
+  "artigo": "Art. 237, III, do CPC",
+  "imagem": "/flashcards/artigo-237-iii-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 237, III, do CPC: Carta rogatória",
+  "pergunta": "O que diz o art. 237, III, do CPC? Quando se expede carta rogatória, e de quem para quem?",
+  "resposta": "Art. 237, III, do CPC — Carta rogatória: expede-se carta rogatória para que órgão jurisdicional estrangeiro pratique ou determine o cumprimento, na área de sua competência territorial, de ato relacionado a pedido de cooperação judiciária formulado por órgão jurisdicional brasileiro. É do órgão brasileiro para o órgão estrangeiro. Ressalva honesta: na contagem VUNESP, só o art. 368 do CPP (carta rogatória) está provado (Escrevente 2021, Q32, gabarito A); este card do art. 237 do CPC é de estudo, a pedido do senhor, sem estrela nem contagem inventada.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-237-iv-cpc",
+  "artigo": "Art. 237, IV, do CPC",
+  "imagem": "/flashcards/artigo-237-iv-cpc.webp",
+  "alt": "Juiz no tribunal — Art. 237, IV, do CPC: Carta arbitral",
+  "pergunta": "O que diz o art. 237, IV, do CPC? Quando se expede carta arbitral, e de quem para quem?",
+  "resposta": "Art. 237, IV, do CPC — Carta arbitral: expede-se carta arbitral para que órgão jurisdicional brasileiro pratique ou determine o cumprimento, na área de sua competência territorial, de ato objeto de pedido de cooperação judiciária formulado por árbitro. É do árbitro para o órgão jurisdicional. Ressalva honesta: na contagem VUNESP, só o art. 368 do CPP (carta rogatória) está provado (Escrevente 2021, Q32, gabarito A); este card do art. 237 do CPC é de estudo, a pedido do senhor, sem estrela nem contagem inventada.",
+  "materia": "Direito Processual Civil"
+ },
+ {
+  "id": "artigo-353-caput-cpp",
+  "artigo": "Art. 353, caput, do CPP",
+  "imagem": "/flashcards/artigo-353-caput-cpp.webp",
+  "alt": "Juiz e acusado — Art. 353, caput, do CPP: Citação por precatória",
+  "pergunta": "O que diz o art. 353, caput, do CPP? Como é citado o acusado fora da jurisdição do juiz processante?",
+  "resposta": "Art. 353, caput, do CPP — Citação por precatória: quando o acusado estiver fora da jurisdição do juiz processante, será citado mediante precatória. Ressalva honesta: na contagem VUNESP, só o art. 368 do CPP (carta rogatória) está provado (Escrevente 2021, Q32, gabarito A); este card do art. 353 do CPP é de estudo, a pedido do senhor, sem estrela nem contagem inventada.",
+  "materia": "Direito Processual Penal"
  }
 ];
 CARDS_ARTIGOS.push(...CARDS_TOP7);
