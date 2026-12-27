@@ -937,15 +937,6 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Administrativo"
  },
  {
-  "id": "artigo-11-vi-lei-8429",
-  "artigo": "Art. 11, VI, da Lei 8.429/1992",
-  "imagem": "/flashcards/artigo-11-vi-lei-8429.webp",
-  "alt": "Servidor na repartição — Art. 11, VI, da Lei 8.429/1992: Deixar de prestar contas para ocultar irregularidades",
-  "pergunta": "O que diz o Art. 11, VI, da Lei 8.429/1992?",
-  "resposta": "Art. 11, VI, da Lei 8.429/1992 — Deixar de prestar contas para ocultar irregularidades: deixar de prestar contas quando esteja obrigado a fazê-lo, desde que disponha das condições para isso, com vistas a ocultar irregularidades. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
-  "materia": "Direito Administrativo"
- },
- {
   "id": "artigo-11-iv-lei-8429",
   "artigo": "Art. 11, IV, da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-11-iv-lei-8429.webp",
@@ -961,6 +952,15 @@ const CARDS_TOP7: CardArtigo[] = [
   "alt": "Servidor na repartição — Art. 11, V, da Lei 8.429/1992: Frustrar concorrência de concurso/licitação",
   "pergunta": "O que diz o Art. 11, V, da Lei 8.429/1992?",
   "resposta": "Art. 11, V, da Lei 8.429/1992 — Frustrar concorrência de concurso/licitação: frustrar, em ofensa à imparcialidade, o caráter concorrencial de concurso público, de chamamento ou de procedimento licitatório, com vistas à obtenção de benefício próprio, direto ou indireto, ou de terceiros. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-vi-lei-8429",
+  "artigo": "Art. 11, VI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-vi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, VI, da Lei 8.429/1992: Deixar de prestar contas para ocultar irregularidades",
+  "pergunta": "O que diz o Art. 11, VI, da Lei 8.429/1992?",
+  "resposta": "Art. 11, VI, da Lei 8.429/1992 — Deixar de prestar contas para ocultar irregularidades: deixar de prestar contas quando esteja obrigado a fazê-lo, desde que disponha das condições para isso, com vistas a ocultar irregularidades. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
   "materia": "Direito Administrativo"
  },
  {
