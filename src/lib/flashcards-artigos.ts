@@ -613,6 +613,33 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Administrativo"
  },
  {
+  "id": "artigo-9-i-lei-8429",
+  "artigo": "Art. 9º, I, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-i-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, I, da Lei 8.429/1992: Receber comissão, gratificação ou presente de interessado",
+  "pergunta": "O que diz o Art. 9º, I, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, I, da Lei 8.429/1992 — Receber comissão, gratificação ou presente de interessado: receber, para si ou para outrem, dinheiro, bem móvel ou imóvel, ou qualquer outra vantagem econômica, direta ou indireta, a título de comissão, percentagem, gratificação ou presente de quem tenha interesse, direto ou indireto, que possa ser atingido ou amparado por ação ou omissão decorrente das atribuições do agente público.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-ii-lei-8429",
+  "artigo": "Art. 9º, II, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-ii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, II, da Lei 8.429/1992: Vantagem para facilitar negócio acima do mercado",
+  "pergunta": "O que diz o Art. 9º, II, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, II, da Lei 8.429/1992 — Vantagem para facilitar negócio acima do mercado: perceber vantagem econômica, direta ou indireta, para facilitar a aquisição, permuta ou locação de bem móvel ou imóvel, ou a contratação de serviços, por preço superior ao valor de mercado.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-viii-lei-8429",
+  "artigo": "Art. 9º, VIII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-viii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, VIII, da Lei 8.429/1992: Aceitar emprego ou consultoria de interessado",
+  "pergunta": "O que diz o Art. 9º, VIII, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, VIII, da Lei 8.429/1992 — Aceitar emprego ou consultoria de interessado: aceitar emprego, comissão ou exercer atividade de consultoria ou assessoramento para pessoa física ou jurídica que tenha interesse suscetível de ser atingido ou amparado por ação ou omissão decorrente das atribuições do agente público, durante a atividade.",
+  "materia": "Direito Administrativo"
+ },
+ {
   "id": "artigo-11-lei-8429",
   "artigo": "Art. 11 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-11-lei-8429.webp",
@@ -622,12 +649,48 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Administrativo"
  },
  {
+  "id": "artigo-11-iii-lei-8429",
+  "artigo": "Art. 11, III, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-iii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, III, da Lei 8.429/1992: Revelar segredo: informação privilegiada",
+  "pergunta": "O que diz o Art. 11, III, da Lei 8.429/1992?",
+  "resposta": "Art. 11, III, da Lei 8.429/1992 — Revelar segredo: informação privilegiada: revelar fato ou circunstância de que tem ciência em razão das atribuições e que deva permanecer em segredo, propiciando beneficiamento por informação privilegiada ou colocando em risco a segurança da sociedade e do Estado.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-vi-lei-8429",
+  "artigo": "Art. 11, VI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-vi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, VI, da Lei 8.429/1992: Deixar de prestar contas para ocultar irregularidades",
+  "pergunta": "O que diz o Art. 11, VI, da Lei 8.429/1992?",
+  "resposta": "Art. 11, VI, da Lei 8.429/1992 — Deixar de prestar contas para ocultar irregularidades: deixar de prestar contas quando esteja obrigado a fazê-lo, desde que disponha das condições para isso, com vistas a ocultar irregularidades.",
+  "materia": "Direito Administrativo"
+ },
+ {
   "id": "artigo-12-lei-8429",
   "artigo": "Art. 12 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-12-lei-8429.webp",
   "alt": "Servidor na repartição — Art. 12 da Lei 8.429/1992: Sanções da improbidade",
   "pergunta": "Quais são as sanções da improbidade em cada hipótese?",
   "resposta": "Art. 12 da Lei 8.429/1992 — Sanções, aplicáveis isolada ou cumulativamente conforme a gravidade, além do ressarcimento integral do dano e das sanções penais, civis e administrativas: I (art. 9º, enriquecimento ilícito) — perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos; II (art. 10, lesão ao erário) — perda dos bens acrescidos ilicitamente, se houver, perda da função, suspensão dos direitos políticos até 12 anos, multa equivalente ao dano e proibição de contratar/receber benefícios por até 12 anos; III (art. 11, princípios) — multa civil de até 24 vezes a remuneração do agente e proibição de contratar/receber benefícios por até 4 anos. Na responsabilização da pessoa jurídica, consideram-se os efeitos econômicos e sociais das sanções (§ 3º). As sanções só se executam após o trânsito em julgado (§ 9º).",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-12-i-lei-8429",
+  "artigo": "Art. 12, I, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-12-i-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 12, I, da Lei 8.429/1992: Sanções do enriquecimento ilícito (art. 9º)",
+  "pergunta": "O que diz o Art. 12, I, da Lei 8.429/1992?",
+  "resposta": "Art. 12, I, da Lei 8.429/1992 — Sanções do enriquecimento ilícito (art. 9º): perda dos bens ou valores acrescidos ilicitamente ao patrimônio, perda da função pública, suspensão dos direitos políticos até 14 anos, pagamento de multa civil equivalente ao valor do acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios ou incentivos fiscais ou creditícios, direta ou indiretamente, ainda que por intermédio de pessoa jurídica da qual seja sócio majoritário, pelo prazo não superior a 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-12-iii-lei-8429",
+  "artigo": "Art. 12, III, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-12-iii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 12, III, da Lei 8.429/1992: Sanções dos atos contra princípios (art. 11)",
+  "pergunta": "O que diz o Art. 12, III, da Lei 8.429/1992?",
+  "resposta": "Art. 12, III, da Lei 8.429/1992 — Sanções dos atos contra princípios (art. 11): pagamento de multa civil de até 24 vezes o valor da remuneração percebida pelo agente e proibição de contratar com o poder público ou receber benefícios ou incentivos fiscais ou creditícios, direta ou indiretamente, ainda que por intermédio de pessoa jurídica da qual seja sócio majoritário, pelo prazo não superior a 4 anos.",
   "materia": "Direito Administrativo"
  },
  {
