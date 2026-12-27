@@ -83,6 +83,7 @@ import {
 import {
   evidenciasIncisosDoArtigo,
   incisosCobradosDoArtigo,
+  incisosMarcadosPeloSenhorDoArtigo,
   marcacaoCobradosPorParagrafo,
   incisosTreinadosVarianteDoArtigo,
 } from "@/lib/incisos-cobrados";
@@ -1404,6 +1405,12 @@ export function LeiIntegralPainel({
                               bancaAtiva || "VUNESP",
                               materia,
                             );
+                            const marcadosSenhor = incisosMarcadosPeloSenhorDoArtigo(
+                              baseLegal,
+                              numeroArtigo(a),
+                              bancaAtiva || "VUNESP",
+                              materia,
+                            );
                             const evidenciasInciso = evidenciasIncisosDoArtigo(
                               baseLegal,
                               numeroArtigo(a),
@@ -1559,6 +1566,12 @@ export function LeiIntegralPainel({
                                       .join(" · ")}
                                   </p>
                                 )}
+                                {marcadosSenhor.length > 0 && (
+                                  <p className="mt-1 text-[11px] text-muted-foreground">
+                                    Marcado a pedido do senhor (classificação pessoal, fora da
+                                    contagem de prova): {marcadosSenhor.join(", ")}
+                                  </p>
+                                )}
                                 {incisosVariante.length > 0 && (
                                   <p className="mt-1 text-[11px] text-muted-foreground">
                                     Treinado na variante — não caiu na original, sem estrela:{" "}
@@ -1629,6 +1642,12 @@ export function LeiIntegralPainel({
                                                   <Star
                                                     className="mr-1 inline size-3.5 fill-amber-400 text-amber-400"
                                                     aria-label="Inciso cobrado em prova (estrela dourada)"
+                                                  />
+                                                )}
+                                                {incisoDourado[j] === "senhor" && (
+                                                  <Star
+                                                    className="mr-1 inline size-3.5 fill-primary text-primary"
+                                                    aria-label="Inciso marcado a pedido do senhor (classificação pessoal, fora da contagem)"
                                                   />
                                                 )}
                                                 {incisoDourado[j] === "paragrafo" && (

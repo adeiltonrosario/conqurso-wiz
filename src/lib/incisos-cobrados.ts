@@ -43,6 +43,12 @@ export type IncisosDoArtigo = {
   treinadosVariante?: string[];
   /** Sem evidência suficiente na VUNESP: preservado, sem estrela. */
   semEvidenciaVunesp?: string[];
+  /**
+   * Marcados a pedido do senhor (classificação pessoal, 27/12/2026):
+   * aparecem marcados na leitura, mas NÃO são contagem de prova nem
+   * estrela dourada de cobrado — sem fingir evidência que não há.
+   */
+  marcadosPeloSenhor?: string[];
   /** Evidência da original por rótulo mantido: prova/ano/cargo/questão/gabarito. */
   evidencias?: Record<string, string>;
   /**
@@ -68,6 +74,9 @@ export const INCISOS_VUNESP: TabelaIncisos = {
     5: {
       incisos: ["XI", "XII", "XXV", "XLIII", "XLVI", "XLVII, a", "LXIV", "LXX, a–b", "LXXIII", "LXXVI", "LXXVII"],
       paragrafos: [],
+      // Pedido do senhor em 27/12/2026: XLII (racismo) e XLIV (grupos
+      // armados) marcados; XLIII já é cobrado provado (estrela acima).
+      marcadosPeloSenhor: ["XLII", "XLIV"],
       treinadosVariante: [
         "X",
         "XXXVIII, a–c",
@@ -592,7 +601,17 @@ export function incisosCobradosPorParagrafo(
   );
 }
 
-export type MarcacaoCobrado = "inciso" | "paragrafo" | null;
+export type MarcacaoCobrado = "inciso" | "paragrafo" | "senhor" | null;
+
+/** Incisos marcados a pedido do senhor: pessoal, fora da contagem. */
+export function incisosMarcadosPeloSenhorDoArtigo(
+  lei: string,
+  numeroArtigo: number,
+  banca = "VUNESP",
+  materia?: string,
+): string[] {
+  return [...(entradaDoArtigo(lei, numeroArtigo, banca, materia)?.marcadosPeloSenhor ?? [])];
+}
 
 /**
  * Marcação tipada por parágrafo (seção 19 do PRD): inciso cobrado é
@@ -609,8 +628,12 @@ export function marcacaoCobradosPorParagrafo(
 ): MarcacaoCobrado[] {
   const entrada = entradaDoArtigo(lei, numeroArtigo, banca, materia);
   if (!entrada) return paragrafos.map(() => null);
+  const doSenhor = marcarParagrafosCobrados(
+    { incisos: entrada.marcadosPeloSenhor ?? [], paragrafos: [] },
+    paragrafos,
+  );
   return marcarParagrafosCobrados(entrada, paragrafos).map((marcado, i) => {
-    if (!marcado) return null;
+    if (!marcado) return doSenhor[i] ? "senhor" : null;
     // Linha do § é parágrafo cobrado; linha do inciso é inciso dourado.
     return /^§\s*\d+|^Parágrafo\s+único/i.test(paragrafos[i]!.trim())
       ? "paragrafo"

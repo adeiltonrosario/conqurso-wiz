@@ -611,3 +611,24 @@ describe("estrela inline CF 37 XI/XIII e 92 I-A (27/12/2026)", () => {
     expect(marcacaoCobradosPorParagrafo(CF, 92, ["I - o Supremo;", "I-A - o Conselho Nacional de Justiça;", "II - o Superior;"], "VUNESP", "Direito Constitucional")).toEqual([null, "inciso", "inciso"]);
   });
 });
+
+describe("art. 5º XLII/XLIII/XLIV marcados a pedido do senhor (27/12/2026)", () => {
+  it("XLIII é cobrado provado; XLII/XLIV são marca pessoal, fora da contagem", async () => {
+    const { incisosCobradosDoArtigo, incisosMarcadosPeloSenhorDoArtigo, marcacaoCobradosPorParagrafo, contarIncisosCobrados } =
+      await import("./incisos-cobrados");
+    const cobrados = incisosCobradosDoArtigo(CF, 5, "VUNESP", "Direito Constitucional");
+    expect(cobrados).toContain("XLIII");
+    expect(cobrados).not.toContain("XLII");
+    expect(cobrados).not.toContain("XLIV");
+    expect(incisosMarcadosPeloSenhorDoArtigo(CF, 5, "VUNESP", "Direito Constitucional")).toEqual(["XLII", "XLIV"]);
+    expect(
+      marcacaoCobradosPorParagrafo(CF, 5, [
+        "XLII - a prática do racismo constitui crime inafiançável;",
+        "XLIII - a lei considerará crimes inafiançáveis;",
+        "XLIV - constitui crime inafiançável a ação de grupos armados;",
+      ], "VUNESP", "Direito Constitucional"),
+    ).toEqual(["senhor", "inciso", "senhor"]);
+    // Contagem de cobrados não cresce com a marca pessoal.
+    expect(contarIncisosCobrados("VUNESP").incisos).toBe(64);
+  });
+});
