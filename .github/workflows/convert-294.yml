@@ -1,0 +1,20 @@
+name: Convert artigo 294
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Converter e commitar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+          cwebp -q 85 public/flashcards/image-9928b0a8.png -o public/flashcards/artigo-294-cp.webp
+          rm public/flashcards/image-9928b0a8.png .github/workflows/convert-294.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Substitui imagem do flashcard artigo 294 CP"
+          git push
