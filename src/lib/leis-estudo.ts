@@ -395,3 +395,21 @@ export function leiSalvaCorrespondente(
   });
   return achada?.nome ?? null;
 }
+
+/**
+ * Lei do catálogo oficial correspondente à lei aberta, para completar
+ * artigo do Top 7 ausente no texto salvo. Casa por número OU pelo nome:
+ * o texto salvo do CPP chama-se só "Código de Processo Penal", sem
+ * "3.689" — casando só por número a completação nem começava e os
+ * arts. 396 e 654 ficaram fora do filtro (27/12/2026). Classe inteira:
+ * qualquer código salvo só pelo nome (CP, CPP, CLT, CC, CPC).
+ */
+export function leiDoCatalogoParaCompletar(materia: string, identidade: string) {
+  const catalogo = leisDaMateriaEstudo(materia).find(
+    (l) => l.url && mesmaLeiSalva(l.titulo, identidade),
+  );
+  if (!catalogo?.url) return null;
+  const numero = numeroLeiTexto(catalogo.titulo) || numeroLeiTexto(identidade);
+  const ano = Number(/\/(\d{4})\b/.exec(catalogo.titulo)?.[1] ?? 0);
+  return { titulo: catalogo.titulo, url: catalogo.url, numero, ano };
+}

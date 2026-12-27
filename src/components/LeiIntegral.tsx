@@ -67,8 +67,8 @@ import {
 } from "@/lib/edital";
 import { buscarLeiOficial, buscarLeiPorUrl } from "@/lib/leis-url.functions";
 import {
+  leiDoCatalogoParaCompletar,
   leiSalvaCorrespondente,
-  leisDaMateriaEstudo,
   opcoesSeletorLei,
 } from "@/lib/leis-estudo";
 import {
@@ -797,11 +797,12 @@ export function LeiIntegralPainel({
     const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
     if (!faltantes.length) return;
     const numero = (t: string) => /(\d{1,3})\.(\d{3})\b/.exec(t)?.slice(1).join("") ?? "";
-    const catalogo = leisDaMateriaEstudo(materia).find(
-      (l) => l.url && numero(l.titulo) && numero(l.titulo) === numero(identidadeLei),
-    );
-    if (!catalogo?.url) return;
-    const chave = `${numero(identidadeLei)}|${materia}|${faltantes.join(",")}`;
+    // Casa por número OU pelo nome: texto salvo só com o nome do código
+    // ("Código de Processo Penal", sem 3.689) não casava e a completação
+    // nem começava — arts. 396 e 654 fora do filtro (27/12/2026).
+    const catalogo = leiDoCatalogoParaCompletar(materia, identidadeLei);
+    if (!catalogo) return;
+    const chave = `${catalogo.numero || identidadeLei}|${materia}|${faltantes.join(",")}`;
     // Só marca como tentada DEPOIS de concluir: ao abrir a lei, o texto
     // salvo carrega em etapas e a identidade muda no meio da busca; a
     // versão anterior marcava antes e o cancelamento bloqueava a
@@ -816,25 +817,32 @@ export function LeiIntegralPainel({
         // ou vier sem os artigos faltantes, a busca oficial por
         // número/ano (Planalto + espelho do Senado). Falha silenciosa
         // deixava o filtro cortado sem explicação (27/12/2026).
-        const ano = Number(/(\d{4})/.exec(catalogo.titulo)?.[1] ?? 0);
+        const ano = catalogo.ano;
         const textos: string[] = [];
-        const r = await buscarLeiPorUrl({ data: { url: catalogo.url! } }).catch(() => null);
+        const r = await buscarLeiPorUrl({ data: { url: catalogo.url } }).catch(() => null);
         if (r?.ok) textos.push(r.texto);
         if (ano) {
-          const r2 = await buscarLeiOficial({
-            data: { numero: numero(identidadeLei), ano },
-          }).catch(() => null);
+          const r2 = catalogo.numero
+            ? await buscarLeiOficial({
+                data: { numero: catalogo.numero, ano },
+              }).catch(() => null)
+            : null;
           if (r2?.ok && !textos.includes(r2.texto)) textos.push(r2.texto);
         }
         let oficial: ReturnType<typeof lerVadeMecum>[number] | undefined;
         for (const texto of textos) {
           const oficiais = lerVadeMecum(texto);
           const candidato =
-            oficiais.find((l) => numero(l.nome) === numero(identidadeLei)) ??
+            oficiais.find((l) => catalogo.numero && numero(l.nome) === catalogo.numero) ??
             oficiais.sort((a, b) => b.artigos.length - a.artigos.length)[0];
           if (!candidato) continue;
           const refs = new Set(candidato.artigos.map(referenciaArtigo));
-          oficial = candidato;
+          // Texto oficial pode vir partido em vários trechos pelo parser
+          // (códigos longos): se o trecho escolhido não tem os faltantes,
+          // completa a partir de todos os trechos da mesma lei aberta.
+          oficial = faltantes.every((n) => refs.has(n))
+            ? candidato
+            : { ...candidato, artigos: oficiais.flatMap((l) => l.artigos) };
           if (faltantes.every((n) => refs.has(n))) break;
         }
         if (cancelado) return;
@@ -849,7 +857,11 @@ export function LeiIntegralPainel({
         let completados: string[] = [];
         setLeisPdf((atuais) =>
           atuais.map((l) => {
-            if (numero(l.nome) !== numero(identidadeLei) && l.nome !== leiPdfAtiva.nome) return l;
+            if (
+              l.nome !== leiPdfAtiva.nome &&
+              !(catalogo.numero && numero(l.nome) === catalogo.numero)
+            )
+              return l;
             const r2 = completarArtigosAusentes(l.artigos, oficial.artigos, faltantes);
             completados = r2.completados;
             return r2.completados.length ? { ...l, artigos: r2.artigos } : l;

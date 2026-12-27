@@ -138,3 +138,23 @@ describe("seletor de lei da matéria — catálogo completa e fallback não troc
     ).toBe("Lei n.º 12.153/2009");
   });
 });
+
+describe("completação de artigo ausente — lei salva só pelo nome", () => {
+  it("CPP salvo como 'Código de Processo Penal' casa com o catálogo 3.689/1941", async () => {
+    const { leiDoCatalogoParaCompletar } = await import("./leis-estudo");
+    const r = leiDoCatalogoParaCompletar("Direito Processual Penal", "Código de Processo Penal");
+    expect(r?.numero).toBe("3689");
+    expect(r?.ano).toBe(1941);
+    expect(r?.url).toContain("del3689");
+  });
+  it("CP e CPC salvos só pelo nome também casam; lei de outra matéria não", async () => {
+    const { leiDoCatalogoParaCompletar } = await import("./leis-estudo");
+    expect(leiDoCatalogoParaCompletar("Direito Penal", "Código Penal")?.numero).toBe("2848");
+    expect(
+      leiDoCatalogoParaCompletar("Direito Processual Civil", "Código de Processo Civil")?.numero,
+    ).toBe("13105");
+    expect(
+      leiDoCatalogoParaCompletar("Direito Processual Penal", "Código de Processo Civil"),
+    ).toBeNull();
+  });
+});

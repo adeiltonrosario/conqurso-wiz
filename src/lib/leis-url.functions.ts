@@ -146,6 +146,9 @@ export function candidatosPlanalto(numero: string, ano: number, complementar: bo
   urls.push(`${base}/leis/${complementar ? "lcp" : ""}${complementar ? `/lcp${n}` : `l${n}`}.htm`);
   urls.push(`${base}/leis/${arq}.htm`);
   urls.push(`${base}/leis/${arq.toUpperCase()}.htm`);
+  // Decreto-lei (CP, CPP, CLT): endereço próprio, sem ele a via oficial
+  // por número/ano nunca abria o código (27/12/2026).
+  if (!complementar) urls.push(`${base}/decreto-lei/del${n}.htm`);
   return [...new Set(urls)];
 }
 
