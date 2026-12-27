@@ -395,7 +395,16 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Como é feita a citação inicial quando o réu está no território da jurisdição do juiz?",
   "resposta": "A citação inicial faz-se por mandado, quando o réu estiver no território sujeito à jurisdição do juiz que a houver ordenado.",
   "materia": "Direito Processual Penal"
+ }, {
+  "id": "artigo-351-caput-cpp",
+  "artigo": "Art. 351, caput, do CPP",
+  "imagem": "/flashcards/artigo-351-caput-cpp.webp",
+  "alt": "Imagem de estudo do Art. 351, caput, do CPP sobre citação inicial por mandado",
+  "pergunta": "Qual é a regra da citação inicial no território da jurisdição do juiz?",
+  "resposta": "A citação inicial faz-se por mandado, quando o réu estiver no território sujeito à jurisdição do juiz que a houver ordenado.",
+  "materia": "Direito Processual Penal"
  },
+
  {
   "id": "artigo-358-cpp",
   "artigo": "Art. 358 do CPP",
@@ -404,7 +413,16 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Como se faz a citação do militar?",
   "resposta": "A citação do militar faz-se por intermédio do chefe do respectivo serviço.",
   "materia": "Direito Processual Penal"
+ }, {
+  "id": "artigo-358-caput-cpp",
+  "artigo": "Art. 358, caput, do CPP",
+  "imagem": "/flashcards/artigo-358-caput-cpp.webp",
+  "alt": "Imagem de estudo do Art. 358, caput, do CPP sobre citação do militar pelo chefe do serviço",
+  "pergunta": "Por intermédio de quem é citado o militar?",
+  "resposta": "A citação do militar far-se-á por intermédio do chefe do respectivo serviço.",
+  "materia": "Direito Processual Penal"
  },
+
  {
   "id": "artigo-362-cpp",
   "artigo": "Art. 362 do CPP",
@@ -413,7 +431,16 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "O que faz o oficial de justiça se o réu se oculta para não ser citado?",
   "resposta": "Verificando que o réu se oculta para não ser citado, o oficial de justiça certifica a ocorrência e procede à citação com hora certa, na forma estabelecida nos arts. 227 a 229 da Lei nº 5.869, de 11 de janeiro de 1973 - Código de Processo Civil, conforme a remissão do texto. Parágrafo único: completada a citação com hora certa, se o acusado não comparecer, ser-lhe-á nomeado defensor dativo.",
   "materia": "Direito Processual Penal"
+ }, {
+  "id": "artigo-362-paragrafo-unico-cpp",
+  "artigo": "Art. 362, parágrafo único, do CPP",
+  "imagem": "/flashcards/artigo-362-paragrafo-unico-cpp.webp",
+  "alt": "Imagem de estudo do Art. 362, parágrafo único, do CPP sobre defensor dativo na citação com hora certa",
+  "pergunta": "Completada a citação com hora certa, o que acontece se o acusado não comparecer?",
+  "resposta": "Ser-lhe-á nomeado defensor dativo. A citação com hora certa não suspende o processo.",
+  "materia": "Direito Processual Penal"
  },
+
  {
   "id": "artigo-367-cpp",
   "artigo": "Art. 367 do CPP",
@@ -422,7 +449,16 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Quando o processo segue sem a presença do acusado?",
   "resposta": "O processo segue sem a presença do acusado que, citado ou intimado pessoalmente para qualquer ato, deixar de comparecer sem motivo justificado, ou, no caso de mudança de residência, não comunicar o novo endereço ao juízo.",
   "materia": "Direito Processual Penal"
+ }, {
+  "id": "artigo-367-caput-cpp",
+  "artigo": "Art. 367, caput, do CPP",
+  "imagem": "/flashcards/artigo-367-caput-cpp.webp",
+  "alt": "Imagem de estudo do Art. 367, caput, do CPP sobre processo sem a presença do acusado",
+  "pergunta": "Quando o processo segue sem a presença do acusado?",
+  "resposta": "O processo seguirá sem a presença do acusado que, citado ou intimado pessoalmente para qualquer ato, deixar de comparecer sem motivo justificado, ou, no caso de mudança de residência, não comunicar o novo endereço ao juízo.",
+  "materia": "Direito Processual Penal"
  },
+
  {
   "id": "artigo-368-cpp",
   "artigo": "Art. 368 do CPP",
@@ -431,7 +467,16 @@ const CARDS_TOP7: CardArtigo[] = [
   "pergunta": "Como é citado o acusado que está no estrangeiro, em lugar sabido? E o prazo de prescrição?",
   "resposta": "Estando o acusado no estrangeiro, em lugar sabido, será citado mediante carta rogatória, suspendendo-se o curso do prazo de prescrição até o seu cumprimento.",
   "materia": "Direito Processual Penal"
+ }, {
+  "id": "artigo-368-caput-cpp",
+  "artigo": "Art. 368, caput, do CPP",
+  "imagem": "/flashcards/artigo-368-caput-cpp.webp",
+  "alt": "Imagem de estudo do Art. 368, caput, do CPP sobre carta rogatória e prescrição suspensa",
+  "pergunta": "Como é citado o acusado no estrangeiro, em lugar sabido, e o que ocorre com a prescrição?",
+  "resposta": "Será citado mediante carta rogatória, suspendendo-se o curso do prazo de prescrição até o seu cumprimento.",
+  "materia": "Direito Processual Penal"
  },
+
  {
   "id": "artigo-394-cpp",
   "artigo": "Art. 394 do CPP",
