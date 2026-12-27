@@ -17,7 +17,7 @@ const RE_MARCADOR = new RegExp(
     // extenso ("LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995"): capturar o
     // cabeçalho inteiro, senão o nome da lei aberta perde o ano e a
     // estrela dourada do inciso não resolve a lei (defeito 25/12/2026).
-    "(?<lei>CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
+    "(?<lei>ATO\\s+DAS\\s+DISPOSI[ÇC][ÕO]ES\\s+CONSTITUCIONAIS\\s+TRANSIT[ÓO]RIAS|CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
     // hierarquia (maiúsculas e título: o texto salvo mistura as duas)
     "(?<titulo>(?:T[ÍI]TULO|T[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|\\[\\[rubrica:)|$))",
     "(?<capitulo>(?:CAP[ÍI]TULO|Cap[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|T[ÍI]TULO|T[íi]tulo|\\[\\[rubrica:)|$))",
@@ -31,7 +31,7 @@ const RE_MARCADOR = new RegExp(
 );
 
 const RE_DIVISOR =
-  /(?=§\s*\d+[º°o]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,8}\s*[-–—]\s|(?:^|(?<=[;:]\s{0,3}))[IVXLCDM]{1,8}\s*(?:\.|\))\s|(?:^|\s)[a-z]\)\s)/gu;
+  /(?=§\s*\d+[º°o]?|Parágrafo\s+único|(?:^|\s)[IVXLCDM]{1,8}(?:-[A-Z])?\s*[-–—]\s*|(?:^|(?<=[;:]\s{0,3}))[IVXLCDM]{1,8}\s*(?:\.|\))\s|(?:^|\s)[a-z]\)\s)/gu;
 // Incisos romanos vão além de 5 letras (CF, art. 5º: XXXVIII, LXVIII,
 // LXXVII) — com {1,5} eles não separavam e ficavam grudados no inciso
 // anterior, sem estrela dourada própria.
@@ -869,10 +869,21 @@ export function completarArtigosAusentes(
 ): { artigos: ArtigoIntegral[]; completados: string[] } {
   const presentes = new Set(salvos.map(referenciaArtigo));
   const alvo = somente ? new Set(somente) : null;
-  const faltantes: ArtigoIntegral[] = oficiais.filter((a) => {
+  // Oficial pode trazer o mesmo artigo em redação antiga/revogada e na
+  // vigente (CPP art. 396 completado com texto que não é o caput atual,
+  // 27/12/2026): fica a versão não revogada e mais completa, uma só.
+  const porRef = new Map<string, ArtigoIntegral>();
+  for (const a of oficiais) {
     const ref = referenciaArtigo(a);
-    return ref && !presentes.has(ref) && (!alvo || alvo.has(ref));
-  });
+    if (!ref || presentes.has(ref) || (alvo && !alvo.has(ref))) continue;
+    const peso = (x: ArtigoIntegral) =>
+      (/revogad|vetad/i.test(x.texto) ? 0 : 100000) +
+      x.texto.length +
+      (x.paragrafos ?? []).join(" ").length;
+    const atual = porRef.get(ref);
+    if (!atual || peso(a) > peso(atual)) porRef.set(ref, a);
+  }
+  const faltantes: ArtigoIntegral[] = [...porRef.values()];
   // Artigo do Top 7 fundido no anterior no texto oficial parseado
   // (cabeçalho de capítulo/seção grudado): extrai o trecho pelo
   // cabeçalho "Art. N" dentro do texto/parágrafos do artigo anterior.
@@ -892,6 +903,11 @@ export function completarArtigosAusentes(
           if (!m) continue;
           const depois = segmentos[i]!.slice(m.index + m[0].length).trim();
           if (depois.length < 10) continue;
+          // Referência cruzada ("nos termos do art. 396 deste Código",
+          // "art. 396, parágrafo único") não é o artigo: caput começa
+          // com maiúscula e não continua a citação.
+          if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(depois)) continue;
+          if (/^(desta Lei|do Código|da Constituição|deste artigo|parágrafo|caput|inciso)\b/i.test(depois)) continue;
           const corpo = [depois, ...segmentos.slice(i + 1)].join(" ");
           const { texto: caput, paragrafos } = partirCorpo(corpo);
           extraido = {

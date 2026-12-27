@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerVadeMecum, montarArvoreLei } from "./vademecum";
+import { lerVadeMecum, montarArvoreLei, referenciaArtigo } from "./vademecum";
 
 describe("lerVadeMecum — incisos romanos longos separam", () => {
   it("CF art. 5º: XXXVIII, LXVIII e LXXVII viram parágrafos próprios (não ficam grudados no inciso anterior)", () => {
@@ -549,5 +549,33 @@ describe("filtro Top 7 mostra todos — milhar e completação (27/12/2026)", ()
     expect(completados).toEqual(["18"]);
     expect(artigos.map(referenciaArtigo)).toEqual(["2", "3", "7", "8", "13", "18"]);
     expect(artigos.at(-1)!.texto).toContain("uniformização");
+  });
+
+  it("ADCT é lei separada: arts. 41/92 não duplicam na CF", () => {
+    const leis = lerVadeMecum([
+      "CONSTITUIÇÃO FEDERAL",
+      "Art. 41. São estáveis após três anos de efetivo exercício os servidores nomeados.",
+      "Art. 92. São órgãos do Poder Judiciário: I - o Supremo Tribunal Federal; I-A - o Conselho Nacional de Justiça; II - o Superior Tribunal de Justiça.",
+      "ATO DAS DISPOSIÇÕES CONSTITUCIONAIS TRANSITÓRIAS",
+      "Art. 41. Os Poderes Executivo, Legislativo e Judiciário publicarão os valores.",
+      "Art. 92. Fica criado o Fundo de Combate e Erradicação da Pobreza.",
+    ].join("\n"));
+    expect(leis).toHaveLength(2);
+    expect(leis[0]!.artigos.map(referenciaArtigo)).toEqual(["41", "92"]);
+    expect(leis[0]!.artigos[1]!.paragrafos?.some((x) => x.startsWith("I-A"))).toBe(true);
+    expect(leis[1]!.nome).toContain("TRANSITÓRIAS");
+  });
+
+  it("completa art. 396 com caput vigente, não redação antiga nem citação", async () => {
+    const { completarArtigosAusentes } = await import("./vademecum");
+    const salvos = lerVadeMecum("CÓDIGO DE PROCESSO PENAL\nArt. 395. A denúncia ou queixa será rejeitada quando for manifestamente inepta.\nArt. 397. Após o cumprimento do disposto no art. 396 deste Código, o juiz deverá absolver sumariamente o acusado.")[0]!.artigos;
+    const oficiais = lerVadeMecum([
+      "CÓDIGO DE PROCESSO PENAL",
+      "Art. 396. (Revogado pela Lei nº 11.719, de 2008).",
+      "Art. 396. Nos procedimentos ordinário e sumário, oferecida a denúncia ou queixa, o juiz, se não a rejeitar liminarmente, recebê-la-á e ordenará a citação do acusado para responder à acusação, por escrito, no prazo de 10 (dez) dias.",
+    ].join("\n"))[0]!.artigos;
+    const { artigos, completados } = completarArtigosAusentes(salvos, oficiais, ["396"]);
+    expect(completados).toEqual(["396"]);
+    expect(artigos.find((a) => referenciaArtigo(a) === "396")!.texto).toContain("procedimentos ordinário e sumário");
   });
 });

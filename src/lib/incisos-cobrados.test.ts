@@ -603,3 +603,11 @@ describe("Top 7 Constitucional — marcados e visíveis no filtro (27/12/2026)",
       expect(cf.has(n), `CF art. ${n}`).toBe(true);
   });
 });
+
+describe("estrela inline CF 37 XI/XIII e 92 I-A (27/12/2026)", () => {
+  it("marca I-A e incisos sem espaço depois do traço", async () => {
+    const { marcacaoCobradosPorParagrafo } = await import("./incisos-cobrados");
+    expect(marcacaoCobradosPorParagrafo(CF, 37, ["XI -a remuneração não excederá o subsídio;", "XIII -é vedada a vinculação;"], "VUNESP", "Direito Constitucional")).toEqual(["inciso", "inciso"]);
+    expect(marcacaoCobradosPorParagrafo(CF, 92, ["I - o Supremo;", "I-A - o Conselho Nacional de Justiça;", "II - o Superior;"], "VUNESP", "Direito Constitucional")).toEqual([null, "inciso", "inciso"]);
+  });
+});

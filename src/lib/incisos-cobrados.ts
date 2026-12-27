@@ -576,7 +576,7 @@ export function temIncisosCobrados(
 
 const RE_PARAGRAFO = /^§\s*(\d+)[º°]?/;
 const RE_PARAGRAFO_UNICO = /^Parágrafo\s+único\b/;
-const RE_INCISO = /^([IVXLCDM]{1,8})\s*(?:[-–—.]|\))\s/;
+const RE_INCISO = /^([IVXLCDM]{1,8}(?:-[A-Z])?)\s*(?:[-–—.]|\))\s*/;
 const RE_ALINEA = /^([a-z])\)\s/;
 
 /** Estrela dourada por parágrafo: só original da banca marca. */

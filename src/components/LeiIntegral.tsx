@@ -795,7 +795,14 @@ export function LeiIntegralPainel({
     if (!leiPdfAtiva || topsSumario.top7.size === 0) return;
     const presentes = new Set(leiPdfAtiva.artigos.map(referenciaArtigo));
     const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
-    if (!faltantes.length) return;
+    if (!faltantes.length) {
+      // Completado depois do aviso: lacuna antiga não fica contradizendo
+      // a tela com o artigo já presente (CPP 396/654, 27/12/2026).
+      setAvisoCompleta((prev) =>
+        prev?.includes("lacuna") && !prev.includes("completado") ? null : prev,
+      );
+      return;
+    }
     const numero = (t: string) => /(\d{1,3})\.(\d{3})\b/.exec(t)?.slice(1).join("") ?? "";
     // Casa por número OU pelo nome: texto salvo só com o nome do código
     // ("Código de Processo Penal", sem 3.689) não casava e a completação
@@ -1299,7 +1306,7 @@ export function LeiIntegralPainel({
                 )}
                 {soTop7 &&
                   (() => {
-                    const presentes = new Set(brutos.map((a) => referenciaArtigo(a)));
+                    const presentes = new Set((leiPdfAtiva?.artigos ?? brutos).map((a) => referenciaArtigo(a)));
                     const faltantes = [...topsSumario.top7].filter((n) => !presentes.has(n));
                     return faltantes.length > 0 ? (
                       <span>
