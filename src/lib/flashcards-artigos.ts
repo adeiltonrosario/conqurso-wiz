@@ -640,6 +640,87 @@ const CARDS_TOP7: CardArtigo[] = [
   "materia": "Direito Administrativo"
  },
  {
+  "id": "artigo-9-iii-lei-8429",
+  "artigo": "Art. 9º, III, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-iii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, III, da Lei 8.429/1992: Vantagem para facilitar negócio público abaixo do mercado",
+  "pergunta": "O que diz o Art. 9º, III, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, III, da Lei 8.429/1992 — Vantagem para facilitar negócio público abaixo do mercado: perceber vantagem econômica, direta ou indireta, para facilitar a alienação, permuta ou locação de bem público ou o fornecimento de serviço por parte de entidade referida no art. 1º, por preço inferior ao valor de mercado. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-iv-lei-8429",
+  "artigo": "Art. 9º, IV, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-iv-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, IV, da Lei 8.429/1992: Usar bem/servidor público em obra ou serviço particular",
+  "pergunta": "O que diz o Art. 9º, IV, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, IV, da Lei 8.429/1992 — Usar bem/servidor público em obra ou serviço particular: utilizar, em obra ou serviço particular, veículos, máquinas, equipamentos ou material de qualquer natureza, bem como o trabalho de servidores públicos, empregados ou terceiros contratados por entidades referidas no art. 1º. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-v-lei-8429",
+  "artigo": "Art. 9º, V, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-v-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, V, da Lei 8.429/1992: Vantagem para tolerar atividade ilícita",
+  "pergunta": "O que diz o Art. 9º, V, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, V, da Lei 8.429/1992 — Vantagem para tolerar atividade ilícita: receber vantagem econômica de qualquer natureza, direta ou indireta, para tolerar a exploração ou a prática de jogos de azar, de lenocínio, de narcotráfico, de contrabando, de usura ou de qualquer outra atividade ilícita, ou aceitar promessa de tal vantagem. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-vi-lei-8429",
+  "artigo": "Art. 9º, VI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-vi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, VI, da Lei 8.429/1992: Vantagem para declaração falsa de medição/qualidade",
+  "pergunta": "O que diz o Art. 9º, VI, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, VI, da Lei 8.429/1992 — Vantagem para declaração falsa de medição/qualidade: receber vantagem econômica de qualquer natureza, direta ou indireta, para fazer declaração falsa sobre medição ou avaliação em obras públicas ou qualquer outra, ou sobre quantidade, peso, medida, qualidade ou característica de mercadorias ou bens fornecidos a qualquer das entidades referidas no art. 1º. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-vii-lei-8429",
+  "artigo": "Art. 9º, VII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-vii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, VII, da Lei 8.429/1992: Patrimônio desproporcional à renda",
+  "pergunta": "O que diz o Art. 9º, VII, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, VII, da Lei 8.429/1992 — Patrimônio desproporcional à renda: adquirir, para si ou para outrem, no exercício de mandato, cargo, emprego ou função pública, bens de qualquer natureza cujo valor seja desproporcional à evolução do patrimônio ou à renda do agente público. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-ix-lei-8429",
+  "artigo": "Art. 9º, IX, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-ix-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, IX, da Lei 8.429/1992: Vantagem para intermediar verba pública",
+  "pergunta": "O que diz o Art. 9º, IX, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, IX, da Lei 8.429/1992 — Vantagem para intermediar verba pública: perceber vantagem econômica, direta ou indireta, para intermediar a liberação ou aplicação de verba pública de qualquer natureza. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-x-lei-8429",
+  "artigo": "Art. 9º, X, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-x-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, X, da Lei 8.429/1992: Vantagem para omitir ato de ofício",
+  "pergunta": "O que diz o Art. 9º, X, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, X, da Lei 8.429/1992 — Vantagem para omitir ato de ofício: receber vantagem econômica de qualquer natureza, direta ou indireta, para omitir ato de ofício, providência ou declaração a que esteja obrigado. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-xi-lei-8429",
+  "artigo": "Art. 9º, XI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-xi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, XI, da Lei 8.429/1992: Incorporar bem/verba pública ao patrimônio",
+  "pergunta": "O que diz o Art. 9º, XI, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, XI, da Lei 8.429/1992 — Incorporar bem/verba pública ao patrimônio: incorporar, por qualquer forma, ao seu patrimônio, bens, rendas, verbas ou valores integrantes do acervo patrimonial das entidades referidas no art. 1º. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-9-xii-lei-8429",
+  "artigo": "Art. 9º, XII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-9-xii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 9º, XII, da Lei 8.429/1992: Usar bem/verba pública em proveito próprio",
+  "pergunta": "O que diz o Art. 9º, XII, da Lei 8.429/1992?",
+  "resposta": "Art. 9º, XII, da Lei 8.429/1992 — Usar bem/verba pública em proveito próprio: usar, em proveito próprio, bens, rendas, verbas ou valores integrantes do acervo patrimonial das entidades referidas no art. 1º. Sanção (art. 12, I): perda dos bens ou valores acrescidos ilicitamente, perda da função pública, suspensão dos direitos políticos até 14 anos, multa civil equivalente ao acréscimo patrimonial e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 14 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
   "id": "artigo-10-lei-8429",
   "artigo": "Art. 10 da Lei 8.429/1992",
   "imagem": "/flashcards/artigo-10-lei-8429.webp",
@@ -862,6 +943,42 @@ const CARDS_TOP7: CardArtigo[] = [
   "alt": "Servidor na repartição — Art. 11, VI, da Lei 8.429/1992: Deixar de prestar contas para ocultar irregularidades",
   "pergunta": "O que diz o Art. 11, VI, da Lei 8.429/1992?",
   "resposta": "Art. 11, VI, da Lei 8.429/1992 — Deixar de prestar contas para ocultar irregularidades: deixar de prestar contas quando esteja obrigado a fazê-lo, desde que disponha das condições para isso, com vistas a ocultar irregularidades. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-iv-lei-8429",
+  "artigo": "Art. 11, IV, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-iv-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, IV, da Lei 8.429/1992: Negar publicidade aos atos oficiais",
+  "pergunta": "O que diz o Art. 11, IV, da Lei 8.429/1992?",
+  "resposta": "Art. 11, IV, da Lei 8.429/1992 — Negar publicidade aos atos oficiais: negar publicidade aos atos oficiais, salvo em razão de sua imprescindibilidade para a segurança da sociedade e do Estado ou de outras hipóteses instituídas em lei. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-v-lei-8429",
+  "artigo": "Art. 11, V, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-v-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, V, da Lei 8.429/1992: Frustrar concorrência de concurso/licitação",
+  "pergunta": "O que diz o Art. 11, V, da Lei 8.429/1992?",
+  "resposta": "Art. 11, V, da Lei 8.429/1992 — Frustrar concorrência de concurso/licitação: frustrar, em ofensa à imparcialidade, o caráter concorrencial de concurso público, de chamamento ou de procedimento licitatório, com vistas à obtenção de benefício próprio, direto ou indireto, ou de terceiros. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-xi-lei-8429",
+  "artigo": "Art. 11, XI, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-xi-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, XI, da Lei 8.429/1992: Nepotismo",
+  "pergunta": "O que diz o Art. 11, XI, da Lei 8.429/1992?",
+  "resposta": "Art. 11, XI, da Lei 8.429/1992 — Nepotismo: nomear cônjuge, companheiro ou parente em linha reta, colateral ou por afinidade, até o terceiro grau, inclusive, da autoridade nomeante ou de servidor da mesma pessoa jurídica investido em cargo de direção, chefia ou assessoramento, para o exercício de cargo em comissão ou de confiança ou, ainda, de função gratificada na administração pública direta e indireta em qualquer dos poderes da União, dos Estados, do Distrito Federal e dos Municípios, incluído o ajuste mediante designações recíprocas. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
+  "materia": "Direito Administrativo"
+ },
+ {
+  "id": "artigo-11-xii-lei-8429",
+  "artigo": "Art. 11, XII, da Lei 8.429/1992",
+  "imagem": "/flashcards/artigo-11-xii-lei-8429.webp",
+  "alt": "Servidor na repartição — Art. 11, XII, da Lei 8.429/1992: Publicidade oficial para promoção pessoal",
+  "pergunta": "O que diz o Art. 11, XII, da Lei 8.429/1992?",
+  "resposta": "Art. 11, XII, da Lei 8.429/1992 — Publicidade oficial para promoção pessoal: praticar, no âmbito da administração pública e com recursos do erário, ato de publicidade que contrarie o disposto no § 1º do art. 37 da Constituição Federal, de forma a promover inequívoco enaltecimento do agente público e personalização de atos, programas, obras, serviços ou campanhas dos órgãos públicos. Sanção (art. 12, III): multa civil de até 24 vezes a remuneração do agente e proibição de contratar com o poder público ou receber benefícios/incentivos fiscais ou creditícios por até 4 anos.",
   "materia": "Direito Administrativo"
  },
  {
