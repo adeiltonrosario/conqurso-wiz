@@ -13,6 +13,7 @@ export type CardArtigo = {
   alt: string;
   pergunta: string;
   resposta: string;
+  materia?: string;
 };
 
 // [número, nome do crime, regra do caput, pena]
@@ -68,14 +69,24 @@ export const CARDS_ARTIGOS: CardArtigo[] = ARTIGOS.map(([numero, nome, regra, pe
   resposta: `Art. ${numero} do Código Penal — ${nome}. ${regra}. Pena: ${pena}.`,
 }));
 
+CARDS_ARTIGOS.push({
+  id: "artigo-144-cpc",
+  artigo: "Art. 144 do CPC",
+  imagem: "/flashcards/artigo-144-cpc.webp",
+  alt: "Juiz impedido — Art. 144 do CPC",
+  pergunta: "Quando há impedimento do juiz?",
+  resposta: "Art. 144 do CPC — Impedimento do juiz: vedado exercer suas funções no processo. I: cônjuge/companheiro/parente até 3º grau da parte ou advogado; II: já atuou como mandatário, perito, MP ou testemunha, ou decidiu em outra instância; III: sócio/direção de pessoa jurídica parte; IV: herdeiro, legatário, donatário ou empregador da parte; V: credor/devedor da parte ou cônjuge; VI: promotor de ação contra parte/cônjuge; VII: sócio de escritório da parte; VIII: cliente do escritório do cônjuge/companheiro/parente; IX: direção de instituição de ensino parte.",
+  materia: "Direito Processual Civil",
+});
+
 export function cardArtigoParaQuestao(card: CardArtigo): Questao {
   return {
     id: `artigo:${card.id}`,
     banca: "",
     grupo: "Conhecimento Específico",
-    materia: "Direito Penal",
+    materia: card.materia ?? "Direito Penal",
     assunto: card.artigo,
-    titulo: `Direito Penal · ${card.artigo}`,
+    titulo: `${card.materia ?? "Direito Penal"} · ${card.artigo}`,
     origem: "Flash card de artigo",
     enunciado: card.pergunta,
     alternativas: [{ letra: "A", texto: card.resposta, correta: true, explicacao: "" }],

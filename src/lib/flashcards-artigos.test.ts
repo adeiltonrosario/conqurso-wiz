@@ -3,21 +3,21 @@ import { CARDS_ARTIGOS, cardArtigoParaQuestao, imagemDoCardArtigo } from "./flas
 
 describe("flash cards de artigo com imagem", () => {
   it("Top 7 Penal VUNESP: 40 artigos, sem o revogado 346", () => {
-    expect(CARDS_ARTIGOS).toHaveLength(40);
+    expect(CARDS_ARTIGOS).toHaveLength(41);
     const ids = CARDS_ARTIGOS.map((c) => c.id);
-    expect(new Set(ids).size).toBe(40);
+    expect(new Set(ids).size).toBe(41);
     expect(ids).not.toContain("artigo-346-cp");
-    for (const esperado of ["artigo-294-cp", "artigo-296-cp", "artigo-300-cp", "artigo-311-a-cp", "artigo-312-cp", "artigo-344-cp", "artigo-357-cp"]) {
+    for (const esperado of ["artigo-294-cp", "artigo-296-cp", "artigo-300-cp", "artigo-311-a-cp", "artigo-312-cp", "artigo-344-cp", "artigo-357-cp", "artigo-144-cpc"]) {
       expect(ids).toContain(esperado);
     }
   });
 
   it("imagem na frente e artigo/regra/pena no verso", () => {
     for (const card of CARDS_ARTIGOS) {
-      expect(card.imagem).toMatch(/^\/flashcards\/artigo-[\da-z-]+-cp\.webp$/);
-      expect(card.resposta).toContain("Pena:");
+      expect(card.imagem).toMatch(/^\/flashcards\/artigo-[\da-z-]+-cp[c]?\.webp$/);
+      expect(card.resposta.length).toBeGreaterThan(20);
       const q = cardArtigoParaQuestao(card);
-      expect(q.materia).toBe("Direito Penal");
+      expect(["Direito Penal","Direito Processual Civil"]).toContain(q.materia);
       expect(q.alternativas[0]?.correta).toBe(true);
       expect(imagemDoCardArtigo(q.id)?.imagem).toBe(card.imagem);
     }
