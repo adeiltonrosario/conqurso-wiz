@@ -32,6 +32,7 @@ import { type ArtigoIntegral, type LeiIntegral as LeiIntegralTipo } from "@/lib/
 import { lerTextoAnexo } from "@/lib/anexos-store";
 import { OrigemCobranca, SeloIncidencia, useIncidenciaDaNorma } from "@/components/SeloIncidencia";
 import { AnotacaoArtigo } from "@/components/AnotacaoArtigo";
+import { PerguntaMaeArtigo } from "@/components/PerguntaMaeArtigo";
 import { estrelasDoArtigo, salvarEstrelas, useAnotacoes } from "@/lib/anotacoes-lei";
 import { definirLeiAtual } from "@/lib/tempo-estudo";
 import { EVENTO_SUMARIO_FILTROS, useModeloTela } from "@/lib/modelo-tela";
@@ -1733,6 +1734,11 @@ export function LeiIntegralPainel({
                                       lei={baseLegal}
                                       referencia={a.referencia}
                                       anotacao={anotacoes[chaveFavorito(baseLegal, a)]}
+                                    />
+                                    <PerguntaMaeArtigo
+                                      materia={materia}
+                                      lei={baseLegal}
+                                      referencia={a.referencia}
                                     />
                                   </>
                                 )}

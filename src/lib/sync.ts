@@ -4,6 +4,7 @@ import { migrarAnexosParaNuvem } from "./anexos-store";
 import { limparAcervoLocal, limparAcervoNaNuvem } from "./limpeza-acervo";
 import { compactarEstudosJson } from "./plano-edital";
 import { mesclarEdicoesPorProva, parseEdicoesPorProva } from "./edicoes-por-prova";
+import { mesclarPerguntaMae, parsePerguntaMae } from "./pergunta-mae";
 
 /**
  * Sincroniza o estado de estudo (acervo, revisão, leituras e trilha) entre o
@@ -35,6 +36,7 @@ const MAPA: Record<ChaveEstado, { storage: string; evento: string }> = {
     storage: "concurseiro:explicacao-espacada",
     evento: "explicacao-espacada:mudou",
   },
+  "pergunta-mae": { storage: "concurseiro:pergunta-mae", evento: "pergunta-mae:mudou" },
 };
 
 function vazio(json: string | null) {
@@ -119,14 +121,16 @@ export function SincronizaEstado() {
                 ? compactarEstudosJson(remotoBruto)
                 : remotoBruto;
             const local = window.localStorage.getItem(MAPA[chave].storage);
-            if (chave === "edicoes-por-prova" && (remoto || local)) {
+            if ((chave === "edicoes-por-prova" || chave === "pergunta-mae") && (remoto || local)) {
               // Registro a registro, o mais novo manda — apagar no
               // aparelho não pode ser desfeito pela cópia da nuvem.
               const fundido = JSON.stringify(
-                mesclarEdicoesPorProva(
-                  parseEdicoesPorProva(local),
-                  parseEdicoesPorProva(remoto),
-                ),
+                chave === "pergunta-mae"
+                  ? mesclarPerguntaMae(parsePerguntaMae(local), parsePerguntaMae(remoto))
+                  : mesclarEdicoesPorProva(
+                      parseEdicoesPorProva(local),
+                      parseEdicoesPorProva(remoto),
+                    ),
               );
               try {
                 window.localStorage.setItem(MAPA[chave].storage, fundido);
