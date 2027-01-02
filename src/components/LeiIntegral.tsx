@@ -1737,7 +1737,7 @@ export function LeiIntegralPainel({
                                     />
                                     <PerguntaMaeArtigo
                                       materia={materia}
-                                      lei={baseLegal}
+                                      lei={identidadeLei}
                                       referencia={a.referencia}
                                     />
                                   </>
