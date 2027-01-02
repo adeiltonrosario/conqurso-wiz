@@ -49,6 +49,7 @@ import {
   type AlternativaColada,
 } from "@/lib/alternativas-coladas";
 import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
+import { PorProvaColapsavel } from "@/components/PorProvaColapsavel";
 import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import {
   ehMateriaJuridica,
@@ -225,7 +226,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
 
       {linhas.length > 0 ? (
         <span className="mt-2 block">
-          <span className="block font-semibold">Por prova</span>
+          <PorProvaColapsavel total={linhas.length}>
           {anos.length > 1 && (
             <span className="mt-1 flex flex-wrap items-center gap-1.5">
               <button
@@ -383,6 +384,7 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
           {guia?.notaTabela && (
             <span className="block text-muted-foreground">{guia.notaTabela}</span>
           )}
+          </PorProvaColapsavel>
         </span>
       ) : (
         item.exemplo && (

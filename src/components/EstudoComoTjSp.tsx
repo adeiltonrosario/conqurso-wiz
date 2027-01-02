@@ -31,6 +31,7 @@ import {
 } from "@/lib/alternativas-coladas";
 import { Textarea } from "@/components/ui/textarea";
 import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
+import { PorProvaColapsavel } from "@/components/PorProvaColapsavel";
 import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import { toast } from "sonner";
 import {
@@ -486,8 +487,8 @@ function TabelaPorProva({
       ? "rounded-full border border-[#14532d] bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#14532d]"
       : "rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground";
   return (
+    <PorProvaColapsavel total={questoes.length}>
     <div className="grid gap-2">
-      <p className="font-bold">Por prova</p>
       {!semSeletorMateria && (
       <select
         aria-label="Matéria da tabela Por prova"
@@ -606,6 +607,7 @@ function TabelaPorProva({
         </Button>
       )}
     </div>
+    </PorProvaColapsavel>
   );
 }
 
