@@ -401,7 +401,7 @@ function nomeCanonicoLei(texto: string) {
     .trim();
 }
 
-function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string, apelidos: string[] = []) {
+export function mesmaLeiSalva(tituloCatalogo: string, nomeSalvo: string, apelidos: string[] = []) {
   const nCat = numeroLeiTexto(tituloCatalogo);
   const nSalva = numeroLeiTexto(nomeSalvo);
   if (nCat && nSalva) return nCat === nSalva;

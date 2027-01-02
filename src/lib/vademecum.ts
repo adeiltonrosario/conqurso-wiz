@@ -17,7 +17,7 @@ const RE_MARCADOR = new RegExp(
     // extenso ("LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995"): capturar o
     // cabeçalho inteiro, senão o nome da lei aberta perde o ano e a
     // estrela dourada do inciso não resolve a lei (defeito 25/12/2026).
-    "(?<lei>ATO\\s+DAS\\s+DISPOSI[ÇC][ÕO]ES\\s+CONSTITUCIONAIS\\s+TRANSIT[ÓO]RIAS|CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
+    "(?<lei>ATO\\s+DAS\\s+DISPOSI[ÇC][ÕO]ES\\s+CONSTITUCIONAIS\\s+TRANSIT[ÓO]RIAS|CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.\n]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
     // hierarquia (maiúsculas e título: o texto salvo mistura as duas)
     "(?<titulo>(?:T[ÍI]TULO|T[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|\\[\\[rubrica:)|$))",
     "(?<capitulo>(?:CAP[ÍI]TULO|Cap[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|T[ÍI]TULO|T[íi]tulo|\\[\\[rubrica:)|$))",
@@ -118,7 +118,7 @@ function ehRubrica(frase: string, antes: string) {
   // Frase do artigo anterior, com verbo, não é título do seguinte
   // ("Aplica-se o disposto neste artigo aos servidores públicos").
   if (
-    /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i.test(
+    /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|isenta|exclui|excluem|incide|concorre|comunicam|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i.test(
       frase,
     )
   )
@@ -238,7 +238,7 @@ const INICIO_QUE_NAO_E_TITULO =
 const PALAVRA_DE_INSTITUICAO =
   /\b(?:Supremo|Tribunal|Rep[úu]blica|Uni[ãa]o|Munic[íi]pio|Minist[ée]rio|Congresso|Senado|C[âa]mara|Presidente|Governador|Constitui[çc][ãa]o|Decreto)\b/;
 const VERBO_DE_FRASE =
-  /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i;
+  /\b(?:aplica-se|disp[õo]e|fica|ficam|ser[áa]|ser[ãa]o|s[ãa]o|deve|devem|pode|podem|cabe|compete|entra|vigora|revoga|altera|acrescenta|passa|considera-se|entende-se|equipara-se|incorre|omite|isenta|exclui|excluem|incide|concorre|comunicam|falsificar|apropriar-se|destruir|utilizar|prestar-se|atribuir-se)\b/i;
 const RE_TITULO_NO_FIM =
   /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?:,?\s+(?:de|do|da|dos|das|e|ou|em|no|na|nos|nas|ao|à|aos|às|para|por|pelo|pela|com|sem|[a-záéíóúâêôãõç]+|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)){1,19})\d*$/;
 
@@ -362,6 +362,15 @@ function repararRubricas(leis: LeiDoPdf[]) {
     }
     for (const a of lei.artigos) {
       if (a.rubrica && RE_ANOTACAO_SO_TITULO.test(a.rubrica.trim())) delete a.rubrica;
+      // Nome da lei grudado no título ("CÓDIGO PENAL Embriaguez", art. 28):
+      // o título é só "Embriaguez", sobre o artigo certo.
+      if (a.rubrica) {
+        const semLei = a.rubrica.replace(
+          /^(?:C[ÓO]DIGO\s+(?:PENAL|CIVIL|DE\s+PROCESSO\s+(?:PENAL|CIVIL))|CONSTITUI[ÇC][ÃA]O\s+FEDERAL)\s+/i,
+          "",
+        );
+        if (semLei && semLei !== a.rubrica) a.rubrica = semLei;
+      }
     }
     const rubricasVistas = new Set<string>();
     for (let i = 0; i + 1 < lei.artigos.length; i++) {
@@ -520,6 +529,67 @@ function separarArtigosFundidos(leis: LeiDoPdf[]) {
   }
 }
 
+/**
+ * Ordem legal na leitura integral (ordem do dono, 02/01/2027): artigo
+ * fora de ordem, mesclado com vizinho ou repetido no texto salvo/oficial
+ * (CF art. 77 entre 28 e 29; Lei 8.112 começando no art. 13 com 13+1º)
+ * não pode aparecer assim. Dentro de cada lei: um bloco por referência
+ * (fica a ocorrência mais completa), ordem numérica crescente com
+ * sufixo de letra depois do número puro (311, 311-A, 312) e lacuna
+ * nomeada onde falta número entre o primeiro e o último de uma lei
+ * densa — nunca texto inventado. Lei parcial/esparsa (só artigos
+ * cobrados) não ganha lacuna em massa.
+ */
+function chaveOrdemArtigo(referencia: string): [number, string] | null {
+  const m = /(\d[\d.]*)(?:\s*-\s*([A-Z]))?/.exec(referencia);
+  if (!m) return null;
+  return [Number(m[1]!.replace(/\./g, "")), m[2] ?? ""];
+}
+
+function ordenarArtigos(leis: LeiDoPdf[]) {
+  for (const lei of leis) {
+    const porReferencia = new Map<string, ArtigoIntegral>();
+    const semNumero: ArtigoIntegral[] = [];
+    for (const a of lei.artigos) {
+      const chave = chaveOrdemArtigo(a.referencia);
+      if (!chave) { semNumero.push(a); continue; }
+      const id = `${chave[0]}-${chave[1]}`;
+      const anterior = porReferencia.get(id);
+      const tamanho = (x: ArtigoIntegral) => x.texto.length + (x.paragrafos ?? []).join(" ").length;
+      if (!anterior || tamanho(a) > tamanho(anterior)) {
+        const completo = { ...a };
+        if (!completo.rubrica && anterior?.rubrica) completo.rubrica = anterior.rubrica;
+        porReferencia.set(id, completo);
+      } else if (!anterior.rubrica && a.rubrica) {
+        anterior.rubrica = a.rubrica;
+      }
+    }
+    const ordenados = [...porReferencia.values()].sort((a, b) => {
+      const ca = chaveOrdemArtigo(a.referencia)!;
+      const cb = chaveOrdemArtigo(b.referencia)!;
+      return ca[0] - cb[0] || ca[1].localeCompare(cb[1]);
+    });
+    if (ordenados.length >= 10) {
+      const numeros = new Set(ordenados.map((a) => chaveOrdemArtigo(a.referencia)![0]));
+      const primeiro = Math.min(...numeros);
+      const ultimo = Math.max(...numeros);
+      const faltantes = ultimo - primeiro + 1 - numeros.size;
+      if (faltantes > 0 && faltantes <= (ultimo - primeiro + 1) * 0.3) {
+        for (let n = primeiro; n <= ultimo; n++) {
+          if (numeros.has(n)) continue;
+          ordenados.push({
+            referencia: `Art. ${n}${n <= 9 ? "º" : ""}`,
+            texto: "Texto deste artigo não está no texto desta lei aberto no aplicativo — lacuna nomeada, sem inventar.",
+            paragrafos: [],
+          });
+        }
+        ordenados.sort((a, b) => chaveOrdemArtigo(a.referencia)![0] - chaveOrdemArtigo(b.referencia)![0]);
+      }
+    }
+    lei.artigos = [...ordenados, ...semNumero];
+  }
+}
+
 export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   const texto = extrairRubricas(semMarcasDePagina(textoBruto.replace(/\r/g, "")));
   const leis: LeiDoPdf[] = [];
@@ -640,6 +710,7 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
   }
   separarArtigosFundidos(comArtigos);
   repararRubricas(comArtigos);
+  ordenarArtigos(comArtigos);
   return comArtigos;
 }
 

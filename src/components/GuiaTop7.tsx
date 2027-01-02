@@ -50,6 +50,7 @@ import {
 } from "@/lib/alternativas-coladas";
 import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
 import { PorProvaColapsavel } from "@/components/PorProvaColapsavel";
+import { notaDiferencaRelevancia } from "@/lib/relevancia-por-prova";
 import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import {
   ehMateriaJuridica,
@@ -375,10 +376,9 @@ export function GuiaTop7({ item }: { item: ItemLeitura }) {
               </tbody>
             </table>
           </span>
-          {item.questoes != null && linhas.length !== item.questoes && (
+          {item.questoes != null && notaDiferencaRelevancia(item.questoes, linhas.length, "VUNESP") && (
             <span className="block text-muted-foreground">
-              A tabela lista {linhas.length} questões citadas por prova; o total contado do item é{" "}
-              {item.questoes}.
+              {notaDiferencaRelevancia(item.questoes, linhas.length, "VUNESP")}
             </span>
           )}
           {guia?.notaTabela && (

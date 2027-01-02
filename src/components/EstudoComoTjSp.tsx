@@ -32,6 +32,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CelulaEditavelPorProva } from "@/components/CelulaEditavelPorProva";
 import { PorProvaColapsavel } from "@/components/PorProvaColapsavel";
+import { notaDiferencaRelevancia } from "@/lib/relevancia-por-prova";
 import { chaveEdicaoPorProva, useEdicoesPorProva } from "@/lib/edicoes-por-prova";
 import { toast } from "sonner";
 import {
@@ -166,10 +167,9 @@ function GuiaItemEstudo({
       {linhas.length > 0 ? (
         <span className="mt-2 block">
           <TabelaPorProva questoes={linhas} semSeletorMateria coluna={coluna} />
-          {linhas.length !== questoesContadas && (
+          {notaDiferencaRelevancia(questoesContadas, linhas.length) && (
             <span className="block text-muted-foreground">
-              A tabela lista {linhas.length} questões ligadas a este item no acervo; o total
-              contado do item é {questoesContadas}.
+              {notaDiferencaRelevancia(questoesContadas, linhas.length)}
             </span>
           )}
         </span>

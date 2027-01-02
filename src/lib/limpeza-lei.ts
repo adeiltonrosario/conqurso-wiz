@@ -100,7 +100,9 @@ const PALAVRAS: [string, string][] = [
 const MAPA_PALAVRAS = new Map(PALAVRAS.filter(([, b]) => b).map(([a, b]) => [a, b]));
 
 function restaurarPalavras(texto: string) {
-  return texto.replace(/[A-Za-z]{2,}/g, (p) => {
+  // Sem casar dentro de palavra acentuada: "único" não vira "úúnico"
+  // (o "nico" de "único" não é palavra solta).
+  return texto.replace(/(?<![A-Za-zÀ-ú])[A-Za-z]{2,}(?![A-Za-zÀ-ú])/g, (p) => {
     const certo = MAPA_PALAVRAS.get(p.toLowerCase());
     if (!certo) return p;
     if (p === p.toUpperCase()) return certo.toUpperCase();

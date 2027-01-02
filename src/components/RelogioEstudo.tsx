@@ -1,5 +1,8 @@
 import { Clock } from "lucide-react";
-import { ROTULOS_ATIVIDADE, formatarTempo, leisDoDia, totalDia, useTempoEstudo } from "@/lib/tempo-estudo";
+import { ROTULOS_ATIVIDADE, formatarTempo, totalDia, useTempoEstudo } from "@/lib/tempo-estudo";
+import { useEdital } from "@/lib/edital";
+import { useEstudos } from "@/lib/plano-edital";
+import { leisDoDiaDoEstudo } from "@/lib/tempo-lei-edital";
 
 /**
  * Relógio de estudo ao vivo. Variante "compacto" para o topo do AppShell
@@ -9,7 +12,11 @@ import { ROTULOS_ATIVIDADE, formatarTempo, leisDoDia, totalDia, useTempoEstudo }
 export function RelogioEstudo({ variante = "compacto" }: { variante?: "compacto" | "resumo" }) {
   const { hoje, atividade, lei, pausado } = useTempoEstudo();
   const total = totalDia(hoje);
-  const leis = leisDoDia(hoje);
+  const { edital } = useEdital();
+  const estudos = useEstudos();
+  // Só leis do edital/cargo/banca ativo (02/01/2027): lei de outro
+  // estudo não aparece herdada nesta lista.
+  const leis = leisDoDiaDoEstudo(hoje, edital, estudos);
 
   if (variante === "resumo") {
     return (

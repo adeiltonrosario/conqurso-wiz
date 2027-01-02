@@ -71,7 +71,7 @@ describe("lerVadeMecum — Lei 9.099 salva: art. 3º não fica fundido no art. 2
       "§ 1º Compete ao Juizado Especial promover a execução dos seus julgados.",
     ]);
     // Vizinhos intactos e referência cruzada não vira artigo.
-    expect(artigos[3]!.texto).toContain("domicílio do réu");
+    expect(artigos[3]?.texto).toContain("domicílio do réu");
     expect(artigos.some((a) => a.referencia === "Art. 275")).toBe(false);
   });
 
@@ -577,5 +577,69 @@ describe("filtro Top 7 mostra todos — milhar e completação (27/12/2026)", ()
     const { artigos, completados } = completarArtigosAusentes(salvos, oficiais, ["396"]);
     expect(completados).toEqual(["396"]);
     expect(artigos.find((a) => referenciaArtigo(a) === "396")!.texto).toContain("procedimentos ordinário e sumário");
+  });
+});
+
+describe("lerVadeMecum — ordem legal sem mescla (02/01/2027)", () => {
+  it("CF: art. 77 fora de ordem volta para depois do 30, um bloco por artigo", () => {
+    const texto = [
+      "CONSTITUIÇÃO DA REPÚBLICA FEDERATIVA DO BRASIL DE 1988",
+      "Art. 1º A República Federativa do Brasil constitui-se em Estado Democrático de Direito.",
+      "Art. 2º São Poderes da União o Legislativo, o Executivo e o Judiciário.",
+      "Art. 28. A organização dos Estados, do Distrito Federal e dos Municípios.",
+      "Art. 29. O Município reger-se-á por lei orgânica, votada em dois turnos.",
+      "Art. 77. A eleição do Presidente da República realizar-se-á no primeiro domingo de outubro.",
+      "Art. 30. Compete aos Municípios legislar sobre assuntos de interesse local.",
+      "Art. 29. O Município reger-se-á por lei orgânica.",
+    ].join("\n");
+    const artigos = lerVadeMecum(texto).flatMap((l) => l.artigos);
+    expect(artigos.map((a) => a.referencia)).toEqual([
+      "Art. 1º", "Art. 2º", "Art. 28", "Art. 29", "Art. 30", "Art. 77",
+    ]);
+    // duplicado fica a ocorrência mais completa
+    expect(artigos[3]?.texto).toContain("dois turnos");
+  });
+
+  it("Lei 8.112: começa no art. 1º, 13 depois do 3º, sem mesclar 13+1º", () => {
+    const texto =
+      "LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990 TÍTULO I DAS DISPOSIÇÕES PRELIMINARES " +
+      "Art. 13. A posse dar-se-á pela assinatura do respectivo termo. " +
+      "Art. 1º Esta Lei institui o Regime Jurídico dos Servidores Públicos Civis da União. " +
+      "Art. 2º Para os efeitos desta Lei, servidor é a pessoa legalmente investida em cargo público. " +
+      "Art. 3º Cargo público é o conjunto de atribuições e responsabilidades. " +
+      "Parágrafo único. Os cargos públicos são acessíveis a todos os brasileiros.";
+    const artigos = lerVadeMecum(texto).flatMap((l) => l.artigos);
+    expect(artigos.map((a) => a.referencia)).toEqual(["Art. 1º", "Art. 2º", "Art. 3º", "Art. 13"]);
+    expect(artigos[0]!.texto).not.toContain("posse");
+    expect((artigos[2]?.paragrafos ?? []).join(" ")).toContain("Parágrafo único");
+  });
+
+  it("CP: título Embriaguez sobre o art. 28, não sobre o 29; 311-A entre 311 e 312", () => {
+    const texto =
+      "CÓDIGO PENAL Embriaguez Art. 28. Não excluem a imputabilidade penal: I - a emoção ou a paixão; " +
+      "II - a embriaguez, voluntária ou culposa. Parágrafo único. A embriaguez acidental completa isenta de pena. " +
+      "Concurso de pessoas Art. 29. Quem, de qualquer modo, concorre para o crime incide nas penas. " +
+      "Art. 312. Apropriar-se o funcionário público de dinheiro de que tem a posse. " +
+      "Art. 311. Fraudar certame de interesse público. Art. 311-A. Utilizar conteúdo sigiloso de concurso.";
+    const artigos = lerVadeMecum(texto).flatMap((l) => l.artigos);
+    expect(artigos.map((a) => a.referencia)).toEqual([
+      "Art. 28", "Art. 29", "Art. 311", "Art. 311-A", "Art. 312",
+    ]);
+    expect(artigos[0]!.rubrica).toBe("Embriaguez");
+    expect(artigos[1]!.rubrica).toBe("Concurso de pessoas");
+  });
+
+  it("lei densa com número faltando ganha lacuna nomeada, sem inventar texto", () => {
+    const partes = ["LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990"];
+    for (let n = 1; n <= 12; n++) {
+      if (n === 6) continue;
+      partes.push(`Art. ${n}${n <= 9 ? "º" : ""} Texto vigente do artigo ${n} desta lei, com conteúdo suficiente.`);
+    }
+    const artigos = lerVadeMecum(partes.join(" ")).flatMap((l) => l.artigos);
+    const lacuna = artigos.find((a) => a.referencia === "Art. 6º");
+    expect(lacuna?.texto).toContain("lacuna nomeada");
+    expect(artigos.map((a) => a.referencia)).toEqual(
+      Array.from({ length: 12 }, (_, i) => `Art. ${i + 1}${i + 1 <= 9 ? "º" : ""}`),
+    );
   });
 });

@@ -224,6 +224,11 @@ const ROTULOS_QUESTAO =
 /** Corta reconciliações e notas que não são citação de questão. */
 function cortarNotasFinais(texto: string): string {
   let cortado = semNaoConta(texto);
+  // "+ 1 não identificada (... 'reap Q71 e Q74' ...)" é nota de
+  // contagem, não questão da tabela: as citações dentro da nota
+  // geravam linha falsa (porcentagem: relevância 11, tabela 12).
+  const notaNaoIdentificada = /\+\s*\d+\s+n[ãa]o\s+identificad/i.exec(cortado);
+  if (notaNaoIdentificada) cortado = cortado.slice(0, notaNaoIdentificada.index);
   for (const marcador of ["(Total listado:", "Fora do escopo", "não contada:"]) {
     const i = cortado.toLowerCase().indexOf(marcador.toLowerCase());
     if (i >= 0) cortado = cortado.slice(0, i);

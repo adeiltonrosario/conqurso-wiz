@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ehRevogado } from "./limpeza-lei";
+import { corrigirCodificacao, ehRevogado } from "./limpeza-lei";
 
 describe("ehRevogado — nota de subdispositivo não apaga o artigo vigente", () => {
   it("art. 1º da Lei 8.429: parágrafo único revogado, §§ vigentes — artigo fica", () => {
@@ -28,5 +28,12 @@ describe("ehRevogado — nota de subdispositivo não apaga o artigo vigente", ()
         "Caput vigente com texto substancial do artigo que continua valendo para o estudo. § 1º Texto vigente. § 2º (Revogado).",
       ),
     ).toBe(false);
+  });
+});
+
+describe("corrigirCodificacao — palavra acentuada não duplica letra", () => {
+  it("'Parágrafo único' não vira 'Parágrafo úúnico'", () => {
+    expect(corrigirCodificacao("Parágrafo único. Texto vigente.")).toContain("Parágrafo único");
+    expect(corrigirCodificacao("Parágrafo único. Texto vigente.")).not.toContain("úúnico");
   });
 });
