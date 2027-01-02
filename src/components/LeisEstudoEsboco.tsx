@@ -44,6 +44,7 @@ import type { ArtigoIntegral } from "@/lib/ai.functions";
 import type { MateriaContada, QuestaoEstudo } from "@/components/EstudoComoTjSp";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
+import { FraseDedoDuroArtigo } from "@/components/FraseDedoDuroArtigo";
 
 const idArtigoEstudo = (a: ArtigoIntegral, i: number) =>
   `art-estudo-${i}-${a.referencia.replace(/[^\w]+/g, "-").toLowerCase()}`;
@@ -1087,6 +1088,15 @@ export function LeisEstudoEsboco({
                       />
                       <strong className="text-primary">{a.referencia}</strong>
                       <SeloClassificacaoTop7 alvo={alvoTop7} />
+                      {/* Faixa do dedo-duro em TODO artigo, cobrado ou
+                          não, qualquer banca (02/01/2027): preenchida
+                          onde há frase, lacuna nomeada onde não há. */}
+                      <FraseDedoDuroArtigo
+                        materia={materia?.materia ?? ""}
+                        lei={leiAtiva?.titulo ?? ""}
+                        referencia={a.referencia}
+                        revogado={ehRevogado(a.texto)}
+                      />
                       {cobrado &&
                         (() => {
                           const nivel = niveisCobrados.get(numeroDoArtigo(a));

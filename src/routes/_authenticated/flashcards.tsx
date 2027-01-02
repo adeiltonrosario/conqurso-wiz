@@ -29,6 +29,8 @@ import {
 } from "@/lib/cards";
 import type { Questao } from "@/lib/ai.functions";
 import { CARDS_ARTIGOS, cardArtigoParaQuestao, imagemDoCardArtigo } from "@/lib/flashcards-artigos";
+import { cardsArtigosDoEdital, materiasDoBanco } from "@/lib/cards-edital";
+import { chaveMateriaEdital } from "@/lib/edital";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
   head: () => ({
@@ -129,7 +131,9 @@ function FlashcardsPage() {
   const banco = useMemo(() => {
     const questoes = bancoLocal(edital, acervo).filter(temGabarito);
     return [
-      ...CARDS_ARTIGOS.map(cardArtigoParaQuestao),
+      // Regra do dono (02/01/2027): card comum entra se o assunto
+      // está no edital do cargo; fora do edital sai.
+      ...cardsArtigosDoEdital(edital, CARDS_ARTIGOS).map(cardArtigoParaQuestao),
       ...meusCards.map(cardParaQuestao),
       ...questoes,
     ];
@@ -140,14 +144,19 @@ function FlashcardsPage() {
     [meusCards],
   );
 
-  const materias = useMemo(() => {
-    const mapa = new Map<string, number>();
-    for (const q of banco) mapa.set(q.materia, (mapa.get(q.materia) ?? 0) + 1);
-    return [...mapa.entries()].sort((a, b) => b[1] - a[1]);
-  }, [banco]);
+  // Sem duplicar matéria por caixa/sinônimo (DIREITO PENAL =
+  // Direito Penal): um botão só, com a soma.
+  const materias = useMemo(
+    () =>
+      materiasDoBanco(
+        edital,
+        banco.map((q) => q.materia),
+      ),
+    [edital, banco],
+  );
 
   const cartoes = useMemo(
-    () => (materia ? banco.filter((q) => q.materia === materia) : banco),
+    () => (materia ? banco.filter((q) => chaveMateriaEdital(q.materia) === materia) : banco),
     [banco, materia],
   );
 
@@ -155,6 +164,12 @@ function FlashcardsPage() {
     setIndice(0);
     setVirado(false);
   }, [materia]);
+
+  // Trocar banca/cargo limpa o filtro de matéria: nada da banca
+  // anterior fica selecionado.
+  useEffect(() => {
+    setMateria(null);
+  }, [edital.bancaAtiva, edital.cargoAtivo]);
 
   const atual = cartoes[indice];
   const cardAtual = atual ? mapaCards.get(atual.id) : undefined;
@@ -270,13 +285,13 @@ function FlashcardsPage() {
           >
             Todas ({banco.length})
           </button>
-          {materias.map(([nome, total]) => (
+          {materias.map(({ nome, total, chave }) => (
             <button
-              key={nome}
+              key={chave}
               type="button"
-              onClick={() => setMateria(nome)}
+              onClick={() => setMateria(chave)}
               className={`rounded-full border px-3 py-1 text-xs ${
-                materia === nome
+                materia === chave
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border text-muted-foreground"
               }`}

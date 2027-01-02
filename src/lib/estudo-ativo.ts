@@ -143,6 +143,10 @@ export function modoHoje(
  */
 export function telaBloqueadaParaEstudoAtivo(pathname: string, modo: ModoHoje): boolean {
   if (modo === "tj-sp") return false;
+  // Cards (02/01/2027): a própria tela filtra pelo edital do cargo
+  // (comum dentro entra, fora sai) — bloquear aqui trocava a aba
+  // Cards pelo conteúdo de Revisão nas outras bancas.
+  if (pathname === "/flashcards") return false;
   return pathname !== "/trilha" && pathname !== "/editais" && pathname !== "/";
 }
 
