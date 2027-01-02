@@ -33,6 +33,7 @@ import { lerTextoAnexo } from "@/lib/anexos-store";
 import { OrigemCobranca, SeloIncidencia, useIncidenciaDaNorma } from "@/components/SeloIncidencia";
 import { AnotacaoArtigo } from "@/components/AnotacaoArtigo";
 import { PerguntaMaeArtigo } from "@/components/PerguntaMaeArtigo";
+import { FraseDedoDuroArtigo } from "@/components/FraseDedoDuroArtigo";
 import { estrelasDoArtigo, salvarEstrelas, useAnotacoes } from "@/lib/anotacoes-lei";
 import { definirLeiAtual } from "@/lib/tempo-estudo";
 import { EVENTO_SUMARIO_FILTROS, useModeloTela } from "@/lib/modelo-tela";
@@ -1544,6 +1545,12 @@ export function LeiIntegralPainel({
                                       </span>
                                     )}
                                   </label>
+                                  <FraseDedoDuroArtigo
+                                    materia={materia}
+                                    lei={identidadeLei}
+                                    referencia={a.referencia}
+                                    revogado={ehRevogado(a.texto)}
+                                  />
                                   <SeloIncidencia
                                     item={incidencia.mapa.get(numeroArtigo(a))}
                                     questoes={incidencia.questoes}
