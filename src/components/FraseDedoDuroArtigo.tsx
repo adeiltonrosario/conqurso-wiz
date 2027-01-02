@@ -26,18 +26,46 @@ export function FraseDedoDuroArtigo({
   lei,
   referencia,
   revogado = false,
+  variante = "cabecalho",
 }: {
   materia: string;
   lei: string;
   referencia: string;
   revogado?: boolean;
+  /** "topo": faixa larga sempre visível acima da imagem do flashcard. */
+  variante?: "cabecalho" | "topo";
 }) {
+  return (
+    <FraseDedoDuroFaixa
+      conferida={fraseConferida(materia, lei, referencia, revogado)}
+      chave={chaveFraseDedoDuro(materia, lei, referencia)}
+      rotulo={referencia}
+      variante={variante}
+    />
+  );
+}
+
+/**
+ * Faixa viva da frase do dedo-duro, reusada no cabeçalho do artigo
+ * e no topo do flashcard com imagem: mesma chave, mesma alteração
+ * do dono nos dois lugares.
+ */
+export function FraseDedoDuroFaixa({
+  conferida,
+  chave,
+  rotulo,
+  variante = "cabecalho",
+}: {
+  conferida: string | null;
+  chave: string;
+  rotulo: string;
+  variante?: "cabecalho" | "topo";
+}) {
+  const referencia = rotulo;
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState("");
   const mapa = useFraseDedoDuro();
 
-  const conferida = fraseConferida(materia, lei, referencia, revogado);
-  const chave = chaveFraseDedoDuro(materia, lei, referencia);
   const alteracao = mapa[chave];
   const frase = alteracao?.frase ?? conferida;
 
@@ -108,9 +136,13 @@ export function FraseDedoDuroArtigo({
           : "Espaço reservado para a frase do dedo-duro desta lei"
       }
       className={
-        frase
-          ? "inline-flex items-center gap-1 rounded-full border border-yellow-400 px-2.5 py-1 text-left text-xs font-bold"
-          : "inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-left text-xs italic text-muted-foreground"
+        variante === "topo"
+          ? frase
+            ? "block w-full rounded-t-2xl border-b border-yellow-400 px-3 py-2.5 text-center text-sm font-bold"
+            : "block w-full rounded-t-2xl border-b border-dashed border-border px-3 py-2.5 text-center text-sm italic text-muted-foreground"
+          : frase
+            ? "inline-flex items-center gap-1 rounded-full border border-yellow-400 px-2.5 py-1 text-left text-xs font-bold"
+            : "inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-left text-xs italic text-muted-foreground"
       }
       style={frase ? { backgroundColor: "#fef9c3", color: "#713f12" } : undefined}
     >

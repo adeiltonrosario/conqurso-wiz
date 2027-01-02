@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CardForm } from "@/components/CardForm";
 import { ImagemCard } from "@/components/ImagemCard";
+import { FraseDedoDuroCard } from "@/components/FraseDedoDuroCard";
 import { Marcado } from "@/components/Marcado";
 import { useAcervo } from "@/lib/acervo";
 import { useEdital, editalRestrito, materiaPermitida, materiasAtivas } from "@/lib/edital";
@@ -115,7 +116,13 @@ function FlashcardsPage() {
   });
 
   const materiasEdital = useMemo(
-    () => [...new Set(materiasAtivas(edital).map((m) => m.nome.trim()).filter(Boolean))],
+    () => [
+      ...new Set(
+        materiasAtivas(edital)
+          .map((m) => m.nome.trim())
+          .filter(Boolean),
+      ),
+    ],
     [edital],
   );
 
@@ -297,48 +304,51 @@ function FlashcardsPage() {
           </div>
           <Progress value={cartoes.length ? ((indice + 1) / cartoes.length) * 100 : 0} />
 
-          <button
-            type="button"
-            onClick={() => setVirado((v) => !v)}
-            className="w-full rounded-2xl border border-border bg-card p-5 text-left"
-          >
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              {atual.titulo ?? atual.materia}
-            </p>
-            <Marcado
-              texto={atual.enunciado}
-              className="mt-2 block whitespace-pre-wrap text-sm leading-relaxed"
-            />
-            {cardArtigoAtual && !virado ? (
-              <img
-                src={cardArtigoAtual.imagem}
-                alt={cardArtigoAtual.alt}
-                className="mt-3 w-full rounded-xl border border-border"
-                loading="lazy"
-              />
-            ) : null}
-
-            {virado ? (
-              <div className="mt-4 space-y-2 rounded-xl bg-primary/5 p-3">
-                <p className="text-xs font-semibold text-primary">Resposta</p>
-                <Marcado
-                  texto={respostaCerta(atual) ?? "Sem gabarito"}
-                  className="block whitespace-pre-wrap text-sm"
-                />
-                {atual.explicacao ? (
-                  <Marcado
-                    texto={atual.explicacao}
-                    className="block whitespace-pre-wrap text-xs text-muted-foreground"
-                  />
-                ) : null}
-                {cardAtual ? <ImagemCard card={cardAtual} /> : null}
-              </div>
-            ) : (
-              <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Eye className="size-3.5" /> Toque para ver a resposta
+          <div className="w-full overflow-hidden rounded-2xl border border-border bg-card">
+            {cardArtigoAtual ? <FraseDedoDuroCard card={cardArtigoAtual} /> : null}
+            <button
+              type="button"
+              onClick={() => setVirado((v) => !v)}
+              className="block w-full p-5 text-left"
+            >
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                {atual.titulo ?? atual.materia}
               </p>
-            )}
-          </button>
+              <Marcado
+                texto={atual.enunciado}
+                className="mt-2 block whitespace-pre-wrap text-sm leading-relaxed"
+              />
+              {cardArtigoAtual && !virado ? (
+                <img
+                  src={cardArtigoAtual.imagem}
+                  alt={cardArtigoAtual.alt}
+                  className="mt-3 w-full rounded-xl border border-border"
+                  loading="lazy"
+                />
+              ) : null}
+
+              {virado ? (
+                <div className="mt-4 space-y-2 rounded-xl bg-primary/5 p-3">
+                  <p className="text-xs font-semibold text-primary">Resposta</p>
+                  <Marcado
+                    texto={respostaCerta(atual) ?? "Sem gabarito"}
+                    className="block whitespace-pre-wrap text-sm"
+                  />
+                  {atual.explicacao ? (
+                    <Marcado
+                      texto={atual.explicacao}
+                      className="block whitespace-pre-wrap text-xs text-muted-foreground"
+                    />
+                  ) : null}
+                  {cardAtual ? <ImagemCard card={cardAtual} /> : null}
+                </div>
+              ) : (
+                <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Eye className="size-3.5" /> Toque para ver a resposta
+                </p>
+              )}
+            </button>
+          </div>
 
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={() => responder(false)}>
