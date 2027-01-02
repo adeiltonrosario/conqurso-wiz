@@ -61,7 +61,11 @@ const MATERIA_BASICA_NOME: Record<string, string> = {
 const titulo = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export type FontesFrasesArea = {
-  leis: { materiaNome: string; leiCatalogo: string; frases: Record<string, string> }[];
+  leis: {
+    materiaNome: string;
+    leiCatalogo: string;
+    itens: { artigo: string; frase: string }[];
+  }[];
   basicas: Record<string, Record<string, DedoDuroAssunto>>;
   cards: CardArtigo[];
 };
@@ -97,7 +101,7 @@ export function gruposFrasesArea(
       materia: entrada.materiaNome,
       lei: entrada.leiCatalogo,
       parte: "leis",
-      itens: Object.entries(entrada.frases).map(([artigo, frase]) => ({
+      itens: entrada.itens.map(({ artigo, frase }) => ({
         id: `${norm(entrada.leiCatalogo)}|${artigo}`,
         rotulo: `Art. ${artigo}`,
         conferida: frase,

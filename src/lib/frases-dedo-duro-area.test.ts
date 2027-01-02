@@ -35,6 +35,46 @@ describe("área Frases do dedo-duro (Revisar) — fonte viva, sem lista paralela
     expect(atualidades.every((i) => i.materia === "Atualidades")).toBe(true);
   });
 
+  it("Penal: as 40 frases do Top 7, nomes exatos na ordem dos grupos, sem genérica", () => {
+    const penal = frasesDaMateria("Direito Penal");
+    expect(penal.map((i) => i.rotulo)).toEqual([
+      "Art. 293", "Art. 294", "Art. 295", "Art. 296", "Art. 297",
+      "Art. 298", "Art. 299", "Art. 300", "Art. 301", "Art. 302",
+      "Art. 303", "Art. 304", "Art. 305", "Art. 339", "Art. 340",
+      "Art. 341", "Art. 342", "Art. 343", "Art. 344", "Art. 345",
+      "Art. 347", "Art. 312", "Art. 313", "Art. 314", "Art. 315",
+      "Art. 316", "Art. 317", "Art. 311-A", "Art. 307", "Art. 308",
+      "Art. 328", "Art. 329", "Art. 330", "Art. 331", "Art. 332",
+      "Art. 333", "Art. 335", "Art. 336", "Art. 337", "Art. 357",
+    ]);
+    expect(penal.map((i) => i.conferida?.split(" ")[0])).toEqual([
+      "FAFAPAPU", "Fapapu", "FUPACASE", "FAFASELO", "Fadopualve",
+      "FADOPA", "ODEFA", "Fureff", "FUACEFA", "MEAFA",
+      "RESEFI", "USOPAFA", "DESUODO", "DACAINO", "PROACRI",
+      "ACUSI", "TEPEFACA", "DAOFPROVA", "COAVIO", "FAJUPROMA",
+      "INOARLU", "FUPOAPDE", "Aprecaer", "FUEXSOIN", "FUDIVEPU",
+      "FUEXVAIN", "FUSOREVA", "UDISICE", "AFAI", "USIDOAL",
+      "USUFUPU", "OPREATOLE", "DESORLE", "DESAFUPU", "SOEXCOVA",
+      "OFPROVA", "IMPEFRACON", "RAINCOSE", "SUINLIPRO", "SOREPREINJU",
+    ]);
+    const texto = penal.map((i) => i.conferida).join(" | ");
+    for (const generica of ["PENA cumpriu", "FURTO subtraiu", "HOMICIDIO matou"]) {
+      expect(texto).not.toContain(generica);
+    }
+  });
+
+  it("auditoria das outras matérias: mesma fonte das faixas, sem lista genérica", () => {
+    const tem = (materia: string, trecho: string) =>
+      frasesDaMateria(materia).some((i) => i.conferida?.includes(trecho));
+    expect(tem("Direito Processual Penal", "ROGATORIA citou 368")).toBe(true);
+    expect(tem("Direito Processual Civil", "TUTELAEVIDENCIA provou 311")).toBe(true);
+    expect(tem("Direito Constitucional", "ADMINISTRAPUBLICA limitou 37")).toBe(true);
+    expect(tem("Direito Administrativo", "ENRIQUECIMENTO recebeu 9")).toBe(true);
+    expect(tem("Direito Administrativo", "AFASTAPREVENTIVO afastou 266")).toBe(true);
+    expect(tem("Língua Portuguesa", "CRASEJUNTOU juntou 2")).toBe(true);
+    expect(tem("Atualidades", "INTERNACIONAL leu 1")).toBe(true);
+  });
+
   it("edição compartilhada: mesma chave do artigo e do assunto", () => {
     const art296 = frasesDaMateria("Direito Penal").find((i) => i.rotulo === "Art. 296");
     expect(art296?.conferida).toBe("FAFASELO alterou 296 sinais da sexta parte");
@@ -72,7 +112,7 @@ describe("área Frases do dedo-duro (Revisar) — fonte viva, sem lista paralela
     const fontes = fontesVivasFrasesArea();
     fontes.leis = fontes.leis.map((e) =>
       e.leiCatalogo.includes("Código Penal")
-        ? { ...e, frases: { ...e.frases, "999": "NOVO criou 999 frases futuras" } }
+        ? { ...e, itens: [...e.itens, { artigo: "999", frase: "NOVO criou 999 frases futuras" }] }
         : e,
     );
     fontes.basicas = {

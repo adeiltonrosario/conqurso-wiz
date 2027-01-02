@@ -22,6 +22,11 @@ import { mesmaLei } from "./leis-resumidas";
  */
 
 export const FRASES_DEDO_DURO_PENAL: Record<string, string> = {
+  // Ordem dos 7 grupos do Top 7 contado (fé pública; Administração
+  // da Justiça; funcionário contra a Administração; certames; falsa
+  // identidade; particular contra a Administração; prestígio) — é a
+  // ordem que a área "Frases do dedo-duro" mostra. Nunca lista
+  // genérica/paralela: esta é a mesma fonte das faixas e dos cards.
   "293": "FAFAPAPU falsificou 293 papéis públicos de 2 a 8 anos",
   "294": "Fapapu guardou 294 petrechos de falsificação",
   "295": "FUPACASE aumentou 295 papéis da sexta parte",
@@ -35,15 +40,23 @@ export const FRASES_DEDO_DURO_PENAL: Record<string, string> = {
   "303": "RESEFI reproduziu 303 selos filatélicos de coleção",
   "304": "USOPAFA usou 304 papéis falsificados, mesma pena do documento",
   "305": "DESUODO destruiu 305 documentos verdadeiros em benefício próprio",
-  "307": "AFAI atribuiu-se 307 identidades falsas, dizendo ser outro",
-  "308": "USIDOAL usou 308 documentos de identidade alheios",
-  "311-A": "UDISICE divulgou 311 conteúdos sigilosos de certame, funcionário mais um terço",
+  "339": "DACAINO deu causa a 339 procedimentos contra inocente",
+  "340": "PROACRI provocou 340 autoridades com crime inventado, sem apontar ninguém",
+  "341": "ACUSI acusou-se de 341 crimes de outro",
+  "342": "TEPEFACA calou a verdade em 342 depoimentos e perícias",
+  "343": "DAOFPROVA comprou 343 depoimentos de testemunha e perito",
+  "344": "COAVIO ameaçou 344 autoridades e partes do processo",
+  "345": "FAJUPROMA fez justiça com as próprias 345 mãos, pretensão legítima",
+  "347": "INOARLU inovou 347 lugares e coisas para induzir juiz e perito",
   "312": "FUPOAPDE desviou 312 dinheiros da posse do cargo, de 2 a 12 anos",
   "313": "Aprecaer apropriou-se de 313 dinheiros recebidos por erro",
   "314": "FUEXSOIN extraviou 314 livros oficiais da sua guarda",
   "315": "FUDIVEPU deu aplicação diversa a 315 verbas públicas, detenção de 1 a 3 meses",
   "316": "FUEXVAIN exigiu 316 vantagens indevidas — concussão",
   "317": "FUSOREVA solicitou e recebeu 317 vantagens indevidas — corrupção passiva",
+  "311-A": "UDISICE divulgou 311 conteúdos sigilosos de certame, funcionário mais um terço",
+  "307": "AFAI atribuiu-se 307 identidades falsas, dizendo ser outro",
+  "308": "USIDOAL usou 308 documentos de identidade alheios",
   "328": "USUFUPU usurpou 328 funções públicas, com vantagem vira reclusão",
   "329": "OPREATOLE resistiu a 329 atos legais com violência e ameaça",
   "330": "DESORLE desobedeceu a 330 ordens legais",
@@ -53,14 +66,6 @@ export const FRASES_DEDO_DURO_PENAL: Record<string, string> = {
   "335": "IMPEFRACON fraudou 335 concorrências e hastas públicas",
   "336": "RAINCOSE rasgou 336 editais e violou selos",
   "337": "SUINLIPRO subtraiu 337 livros e processos da custódia",
-  "339": "DACAINO deu causa a 339 procedimentos contra inocente",
-  "340": "PROACRI provocou 340 autoridades com crime inventado, sem apontar ninguém",
-  "341": "ACUSI acusou-se de 341 crimes de outro",
-  "342": "TEPEFACA calou a verdade em 342 depoimentos e perícias",
-  "343": "DAOFPROVA comprou 343 depoimentos de testemunha e perito",
-  "344": "COAVIO ameaçou 344 autoridades e partes do processo",
-  "345": "FAJUPROMA fez justiça com as próprias 345 mãos, pretensão legítima",
-  "347": "INOARLU inovou 347 lugares e coisas para induzir juiz e perito",
   "357": "SOREPREINJU recebeu 357 vantagens a pretexto de influir em juiz e jurado",
 };
 
@@ -399,14 +404,42 @@ export function useFraseDedoDuro() {
  * das faixas nos artigos/cards. Frase nova criada aqui entra na
  * área sozinha — nunca lista paralela.
  */
+/**
+ * Ordem dos 7 grupos do Top 7 Penal. Precisa ser lista explícita:
+ * chave numérica de objeto em JS é ordenada sozinha em ordem
+ * crescente, então a ordem escrita no registro acima não chega à
+ * área — sem esta lista, Penal sai em ordem numérica, fora dos
+ * grupos, e o 311-A cai no fim.
+ */
+export const ORDEM_ARTIGOS_PENAL_TOP7 = [
+  "293", "294", "295", "296", "297", "298", "299", "300", "301", "302",
+  "303", "304", "305", "339", "340", "341", "342", "343", "344", "345",
+  "347", "312", "313", "314", "315", "316", "317", "311-A", "307", "308",
+  "328", "329", "330", "331", "332", "333", "335", "336", "337", "357",
+] as const;
+
 export function catalogoFrasesLeis(): {
   materiaNome: string;
   leiCatalogo: string;
-  frases: Record<string, string>;
+  /** Itens já na ordem de exibição (Top 7), nunca ordem de objeto. */
+  itens: { artigo: string; frase: string }[];
 }[] {
-  return ENTRADAS_FRASE.map((e) => ({
-    materiaNome: e.materiaNome,
-    leiCatalogo: e.leiCatalogo,
-    frases: e.frases,
-  }));
+  return ENTRADAS_FRASE.map((e) => {
+    const ordem =
+      e.frases === FRASES_DEDO_DURO_PENAL
+        ? [
+            ...ORDEM_ARTIGOS_PENAL_TOP7.filter((a) => e.frases[a]),
+            ...Object.keys(e.frases).filter(
+              (a) => !(ORDEM_ARTIGOS_PENAL_TOP7 as readonly string[]).includes(a),
+            ),
+          ]
+        : Object.keys(e.frases);
+    return {
+      materiaNome: e.materiaNome,
+      leiCatalogo: e.leiCatalogo,
+      itens: ordem.flatMap((artigo) =>
+        e.frases[artigo] ? [{ artigo, frase: e.frases[artigo] }] : [],
+      ),
+    };
+  });
 }
