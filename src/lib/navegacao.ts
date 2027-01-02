@@ -44,7 +44,7 @@ export const ROTAS_DA_TELA: Record<Tela, readonly string[]> = {
   basicas: [],
   redacao: ["/redacao"],
   treinar: ["/questoes", "/prova-interativa", "/analise-padroes", "/direto-ao-ponto"],
-  revisar: ["/revisao", "/flashcards", "/explicacao-prompt"],
+  revisar: ["/revisao", "/flashcards", "/frases-dedo-duro", "/explicacao-prompt"],
 } as const;
 
 /**
@@ -82,5 +82,6 @@ export const ABAS_TREINAR: readonly AbaGrupo[] = [
 export const ABAS_REVISAR: readonly AbaGrupo[] = [
   { to: "/revisao", label: "Revisão" },
   { to: "/flashcards", label: "Cards" },
+  { to: "/frases-dedo-duro", label: "👉 Frases do dedo-duro" },
   { to: "/explicacao-prompt", label: "Explicação prompt" },
 ] as const;

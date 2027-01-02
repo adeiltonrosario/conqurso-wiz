@@ -222,7 +222,7 @@ function normalizar(texto: string): string {
  * "CÓDIGO PENAL" são o mesmo Código Penal; o Código de Processo
  * Penal nunca casa. Artigo revogado não mostra frase preenchida.
  */
-type EntradaFrase = { materia: string[]; leiCatalogo: string; frases: Record<string, string> };
+type EntradaFrase = { materia: string[]; materiaNome: string; leiCatalogo: string; frases: Record<string, string> };
 
 /**
  * Frases por matéria + lei. Lei separada continua separada: a Lei
@@ -230,15 +230,15 @@ type EntradaFrase = { materia: string[]; leiCatalogo: string; frases: Record<str
  * CPP ≠ CP ≠ CPC pelo casamento por identidade da lei.
  */
 const ENTRADAS_FRASE: EntradaFrase[] = [
-  { materia: ["penal"], leiCatalogo: "Código Penal (DL 2.848/1940)", frases: FRASES_DEDO_DURO_PENAL },
-  { materia: ["processual penal", "processo penal"], leiCatalogo: "Código de Processo Penal (DL 3.689/1941)", frases: FRASES_DEDO_DURO_CPP },
-  { materia: ["processual penal", "processo penal"], leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECRIM_9099 },
-  { materia: ["processual civil", "processo civil"], leiCatalogo: "Código de Processo Civil (Lei 13.105/2015)", frases: FRASES_DEDO_DURO_CPC },
-  { materia: ["processual civil", "processo civil"], leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECIVEL_9099 },
-  { materia: ["processual civil", "processo civil"], leiCatalogo: "Lei 12.153/2009", frases: FRASES_DEDO_DURO_JEFP_12153 },
-  { materia: ["constitucional"], leiCatalogo: "Constituição Federal", frases: FRASES_DEDO_DURO_CF },
-  { materia: ["administrativo"], leiCatalogo: "Lei 8.429/1992", frases: FRASES_DEDO_DURO_LEI_8429 },
-  { materia: ["administrativo"], leiCatalogo: "Lei 10.261/1968", frases: FRASES_DEDO_DURO_LEI_10261 },
+  { materia: ["penal"], materiaNome: "Direito Penal", leiCatalogo: "Código Penal (DL 2.848/1940)", frases: FRASES_DEDO_DURO_PENAL },
+  { materia: ["processual penal", "processo penal"], materiaNome: "Direito Processual Penal", leiCatalogo: "Código de Processo Penal (DL 3.689/1941)", frases: FRASES_DEDO_DURO_CPP },
+  { materia: ["processual penal", "processo penal"], materiaNome: "Direito Processual Penal", leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECRIM_9099 },
+  { materia: ["processual civil", "processo civil"], materiaNome: "Direito Processual Civil", leiCatalogo: "Código de Processo Civil (Lei 13.105/2015)", frases: FRASES_DEDO_DURO_CPC },
+  { materia: ["processual civil", "processo civil"], materiaNome: "Direito Processual Civil", leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECIVEL_9099 },
+  { materia: ["processual civil", "processo civil"], materiaNome: "Direito Processual Civil", leiCatalogo: "Lei 12.153/2009", frases: FRASES_DEDO_DURO_JEFP_12153 },
+  { materia: ["constitucional"], materiaNome: "Direito Constitucional", leiCatalogo: "Constituição Federal", frases: FRASES_DEDO_DURO_CF },
+  { materia: ["administrativo"], materiaNome: "Direito Administrativo", leiCatalogo: "Lei 8.429/1992", frases: FRASES_DEDO_DURO_LEI_8429 },
+  { materia: ["administrativo"], materiaNome: "Direito Administrativo", leiCatalogo: "Lei 10.261/1968", frases: FRASES_DEDO_DURO_LEI_10261 },
 ];
 
 function entradaDaFrase(materia: string, lei: string): EntradaFrase | null {
@@ -391,4 +391,22 @@ export function useFraseDedoDuro() {
     };
   }, []);
   return mapa;
+}
+
+/**
+ * Catálogo vivo das frases de lei para a área "Frases do dedo-duro"
+ * (Revisar, 02/01/2027): derivado de ENTRADAS_FRASE, a mesma fonte
+ * das faixas nos artigos/cards. Frase nova criada aqui entra na
+ * área sozinha — nunca lista paralela.
+ */
+export function catalogoFrasesLeis(): {
+  materiaNome: string;
+  leiCatalogo: string;
+  frases: Record<string, string>;
+}[] {
+  return ENTRADAS_FRASE.map((e) => ({
+    materiaNome: e.materiaNome,
+    leiCatalogo: e.leiCatalogo,
+    frases: e.frases,
+  }));
 }

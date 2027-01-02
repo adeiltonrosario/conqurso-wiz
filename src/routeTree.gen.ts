@@ -18,6 +18,7 @@ import { Route as AuthenticatedDiretoAoPontoRouteImport } from './routes/_authen
 import { Route as AuthenticatedEditaisRouteImport } from './routes/_authenticated/editais'
 import { Route as AuthenticatedExplicacaoPromptRouteImport } from './routes/_authenticated/explicacao-prompt'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
+import { Route as AuthenticatedFrasesDedoDuroRouteImport } from './routes/_authenticated/frases-dedo-duro'
 import { Route as AuthenticatedInclusaoRouteImport } from './routes/_authenticated/inclusao'
 import { Route as AuthenticatedLeisRouteImport } from './routes/_authenticated/leis'
 import { Route as AuthenticatedProvaInterativaRouteImport } from './routes/_authenticated/prova-interativa'
@@ -73,6 +74,12 @@ const AuthenticatedFlashcardsRoute = AuthenticatedFlashcardsRouteImport.update({
   path: '/flashcards',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFrasesDedoDuroRoute =
+  AuthenticatedFrasesDedoDuroRouteImport.update({
+    id: '/frases-dedo-duro',
+    path: '/frases-dedo-duro',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInclusaoRoute = AuthenticatedInclusaoRouteImport.update({
   id: '/inclusao',
   path: '/inclusao',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/editais': typeof AuthenticatedEditaisRoute
   '/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/frases-dedo-duro': typeof AuthenticatedFrasesDedoDuroRoute
   '/inclusao': typeof AuthenticatedInclusaoRoute
   '/leis': typeof AuthenticatedLeisRoute
   '/prova-interativa': typeof AuthenticatedProvaInterativaRoute
@@ -136,6 +144,7 @@ export interface FileRoutesByTo {
   '/editais': typeof AuthenticatedEditaisRoute
   '/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/frases-dedo-duro': typeof AuthenticatedFrasesDedoDuroRoute
   '/inclusao': typeof AuthenticatedInclusaoRoute
   '/leis': typeof AuthenticatedLeisRoute
   '/prova-interativa': typeof AuthenticatedProvaInterativaRoute
@@ -155,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/editais': typeof AuthenticatedEditaisRoute
   '/_authenticated/explicacao-prompt': typeof AuthenticatedExplicacaoPromptRoute
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
+  '/_authenticated/frases-dedo-duro': typeof AuthenticatedFrasesDedoDuroRoute
   '/_authenticated/inclusao': typeof AuthenticatedInclusaoRoute
   '/_authenticated/leis': typeof AuthenticatedLeisRoute
   '/_authenticated/prova-interativa': typeof AuthenticatedProvaInterativaRoute
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/editais'
     | '/explicacao-prompt'
     | '/flashcards'
+    | '/frases-dedo-duro'
     | '/inclusao'
     | '/leis'
     | '/prova-interativa'
@@ -191,6 +202,7 @@ export interface FileRouteTypes {
     | '/editais'
     | '/explicacao-prompt'
     | '/flashcards'
+    | '/frases-dedo-duro'
     | '/inclusao'
     | '/leis'
     | '/prova-interativa'
@@ -209,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/editais'
     | '/_authenticated/explicacao-prompt'
     | '/_authenticated/flashcards'
+    | '/_authenticated/frases-dedo-duro'
     | '/_authenticated/inclusao'
     | '/_authenticated/leis'
     | '/_authenticated/prova-interativa'
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFlashcardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/frases-dedo-duro': {
+      id: '/_authenticated/frases-dedo-duro'
+      path: '/frases-dedo-duro'
+      fullPath: '/frases-dedo-duro'
+      preLoaderRoute: typeof AuthenticatedFrasesDedoDuroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/inclusao': {
       id: '/_authenticated/inclusao'
       path: '/inclusao'
@@ -348,6 +368,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEditaisRoute: typeof AuthenticatedEditaisRoute
   AuthenticatedExplicacaoPromptRoute: typeof AuthenticatedExplicacaoPromptRoute
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
+  AuthenticatedFrasesDedoDuroRoute: typeof AuthenticatedFrasesDedoDuroRoute
   AuthenticatedInclusaoRoute: typeof AuthenticatedInclusaoRoute
   AuthenticatedLeisRoute: typeof AuthenticatedLeisRoute
   AuthenticatedProvaInterativaRoute: typeof AuthenticatedProvaInterativaRoute
@@ -363,6 +384,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEditaisRoute: AuthenticatedEditaisRoute,
   AuthenticatedExplicacaoPromptRoute: AuthenticatedExplicacaoPromptRoute,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
+  AuthenticatedFrasesDedoDuroRoute: AuthenticatedFrasesDedoDuroRoute,
   AuthenticatedInclusaoRoute: AuthenticatedInclusaoRoute,
   AuthenticatedLeisRoute: AuthenticatedLeisRoute,
   AuthenticatedProvaInterativaRoute: AuthenticatedProvaInterativaRoute,
