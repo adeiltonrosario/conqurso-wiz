@@ -642,4 +642,56 @@ describe("lerVadeMecum — ordem legal sem mescla (02/01/2027)", () => {
       Array.from({ length: 12 }, (_, i) => `Art. ${i + 1}${i + 1 <= 9 ? "º" : ""}`),
     );
   });
+
+  it("texto oficial CF/8.112/CP: caput completo, Embriaguez dentro do art. 28", () => {
+    const cf = lerVadeMecum([
+      "CONSTITUIÇÃO DA REPÚBLICA FEDERATIVA DO BRASIL DE 1988",
+      "TÍTULO I",
+      "Dos Princípios Fundamentais",
+      "Art. 1º A República Federativa do Brasil, formada pela união indissolúvel dos Estados e Municípios e do Distrito Federal, constitui-se em Estado Democrático de Direito e tem como fundamentos:",
+      "I - a soberania;",
+      "Parágrafo único. Todo o poder emana do povo, que o exerce por meio de representantes eleitos ou diretamente, nos termos desta Constituição.",
+      "Art. 2º São Poderes da União, independentes e harmônicos entre si, o Legislativo, o Executivo e o",
+      "Judiciário.",
+      "Art. 3º Constituem objetivos fundamentais da República Federativa do Brasil:",
+      "Art. 5º Todos são iguais perante a lei, sem distinção de qualquer natureza.",
+    ].join("\n"))[0]!;
+    const porRef = new Map(cf.artigos.map((a) => [a.referencia, a]));
+    expect(porRef.get("Art. 1º")!.texto).toContain("A República Federativa do Brasil, formada");
+    expect(porRef.get("Art. 2º")!.rubrica).toBeUndefined();
+    expect(porRef.get("Art. 2º")!.texto).toContain("o Judiciário.");
+    expect(porRef.get("Art. 3º")!.rubrica).toBeUndefined();
+    expect(porRef.get("Art. 5º")!.texto).toContain("Todos são iguais perante a lei");
+
+    const lei = lerVadeMecum([
+      "LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990",
+      "PUBLICAÇÃO CONSOLIDADA DA LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990, DETERMINADA PELO",
+      "ART. 13 DA LEI Nº 9.527, DE 10 DE DEZEMBRO DE 1997.",
+      "Art. 1 o Esta Lei institui o Regime Jurídico dos Servidores Públicos Civis da União.",
+      "Art. 39. O disposto no artigo anterior aplica-se aos titulares de assessoria.",
+      "Vantagens",
+      "Art. 40. Vencimento é a retribuição pecuniária pelo exercício de cargo público.",
+      "Art. 41. Remuneração é o vencimento do cargo efetivo.",
+    ].join("\n"))[0]!;
+    expect(lei.nome).toContain("8.112");
+    expect(lei.artigos.map((a) => a.referencia)).toEqual(["Art. 1º", "Art. 39", "Art. 40", "Art. 41"]);
+    expect(lei.artigos[0]!.texto).toMatch(/^Esta Lei institui/);
+
+    const cp = lerVadeMecum([
+      "DECRETO-LEI N o 2.848, DE 7 DE DEZEMBRO DE 1940",
+      "Emoção e paixão",
+      "Art. 28 - Não excluem a imputabilidade penal:",
+      "I - a emoção ou a paixão;",
+      "Embriaguez",
+      "II - a embriaguez, voluntária ou culposa, pelo álcool ou substância de efeitos análogos.",
+      "§ 1º - É isento de pena o agente que, por embriaguez completa, era inteiramente incapaz.",
+      "TÍTULO IV",
+      "DO CONCURSO DE PESSOAS",
+      "Art. 29 - Quem, de qualquer modo, concorre para o crime incide nas penas a este cominadas.",
+    ].join("\n"))[0]!;
+    expect(cp.nome).toContain("2.848");
+    expect(cp.artigos[0]!.rubrica).toBe("Emoção e paixão");
+    expect(cp.artigos[0]!.paragrafos?.join(" ")).toContain("Embriaguez");
+    expect(cp.artigos[1]!.rubrica).not.toBe("Embriaguez");
+  });
 });

@@ -61,4 +61,33 @@ describe("importação de legislação consolidada", () => {
     expect(r.relatorio.artigosImportados).toBe(3);
     expect(r.texto).toContain("Artigo 30");
   });
+
+  it("ADCT na mesma página não sobrescreve artigo da CF (02/01/2027)", () => {
+    const r = importar(
+      `<p>Art. 1º A República Federativa do Brasil constitui-se em Estado Democrático.</p>` +
+        `<p>Art. 3º Constituem objetivos fundamentais da República.</p>` +
+        `<p>Art. 5º Todos são iguais perante a lei, sem distinção de qualquer natureza.</p>` +
+        `<p>ATO DAS DISPOSIÇÕES CONSTITUCIONAIS TRANSITÓRIAS</p>` +
+        `<p>Art. 1º O Presidente prestará o compromisso de cumprir a Constituição.</p>` +
+        `<p>Art. 3º A revisão constitucional será realizada após cinco anos.</p>` +
+        `<p>Art. 5º Não se aplicam às eleições previstas para 1988 as regras do art. 77.</p>`,
+    );
+    expect(r.texto).toContain("Art. 1º A República Federativa do Brasil");
+    expect(r.texto).toContain("Art. 3º Constituem objetivos fundamentais");
+    expect(r.texto).toContain("Art. 5º Todos são iguais perante a lei");
+    expect(r.texto).toContain("Art. 5º Não se aplicam às eleições");
+  });
+
+  it("referência cruzada no início da linha não vira artigo repetido", () => {
+    const r = importar(
+      `<p>LEI Nº 8.112, DE 11 DE DEZEMBRO DE 1990</p>` +
+        `<p>PUBLICAÇÃO CONSOLIDADA DETERMINADA PELO</p><p>Art. 13 da Lei nº 9.527, de 10 de dezembro de 1997.</p>` +
+        `<p>Art. 1 o Esta Lei institui o Regime Jurídico dos Servidores.</p>` +
+        `<p>Art. 2 o Para os efeitos desta Lei, servidor é a pessoa investida.</p>` +
+        `<p>Art. 13. A posse dar-se-á pela assinatura do respectivo termo.</p>`,
+    );
+    expect(r.texto).toContain("Art. 1 o Esta Lei institui");
+    expect(r.texto).toContain("Art. 2 o Para os efeitos desta Lei");
+    expect(r.texto.match(/Art\. 13/g)?.length).toBe(2);
+  });
 });

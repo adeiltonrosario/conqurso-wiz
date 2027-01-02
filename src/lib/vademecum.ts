@@ -17,7 +17,7 @@ const RE_MARCADOR = new RegExp(
     // extenso ("LEI Nº 9.099, DE 26 DE SETEMBRO DE 1995"): capturar o
     // cabeçalho inteiro, senão o nome da lei aberta perde o ano e a
     // estrela dourada do inciso não resolve a lei (defeito 25/12/2026).
-    "(?<lei>ATO\\s+DAS\\s+DISPOSI[ÇC][ÕO]ES\\s+CONSTITUCIONAIS\\s+TRANSIT[ÓO]RIAS|CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.\n]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
+    "(?<lei>ATO\\s+DAS\\s+DISPOSI[ÇC][ÕO]ES\\s+CONSTITUCIONAIS\\s+TRANSIT[ÓO]RIAS|CONSTITUI[ÇC][ÃA]O\\s+(?:DA\\s+REP[ÚU]BLICA[^.\n]{0,60}|FEDERAL)|C[ÓO]DIGO\\s+(?:PENAL|DE\\s+PROCESSO\\s+PENAL|CIVIL|DE\\s+PROCESSO\\s+CIVIL|DE\\s+TR[ÂA]NSITO\\s+BRASILEIRO|TRIBUT[ÁA]RIO\\s+NACIONAL|ELEITORAL)|(?:DECRETO[-\\s]LEI|LEI\\s+COMPLEMENTAR|LEI)\\s+N?\\s*[º°o]?\\s*[\\d][\\d.]*(?:\\s*\\/\\s*\\d{2,4}|,\\s*DE\\s+\\d{1,2}\\s+DE\\s+[A-ZÇÃÕÁÉÍÓÚ]+\\s+DE\\s+\\d{4})?)",
     // hierarquia (maiúsculas e título: o texto salvo mistura as duas)
     "(?<titulo>(?:T[ÍI]TULO|T[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:CAP[ÍI]TULO|Cap[íi]tulo|SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|\\[\\[rubrica:)|$))",
     "(?<capitulo>(?:CAP[ÍI]TULO|Cap[íi]tulo)\\s+(?:[IVXLCDM]+|[ÚU]NICO)\\b[^§]{0,120}?(?=\\s+(?:SE[ÇC][ÃA]O|Se[çc][ãa]o|Art|ART|T[ÍI]TULO|T[íi]tulo|\\[\\[rubrica:)|$))",
@@ -25,7 +25,7 @@ const RE_MARCADOR = new RegExp(
     // artigo — também em maiúsculas e com espaço antes do ponto, formas
     // do texto salvo/PDF ("ART. 3º", "Art . 3º"); referência cruzada em
     // minúsculas ("art. 275") continua sem virar artigo.
-    "(?<artigo>(?:Art(?:igo)?|ART(?:IGO)?)\\s*\\.?\\s*\\d+(?:\\.\\d+)*[º°]?(?:-[A-Z])?)",
+    "(?<artigo>(?:Art(?:igo)?|ART(?:IGO)?)\\s*\\.?\\s*\\d+(?:\\.\\d+)*(?:\\s*[º°o](?![A-Za-zÀ-ú]))?(?:-[A-Z])?)",
   ].join("|"),
   "gu",
 );
@@ -115,6 +115,10 @@ function ehRubrica(frase: string, antes: string) {
   if (FIM_QUE_NAO_E_RUBRICA.test(frase)) return false;
   if (/^(T[ÍI]TULO|CAP[ÍI]TULO|Se[çc][ãa]o|PARTE|LIVRO|Art|Pena|Par[áa]grafo|Vide|Cap[íi]tulo|T[íi]tulo)\b/.test(frase))
     return false;
+  // Inciso/alínea/§ do artigo anterior não é título do seguinte
+  // ("VI - limitação de fim de semana" virava rubrica do art. 44 CP).
+  if (/^(?:[IVXLCDM]{1,8}(?:-[A-Z])?\s*[-–—]|§|[a-z]\))/.test(frase)) return false;
+  if (/\bque\b/i.test(frase)) return false;
   // Frase do artigo anterior, com verbo, não é título do seguinte
   // ("Aplica-se o disposto neste artigo aos servidores públicos").
   if (
@@ -168,6 +172,16 @@ function extrairRubricasEmLinhas(texto: string) {
       if (RE_ANOTACAO_SOZINHA.test(bruta)) continue;
       const limpa = limpar(bruta.replace(RE_ANOTACAO_NO_FIM, ""));
       if (!limpa) continue;
+      // Linha que continua a frase da linha acima ("...o Legislativo,
+      // o Executivo e o / Judiciário." antes do Art. 3º CF) é fim de
+      // sentença do artigo anterior, não título do seguinte.
+      const linhaAcima = (linhas[j - 1] ?? "").trim();
+      if (
+        /[.;:]$/.test(limpa) &&
+        /[a-záéíóúâêôãõç,]$/.test(linhaAcima) &&
+        !/^(§|Pena\b|[IVXLCDM]{1,8}\s*[-–—])/.test(linhaAcima)
+      )
+        break;
       // Fragmento do artigo anterior termina em pontuação de frase; título
       // com ponto final só entra se for curto e sem vírgula.
       if (/[.;:]$/.test(limpa)) {
@@ -213,6 +227,13 @@ function extrairRubricas(texto: string) {
       if (/(?:Art(?:igo)?|ART(?:IGO)?)\s*\.?\s*\d+(?:\.\d+)*[º°]?\s*[.\-–—]?\s*$/.test(emLinhas.slice(0, offset)))
         return inteiro;
       const limpa = limpar(frase).replace(RE_ANOTACAO_DA_FONTE, "");
+      // Fim de sentença do artigo anterior em linha própria
+      // ("...o Legislativo, o Executivo e o / Judiciário. Art. 3º CF")
+      // não é título do seguinte.
+      const linhasAntes = emLinhas.slice(0, offset).split("\n").map((l) => l.trim()).filter(Boolean);
+      const ultimaAntes = linhasAntes[linhasAntes.length - 1] ?? "";
+      if (limpa.split(/\s+/).length <= 3 && /[a-záéíóúâêôãõç,]$/.test(ultimaAntes))
+        return inteiro;
       if (!ehRubrica(limpa, emLinhas.slice(0, offset))) return inteiro;
       return `${prefixo}[[rubrica:${limpa}]]`;
     },
@@ -249,6 +270,8 @@ function tituloValido(frase: string) {
   if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(frase)) return false;
   if (INICIO_QUE_NAO_E_TITULO.test(frase)) return false;
   if (PALAVRA_DE_INSTITUICAO.test(frase) || VERBO_DE_FRASE.test(frase)) return false;
+  if (/\bque\b/i.test(frase)) return false;
+  if (/\bque\b/i.test(frase)) return false;
   return ehRubrica(frase, "");
 }
 
@@ -276,6 +299,10 @@ function tituloNoFimDaFrase(texto: string) {
       continue;
     if (!tituloValido(titulo)) continue;
     const restante = limpar(texto.slice(0, inicio));
+    // Palavra única depois de artigo/preposição é fim da sentença
+    // ("...o Legislativo, o Executivo e o Judiciário"), não título.
+    if (palavras.length === 1 && /(?:^|\s)(?:o|a|os|as|e|de|do|da|dos|das|em|no|na)$/i.test(restante))
+      continue;
     if (restante.length < 15) continue;
     return { restante, titulo };
   }
@@ -298,7 +325,13 @@ function separarHierarquia(candidato: string, restante: string): TituloDoFim | n
     const unica = /\s([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{3,})$/.exec(candidato);
     if (unica && tituloValido(unica[1]!)) {
       const hierarquia = limpar(candidato.slice(0, unica.index));
-      if (/[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3}/.test(hierarquia)) {
+      // Subtítulo em caixa mista ("TÍTULO I Dos Princípios Fundamentais")
+      // é nome da hierarquia; só hierarquia em maiúsculas com título
+      // grudado em caixa mista ("...EM GERAL Peculato") entrega a palavra.
+      const depoisDoNumeral = hierarquia.replace(/^\S+\s+(?:[IVXLCDM]+|ÚNIC[OA])\b/i, "");
+      const letras = depoisDoNumeral.replace(/[^A-Za-zÀ-ú]/g, "");
+      const maiusculas = depoisDoNumeral.replace(/[^A-ZÀ-Ú]/g, "").length;
+      if (letras.length > 3 && maiusculas / letras.length > 0.8) {
         return { restante, titulo: unica[1]!, hierarquia };
       }
     }
@@ -396,16 +429,19 @@ function repararRubricas(leis: LeiDoPdf[]) {
           }
         }
       }
-      // O título grudado pode estar no fim do caput, antes dos parágrafos
-      // (ordem das colunas do PDF salvo: art. 301 com o título do 302 no
-      // fim do caput), não só no último parágrafo. Varre do último
-      // segmento para o primeiro.
+      // Só o caput ou o ÚLTIMO segmento entregam o título do seguinte
+      // (formato salvo: título do 302 no fim do caput do 301). Título
+      // no fim de inciso/§ do meio é sub-rubrica interna do próprio
+      // artigo ("Embriaguez" antes do inciso II do art. 28 CP,
+      // "Relevância da omissão" antes do § 2º do art. 13): roubá-la
+      // punha o título sobre o artigo seguinte (02/01/2027).
       const paragrafos = atual.paragrafos ?? [];
       const segmentos: { indice: number; achado: TituloDoFim }[] = [];
-      for (let s = paragrafos.length; s >= 0; s--) {
+      for (const s of [...new Set([paragrafos.length, 0])]) {
         const segmento = s === 0 ? atual.texto : paragrafos[s - 1]!;
-        const achado = tituloDoFimDoSegmento(segmento, s > 0);
-        if (achado && (s > 0 || achado.restante)) segmentos.push({ indice: s, achado });
+        const achadoFim = tituloDoFimDoSegmento(segmento, s > 0);
+        if (achadoFim && (s > 0 || achadoFim.restante))
+          segmentos.push({ indice: s, achado: achadoFim });
       }
       if (!segmentos.length) {
         // Artigo sem título na lei (CP arts. 308 e 310): a rubrica
@@ -604,6 +640,7 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     referencia: string;
     rubrica: string;
     inicio: number;
+    fimMarcador: number;
     lei: string;
     titulo: string;
     capitulo: string;
@@ -619,11 +656,18 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     if (g["rubrica"]) {
       rubrica = limpar(g["rubrica"].replace(/^\[\[rubrica:|\]\]$/g, ""));
     } else if (g["lei"]) {
-      leiAtual = limpar(g["lei"]);
-      titulo = "";
-      capitulo = "";
-      secao = "";
-      rubrica = "";
+      // Cabeçalho que cita outra lei antes do primeiro artigo
+      // ("PUBLICAÇÃO CONSOLIDADA DA LEI Nº 8.112... DETERMINADA PELO
+      // ART. 13 DA LEI Nº 9.527") não troca a identidade da lei aberta.
+      if (!brutos.length && leiAtual) {
+        // mantém a primeira lei do cabeçalho
+      } else {
+        leiAtual = limpar(g["lei"]);
+        titulo = "";
+        capitulo = "";
+        secao = "";
+        rubrica = "";
+      }
     } else if (g["titulo"]) {
       titulo = limpar(g["titulo"]);
       capitulo = "";
@@ -634,14 +678,21 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     } else if (g["secao"]) {
       secao = limpar(g["secao"]);
     } else if (g["artigo"]) {
+      // Referência cruzada em maiúsculas no cabeçalho ("ART. 13 DA LEI
+      // Nº 9.527" na publicação consolidada da Lei 8.112) não é artigo.
+      if (/^\s+(?:DA|DO|DAS|DOS)\s+(?:LEI|DECRETO|CONSTITUI|C[ÓO]DIGO)/.test(texto.slice(m.index + m[0].length, m.index + m[0].length + 30))) {
+        continue;
+      }
       brutos.push({
         referencia: limpar(g["artigo"])
           .replace(/^Artigo/i, "Art.")
           .replace(/^ART(?:IGO)?\s*\.?\s*/i, "Art. ")
           .replace(/^Art\s*\.\s*/i, "Art. ")
-          .replace(/^Art\s+/i, "Art. "),
+          .replace(/^Art\s+/i, "Art. ")
+          .replace(/\s+o$/, "º"),
         rubrica,
         inicio: m.index,
+        fimMarcador: m.index + m[0].length,
         lei: leiAtual || "Legislação anexada",
         titulo,
         capitulo,
@@ -658,7 +709,10 @@ export function lerVadeMecum(textoBruto: string): LeiDoPdf[] {
     // O corpo do artigo vai até o próximo marcador (artigo, seção, capítulo, título ou lei).
     while (proximoCorte < cortes.length && cortes[proximoCorte]! <= b.inicio) proximoCorte++;
     const fim = cortes[proximoCorte] ?? texto.length;
-    const bruto = texto.slice(b.inicio + b.referencia.length, fim);
+    // Corpo a partir do fim do marcador real: "Art. 1 o" (Lei 8.112)
+    // tem comprimento diferente da referência normalizada "Art. 1º" e
+    // o "o" sobrava grudado no caput ("o Esta Lei institui...").
+    const bruto = texto.slice(b.fimMarcador, fim);
     const corpo = bruto.replace(/^\s*[.\-–—º°]*\s*/u, "");
     if (limpar(corpo).length < 3) continue;
 
