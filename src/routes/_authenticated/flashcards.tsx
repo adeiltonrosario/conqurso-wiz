@@ -29,7 +29,8 @@ import {
 } from "@/lib/cards";
 import type { Questao } from "@/lib/ai.functions";
 import { CARDS_ARTIGOS, cardArtigoParaQuestao, imagemDoCardArtigo } from "@/lib/flashcards-artigos";
-import { cardsArtigosDoEdital, materiasDoBanco } from "@/lib/cards-edital";
+import { cardsArtigosDoEdital, cardsRestritos, editalEfetivoCards, materiasDoBanco } from "@/lib/cards-edital";
+import { useEstudos } from "@/lib/plano-edital";
 import { chaveMateriaEdital } from "@/lib/edital";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
@@ -62,7 +63,14 @@ function respostaCerta(q: Questao) {
 }
 
 function FlashcardsPage() {
-  const { edital } = useEdital();
+  const { edital: editalBruto } = useEdital();
+  const estudos = useEstudos();
+  // Estudo salvo manda (FCC/Cebraspe guardam as matérias no estudo,
+  // não no edital importado — sem isto a FCC abria os 706 cards).
+  const edital = useMemo(
+    () => editalEfetivoCards(editalBruto, estudos),
+    [editalBruto, estudos],
+  );
   const { acervo } = useAcervo();
   const queryClient = useQueryClient();
   const buscarCards = useServerFn(listarCards);
@@ -86,7 +94,7 @@ function FlashcardsPage() {
   /** Com banca/cargo selecionados, só aparecem os cards das matérias daquele edital. */
   const meusCards = useMemo(() => {
     const todos = cardsQuery.data ?? [];
-    if (!editalRestrito(edital)) return todos;
+    if (!editalRestrito(edital)) return cardsRestritos(edital) ? [] : todos;
     return todos.filter((c) => materiaPermitida(edital, c.materia));
   }, [cardsQuery.data, edital]);
 
@@ -129,7 +137,10 @@ function FlashcardsPage() {
   );
 
   const banco = useMemo(() => {
-    const questoes = bancoLocal(edital, acervo).filter(temGabarito);
+    const questoes = (cardsRestritos(edital) && !editalRestrito(edital)
+      ? []
+      : bancoLocal(edital, acervo)
+    ).filter(temGabarito);
     return [
       // Regra do dono (02/01/2027): card comum entra se o assunto
       // está no edital do cargo; fora do edital sai.

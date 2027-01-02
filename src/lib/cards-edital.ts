@@ -13,8 +13,46 @@ import {
   type EditalEstado,
 } from "./edital";
 import type { CardArtigo } from "./flashcards-artigos";
+import { modoHoje } from "./estudo-ativo";
+import type { EstudoEdital } from "./plano-edital";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * Edital efetivo da tela de Cards (correção 02/01/2027, FCC 706):
+ * os estudos FCC/Cebraspe salvos em Meus editais guardam as matérias
+ * no estudo (estudos-edital), não no edital importado — a tela lia
+ * só o edital importado, não achava matéria FCC, o edital ficava
+ * "sem restrição" e o acervo inteiro (706) aparecia. Com estudo
+ * ativo, as matérias são as DELE. Banca/cargo de outra banca sem
+ * estudo salvo: nenhuma matéria — nunca o acervo de outra banca.
+ */
+export function editalEfetivoCards(edital: EditalEstado, estudos: EstudoEdital[]): EditalEstado {
+  const { modo, estudo } = modoHoje(estudos, edital.bancaAtiva ?? "", edital.cargoAtivo ?? "");
+  if (modo === "tj-sp") return edital;
+  if (!estudo) return { ...edital, materias: [] };
+  return {
+    ...edital,
+    bancaAtiva: estudo.banca ?? edital.bancaAtiva,
+    cargoAtivo: estudo.cargo.nome,
+    materias: estudo.materias.map((m) => ({
+      id: m.id,
+      nome: m.nome,
+      grupo: norm(m.grupo).includes("geral")
+        ? ("Conhecimento Geral" as const)
+        : ("Conhecimento Específico" as const),
+      topicos: m.topicos.map((t) => t.titulo),
+      banca: estudo.banca ?? undefined,
+      cargo: estudo.cargo.nome,
+    })),
+  };
+}
+
+/** Há estudo de outra banca selecionado (restrito mesmo sem matérias)? */
+export function cardsRestritos(edital: EditalEstado): boolean {
+  const banca = norm(edital.bancaAtiva ?? "");
+  return !!banca && !banca.includes("vunesp");
+}
 
 /**
  * O card de artigo pertence ao edital ativo? Sem edital restrito,
@@ -28,7 +66,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  */
 export function cardArtigoPermitido(edital: EditalEstado, card: CardArtigo): boolean {
   const materia = card.materia ?? "Direito Penal";
-  if (!editalRestrito(edital)) return true;
+  if (!editalRestrito(edital)) return !cardsRestritos(edital);
   if (chaveMateriaEdital(materia) === "legislacao interna") {
     const banca = norm(edital.bancaAtiva ?? "");
     const temInterna = materiasAtivas(edital).some((m) => norm(m.nome) === "legislacao interna");

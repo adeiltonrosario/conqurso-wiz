@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { EditalEstado } from "./edital";
 import { CARDS_ARTIGOS } from "./flashcards-artigos";
-import { cardsArtigosDoEdital, materiasDoBanco } from "./cards-edital";
+import { cardsArtigosDoEdital, editalEfetivoCards, materiasDoBanco } from "./cards-edital";
+import type { EstudoEdital } from "./plano-edital";
 import { telaBloqueadaParaEstudoAtivo } from "./estudo-ativo";
 
 /**
@@ -140,5 +141,96 @@ describe("cards pelo edital do cargo ativo", () => {
   it("aba Cards não é bloqueada pelo estudo ativo: mostra cards, não Revisão", () => {
     expect(telaBloqueadaParaEstudoAtivo("/flashcards", "estudo")).toBe(false);
     expect(telaBloqueadaParaEstudoAtivo("/revisao", "estudo")).toBe(true);
+  });
+});
+
+/**
+ * Defeito FCC 706 (02/01/2027, tela publicada): as matérias FCC
+ * moram no estudo salvo (estudos-edital), não no edital importado.
+ * A tela lia só o edital importado, não achava matéria FCC e abria
+ * o acervo inteiro. Estes testes montam esse estado real.
+ */
+const estudo = (banca: string, cargo: string, nomes: string[]) =>
+  ({
+    id: `estudo-${cargo}`,
+    banca,
+    cargo: { id: cargo, codigo: "", nome: cargo, discursiva: null, turno: null },
+    materias: nomes.map((nome, i) => ({
+      id: String(i),
+      nome,
+      grupo: "Conhecimentos Específicos",
+      topicos: [],
+    })),
+  }) as unknown as EstudoEdital;
+
+const ESTUDOS_FCC = [
+  estudo("FCC", "Técnico Judiciário – Área Administrativa", [
+    "Língua Portuguesa", "Direito Constitucional", "Direito Administrativo",
+    "Noções de Legislação", "Gestão de Pessoas", "Administração",
+    "Arquivologia", "Informática", "Raciocínio Lógico e Matemática",
+  ]),
+  estudo("FCC", "Analista Judiciário – Área Judiciária", [
+    "Língua Portuguesa", "Direito Constitucional", "Direito Administrativo",
+    "Direito Civil", "Direito Processual Civil", "Direito Penal",
+    "Direito Processual Penal", "Direito do Trabalho",
+    "Direito Processual do Trabalho", "Direito Tributário",
+    "Direito Previdenciário", "Direito Empresarial", "Direitos Humanos",
+  ]),
+  estudo("FCC", "Assistente de Procuradoria", [
+    "Língua Portuguesa", "Raciocínio Lógico", "Informática",
+    "Administração", "Arquivologia", "Legislação",
+  ]),
+];
+
+/** Edital importado real: só VUNESP/Cebraspe, nenhuma matéria FCC. */
+const editalSemFcc = (cargo: string) =>
+  ({
+    ...AGENTE,
+    materias: [...ESCRVENTE.materias, ...AGENTE.materias],
+    bancaAtiva: "FCC",
+    cargoAtivo: cargo,
+  }) as EditalEstado;
+
+describe("FCC pelo estudo salvo (defeito 706)", () => {
+  it("Técnico: 95 cards de artigo, fora do edital não entra", () => {
+    const efetivo = editalEfetivoCards(
+      editalSemFcc("Técnico Judiciário – Área Administrativa"), ESTUDOS_FCC);
+    const cards = cardsArtigosDoEdital(efetivo, CARDS_ARTIGOS);
+    expect(cards).toHaveLength(95);
+    expect(materiasDe(efetivo).sort()).toEqual([
+      "Direito Administrativo", "Direito Constitucional"]);
+  });
+
+  it("Analista: comuns do edital dele, sem Legislação Interna/Atualidades/PcD", () => {
+    const efetivo = editalEfetivoCards(
+      editalSemFcc("Analista Judiciário – Área Judiciária"), ESTUDOS_FCC);
+    const cards = cardsArtigosDoEdital(efetivo, CARDS_ARTIGOS);
+    // 22 Const + 73 Adm + 40 Penal + 49 Proc.Penal + 77 Proc.Civil
+    expect(cards).toHaveLength(261);
+    expect(materiasDe(efetivo)).not.toContain("Legislação Interna");
+    expect(materiasDe(efetivo)).not.toContain("Atualidades");
+  });
+
+  it("Assistente PGE-BA: nenhum card de artigo fora do edital dele", () => {
+    const efetivo = editalEfetivoCards(
+      editalSemFcc("Assistente de Procuradoria"), ESTUDOS_FCC);
+    const cards = cardsArtigosDoEdital(efetivo, CARDS_ARTIGOS);
+    expect(cards).toHaveLength(0);
+    expect(materiasDe(efetivo)).toEqual([]);
+  });
+
+  it("FCC sem estudo salvo: nada de outra banca (nunca 706)", () => {
+    const efetivo = editalEfetivoCards(
+      editalSemFcc("Técnico Judiciário – Área Administrativa"), []);
+    expect(cardsArtigosDoEdital(efetivo, CARDS_ARTIGOS)).toHaveLength(0);
+  });
+
+  it("Cebraspe e VUNESP sem regressão pelo edital efetivo", () => {
+    const agente = editalEfetivoCards(AGENTE, [
+      estudo("Cebraspe", "Agente de Polícia", AGENTE.materias.map((m) => m.nome)),
+    ]);
+    expect(cardsArtigosDoEdital(agente, CARDS_ARTIGOS)).toHaveLength(184);
+    const escrevente = editalEfetivoCards(ESCRVENTE, ESTUDOS_FCC);
+    expect(cardsArtigosDoEdital(escrevente, CARDS_ARTIGOS)).toHaveLength(323);
   });
 });
