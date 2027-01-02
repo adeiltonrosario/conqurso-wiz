@@ -22,6 +22,7 @@ import { DirecaoPlano } from "@/components/DirecaoPlano";
 import { CapituloResumido } from "@/components/CapituloResumido";
 import { CartaoBancaCargoTravado } from "@/components/CartaoBancaCargoTravado";
 import { GuiaTop7 } from "@/components/GuiaTop7";
+import { FraseDedoDuroAssunto } from "@/components/FraseDedoDuroAssunto";
 import { cliqueSelecionaTop7, idAlvoTop7 } from "@/lib/classificacao-top7";
 import { SeloClassificacaoTop7 } from "@/components/ClassificacaoTop7";
 import { LeiIntegralPainel } from "@/components/LeiIntegral";
@@ -518,6 +519,13 @@ function LeisPage() {
                       )}
                     </span>
                   ))}
+              {parte === "basicas" && (
+                <FraseDedoDuroAssunto
+                  banca={edital.bancaAtiva ?? "VUNESP"}
+                  materia={item.materia}
+                  assunto={item.artigo}
+                />
+              )}
               <GuiaTop7 item={item} />
               {item.separacaoCraseRegencia && (
                 <span className="block text-xs">

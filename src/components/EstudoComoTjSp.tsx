@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CartaoRevisao } from "@/components/CartaoRevisao";
 import { LeisEstudoEsboco } from "@/components/LeisEstudoEsboco";
+import { FraseDedoDuroAssunto } from "@/components/FraseDedoDuroAssunto";
 import { CartaoFormasTeseBanca } from "@/components/CartaoFormasTeseBanca";
 import { FormasDePedirCarrossel } from "@/components/FormasDePedirCarrossel";
 import { AulaEsqueletoUniversal } from "@/components/AulaEsqueletoUniversal";
@@ -314,6 +315,9 @@ function Top7Materia({
               <span className="block text-xs text-muted-foreground">
                 Evidência: {item.referencias.join(" · ")}
               </span>
+            )}
+            {!mostrarArtigos && (
+              <FraseDedoDuroAssunto banca={banca} materia={materia.materia} assunto={item.titulo} />
             )}
             <GuiaItemEstudo
               resumo={resumoDoItem(item.linhas)}

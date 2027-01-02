@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   FRASES_DEDO_DURO_PENAL,
+  FRASES_DEDO_DURO_CPP,
+  FRASES_DEDO_DURO_CPC,
+  FRASES_DEDO_DURO_CF,
+  FRASES_DEDO_DURO_LEI_8429,
+  FRASES_DEDO_DURO_LEI_10261,
+  FRASES_DEDO_DURO_JECRIM_9099,
+  FRASES_DEDO_DURO_JECIVEL_9099,
+  FRASES_DEDO_DURO_JEFP_12153,
   chaveFraseDedoDuro,
   definirFraseDedoDuro,
   fraseConferida,
@@ -32,7 +40,7 @@ describe("frase do dedo-duro — preenchida só onde montada", () => {
   it("outra lei, outra matéria e revogado são lacuna, nunca frase de outra lei", () => {
     expect(fraseConferida("Direito Penal", "CÓDIGO DE PROCESSO PENAL", "Art. 312")).toBeNull();
     expect(fraseConferida("Direito Processual Penal", "Código Penal", "Art. 312")).toBeNull();
-    expect(fraseConferida("Direito Constitucional", "Constituição Federal", "Art. 37")).toBeNull();
+    expect(fraseConferida("Direito Constitucional", "Constituição Federal", "Art. 1º")).toBeNull();
     expect(fraseConferida("Direito Penal", "Código Penal", "Art. 121")).toBeNull();
     expect(fraseConferida("Direito Penal", "Código Penal", "Art. 312", true)).toBeNull();
   });
@@ -85,5 +93,31 @@ describe("frase do dedo-duro — conta, cabeçalho e sem IA ao tocar", () => {
     const lei = readFileSync(new URL("../components/LeiIntegral.tsx", import.meta.url), "utf8");
     expect(lei).toContain("<FraseDedoDuroArtigo");
     expect(lei).toContain("lei={identidadeLei}");
+  });
+});
+describe("frase do dedo-duro — CPP, CPC, Constitucional e Administrativo", () => {
+  it("113 frases novas contadas, revogado fora", () => {
+    const total = [FRASES_DEDO_DURO_CPP, FRASES_DEDO_DURO_JECRIM_9099, FRASES_DEDO_DURO_CPC, FRASES_DEDO_DURO_JECIVEL_9099, FRASES_DEDO_DURO_JEFP_12153, FRASES_DEDO_DURO_CF, FRASES_DEDO_DURO_LEI_8429, FRASES_DEDO_DURO_LEI_10261].reduce((n, m) => n + Object.keys(m).length, 0);
+    expect(total).toBe(113);
+    expect(FRASES_DEDO_DURO_LEI_8429["15"]).toBeUndefined();
+  });
+  it("um artigo de cada matéria abre preenchido com nome cru de PDF", () => {
+    expect(fraseConferida("Direito Processual Penal", "DECRETO-LEI Nº 3.689, DE 3 DE OUTUBRO DE 1941", "Art. 368")).toContain("ROGATORIA");
+    expect(fraseConferida("Direito Processual Civil", "LEI Nº 13.105, DE 16 DE MARÇO DE 2015", "Art. 311")).toContain("TUTELAEVIDENCIA");
+    expect(fraseConferida("Direito Constitucional", "CONSTITUIÇÃO DA REPÚBLICA FEDERATIVA DO BRASIL DE 1988", "Art. 37")).toContain("ADMINISTRAPUBLICA");
+    expect(fraseConferida("Direito Administrativo", "LEI Nº 8.429, DE 2 DE JUNHO DE 1992", "Art. 9º")).toContain("ENRIQUECIMENTO");
+    expect(fraseConferida("Direito Administrativo", "LEI Nº 10.261, DE 28 DE OUTUBRO DE 1968", "Art. 266")).toContain("AFASTAPREVENTIVO");
+  });
+  it("lei vizinha não vaza: CPP ≠ CP ≠ CPC, 9.099 civil ≠ penal", () => {
+    expect(fraseConferida("Direito Penal", "CÓDIGO DE PROCESSO PENAL", "Art. 368")).toBeNull();
+    expect(fraseConferida("Direito Processual Penal", "Código Penal", "Art. 296")).toBeNull();
+    expect(fraseConferida("Direito Processual Civil", "CÓDIGO DE PROCESSO PENAL", "Art. 311")).toBeNull();
+    expect(fraseConferida("Direito Processual Penal", "Lei 9.099/1995", "Art. 3º")).toBeNull();
+    expect(fraseConferida("Direito Processual Civil", "Lei 9.099/1995", "Art. 60")).toBeNull();
+    expect(fraseConferida("Direito Processual Penal", "Lei 9.099/1995", "Art. 60")).toContain("CONEXAOJECRIM");
+    expect(fraseConferida("Direito Processual Civil", "Lei 9.099/1995", "Art. 3º")).toContain("DESPEJOPOSSESSORIA");
+    expect(fraseConferida("Direito Administrativo", "Lei 8.429/1992", "Art. 266")).toBeNull();
+    expect(fraseConferida("Direito Processual Civil", "Código de Processo Civil", "Art. 1.026")).toContain("EMBARGOPROTELATORIO");
+    expect(fraseConferida("Direito Administrativo", "Lei 10.261/1968", "Art. 267-B")).toContain("RECONHECEFATOS");
   });
 });

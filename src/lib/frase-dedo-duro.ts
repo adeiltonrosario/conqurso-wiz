@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { mesmaLei } from "./leis-resumidas";
-import { numeroDaReferencia } from "./pergunta-mae";
 
 /**
  * Frase do dedo-duro (desenho aprovado pelo dono em 01/01/2027):
@@ -10,8 +9,8 @@ import { numeroDaReferencia } from "./pergunta-mae";
  * de ação + número do artigo como quantidade + detalhe que decide
  * ("FAFASELO alterou 296 sinais da sexta parte").
  *
- * Preenchida só onde há frase montada (nesta entrega: os 40 artigos
- * do Top 7 de Direito Penal). Nas demais leis, espaço reservado
+ * Preenchida só onde há frase montada (40 de Penal + 113 de
+ * CPP, CPC, Constitucional e Administrativo, Top 7 contado). Nas demais leis, espaço reservado
  * editável com lacuna nomeada — nada inventado. Artigo revogado
  * não mostra frase preenchida.
  *
@@ -65,6 +64,149 @@ export const FRASES_DEDO_DURO_PENAL: Record<string, string> = {
   "357": "SOREPREINJU recebeu 357 vantagens a pretexto de influir em juiz e jurado",
 };
 
+export const FRASES_DEDO_DURO_CPP: Record<string, string> = {
+  "252": "JUIMPEDIDO(n) julgou 252 sogros peritos e recursos de si mesmo",
+  "253": "JUPARENTE(n) serviu com 253 juízes parentes até o terceiro grau",
+  "254": "JUSUSPEITO aconselhou 254 partes e virou amigo íntimo",
+  "255": "EXSOGRO(n) julgou 255 pais e irmãos do ex-cônjuge",
+  "263": "ACUNOMEOU trocou 263 defensores a todo tempo",
+  "265": "DEFABANDONOU deixou 265 acusados com defensor dativo",
+  "266": "DEFINTERROGA defendeu 266 acusados sem mandato no interrogatório",
+  "274": "SERSUSPEITO estendeu 274 suspeições aos serventuários",
+  "351": "CIMANDADO citou 351 réus por mandado, regra geral",
+  "358": "CIMILITAR citou 358 militares pelo chefe do serviço",
+  "362": "HORACERTA citou 362 réus e nomeou defensor dativo",
+  "367": "REVELIA seguiu com 367 processos sem o acusado intimado",
+  "368": "ROGATORIA citou 368 réus no estrangeiro e suspendeu a prescrição",
+  "394": "RITOSUMARIO julgou 394 penas máximas de até três anos",
+  "395": "REJEDENUNCIA rejeitou 395 denúncias ineptas sem justa causa",
+  "396": "RECEBDENUNCIA recebeu 396 denúncias e deu dez dias à resposta",
+  "397": "ABSOSUMARIA absolveu 397 réus sumariamente, prescrição extingue",
+  "403": "MEMORIAIS alegou em 403 processos, cinco dias no ordinário",
+  "414": "IMPRONUNCIA soltou 414 réus, prova nova traz nova denúncia",
+  "421": "PRONUPRECLUSA mandou 421 autos ao Ministério Público",
+  "447": "CONSELHO formou 447 conselhos de sentença do júri",
+  "448": "SETEJURADOS julgou com 448 jurados, sete no conselho",
+  "452": "MESMOCONSELHO julgou 452 processos no mesmo dia com aceite das partes",
+  "581": "RESEPRESCRI recorreu de 581 prescrições e extinções da punibilidade",
+  "600": "APELACONTRA arrazoou 600 apelações de contravenção em três dias",
+  "621": "REVISAO reviu 621 condenações com prova nova de inocência",
+  "630": "INDENIREVISAO indenizou 630 revisões procedentes a pedido",
+  "654": "HABEAS impetrou 654 habeas corpus por qualquer pessoa",
+};
+
+export const FRASES_DEDO_DURO_JECRIM_9099: Record<string, string> = {
+  "60": "CONEXAOJECRIM manteve 60 transações e composições no juízo comum",
+  "66": "REUNAOLOCALIZADO mandou 66 réus ao juízo comum, rito sumário",
+  "74": "COMPOSICAO homologou 74 composições e renunciou à representação",
+  "82": "APELAJECRIM respondeu a 82 apelações em dez dias",
+  "89": "SUSPENSAOCONDICIONAL suspendeu 89 processos com condições do juiz",
+};
+
+export const FRASES_DEDO_DURO_CPC: Record<string, string> = {
+  "144": "JUIZIMPEDIDO(n) julgou 144 primos de quarto grau, impedido até o terceiro",
+  "145": "JUIZSUSPEITO virou amigo íntimo de 145 partes",
+  "148": "CHEFSUSPEITO suspeitou 148 chefes de secretaria amigos íntimos",
+  "152": "ESCRIVAO compareceu a 152 audiências como chefe de secretaria",
+  "155": "CHEFERESPONDE respondeu por 155 intimações erradas, regresso depois",
+  "212": "PENHORAFORA penhorou 212 bens fora do horário sem autorização",
+  "215": "FERIASFORENSES julgou 215 jurisdições voluntárias nas férias",
+  "231": "CITAELETRONICA citou 231 réus no quinto dia útil da confirmação",
+  "235": "JUIZINERTE mandou 235 autos ao substituto em dez dias",
+  "244": "CITADOENTE(n) citou 244 doentes graves",
+  "272": "PUBLICANOME publicou 272 intimações com nomes das partes e advogados",
+  "300": "TUTELAURGENCIA caucionou 300 tutelas de urgência",
+  "304": "TUTELAESTABILIZADA estabilizou 304 tutelas e extinguiu o processo",
+  "308": "CAUTELARANTECEDENTE aditou 308 causas de pedir no pedido principal",
+  "311": "TUTELAEVIDENCIA provou 311 evidências sem contraprova documental",
+  "325": "PEDIDOALTERNATIVO pediu 325 pedidos alternativos",
+  "332": "IMPROLIMINAR julgou 332 improcedências liminares por súmula de direito local",
+  "334": "CONCILIACAO representou 334 partes com procuração específica",
+  "356": "JULGAPARCIAL agravou de 356 julgamentos parciais do mérito",
+  "453": "TESTEMUNHAVIDEO ouviu 453 testemunhas por videoconferência",
+  "528": "ALIMENTOS executou 528 pensões alimentícias",
+  "529": "CINQUENTAPORCENTO descontou 529 alimentos até metade da renda líquida",
+  "997": "ADESIVO(n) conheceu 997 recursos adesivos sem o principal",
+  "998": "DESISTENCIA desistiu de 998 recursos, repercussão geral continua",
+  "1004": "MORTEADVOGADO restituiu 1004 prazos por morte do advogado",
+  "1012": "APELASEMSUSPENSIVO apelou de 1012 tutelas provisórias confirmadas",
+  "1021": "AGRAVOINTERNO depositou 1021 multas para outro recurso",
+  "1026": "EMBARGOPROTELATORIO multou 1026 embargos protelatórios até dois por cento",
+};
+
+export const FRASES_DEDO_DURO_JECIVEL_9099: Record<string, string> = {
+  "3": "DESPEJOPOSSESSORIA despejou 3 imóveis de uso próprio, possessória até quarenta salários",
+  "8": "OSCIPPROPOE propôs 8 ações no juizado como OSCIP",
+  "9": "MANDATOVERBAL advogou com 9 mandatos verbais",
+  "12": "ATONOTURNO praticou 12 atos em horário noturno",
+  "13": "OUTRACOMARCA cumpriu 13 atos em outra comarca por meio idôneo",
+  "16": "SESSAOCONCILIACAO designou 16 sessões de conciliação em quinze dias",
+  "19": "COMUNICAACTO comunicou 19 atos nos juizados especiais",
+};
+
+export const FRASES_DEDO_DURO_JEFP_12153: Record<string, string> = {
+  "2": "DEMARCACAOEXCLUIDA excluiu 2 demarcações da fazenda pública",
+  "3": "CAUTELARDEOFICIO decretou 3 cautelares de ofício contra a fazenda",
+  "7": "SEMPRAZODOBRO(n) dobrou 7 prazos da fazenda pública",
+  "8": "REPRESENTACONCILIA conciliou 8 acordos pela fazenda, transigiu e desistiu",
+  "13": "SAQUEPEQUENOVALOR sacou 13 obrigações de pequeno valor sem alvará",
+  "18": "UNIFORMIZATURMA reuniu 18 turmas do mesmo estado",
+};
+
+export const FRASES_DEDO_DURO_CF: Record<string, string> = {
+  "5": "TODOSIGUAIS guardou 5 direitos: casa XI, sigilo XII, perigo XXV, tortura XLIII, pena XLVI e XLVII-a, preso LXIV, mandado coletivo LXX, ação popular LXXIII, gratuito LXXVI e LXXVII",
+  "7": "TRABALHADOR protegeu 7 trabalhadores: salário VI, turno XIV, insalubre XXIII, creche XXV, sindicato XXVI, prazo XXIX",
+  "8": "SINDICATO assegurou 8 dirigentes sindicais contra demissão, inciso VIII",
+  "12": "NACIONALIDADE reconheceu 12 brasileiros: nascido I-c, naturalizado II-a, privativo §3º-II e VI",
+  "37": "ADMINISTRAPUBLICA limitou 37 tetos XI, vencimentos XII e XIII, acumulação XVI-b, responsabilidade §6º e temporário §13",
+  "38": "MANDATOELETIVO afastou 38 servidores eleitos, inciso V",
+  "39": "SERVIDORPUBLICO remunerou 39 servidores, verba indenizatória §9º fora do teto",
+  "40": "APOSENTADORIA aposentou 40 servidores: invalidez §1º-I, teto §2º, readaptação §4º-C, regime geral §13",
+  "41": "ESTABILIDADE estabilizou 41 servidores, cargo extinto §3º em disponibilidade",
+  "92": "ORGAOJUDICIARIO listou 92 órgãos do Judiciário, CNJ I-A e tribunais superiores II",
+};
+
+export const FRASES_DEDO_DURO_LEI_8429: Record<string, string> = {
+  "1": "IMPROBIDADEDOLOSA puniu 1 improbidade só com dolo, vontade livre e consciente",
+  "2": "AGENTEPUBLICO sujeitou 2 agentes transitórios sem remuneração à improbidade",
+  "7": "REPRESENTAMP representou 7 improbidades ao Ministério Público",
+  "8": "SUCESSORHERANCA cobrou 8 sucessores até o limite da herança",
+  "9": "ENRIQUECIMENTO recebeu 9 vantagens indevidas: presente I, uso II, consultoria VIII",
+  "11": "PRINCIPIOADMINISTRA violou 11 princípios: omitiu ato II, revelou segredo III, negou contas VI com dolo",
+  "12": "SANCAOIMPROBIDADE sancionou 12 improbidades: enriquecimento I, princípio III",
+  "13": "DECLARABENS declarou 13 bens e imposto de renda para tomar posse",
+  "16": "INDISPONIBILIDADE bloqueou 16 bens, caução substitui §6º, agravo §9º",
+  "17": "ACAOIMPROBIDADE propôs 17 ações de improbidade pelo Ministério Público",
+};
+
+export const FRASES_DEDO_DURO_LEI_10261: Record<string, string> = {
+  "30": "REINTEGRACAO reintegrou 30 funcionários ao cargo por decisão judicial",
+  "31": "REINTEGRARESSARCE ressarciu 31 reintegrações ao cargo ocupado",
+  "57": "EXERCICIOFUNCIONARIO entrou em 57 exercícios do cargo",
+  "60": "EXERCICIO30 entrou em exercício em 60 dias, trinta mais trinta ou exoneração",
+  "75": "AFASTADESPORTO afastou 75 atletas sem prejuízo pelo Brasil e pelo Estado",
+  "245": "RESPONSAPREJUIZO respondeu por 245 prejuízos à Fazenda, dolo ou culpa",
+  "248": "INDENIZACAOFAZENDA pagou 248 indenizações à Fazenda Estadual",
+  "256": "DEMISSAODINHEIRO demitiu 256 funcionários por aplicação indevida de dinheiros públicos, inciso IV",
+  "257": "DEMISSAOBEM demitiu a bem do serviço 257 insubordinados e agressores, incisos IV e V",
+  "259": "CASSAAPOSENTADORIA cassou 259 aposentadorias de inativos, inciso I",
+  "261": "PRESCRICAOPUNIBILIDADE prescreveu 261 punibilidades, demissão em cinco anos inciso II",
+  "266": "AFASTAPREVENTIVO afastou 266 servidores preventivamente até cento e oitenta dias, inciso I",
+  "267-B": "RECONHECEFATOS reconheceu 267 fatos sem admitir culpa",
+  "282": "ADVOGADODATIVO nomeou 282 advogados dativos ao acusado sem recursos",
+  "283": "CINCOTESTEMUNHAS arrolou 283 testemunhas, até cinco por lado",
+  "287": "TESTEMUNHASUBSTITUI substituiu 287 testemunhas não localizadas",
+  "311": "INASSIDUIDADE defendeu 311 inassiduidades só com força maior ou coação",
+  "314": "RECURSOSUSPENSIVO(n) suspendeu 314 recursos disciplinares",
+  "321": "REVISAOJULGADA modificou 321 penas ou anulou o processo na revisão procedente",
+};
+
+/** Número do artigo, com milhar e sufixo: "Art. 1.026" → "1026", "Art. 267-B" → "267-B". */
+function numeroDaReferencia(referencia: string): string {
+  const m = normalizar(referencia).replace(/(\d)\.(\d{3})\b/g, "$1$2").match(/(\d+(?:-[a-z])?)/);
+  return m?.[1] ? m[1].toUpperCase() : "";
+}
+
 function normalizar(texto: string): string {
   return texto
     .normalize("NFD")
@@ -80,6 +222,38 @@ function normalizar(texto: string): string {
  * "CÓDIGO PENAL" são o mesmo Código Penal; o Código de Processo
  * Penal nunca casa. Artigo revogado não mostra frase preenchida.
  */
+type EntradaFrase = { materia: string[]; leiCatalogo: string; frases: Record<string, string> };
+
+/**
+ * Frases por matéria + lei. Lei separada continua separada: a Lei
+ * 9.099/1995 só casa dentro da matéria certa (civil ≠ penal), e
+ * CPP ≠ CP ≠ CPC pelo casamento por identidade da lei.
+ */
+const ENTRADAS_FRASE: EntradaFrase[] = [
+  { materia: ["penal"], leiCatalogo: "Código Penal (DL 2.848/1940)", frases: FRASES_DEDO_DURO_PENAL },
+  { materia: ["processual penal", "processo penal"], leiCatalogo: "Código de Processo Penal (DL 3.689/1941)", frases: FRASES_DEDO_DURO_CPP },
+  { materia: ["processual penal", "processo penal"], leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECRIM_9099 },
+  { materia: ["processual civil", "processo civil"], leiCatalogo: "Código de Processo Civil (Lei 13.105/2015)", frases: FRASES_DEDO_DURO_CPC },
+  { materia: ["processual civil", "processo civil"], leiCatalogo: "Lei 9.099/1995", frases: FRASES_DEDO_DURO_JECIVEL_9099 },
+  { materia: ["processual civil", "processo civil"], leiCatalogo: "Lei 12.153/2009", frases: FRASES_DEDO_DURO_JEFP_12153 },
+  { materia: ["constitucional"], leiCatalogo: "Constituição Federal", frases: FRASES_DEDO_DURO_CF },
+  { materia: ["administrativo"], leiCatalogo: "Lei 8.429/1992", frases: FRASES_DEDO_DURO_LEI_8429 },
+  { materia: ["administrativo"], leiCatalogo: "Lei 10.261/1968", frases: FRASES_DEDO_DURO_LEI_10261 },
+];
+
+function entradaDaFrase(materia: string, lei: string): EntradaFrase | null {
+  const m = normalizar(materia);
+  for (const entrada of ENTRADAS_FRASE) {
+    const materiaCasa = entrada.materia.some((nome) =>
+      nome === "penal"
+        ? m.includes("penal") && !m.includes("processual") && !m.includes("processo")
+        : m.includes(nome),
+    );
+    if (materiaCasa && mesmaLei(entrada.leiCatalogo, lei)) return entrada;
+  }
+  return null;
+}
+
 export function fraseConferida(
   materia: string,
   lei: string,
@@ -87,10 +261,9 @@ export function fraseConferida(
   revogado = false,
 ): string | null {
   if (revogado) return null;
-  const m = normalizar(materia);
-  if (!m.includes("penal") || m.includes("processual") || m.includes("processo")) return null;
-  if (!mesmaLei("Código Penal (DL 2.848/1940)", lei)) return null;
-  return FRASES_DEDO_DURO_PENAL[numeroDaReferencia(referencia)] ?? null;
+  const entrada = entradaDaFrase(materia, lei);
+  if (!entrada) return null;
+  return entrada.frases[numeroDaReferencia(referencia)] ?? null;
 }
 
 /* ---------- Alteração do dono: aparelho + nuvem da conta ---------- */
@@ -113,9 +286,8 @@ const EVENTO = "frase-dedo-duro:mudou";
  * não se perder quando a forma do nome muda.
  */
 export function chaveFraseDedoDuro(materia: string, lei: string, referencia: string): string {
-  const identidade = mesmaLei("Código Penal (DL 2.848/1940)", lei)
-    ? "codigo-penal"
-    : normalizar(lei);
+  const entrada = entradaDaFrase(materia, lei);
+  const identidade = entrada ? normalizar(entrada.leiCatalogo) : normalizar(lei);
   return `${normalizar(materia)}|${identidade}|${numeroDaReferencia(referencia) || normalizar(referencia)}`;
 }
 
